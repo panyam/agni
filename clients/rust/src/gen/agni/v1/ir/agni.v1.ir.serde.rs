@@ -1,4 +1,113 @@
 // @generated
+impl serde::Serialize for ApprovedPart {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.part_number.is_empty() {
+            len += 1;
+        }
+        if !self.sources.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.ApprovedPart", len)?;
+        if !self.part_number.is_empty() {
+            struct_ser.serialize_field("partNumber", &self.part_number)?;
+        }
+        if !self.sources.is_empty() {
+            struct_ser.serialize_field("sources", &self.sources)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ApprovedPart {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "part_number",
+            "partNumber",
+            "sources",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            PartNumber,
+            Sources,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "partNumber" | "part_number" => Ok(GeneratedField::PartNumber),
+                            "sources" => Ok(GeneratedField::Sources),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ApprovedPart;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.ApprovedPart")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ApprovedPart, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut part_number__ = None;
+                let mut sources__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::PartNumber => {
+                            if part_number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partNumber"));
+                            }
+                            part_number__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Sources => {
+                            if sources__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("sources"));
+                            }
+                            sources__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ApprovedPart {
+                    part_number: part_number__.unwrap_or_default(),
+                    sources: sources__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.ApprovedPart", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for BomLine {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -19,6 +128,9 @@ impl serde::Serialize for BomLine {
         if self.quantity != 0 {
             len += 1;
         }
+        if !self.part_number.is_empty() {
+            len += 1;
+        }
         if !self.attributes.is_empty() {
             len += 1;
         }
@@ -37,6 +149,9 @@ impl serde::Serialize for BomLine {
         }
         if self.quantity != 0 {
             struct_ser.serialize_field("quantity", &self.quantity)?;
+        }
+        if !self.part_number.is_empty() {
+            struct_ser.serialize_field("partNumber", &self.part_number)?;
         }
         if !self.attributes.is_empty() {
             struct_ser.serialize_field("attributes", &self.attributes)?;
@@ -59,6 +174,8 @@ impl<'de> serde::Deserialize<'de> for BomLine {
             "mpn",
             "manufacturer",
             "quantity",
+            "part_number",
+            "partNumber",
             "attributes",
             "prov",
         ];
@@ -69,6 +186,7 @@ impl<'de> serde::Deserialize<'de> for BomLine {
             Mpn,
             Manufacturer,
             Quantity,
+            PartNumber,
             Attributes,
             Prov,
         }
@@ -96,6 +214,7 @@ impl<'de> serde::Deserialize<'de> for BomLine {
                             "mpn" => Ok(GeneratedField::Mpn),
                             "manufacturer" => Ok(GeneratedField::Manufacturer),
                             "quantity" => Ok(GeneratedField::Quantity),
+                            "partNumber" | "part_number" => Ok(GeneratedField::PartNumber),
                             "attributes" => Ok(GeneratedField::Attributes),
                             "prov" => Ok(GeneratedField::Prov),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
@@ -121,6 +240,7 @@ impl<'de> serde::Deserialize<'de> for BomLine {
                 let mut mpn__ = None;
                 let mut manufacturer__ = None;
                 let mut quantity__ = None;
+                let mut part_number__ = None;
                 let mut attributes__ = None;
                 let mut prov__ = None;
                 while let Some(k) = map_.next_key()? {
@@ -151,6 +271,12 @@ impl<'de> serde::Deserialize<'de> for BomLine {
                                 Some(map_.next_value::<::pbjson::private::NumberDeserialize<_>>()?.0)
                             ;
                         }
+                        GeneratedField::PartNumber => {
+                            if part_number__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partNumber"));
+                            }
+                            part_number__ = Some(map_.next_value()?);
+                        }
                         GeneratedField::Attributes => {
                             if attributes__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("attributes"));
@@ -172,6 +298,7 @@ impl<'de> serde::Deserialize<'de> for BomLine {
                     mpn: mpn__.unwrap_or_default(),
                     manufacturer: manufacturer__.unwrap_or_default(),
                     quantity: quantity__.unwrap_or_default(),
+                    part_number: part_number__.unwrap_or_default(),
                     attributes: attributes__.unwrap_or_default(),
                     prov: prov__,
                 })
@@ -1453,6 +1580,9 @@ impl serde::Serialize for Design {
         if self.prov.is_some() {
             len += 1;
         }
+        if !self.approved_parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.ir.Design", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -1502,6 +1632,9 @@ impl serde::Serialize for Design {
         if let Some(v) = self.prov.as_ref() {
             struct_ser.serialize_field("prov", v)?;
         }
+        if !self.approved_parts.is_empty() {
+            struct_ser.serialize_field("approvedParts", &self.approved_parts)?;
+        }
         struct_ser.end()
     }
 }
@@ -1532,6 +1665,8 @@ impl<'de> serde::Deserialize<'de> for Design {
             "attributes",
             "fidelity",
             "prov",
+            "approved_parts",
+            "approvedParts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -1552,6 +1687,7 @@ impl<'de> serde::Deserialize<'de> for Design {
             Attributes,
             Fidelity,
             Prov,
+            ApprovedParts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -1589,6 +1725,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "attributes" => Ok(GeneratedField::Attributes),
                             "fidelity" => Ok(GeneratedField::Fidelity),
                             "prov" => Ok(GeneratedField::Prov),
+                            "approvedParts" | "approved_parts" => Ok(GeneratedField::ApprovedParts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -1624,6 +1761,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut attributes__ = None;
                 let mut fidelity__ = None;
                 let mut prov__ = None;
+                let mut approved_parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -1724,6 +1862,12 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             prov__ = map_.next_value()?;
                         }
+                        GeneratedField::ApprovedParts => {
+                            if approved_parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedParts"));
+                            }
+                            approved_parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Design {
@@ -1743,6 +1887,7 @@ impl<'de> serde::Deserialize<'de> for Design {
                     attributes: attributes__.unwrap_or_default(),
                     fidelity: fidelity__.unwrap_or_default(),
                     prov: prov__,
+                    approved_parts: approved_parts__.unwrap_or_default(),
                 })
             }
         }
@@ -3664,6 +3809,114 @@ impl<'de> serde::Deserialize<'de> for PartLibrary {
             }
         }
         deserializer.deserialize_struct("agni.v1.ir.PartLibrary", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for PartSource {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.mpn.is_empty() {
+            len += 1;
+        }
+        if !self.manufacturer.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.ir.PartSource", len)?;
+        if !self.mpn.is_empty() {
+            struct_ser.serialize_field("mpn", &self.mpn)?;
+        }
+        if !self.manufacturer.is_empty() {
+            struct_ser.serialize_field("manufacturer", &self.manufacturer)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for PartSource {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "mpn",
+            "manufacturer",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Mpn,
+            Manufacturer,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "mpn" => Ok(GeneratedField::Mpn),
+                            "manufacturer" => Ok(GeneratedField::Manufacturer),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = PartSource;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.ir.PartSource")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<PartSource, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut mpn__ = None;
+                let mut manufacturer__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Mpn => {
+                            if mpn__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("mpn"));
+                            }
+                            mpn__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Manufacturer => {
+                            if manufacturer__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("manufacturer"));
+                            }
+                            manufacturer__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(PartSource {
+                    mpn: mpn__.unwrap_or_default(),
+                    manufacturer: manufacturer__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.ir.PartSource", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for PartType {

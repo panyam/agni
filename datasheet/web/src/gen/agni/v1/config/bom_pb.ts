@@ -10,7 +10,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/config/bom.proto.
  */
 export const file_agni_v1_config_bom: GenFile = /*@__PURE__*/
-  fileDesc("ChhhZ25pL3YxL2NvbmZpZy9ib20ucHJvdG8SDmFnbmkudjEuY29uZmlnIqEBCgpCb21NYXBwaW5nEhYKDnJlZl9kZXNfY29sdW1uGAEgASgJEhIKCm1wbl9jb2x1bW4YAiABKAkSGwoTbWFudWZhY3R1cmVyX2NvbHVtbhgDIAEoCRIXCg9xdWFudGl0eV9jb2x1bW4YBCABKAkSGgoScmVmX2Rlc19zZXBhcmF0b3JzGAUgASgJEhUKDWV4cGFuZF9yYW5nZXMYBiABKAhCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS9jb25maWdiBnByb3RvMw");
+  fileDesc("ChhhZ25pL3YxL2NvbmZpZy9ib20ucHJvdG8SDmFnbmkudjEuY29uZmlnIr0BCgpCb21NYXBwaW5nEhYKDnJlZl9kZXNfY29sdW1uGAEgASgJEhIKCm1wbl9jb2x1bW4YAiABKAkSGwoTbWFudWZhY3R1cmVyX2NvbHVtbhgDIAEoCRIXCg9xdWFudGl0eV9jb2x1bW4YBCABKAkSGgoScmVmX2Rlc19zZXBhcmF0b3JzGAUgASgJEhUKDWV4cGFuZF9yYW5nZXMYBiABKAgSGgoScGFydF9udW1iZXJfY29sdW1uGAcgASgJQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvY29uZmlnYgZwcm90bzM");
 
 /**
  * BomMapping says how a team's bill of materials file reads into ir.BomLine (agni issue 373). A BOM
@@ -69,6 +69,14 @@ export type BomMapping = Message<"agni.v1.config.BomMapping"> & {
    * @generated from field: bool expand_ranges = 6;
    */
   expandRanges: boolean;
+
+  /**
+   * part_number_column is optional. It holds the team's own number for each line's part, which an
+   * approved parts list keys on (agni issue 2503).
+   *
+   * @generated from field: string part_number_column = 7;
+   */
+  partNumberColumn: string;
 };
 
 /**

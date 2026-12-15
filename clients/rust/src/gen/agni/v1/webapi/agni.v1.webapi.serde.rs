@@ -24120,6 +24120,9 @@ impl serde::Serialize for LibraryConfig {
         if self.lexicon.is_some() {
             len += 1;
         }
+        if !self.approved_parts.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.LibraryConfig", len)?;
         if !self.symbol_path_uris.is_empty() {
             struct_ser.serialize_field("symbolPathUris", &self.symbol_path_uris)?;
@@ -24138,6 +24141,9 @@ impl serde::Serialize for LibraryConfig {
         }
         if let Some(v) = self.lexicon.as_ref() {
             struct_ser.serialize_field("lexicon", v)?;
+        }
+        if !self.approved_parts.is_empty() {
+            struct_ser.serialize_field("approvedParts", &self.approved_parts)?;
         }
         struct_ser.end()
     }
@@ -24159,6 +24165,8 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
             "libraryDocs",
             "bom",
             "lexicon",
+            "approved_parts",
+            "approvedParts",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -24169,6 +24177,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
             LibraryDocs,
             Bom,
             Lexicon,
+            ApprovedParts,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -24196,6 +24205,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                             "libraryDocs" | "library_docs" => Ok(GeneratedField::LibraryDocs),
                             "bom" => Ok(GeneratedField::Bom),
                             "lexicon" => Ok(GeneratedField::Lexicon),
+                            "approvedParts" | "approved_parts" => Ok(GeneratedField::ApprovedParts),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -24221,6 +24231,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                 let mut library_docs__ = None;
                 let mut bom__ = None;
                 let mut lexicon__ = None;
+                let mut approved_parts__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::SymbolPathUris => {
@@ -24261,6 +24272,12 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                             }
                             lexicon__ = map_.next_value()?;
                         }
+                        GeneratedField::ApprovedParts => {
+                            if approved_parts__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("approvedParts"));
+                            }
+                            approved_parts__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(LibraryConfig {
@@ -24270,6 +24287,7 @@ impl<'de> serde::Deserialize<'de> for LibraryConfig {
                     library_docs: library_docs__.unwrap_or_default(),
                     bom: bom__,
                     lexicon: lexicon__,
+                    approved_parts: approved_parts__.unwrap_or_default(),
                 })
             }
         }

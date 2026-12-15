@@ -24,7 +24,7 @@ _sym_db = _symbol_database.Default()
 
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x61gni/v1/config/bom.proto\x12\x0e\x61gni.v1.config\"\xfe\x01\n\nBomMapping\x12$\n\x0eref_des_column\x18\x01 \x01(\tR\x0crefDesColumn\x12\x1d\n\nmpn_column\x18\x02 \x01(\tR\tmpnColumn\x12/\n\x13manufacturer_column\x18\x03 \x01(\tR\x12manufacturerColumn\x12\'\n\x0fquantity_column\x18\x04 \x01(\tR\x0equantityColumn\x12,\n\x12ref_des_separators\x18\x05 \x01(\tR\x10refDesSeparators\x12#\n\rexpand_ranges\x18\x06 \x01(\x08R\x0c\x65xpandRangesB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x18\x61gni/v1/config/bom.proto\x12\x0e\x61gni.v1.config\"\xac\x02\n\nBomMapping\x12$\n\x0eref_des_column\x18\x01 \x01(\tR\x0crefDesColumn\x12\x1d\n\nmpn_column\x18\x02 \x01(\tR\tmpnColumn\x12/\n\x13manufacturer_column\x18\x03 \x01(\tR\x12manufacturerColumn\x12\'\n\x0fquantity_column\x18\x04 \x01(\tR\x0equantityColumn\x12,\n\x12ref_des_separators\x18\x05 \x01(\tR\x10refDesSeparators\x12#\n\rexpand_ranges\x18\x06 \x01(\x08R\x0c\x65xpandRanges\x12,\n\x12part_number_column\x18\x07 \x01(\tR\x10partNumberColumnB.Z,github.com/panyam/agni/gen/go/agni/v1/configb\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -33,5 +33,5 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/config'
   _globals['_BOMMAPPING']._serialized_start=45
-  _globals['_BOMMAPPING']._serialized_end=299
+  _globals['_BOMMAPPING']._serialized_end=345
 # @@protoc_insertion_point(module_scope)

@@ -6040,6 +6040,11 @@ pub struct LibraryConfig {
     /// set's.
     #[prost(message, optional, tag="6")]
     pub lexicon: ::core::option::Option<super::config::NamingLexicon>,
+    /// approved_parts are the parts the team approves, each with every maker part it may be built with,
+    /// `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+    /// them, and a check judges a placement against each source.
+    #[prost(message, repeated, tag="7")]
+    pub approved_parts: ::prost::alloc::vec::Vec<super::ir::ApprovedPart>,
 }
 /// Library is how to read a design, kept on a server, named "libraries/{library}".
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -41,18 +41,19 @@ public final class BomProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\030agni/v1/config/bom.proto\022\016agni.v1.conf" +
-      "ig\"\376\001\n\nBomMapping\022$\n\016ref_des_column\030\001 \001(" +
+      "ig\"\254\002\n\nBomMapping\022$\n\016ref_des_column\030\001 \001(" +
       "\tR\014refDesColumn\022\035\n\nmpn_column\030\002 \001(\tR\tmpn" +
       "Column\022/\n\023manufacturer_column\030\003 \001(\tR\022man" +
       "ufacturerColumn\022\'\n\017quantity_column\030\004 \001(\t" +
       "R\016quantityColumn\022,\n\022ref_des_separators\030\005" +
       " \001(\tR\020refDesSeparators\022#\n\rexpand_ranges\030" +
-      "\006 \001(\010R\014expandRangesB\263\001\n\037io.github.panyam" +
-      ".agni.v1.configB\010BomProtoP\001Z,github.com/" +
-      "panyam/agni/gen/go/agni/v1/config\242\002\003AVC\252" +
-      "\002\016Agni.V1.Config\312\002\016Agni\\V1\\Config\342\002\032Agni" +
-      "\\V1\\Config\\GPBMetadata\352\002\020Agni::V1::Confi" +
-      "gb\006proto3"
+      "\006 \001(\010R\014expandRanges\022,\n\022part_number_colum" +
+      "n\030\007 \001(\tR\020partNumberColumnB\263\001\n\037io.github." +
+      "panyam.agni.v1.configB\010BomProtoP\001Z,githu" +
+      "b.com/panyam/agni/gen/go/agni/v1/config\242" +
+      "\002\003AVC\252\002\016Agni.V1.Config\312\002\016Agni\\V1\\Config\342" +
+      "\002\032Agni\\V1\\Config\\GPBMetadata\352\002\020Agni::V1:" +
+      ":Configb\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -63,7 +64,7 @@ public final class BomProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_config_BomMapping_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_config_BomMapping_descriptor,
-        new java.lang.String[] { "RefDesColumn", "MpnColumn", "ManufacturerColumn", "QuantityColumn", "RefDesSeparators", "ExpandRanges", });
+        new java.lang.String[] { "RefDesColumn", "MpnColumn", "ManufacturerColumn", "QuantityColumn", "RefDesSeparators", "ExpandRanges", "PartNumberColumn", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

@@ -236,4 +236,58 @@ java.lang.String defaultValue);
    * <code>.agni.v1.config.NamingLexicon lexicon = 6 [json_name = "lexicon"];</code>
    */
   io.github.panyam.agni.v1.config.NamingLexiconOrBuilder getLexiconOrBuilder();
+
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+   * them, and a check judges a placement against each source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 7 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> 
+      getApprovedPartsList();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+   * them, and a check judges a placement against each source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 7 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index);
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+   * them, and a check judges a placement against each source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 7 [json_name = "approvedParts"];</code>
+   */
+  int getApprovedPartsCount();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+   * them, and a check judges a placement against each source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 7 [json_name = "approvedParts"];</code>
+   */
+  java.util.List<? extends io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+      getApprovedPartsOrBuilderList();
+  /**
+   * <pre>
+   * approved_parts are the parts the team approves, each with every maker part it may be built with,
+   * `approved_parts:` in project.yaml (agni issue 2503). A design read under the library carries
+   * them, and a check judges a placement against each source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 7 [json_name = "approvedParts"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getApprovedPartsOrBuilder(
+      int index);
 }

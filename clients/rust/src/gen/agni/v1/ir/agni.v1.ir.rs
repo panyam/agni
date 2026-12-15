@@ -117,6 +117,11 @@ pub struct Design {
     pub fidelity: ::prost::alloc::vec::Vec<FidelityFragment>,
     #[prost(message, optional, tag="16")]
     pub prov: ::core::option::Option<Provenance>,
+    /// approved_parts are the parts the design's libraries approve, each with every maker part it may
+    /// be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+    /// a placement against each approved source.
+    #[prost(message, repeated, tag="19")]
+    pub approved_parts: ::prost::alloc::vec::Vec<ApprovedPart>,
 }
 /// InputDiagnostics groups the problems that the reader (front-end) detects while building the IR.
 /// The normalized netlist cannot reconstruct them, because the reader has already normalized the
@@ -940,6 +945,25 @@ pub struct Constraint {
     pub prov: ::core::option::Option<Provenance>,
 }
 /// BomLine is one bill-of-materials line covering one or more ref_des.
+/// ApprovedPart is one part a team approves, with every maker part it may be built with (agni issue
+/// 2503). A placement takes it when its BOM line's part_number, or its own part number, equals
+/// part_number. A check judges the placement against each source's datasheet entry, and passes it
+/// only when every source passes. So list the part the design names among sources too.
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ApprovedPart {
+    #[prost(string, tag="1")]
+    pub part_number: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="2")]
+    pub sources: ::prost::alloc::vec::Vec<PartSource>,
+}
+/// PartSource is one maker's part: its part number and the maker as the team writes it.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct PartSource {
+    #[prost(string, tag="1")]
+    pub mpn: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub manufacturer: ::prost::alloc::string::String,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct BomLine {
     #[prost(string, repeated, tag="1")]
@@ -950,6 +974,11 @@ pub struct BomLine {
     pub manufacturer: ::prost::alloc::string::String,
     #[prost(int32, tag="4")]
     pub quantity: i32,
+    /// part_number is the team's own number for the line's part, read from the mapping's
+    /// part_number_column, which an approved parts list keys on (agni issue 2503). Empty when the BOM
+    /// names none.
+    #[prost(string, tag="5")]
+    pub part_number: ::prost::alloc::string::String,
     #[prost(map="string, string", tag="14")]
     pub attributes: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
     #[prost(message, optional, tag="16")]

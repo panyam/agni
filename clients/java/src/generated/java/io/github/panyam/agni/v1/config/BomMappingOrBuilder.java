@@ -126,4 +126,26 @@ public interface BomMappingOrBuilder extends
    * @return The expandRanges.
    */
   boolean getExpandRanges();
+
+  /**
+   * <pre>
+   * part_number_column is optional. It holds the team's own number for each line's part, which an
+   * approved parts list keys on (agni issue 2503).
+   * </pre>
+   *
+   * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+   * @return The partNumberColumn.
+   */
+  java.lang.String getPartNumberColumn();
+  /**
+   * <pre>
+   * part_number_column is optional. It holds the team's own number for each line's part, which an
+   * approved parts list keys on (agni issue 2503).
+   * </pre>
+   *
+   * <code>string part_number_column = 7 [json_name = "partNumberColumn"];</code>
+   * @return The bytes for partNumberColumn.
+   */
+  com.google.protobuf.ByteString
+      getPartNumberColumnBytes();
 }

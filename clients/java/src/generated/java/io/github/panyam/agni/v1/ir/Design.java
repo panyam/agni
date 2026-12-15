@@ -45,6 +45,7 @@ private static final long serialVersionUID = 0L;
     bom_ = java.util.Collections.emptyList();
     netGroups_ = java.util.Collections.emptyList();
     fidelity_ = java.util.Collections.emptyList();
+    approvedParts_ = java.util.Collections.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -865,6 +866,77 @@ java.lang.String defaultValue) {
     return prov_ == null ? io.github.panyam.agni.v1.ir.Provenance.getDefaultInstance() : prov_;
   }
 
+  public static final int APPROVED_PARTS_FIELD_NUMBER = 19;
+  @SuppressWarnings("serial")
+  private java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> approvedParts_;
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> getApprovedPartsList() {
+    return approvedParts_;
+  }
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  @java.lang.Override
+  public java.util.List<? extends io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+      getApprovedPartsOrBuilderList() {
+    return approvedParts_;
+  }
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  @java.lang.Override
+  public int getApprovedPartsCount() {
+    return approvedParts_.size();
+  }
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index) {
+    return approvedParts_.get(index);
+  }
+  /**
+   * <pre>
+   * approved_parts are the parts the design's libraries approve, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * a placement against each approved source.
+   * </pre>
+   *
+   * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getApprovedPartsOrBuilder(
+      int index) {
+    return approvedParts_.get(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -929,6 +1001,9 @@ java.lang.String defaultValue) {
     }
     for (int i = 0; i < netGroups_.size(); i++) {
       output.writeMessage(18, netGroups_.get(i));
+    }
+    for (int i = 0; i < approvedParts_.size(); i++) {
+      output.writeMessage(19, approvedParts_.get(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1051,6 +1126,15 @@ java.lang.String defaultValue) {
           }
           size += 2 * count;
         }
+
+        {
+          final int count = approvedParts_.size();
+          for (int i = 0; i < count; i++) {
+            size += com.google.protobuf.CodedOutputStream
+              .computeMessageSizeNoTag(approvedParts_.get(i));
+          }
+          size += 2 * count;
+        }
     return size;
   }
   @java.lang.Override
@@ -1113,6 +1197,8 @@ java.lang.String defaultValue) {
       if (!getProv()
           .equals(other.getProv())) return false;
     }
+    if (!getApprovedPartsList()
+        .equals(other.getApprovedPartsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1181,6 +1267,10 @@ java.lang.String defaultValue) {
     if (hasProv()) {
       hash = (37 * hash) + PROV_FIELD_NUMBER;
       hash = (53 * hash) + getProv().hashCode();
+    }
+    if (getApprovedPartsCount() > 0) {
+      hash = (37 * hash) + APPROVED_PARTS_FIELD_NUMBER;
+      hash = (53 * hash) + getApprovedPartsList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1350,6 +1440,7 @@ java.lang.String defaultValue) {
         internalGetNetGroupsFieldBuilder();
         internalGetFidelityFieldBuilder();
         internalGetProvFieldBuilder();
+        internalGetApprovedPartsFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1440,6 +1531,13 @@ java.lang.String defaultValue) {
         provBuilder_.dispose();
         provBuilder_ = null;
       }
+      if (approvedPartsBuilder_ == null) {
+        approvedParts_ = java.util.Collections.emptyList();
+      } else {
+        approvedParts_ = null;
+        approvedPartsBuilder_.clear();
+      }
+      bitField0_ = (bitField0_ & ~0x00010000);
       return this;
     }
 
@@ -1562,6 +1660,15 @@ java.lang.String defaultValue) {
         result.fidelity_ = fidelity_;
       } else {
         result.fidelity_ = fidelityBuilder_.build();
+      }
+      if (approvedPartsBuilder_ == null) {
+        if (((bitField0_ & 0x00010000) != 0)) {
+          approvedParts_ = java.util.Collections.unmodifiableList(approvedParts_);
+          bitField0_ = (bitField0_ & ~0x00010000);
+        }
+        result.approvedParts_ = approvedParts_;
+      } else {
+        result.approvedParts_ = approvedPartsBuilder_.build();
       }
     }
 
@@ -1892,6 +1999,32 @@ java.lang.String defaultValue) {
       if (other.hasProv()) {
         mergeProv(other.getProv());
       }
+      if (approvedPartsBuilder_ == null) {
+        if (!other.approvedParts_.isEmpty()) {
+          if (approvedParts_.isEmpty()) {
+            approvedParts_ = other.approvedParts_;
+            bitField0_ = (bitField0_ & ~0x00010000);
+          } else {
+            ensureApprovedPartsIsMutable();
+            approvedParts_.addAll(other.approvedParts_);
+          }
+          onChanged();
+        }
+      } else {
+        if (!other.approvedParts_.isEmpty()) {
+          if (approvedPartsBuilder_.isEmpty()) {
+            approvedPartsBuilder_.dispose();
+            approvedPartsBuilder_ = null;
+            approvedParts_ = other.approvedParts_;
+            bitField0_ = (bitField0_ & ~0x00010000);
+            approvedPartsBuilder_ = 
+              com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
+                 internalGetApprovedPartsFieldBuilder() : null;
+          } else {
+            approvedPartsBuilder_.addAllMessages(other.approvedParts_);
+          }
+        }
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -2084,6 +2217,19 @@ java.lang.String defaultValue) {
               }
               break;
             } // case 146
+            case 154: {
+              io.github.panyam.agni.v1.ir.ApprovedPart m =
+                  input.readMessage(
+                      io.github.panyam.agni.v1.ir.ApprovedPart.parser(),
+                      extensionRegistry);
+              if (approvedPartsBuilder_ == null) {
+                ensureApprovedPartsIsMutable();
+                approvedParts_.add(m);
+              } else {
+                approvedPartsBuilder_.addMessage(m);
+              }
+              break;
+            } // case 154
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -5430,6 +5576,348 @@ java.lang.String defaultValue) {
         prov_ = null;
       }
       return provBuilder_;
+    }
+
+    private java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> approvedParts_ =
+      java.util.Collections.emptyList();
+    private void ensureApprovedPartsIsMutable() {
+      if (!((bitField0_ & 0x00010000) != 0)) {
+        approvedParts_ = new java.util.ArrayList<io.github.panyam.agni.v1.ir.ApprovedPart>(approvedParts_);
+        bitField0_ |= 0x00010000;
+       }
+    }
+
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> approvedPartsBuilder_;
+
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart> getApprovedPartsList() {
+      if (approvedPartsBuilder_ == null) {
+        return java.util.Collections.unmodifiableList(approvedParts_);
+      } else {
+        return approvedPartsBuilder_.getMessageList();
+      }
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public int getApprovedPartsCount() {
+      if (approvedPartsBuilder_ == null) {
+        return approvedParts_.size();
+      } else {
+        return approvedPartsBuilder_.getCount();
+      }
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index) {
+      if (approvedPartsBuilder_ == null) {
+        return approvedParts_.get(index);
+      } else {
+        return approvedPartsBuilder_.getMessage(index);
+      }
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder setApprovedParts(
+        int index, io.github.panyam.agni.v1.ir.ApprovedPart value) {
+      if (approvedPartsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureApprovedPartsIsMutable();
+        approvedParts_.set(index, value);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.setMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder setApprovedParts(
+        int index, io.github.panyam.agni.v1.ir.ApprovedPart.Builder builderForValue) {
+      if (approvedPartsBuilder_ == null) {
+        ensureApprovedPartsIsMutable();
+        approvedParts_.set(index, builderForValue.build());
+        onChanged();
+      } else {
+        approvedPartsBuilder_.setMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder addApprovedParts(io.github.panyam.agni.v1.ir.ApprovedPart value) {
+      if (approvedPartsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureApprovedPartsIsMutable();
+        approvedParts_.add(value);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.addMessage(value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder addApprovedParts(
+        int index, io.github.panyam.agni.v1.ir.ApprovedPart value) {
+      if (approvedPartsBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        ensureApprovedPartsIsMutable();
+        approvedParts_.add(index, value);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.addMessage(index, value);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder addApprovedParts(
+        io.github.panyam.agni.v1.ir.ApprovedPart.Builder builderForValue) {
+      if (approvedPartsBuilder_ == null) {
+        ensureApprovedPartsIsMutable();
+        approvedParts_.add(builderForValue.build());
+        onChanged();
+      } else {
+        approvedPartsBuilder_.addMessage(builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder addApprovedParts(
+        int index, io.github.panyam.agni.v1.ir.ApprovedPart.Builder builderForValue) {
+      if (approvedPartsBuilder_ == null) {
+        ensureApprovedPartsIsMutable();
+        approvedParts_.add(index, builderForValue.build());
+        onChanged();
+      } else {
+        approvedPartsBuilder_.addMessage(index, builderForValue.build());
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder addAllApprovedParts(
+        java.lang.Iterable<? extends io.github.panyam.agni.v1.ir.ApprovedPart> values) {
+      if (approvedPartsBuilder_ == null) {
+        ensureApprovedPartsIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, approvedParts_);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.addAllMessages(values);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder clearApprovedParts() {
+      if (approvedPartsBuilder_ == null) {
+        approvedParts_ = java.util.Collections.emptyList();
+        bitField0_ = (bitField0_ & ~0x00010000);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public Builder removeApprovedParts(int index) {
+      if (approvedPartsBuilder_ == null) {
+        ensureApprovedPartsIsMutable();
+        approvedParts_.remove(index);
+        onChanged();
+      } else {
+        approvedPartsBuilder_.remove(index);
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPart.Builder getApprovedPartsBuilder(
+        int index) {
+      return internalGetApprovedPartsFieldBuilder().getBuilder(index);
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getApprovedPartsOrBuilder(
+        int index) {
+      if (approvedPartsBuilder_ == null) {
+        return approvedParts_.get(index);  } else {
+        return approvedPartsBuilder_.getMessageOrBuilder(index);
+      }
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public java.util.List<? extends io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+         getApprovedPartsOrBuilderList() {
+      if (approvedPartsBuilder_ != null) {
+        return approvedPartsBuilder_.getMessageOrBuilderList();
+      } else {
+        return java.util.Collections.unmodifiableList(approvedParts_);
+      }
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPart.Builder addApprovedPartsBuilder() {
+      return internalGetApprovedPartsFieldBuilder().addBuilder(
+          io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPart.Builder addApprovedPartsBuilder(
+        int index) {
+      return internalGetApprovedPartsFieldBuilder().addBuilder(
+          index, io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance());
+    }
+    /**
+     * <pre>
+     * approved_parts are the parts the design's libraries approve, each with every maker part it may
+     * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+     * a placement against each approved source.
+     * </pre>
+     *
+     * <code>repeated .agni.v1.ir.ApprovedPart approved_parts = 19 [json_name = "approvedParts"];</code>
+     */
+    public java.util.List<io.github.panyam.agni.v1.ir.ApprovedPart.Builder> 
+         getApprovedPartsBuilderList() {
+      return internalGetApprovedPartsFieldBuilder().getBuilderList();
+    }
+    private com.google.protobuf.RepeatedFieldBuilder<
+        io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+        internalGetApprovedPartsFieldBuilder() {
+      if (approvedPartsBuilder_ == null) {
+        approvedPartsBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+            io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder>(
+                approvedParts_,
+                ((bitField0_ & 0x00010000) != 0),
+                getParentForChildren(),
+                isClean());
+        approvedParts_ = null;
+      }
+      return approvedPartsBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.ir.Design)
