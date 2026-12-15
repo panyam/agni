@@ -48,7 +48,7 @@ Last pruned 2026-12-15, at `2c83c6f37`.
 - PR 2600 (52b9d8f6e) closed #2599: a mounted folder's project applies the rule sets linked from
   that folder, push files a new series in the project its project.yaml declares, refuses a new series
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
-  #2603, in progress. v0.19.5 waits on #2603.
+  #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
 - **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
