@@ -43,7 +43,7 @@ Last pruned 2026-12-15, at `b649ec72f`.
   #2537 (P1, specs, drafts and the listing into `--store`).
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
-  `board.mount_layer`. Pad layers per part and pin are #2597.
+  `board.mount_layer`. Pad layers per part and pin are #2598.
 - **#2505, shared datasheet corpus** (9 of 11, active). PR 2527 (401dfe96a) closed #2523: agni
   reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
   PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
