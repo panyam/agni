@@ -362,7 +362,7 @@ function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: s
                   </td>
                   <td class="check-rule">{f.rule}</td>
                   <td class="check-msg">
-                    <span class="check-ack-reason">{f.ack?.reason}</span>
+                    <span class="check-ack-reason">{ackReason(f.ack?.reason)}</span>
                     <span class="check-ack-by">{[f.ack?.author, f.ack?.when].filter((x) => x).join(", ")}</span>
                     <Show when={props.onUnacknowledge}>
                       <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back, and list the finding as failing again" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
@@ -380,9 +380,14 @@ function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: s
   );
 }
 
-// AckControl acknowledges one finding for the team. The reader gives a reason, and Enter or ack
-// keeps it. The reason is required. An empty one keeps nothing and the browser says the field needs
-// filling. Every acknowledgement is team scope until agni issue 2398 adds a personal one, so the form
+// ackReason is an acknowledgement's reason as the panel shows it. An acknowledgement may have none.
+export function ackReason(reason: string | undefined): string {
+  return reason ? reason : "no reason given";
+}
+
+// AckControl acknowledges one finding for the team. The reader may give a reason, and Enter or ack
+// keeps it. The reason is optional (agni issue 2567), since the acknowledgement records who accepted
+// the finding and when. Every acknowledgement is team scope until agni issue 2398 adds a personal one, so the form
 // offers no scope choice.
 function AckControl(props: { onSubmit: (reason: string) => void }) {
   const [open, setOpen] = createSignal(false);
@@ -396,7 +401,7 @@ function AckControl(props: { onSubmit: (reason: string) => void }) {
           type="button"
           class="check-ack-open"
           data-action="acknowledge"
-          title="Accept this finding for the team, with a reason. It keeps its verdict and moves under Acknowledged."
+          title="Accept this finding for the team. It keeps its verdict and moves under Acknowledged."
           onClick={() => {
             setOpen(true);
             queueMicrotask(() => input?.focus());
@@ -410,22 +415,14 @@ function AckControl(props: { onSubmit: (reason: string) => void }) {
         class="check-ack-form"
         onSubmit={(e) => {
           e.preventDefault();
-          const r = reason().trim();
-          if (!r) {
-            input?.reportValidity();
-            return;
-          }
-          props.onSubmit(r);
+          props.onSubmit(reason().trim());
           setOpen(false);
         }}
       >
         <input
           ref={input}
           data-ack-reason
-          required
-          pattern=".*\S.*"
-          title="An acknowledgement needs a reason the team can read later"
-          placeholder="why the team accepts it"
+          placeholder="why the team accepts it (optional)"
           value={reason()}
           onInput={(e) => setReason(e.currentTarget.value)}
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
@@ -536,7 +533,7 @@ function Row(props: {
               what changed (agni issue 2397). */}
           <Show when={f().ack && f().ack!.state !== "acknowledged"}>
             <div class="check-ack-changed">
-              Acknowledged before ({f().ack!.reason}), and what it judged {f().ack!.state === "missing" ? "is gone" : "changed"}: {f().ack!.why}
+              Acknowledged before ({ackReason(f().ack!.reason)}), and what it judged {f().ack!.state === "missing" ? "is gone" : "changed"}: {f().ack!.why}
             </div>
           </Show>
           <Show when={canAck()}>

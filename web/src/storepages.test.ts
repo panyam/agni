@@ -44,10 +44,12 @@ describe("reportState", () => {
 });
 
 describe("diffUrl", () => {
-  it("opens the first design's entry against the second's", () => {
-    const a = create(DesignSchema, { entryUri: "mount://uploads/bb-1.1.3/r3/schematic/bb.kicad_sch" });
-    const b = create(DesignSchema, { entryUri: "mount://uploads/bb-1.1.2/r2/schematic/bb.kicad_sch" });
-    expect(diffUrl(a, b)).toBe("/mounts/uploads/bb-1.1.3/r3/schematic/bb.kicad_sch/view?against=uploads%2Fbb-1.1.2%2Fr2%2Fschematic%2Fbb.kicad_sch");
+  // Both designs go by name, so the viewer reads each with its project and prepared parts (agni issue
+  // 2566). A serving replica refuses a design read by its files alone.
+  it("opens the first design by name against the second, also by name", () => {
+    const a = create(DesignSchema, { name: "designs/bb-1.1.3", entryUri: "mount://uploads/bb-1.1.3/r3/schematic/bb.kicad_sch" });
+    const b = create(DesignSchema, { name: "designs/bb-1.1.2", entryUri: "mount://uploads/bb-1.1.2/r2/schematic/bb.kicad_sch" });
+    expect(diffUrl(a, b)).toBe("/designs/bb-1.1.3/view?against=designs%2Fbb-1.1.2");
     expect(diffUrl(a, create(DesignSchema, {}))).toBe("");
   });
 });

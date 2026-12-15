@@ -978,8 +978,8 @@ volume until you delete runs yourself.
 
 With `--store`, the Checks panel offers **acknowledge** beside each finding. Picture `bulk-cap` on a
 rail whose load capacitor is fitted at assembly. You type "load cap fitted at assembly" and press
-Enter or **ack**. An acknowledgement needs a reason, so an empty one keeps nothing, and **cancel**
-closes the form. The finding moves into an Acknowledged section under the failing ones, with your reason, your
+Enter or **ack**. The reason is optional, and an acknowledgement without one reads "no reason
+given". **cancel** closes the form. The finding moves into an Acknowledged section under the failing ones, with your reason, your
 name on a server with sign-in, and the date. Counts of failing findings leave it out. Its verdict
 stays the same, so a results document or a kept review run still records the finding.
 

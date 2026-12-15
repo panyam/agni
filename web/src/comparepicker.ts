@@ -13,6 +13,8 @@ import { compareDesignsIsland } from "./comparedesigns.js";
 export interface CompareTarget {
   mount: string;
   path: string;
+  // design is the stored design the target is the entry of, "designs/<id>", when it is one.
+  design?: string;
 }
 
 // ComparePicker is the modal's control surface. It is plain DOM chrome, like the panels menu. The

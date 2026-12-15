@@ -117,9 +117,11 @@ export function reportState(r: Report): string {
 }
 
 // diffUrl opens the viewer on a, compared against b, or "" when either has no file a reader opens.
+// It names both designs, so the viewer reads each by name, with its project and the parts the server
+// prepared. A serving replica refuses a design read by its files alone (agni issue 2566).
 export function diffUrl(a: Design, b: Design): string {
   if (!a.entryUri || !b.entryUri) return "";
-  return locationToUrl({ ...emptyLocation(), mount: uriMount(a.entryUri), path: uriPath(a.entryUri), against: `${uriMount(b.entryUri)}/${uriPath(b.entryUri)}` });
+  return `${designViewUrl(a.name, [])}?${new URLSearchParams({ against: b.name }).toString()}`;
 }
 
 // designViewUrl opens the viewer on a stored design read by name and checked under rule sets, in

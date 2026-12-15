@@ -19,7 +19,15 @@ import type { CompareTarget } from "./comparepicker.js";
 
 // entryTarget is the mount and path a design's entry names, or null for a design no reader opens yet.
 export function entryTarget(d: Design): CompareTarget | null {
-  return d.entryUri ? { mount: uriMount(d.entryUri), path: uriPath(d.entryUri) } : null;
+  return d.entryUri ? { mount: uriMount(d.entryUri), path: uriPath(d.entryUri), design: d.name } : null;
+}
+
+// resolveTarget finds the entry of a target that names a stored design alone, as a diff link from a
+// design's page does (agni issue 2566). A target with a mount and path is already resolved. It answers
+// null for a design no reader opens yet.
+export async function resolveTarget(t: CompareTarget, getDesign: (name: string) => Promise<Design> = (name) => designClient().getDesign({ name })): Promise<CompareTarget | null> {
+  if (t.mount || !t.design) return t;
+  return entryTarget(await getDesign(t.design));
 }
 
 // revisionLabel names a revision by its refs, else its id, and marks the current one.
@@ -173,8 +181,9 @@ function Revisions(props: { design: Design; onPick: (t: CompareTarget) => void }
   };
   const pick = async (r: DesignRevision) => {
     try {
+      // A past revision is read by its files. Its name would read the design's current revision.
       const t = entryTarget(await designClient().getDesign({ name: `${props.design.name}@${r.revisionId}` }));
-      if (t) props.onPick(t);
+      if (t) props.onPick({ mount: t.mount, path: t.path });
     } catch (e) {
       setError(String(e));
     }

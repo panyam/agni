@@ -39,6 +39,19 @@ describe("SnapshotRegistry", () => {
     expect(reg.uriOf("snapshots/id2")).toBe("mount://m/b.edn");
   });
 
+  // A design compared against the page's own is read by its name too, so a serving replica reads it
+  // prepared, with its project (agni issue 2566).
+  it("reads a uri named as a stored design's entry by the design's name", async () => {
+    const { reg, ingests } = registry();
+    reg.nameDesign("mount://uploads/bb/r3/bb.kicad_sch", "designs/bb");
+    await reg.of("mount://uploads/bb/r3/bb.kicad_sch");
+    await reg.of("mount://uploads/other/o.kicad_sch");
+    expect((ingests as { snapshot: unknown }[]).map((i) => i.snapshot)).toEqual([
+      { design: "designs/bb", ruleSets: [], overlay: undefined },
+      { uri: "mount://uploads/other/o.kicad_sch", overlay: undefined },
+    ]);
+  });
+
   it("forgets an ingest that failed, so the next ask tries again", async () => {
     const { reg, calls } = registry();
     calls.ingest.mockRejectedValueOnce(new Error("unreadable"));
