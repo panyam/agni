@@ -14,9 +14,13 @@
     <!-- agni issue 852: set when the page asked for the browser engine and a design went to the
          server instead, with the reason. -->
     <div id="engine-note" class="engine-note" role="status" hidden></div>
-    <!-- agni issues 854 and 1072: files from the visitor's machine are dropped on the Load page,
-         which keeps them and reads the design before the viewer opens it. -->
-    <a id="drop-open" class="drop-open" href="{{ .Base }}mounts/local/load/">Open files…</a>
+    <!-- agni issue 2569: the Open menu opens another stored design's viewer page. Its last item is
+         this link, to the Load page, where files from the visitor's machine are dropped (agni issues
+         854 and 1072). The link shows until the menu takes over. -->
+    <div id="design-open" class="design-open"><a id="drop-open" class="drop-open" href="{{ .Base }}mounts/local/load/">Open files…</a></div>
+    <!-- agni issue 2569: a stored design the viewer may change takes a schematic, board, netlist or
+         symbol library from here. Hidden on any other design. -->
+    <div id="design-add" class="design-add" hidden></div>
     <!-- agni issue 1154: under --viewer-rooms, the switch that lets an agent drive this tab. -->
     <div id="agents-switch" class="agents-switch" hidden></div>
     <!-- WS9-049: the visited-sheet tab strip island mounts here. It is NOT the design's sheet

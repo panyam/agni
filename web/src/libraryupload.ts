@@ -232,6 +232,13 @@ export function slotId(kind: ArtifactKind, artifacts: Artifact[]): string {
   return held ? id(held.name) : nextArtifactId(kind, artifacts.map((a) => id(a.name)));
 }
 
+// addId names the artifact an add of kind writes. A slot kind writes its slot, as slotId names it. A
+// support kind, such as a symbol library, always writes a new artifact beside the ones held.
+export function addId(kind: ArtifactKind, artifacts: Artifact[]): string {
+  if (SLOT_KINDS.includes(kind)) return slotId(kind, artifacts);
+  return nextArtifactId(kind, artifacts.map((a) => a.name.slice(a.name.lastIndexOf("/") + 1)));
+}
+
 // kindChoice is the choice for a kind.
 export function kindChoice(kind: ArtifactKind): KindChoice {
   return ARTIFACT_KINDS.find((c) => c.kind === kind)!;
