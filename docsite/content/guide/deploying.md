@@ -756,8 +756,8 @@ mcp:
   auth: oauth
 ```
 
-`mcp.enabled: false` turns it off. Connect a client with
-`claude mcp add --transport http agni https://agni.example.com/mcp`.
+`mcp.enabled: false` turns it off. A client connects by the URL alone, as
+[Connecting to a shared server](../asking-with-an-llm/#connecting-to-a-shared-server) shows.
 
 ## What leaves the network
 
