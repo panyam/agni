@@ -274,6 +274,9 @@ need not be unique. So the series id lives in `design.yaml`, committed with the 
   changes nothing else in the file. A label from before series titles the series it makes.
 - A folder with no `design.yaml` has nowhere to keep the id, so each push would start a new series.
   Push refuses it, and asks for `--series` to append or `--new-series` to start one.
+- A `design.yaml` push can't write, such as one in a folder mounted read-only, can't keep the id
+  either. Push stores the design anyway, and prints the `--series` that appends to it next time
+  (agni issue 2557). The compose bundle mounts design folders that way.
 - Every clone carries the name, so a teammate's push appends to the same series. A rename on the
   server changes nothing.
 - Every push prints what it will do, such as "append revision 18 to DV0 (`series/s4qd2m7x`) in
