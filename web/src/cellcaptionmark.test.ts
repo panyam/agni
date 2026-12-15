@@ -20,3 +20,31 @@ describe("markCaption and unmarkCaption", () => {
     expect(t.outerHTML).toBe(before);
   });
 });
+
+// An SVG drawing's Cell captions are marked in place, swapped in MPN mode, and put back when the
+// marks are cleared (agni issue 2584). A caption that already names its MPN is left alone.
+describe("markSvgCaptions", () => {
+  const drawing = () => {
+    const host = document.createElement("div");
+    host.innerHTML =
+      `<svg xmlns="${SVGNS}"><g data-caption-ref="U1"><text>40012345</text></g>` +
+      `<g data-caption-ref="R1"><text>RC0402-10K</text></g><text>U1</text></svg>`;
+    return host;
+  };
+  const mpns: Record<string, string> = { U1: "TLV70033DDCR", R1: "RC0402-10K" };
+  const mpnOf = (r: string) => mpns[r];
+  const u1 = (host: HTMLElement) => host.querySelector('g[data-caption-ref="U1"] text')!;
+
+  it("marks U1 alone, swaps it in MPN mode, and puts it back", async () => {
+    const { markSvgCaptions } = await import("./cellcaption.js");
+    const host = drawing();
+    const before = host.innerHTML;
+    expect(markSvgCaptions(host, mpnOf, "export")).toBe(1);
+    expect(u1(host).getAttribute("data-caption-differs")).toBe("U1");
+    expect(host.querySelectorAll("[data-caption-differs]")).toHaveLength(1);
+    expect(markSvgCaptions(host, mpnOf, "mpn")).toBe(1);
+    expect(u1(host).textContent?.startsWith("TLV70033DDCR")).toBe(true);
+    expect(markSvgCaptions(host, null, "export")).toBe(0);
+    expect(host.innerHTML).toBe(before);
+  });
+});

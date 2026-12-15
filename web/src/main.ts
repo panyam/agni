@@ -1015,7 +1015,7 @@ class AppRoot extends BaseComponent {
         trace.view.setPicks(tracePicks(inv));
         // A Cell caption that names a library cell rather than its part's MPN is marked (agni 2581).
         captionMpn = inv ? (ref) => inv.components.get(ref)?.mpn : null;
-        canvas.setCaptions(captionMpn, captionMode);
+        surface.setCaptions(captionMpn, captionMode);
         findBox.setEntries(inv ? findEntries(inv) : []);
         // A newly read design has a board of its own, so the names forget the old one's features.
         surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
@@ -1662,7 +1662,7 @@ class AppRoot extends BaseComponent {
         (on) => void presenter.setShowAllFindings(on),
         (mode) => {
           captionMode = mode;
-          canvas.setCaptions(captionMpn, mode);
+          surface.setCaptions(captionMpn, mode);
         },
       );
     }

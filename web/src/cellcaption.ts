@@ -96,3 +96,28 @@ export function unmarkCaption(t: SVGElement, restore: (t: SVGElement) => void): 
 export function parseCaptionMode(raw: string | null): CaptionMode {
   return raw === "mpn" ? "mpn" : "export";
 }
+
+// markSvgCaptions marks the Cell captions an SVG drawing holds, each a <text> inside
+// <g data-caption-ref="U1"> (core/render/svg.go), and puts back the ones an earlier call marked
+// (agni issue 2584). A null mpnOf marks none. It returns how many it marked. A caption drawn in
+// several runs keeps the export's text, as the WebGL overlay keeps one drawn on several lines.
+export function markSvgCaptions(root: ParentNode, mpnOf: ((refDes: string) => string | undefined) | null, mode: CaptionMode): number {
+  let marked = 0;
+  for (const g of root.querySelectorAll<SVGGElement>("g[data-caption-ref]")) {
+    const t = g.querySelector<SVGElement>("text");
+    if (!t) continue;
+    const kept = t.getAttribute("data-caption-text");
+    if (kept === null && t.children.length > 0) continue;
+    const caption = kept ?? t.textContent ?? "";
+    if (kept !== null) {
+      unmarkCaption(t, (el) => (el.textContent = caption));
+      t.removeAttribute("data-caption-text");
+    }
+    const note = mpnOf ? captionNote(caption, g.getAttribute("data-caption-ref") ?? "", mpnOf, mode) : null;
+    if (!note) continue;
+    t.setAttribute("data-caption-text", caption);
+    markCaption(t, note);
+    marked++;
+  }
+  return marked;
+}
