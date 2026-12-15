@@ -772,6 +772,26 @@ describe("ViewerPresenter", () => {
     expect(last.findings.map((f: FindingItem) => [f.subject, f.ack?.state ?? ""])).toEqual([["B", "changed"], ["C", ""]]);
   });
 
+  // A click on an acknowledged finding locates it as a failing one would, so Properties and the
+  // canvas follow it.
+  it("selects an acknowledged finding when it is clicked under Acknowledged", async () => {
+    const h = harness();
+    const finding = { rule: "single-pin-net", severity: "info", subject: { kind: "net", ref: "A", pin: "" }, message: "stub", verdictIds: ["single-pin-net:(net:A)"] };
+    h.checkDesign.mockResolvedValueOnce({ findings: [finding] });
+    const ack = {
+      name: "marks/k.maaaaaaa",
+      anchor: { kind: { case: "finding", value: { verdictId: "single-pin-net:(net:A)", rule: "single-pin-net" } } },
+      acknowledgement: { reason: "why A" },
+      reading: MarkReading.UNCHANGED,
+    };
+    h.presenter.useMarks({ listMarks: vi.fn(async () => ({ marks: [ack] })) } as never);
+    await openAndCheck(h, "m", "board.edn");
+    expect(lastFindings(h).findings).toHaveLength(0);
+    const sel = await h.presenter.selectFinding("A");
+    expect(sel).toEqual(expect.objectContaining({ kind: "net", net: "A" }));
+    expect(lastFindings(h).selected).toBe("A");
+  });
+
   // A mark on a part keeps its anchor and note, and the Marks panel lists the series' marks as they
   // read on the open revision (agni issue 1594).
   it("marks a selection and lists the series' marks on open", async () => {

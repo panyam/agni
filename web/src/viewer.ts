@@ -2697,11 +2697,12 @@ export class ViewerPresenter {
   // findFinding locates the focused finding by its per-instance id when one is given, and else by
   // subject name. The id is a net id, or a bus id for a bus finding (WS7-042b), and the two
   // namespaces are disjoint. So the id picks one of two same-named nets or anonymous buses. It falls
-  // back to the full-run expectation findings, since a subject can be clicked from the expectations
-  // panel with its rule deselected.
+  // back to the acknowledged findings, which the Checks panel lists under Acknowledged, and then to
+  // the full-run expectation findings, since a subject can be clicked from the expectations panel
+  // with its rule deselected.
   private findFinding(subject: string, id: string): FindingItem | undefined {
     const match = (f: FindingItem) => (id !== "" ? f.netId === id || f.busId === id : f.subject === subject);
-    return this.findings.find(match) ?? this.doc.expectationFindings.find(match);
+    return this.findings.find(match) ?? this.acknowledged.find(match) ?? this.doc.expectationFindings.find(match);
   }
 
   // reapplyFocus (re)builds the focus highlight for a subject/instance on the current sheet, stamping
