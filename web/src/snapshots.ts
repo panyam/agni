@@ -66,6 +66,10 @@ export interface RegistryOptions {
 export interface SnapshotSource {
   of(uri: string, overlay?: OverlayConfig): Promise<string>;
   readBoard(uri: string, overlay?: OverlayConfig): Promise<Snapshot>;
+  // nameDesign says uri is the entry of the stored design name, "designs/<id>", so its snapshots name
+  // the design rather than its files (agni issue 2566). A design compared against the page's own is
+  // one. A serving replica reads only a prepared design, and a design read by its files alone is not.
+  nameDesign?(uri: string, name: string): void;
 }
 
 // SnapshotRegistry ingests each design the page names once per config and remembers how, so it can
@@ -79,6 +83,7 @@ export class SnapshotRegistry implements SnapshotSource {
   private readonly byKey = new Map<string, Promise<string>>();
   private readonly defs = new Map<string, Definition>(); // name -> definition
   private readonly uris = new Map<string, string>(); // name -> the uri the page asked about
+  private readonly named = new Map<string, string>(); // uri -> the stored design it is the entry of
 
   constructor(
     private readonly calls: SnapshotCalls,
@@ -94,9 +99,19 @@ export class SnapshotRegistry implements SnapshotSource {
       if (this.options.flatten) def.flattenHierarchy = true;
       return def;
     }
+    const name = this.named.get(uri);
+    if (name) {
+      const def: Definition = { design: name, ruleSets: [], overlay };
+      if (this.options.flatten) def.flattenHierarchy = true;
+      return def;
+    }
     const def: Definition = this.options.flatten ? { uri, overlay, flattenHierarchy: true } : { uri, overlay };
     if (this.options.board) def.boardUri = this.options.board;
     return def;
+  }
+
+  nameDesign(uri: string, name: string): void {
+    this.named.set(uri, name);
   }
 
   // of returns the name of the snapshot of uri under overlay, ingesting it on first use. A failed

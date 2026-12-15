@@ -79,7 +79,7 @@ describe("seriesNavIsland", () => {
     const button = el.querySelector<HTMLButtonElement>("[data-testid=compare-predecessor]");
     expect(button?.textContent).toBe("Compare with DV0 @2");
     button?.click();
-    expect(picked).toEqual([{ mount: "uploads", path: "a2/mb.tel" }]);
+    expect(picked).toEqual([{ mount: "uploads", path: "a2/mb.tel", design: "designs/a2" }]);
   });
 
   it("marks an archived revision", async () => {
