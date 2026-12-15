@@ -10,6 +10,7 @@ import (
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
 	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
@@ -23,34 +24,35 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// StoredDatasheet is one pushed document, a record in --store.
-type StoredDatasheet struct {
+// Datasheet is one document the server keeps, a record in --store.
+type Datasheet struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// name is "datasheets/{datasheet}". {datasheet} is the 64 lowercase hex digits of the SHA-256 of
-	// the PDF's bytes, so one PDF has one name on every server.
+	// the PDF's bytes, so one PDF has one name on every server. Output only: the server makes it from
+	// content_hash.
 	Name string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	// content_hash is "sha256:" and the same hex digits, as the doc-IR's Document.content_hash.
 	ContentHash string `protobuf:"bytes,2,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
 	Title       string `protobuf:"bytes,3,opt,name=title,proto3" json:"title,omitempty"`
-	// maker is the part's manufacturer, as the person pushing it names it.
-	Maker     string `protobuf:"bytes,4,opt,name=maker,proto3" json:"maker,omitempty"`
-	PageCount int32  `protobuf:"varint,5,opt,name=page_count,json=pageCount,proto3" json:"page_count,omitempty"`
+	// maker is the part's manufacturer.
+	Maker string `protobuf:"bytes,4,opt,name=maker,proto3" json:"maker,omitempty"`
+	// page_count is how many pages the PDF has.
+	PageCount int32 `protobuf:"varint,5,opt,name=page_count,json=pageCount,proto3" json:"page_count,omitempty"`
 	// covers are the part designations the sheet prints, and variants the ordering codes it names, as
 	// agni.v1.param.Datasheet has them. A family datasheet names every part it covers.
 	Covers   []string `protobuf:"bytes,6,rep,name=covers,proto3" json:"covers,omitempty"`
 	Variants []string `protobuf:"bytes,7,rep,name=variants,proto3" json:"variants,omitempty"`
 	// source_url is where the PDF was downloaded from.
 	SourceUrl string `protobuf:"bytes,8,opt,name=source_url,json=sourceUrl,proto3" json:"source_url,omitempty"`
-	// producer says what read the pages and who pushed them, such as
-	// "docling/2.5.1 via agnids push, by alice". Output only.
-	Producer string `protobuf:"bytes,9,opt,name=producer,proto3" json:"producer,omitempty"`
-	// pdf_stored is true when the PDF is in the server's uploads. A push with --no-pdf leaves it out,
-	// for a vendor whose licence forbids keeping it, and the record keeps source_url. Output only.
+	// created_by names who created it. Output only.
+	CreatedBy string `protobuf:"bytes,9,opt,name=created_by,json=createdBy,proto3" json:"created_by,omitempty"`
+	// pdf_stored is true once the PDF is in the server's uploads. A datasheet whose vendor forbids
+	// keeping the PDF never has it, and keeps source_url. Output only.
 	PdfStored bool `protobuf:"varint,10,opt,name=pdf_stored,json=pdfStored,proto3" json:"pdf_stored,omitempty"`
-	// catalog is the DocumentCatalog part that names the pages. Output only.
-	Catalog    *webapi.PartRef        `protobuf:"bytes,11,opt,name=catalog,proto3" json:"catalog,omitempty"`
-	CreateTime *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
-	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	// pages_present counts the pages read so far, of page_count. Output only.
+	PagesPresent int32                  `protobuf:"varint,11,opt,name=pages_present,json=pagesPresent,proto3" json:"pages_present,omitempty"`
+	CreateTime   *timestamppb.Timestamp `protobuf:"bytes,12,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
+	UpdateTime   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
 	// otherwise. Output only.
 	PdfUri        string `protobuf:"bytes,14,opt,name=pdf_uri,json=pdfUri,proto3" json:"pdf_uri,omitempty"`
@@ -58,20 +60,20 @@ type StoredDatasheet struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *StoredDatasheet) Reset() {
-	*x = StoredDatasheet{}
+func (x *Datasheet) Reset() {
+	*x = Datasheet{}
 	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[0]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *StoredDatasheet) String() string {
+func (x *Datasheet) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*StoredDatasheet) ProtoMessage() {}
+func (*Datasheet) ProtoMessage() {}
 
-func (x *StoredDatasheet) ProtoReflect() protoreflect.Message {
+func (x *Datasheet) ProtoReflect() protoreflect.Message {
 	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[0]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -83,111 +85,112 @@ func (x *StoredDatasheet) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use StoredDatasheet.ProtoReflect.Descriptor instead.
-func (*StoredDatasheet) Descriptor() ([]byte, []int) {
+// Deprecated: Use Datasheet.ProtoReflect.Descriptor instead.
+func (*Datasheet) Descriptor() ([]byte, []int) {
 	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{0}
 }
 
-func (x *StoredDatasheet) GetName() string {
+func (x *Datasheet) GetName() string {
 	if x != nil {
 		return x.Name
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetContentHash() string {
+func (x *Datasheet) GetContentHash() string {
 	if x != nil {
 		return x.ContentHash
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetTitle() string {
+func (x *Datasheet) GetTitle() string {
 	if x != nil {
 		return x.Title
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetMaker() string {
+func (x *Datasheet) GetMaker() string {
 	if x != nil {
 		return x.Maker
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetPageCount() int32 {
+func (x *Datasheet) GetPageCount() int32 {
 	if x != nil {
 		return x.PageCount
 	}
 	return 0
 }
 
-func (x *StoredDatasheet) GetCovers() []string {
+func (x *Datasheet) GetCovers() []string {
 	if x != nil {
 		return x.Covers
 	}
 	return nil
 }
 
-func (x *StoredDatasheet) GetVariants() []string {
+func (x *Datasheet) GetVariants() []string {
 	if x != nil {
 		return x.Variants
 	}
 	return nil
 }
 
-func (x *StoredDatasheet) GetSourceUrl() string {
+func (x *Datasheet) GetSourceUrl() string {
 	if x != nil {
 		return x.SourceUrl
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetProducer() string {
+func (x *Datasheet) GetCreatedBy() string {
 	if x != nil {
-		return x.Producer
+		return x.CreatedBy
 	}
 	return ""
 }
 
-func (x *StoredDatasheet) GetPdfStored() bool {
+func (x *Datasheet) GetPdfStored() bool {
 	if x != nil {
 		return x.PdfStored
 	}
 	return false
 }
 
-func (x *StoredDatasheet) GetCatalog() *webapi.PartRef {
+func (x *Datasheet) GetPagesPresent() int32 {
 	if x != nil {
-		return x.Catalog
+		return x.PagesPresent
 	}
-	return nil
+	return 0
 }
 
-func (x *StoredDatasheet) GetCreateTime() *timestamppb.Timestamp {
+func (x *Datasheet) GetCreateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.CreateTime
 	}
 	return nil
 }
 
-func (x *StoredDatasheet) GetUpdateTime() *timestamppb.Timestamp {
+func (x *Datasheet) GetUpdateTime() *timestamppb.Timestamp {
 	if x != nil {
 		return x.UpdateTime
 	}
 	return nil
 }
 
-func (x *StoredDatasheet) GetPdfUri() string {
+func (x *Datasheet) GetPdfUri() string {
 	if x != nil {
 		return x.PdfUri
 	}
 	return ""
 }
 
-// DocumentCatalog is a doc-IR Document with its pages kept as parts. It holds the Document's header
-// and one DocumentPage per page, in page order. Joining it with its parts gives back the Document.
+// DocumentCatalog is a doc-IR Document with its pages as parts: the Document's header and one
+// DocumentPage per page, in page order. Joining it with its parts gives back the Document. It is how
+// a reader holds the pages present, and no store keeps it.
 type DocumentCatalog struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	ContentHash   string                 `protobuf:"bytes,1,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
@@ -334,7 +337,7 @@ func (x *DocumentPage) GetPart() *webapi.PartRef {
 	return nil
 }
 
-// DatasheetPage is one page of a stored datasheet, as a resource.
+// DatasheetPage is one page of a datasheet, a record of its own.
 type DatasheetPage struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// name is "datasheets/{datasheet}/pages/{page}", {page} the page's number.
@@ -343,8 +346,12 @@ type DatasheetPage struct {
 	Part   *webapi.PartRef `protobuf:"bytes,3,opt,name=part,proto3" json:"part,omitempty"`
 	// raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
 	// "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
-	// path does.
-	RawUri        string `protobuf:"bytes,4,opt,name=raw_uri,json=rawUri,proto3" json:"raw_uri,omitempty"`
+	// path does. Output only.
+	RawUri string `protobuf:"bytes,4,opt,name=raw_uri,json=rawUri,proto3" json:"raw_uri,omitempty"`
+	// producer is what read the page, such as "docling/2.5.1", and pushed_by who sent it.
+	Producer      string                 `protobuf:"bytes,5,opt,name=producer,proto3" json:"producer,omitempty"`
+	PushedBy      string                 `protobuf:"bytes,6,opt,name=pushed_by,json=pushedBy,proto3" json:"pushed_by,omitempty"`
+	CreateTime    *timestamppb.Timestamp `protobuf:"bytes,7,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -407,25 +414,246 @@ func (x *DatasheetPage) GetRawUri() string {
 	return ""
 }
 
+func (x *DatasheetPage) GetProducer() string {
+	if x != nil {
+		return x.Producer
+	}
+	return ""
+}
+
+func (x *DatasheetPage) GetPushedBy() string {
+	if x != nil {
+		return x.PushedBy
+	}
+	return ""
+}
+
+func (x *DatasheetPage) GetCreateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.CreateTime
+	}
+	return nil
+}
+
+type CreateDatasheetRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// datasheet carries content_hash, page_count and the metadata. Output only fields are ignored.
+	Datasheet     *Datasheet `protobuf:"bytes,1,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateDatasheetRequest) Reset() {
+	*x = CreateDatasheetRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[4]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateDatasheetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateDatasheetRequest) ProtoMessage() {}
+
+func (x *CreateDatasheetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[4]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateDatasheetRequest.ProtoReflect.Descriptor instead.
+func (*CreateDatasheetRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{4}
+}
+
+func (x *CreateDatasheetRequest) GetDatasheet() *Datasheet {
+	if x != nil {
+		return x.Datasheet
+	}
+	return nil
+}
+
+type GetDatasheetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDatasheetRequest) Reset() {
+	*x = GetDatasheetRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDatasheetRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDatasheetRequest) ProtoMessage() {}
+
+func (x *GetDatasheetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDatasheetRequest.ProtoReflect.Descriptor instead.
+func (*GetDatasheetRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *GetDatasheetRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+type ListDatasheetsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// filter takes `part = "X"` alone, or is empty for every datasheet.
+	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
+	// page_size is the most datasheets to return. 0 uses the server's default.
+	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	// page_token continues a previous call.
+	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDatasheetsRequest) Reset() {
+	*x = ListDatasheetsRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[6]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDatasheetsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDatasheetsRequest) ProtoMessage() {}
+
+func (x *ListDatasheetsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[6]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDatasheetsRequest.ProtoReflect.Descriptor instead.
+func (*ListDatasheetsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{6}
+}
+
+func (x *ListDatasheetsRequest) GetFilter() string {
+	if x != nil {
+		return x.Filter
+	}
+	return ""
+}
+
+func (x *ListDatasheetsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListDatasheetsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListDatasheetsResponse struct {
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	Datasheets []*Datasheet           `protobuf:"bytes,1,rep,name=datasheets,proto3" json:"datasheets,omitempty"`
+	// next_page_token is empty when the last page has been reached.
+	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListDatasheetsResponse) Reset() {
+	*x = ListDatasheetsResponse{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[7]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListDatasheetsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListDatasheetsResponse) ProtoMessage() {}
+
+func (x *ListDatasheetsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[7]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListDatasheetsResponse.ProtoReflect.Descriptor instead.
+func (*ListDatasheetsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{7}
+}
+
+func (x *ListDatasheetsResponse) GetDatasheets() []*Datasheet {
+	if x != nil {
+		return x.Datasheets
+	}
+	return nil
+}
+
+func (x *ListDatasheetsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
 type UpdateDatasheetRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// datasheet names the datasheet and carries what the person says of it: title, maker, covers,
-	// variants and source_url. Output only fields are ignored.
-	Datasheet *StoredDatasheet `protobuf:"bytes,1,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
-	// catalog is a DocumentCatalog's bytes, the part the record names.
-	Catalog []byte `protobuf:"bytes,2,opt,name=catalog,proto3" json:"catalog,omitempty"`
-	// with_pdf says the PDF is stored too. Without it, a record that had the PDF keeps it.
-	WithPdf bool `protobuf:"varint,3,opt,name=with_pdf,json=withPdf,proto3" json:"with_pdf,omitempty"`
-	// allow_missing creates the datasheet when the server has none of that name. Without it, a
-	// missing datasheet is NOT_FOUND.
-	AllowMissing  bool `protobuf:"varint,4,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
+	// datasheet names the datasheet and carries the new metadata.
+	Datasheet *Datasheet `protobuf:"bytes,1,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	// update_mask names the fields to change: title, maker, covers, variants, source_url. Empty
+	// changes all five.
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
 func (x *UpdateDatasheetRequest) Reset() {
 	*x = UpdateDatasheetRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[4]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[8]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -437,7 +665,7 @@ func (x *UpdateDatasheetRequest) String() string {
 func (*UpdateDatasheetRequest) ProtoMessage() {}
 
 func (x *UpdateDatasheetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[4]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[8]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -450,64 +678,45 @@ func (x *UpdateDatasheetRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateDatasheetRequest.ProtoReflect.Descriptor instead.
 func (*UpdateDatasheetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{4}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{8}
 }
 
-func (x *UpdateDatasheetRequest) GetDatasheet() *StoredDatasheet {
+func (x *UpdateDatasheetRequest) GetDatasheet() *Datasheet {
 	if x != nil {
 		return x.Datasheet
 	}
 	return nil
 }
 
-func (x *UpdateDatasheetRequest) GetCatalog() []byte {
+func (x *UpdateDatasheetRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
 	if x != nil {
-		return x.Catalog
+		return x.UpdateMask
 	}
 	return nil
 }
 
-func (x *UpdateDatasheetRequest) GetWithPdf() bool {
-	if x != nil {
-		return x.WithPdf
-	}
-	return false
-}
-
-func (x *UpdateDatasheetRequest) GetAllowMissing() bool {
-	if x != nil {
-		return x.AllowMissing
-	}
-	return false
-}
-
-type UploadDatasheetBlobsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// parts are page parts' bytes, each an agni.v1.doc.Page.
-	Parts [][]byte `protobuf:"bytes,1,rep,name=parts,proto3" json:"parts,omitempty"`
-	// pdf is the PDF's bytes, or empty.
-	Pdf []byte `protobuf:"bytes,2,opt,name=pdf,proto3" json:"pdf,omitempty"`
-	// content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
-	ContentHash   string `protobuf:"bytes,3,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+type DeleteDatasheetRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *UploadDatasheetBlobsRequest) Reset() {
-	*x = UploadDatasheetBlobsRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[5]
+func (x *DeleteDatasheetRequest) Reset() {
+	*x = DeleteDatasheetRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[9]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *UploadDatasheetBlobsRequest) String() string {
+func (x *DeleteDatasheetRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*UploadDatasheetBlobsRequest) ProtoMessage() {}
+func (*DeleteDatasheetRequest) ProtoMessage() {}
 
-func (x *UploadDatasheetBlobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[5]
+func (x *DeleteDatasheetRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[9]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -518,30 +727,52 @@ func (x *UploadDatasheetBlobsRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use UploadDatasheetBlobsRequest.ProtoReflect.Descriptor instead.
-func (*UploadDatasheetBlobsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{5}
+// Deprecated: Use DeleteDatasheetRequest.ProtoReflect.Descriptor instead.
+func (*DeleteDatasheetRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{9}
 }
 
-func (x *UploadDatasheetBlobsRequest) GetParts() [][]byte {
+func (x *DeleteDatasheetRequest) GetName() string {
 	if x != nil {
-		return x.Parts
-	}
-	return nil
-}
-
-func (x *UploadDatasheetBlobsRequest) GetPdf() []byte {
-	if x != nil {
-		return x.Pdf
-	}
-	return nil
-}
-
-func (x *UploadDatasheetBlobsRequest) GetContentHash() string {
-	if x != nil {
-		return x.ContentHash
+		return x.Name
 	}
 	return ""
+}
+
+type DeleteDatasheetResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteDatasheetResponse) Reset() {
+	*x = DeleteDatasheetResponse{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteDatasheetResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteDatasheetResponse) ProtoMessage() {}
+
+func (x *DeleteDatasheetResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteDatasheetResponse.ProtoReflect.Descriptor instead.
+func (*DeleteDatasheetResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{10}
 }
 
 type FindMissingDatasheetBlobsRequest struct {
@@ -556,7 +787,7 @@ type FindMissingDatasheetBlobsRequest struct {
 
 func (x *FindMissingDatasheetBlobsRequest) Reset() {
 	*x = FindMissingDatasheetBlobsRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[6]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[11]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -568,7 +799,7 @@ func (x *FindMissingDatasheetBlobsRequest) String() string {
 func (*FindMissingDatasheetBlobsRequest) ProtoMessage() {}
 
 func (x *FindMissingDatasheetBlobsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[6]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[11]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -581,7 +812,7 @@ func (x *FindMissingDatasheetBlobsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use FindMissingDatasheetBlobsRequest.ProtoReflect.Descriptor instead.
 func (*FindMissingDatasheetBlobsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{6}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{11}
 }
 
 func (x *FindMissingDatasheetBlobsRequest) GetParts() []string {
@@ -610,7 +841,7 @@ type FindMissingDatasheetBlobsResponse struct {
 
 func (x *FindMissingDatasheetBlobsResponse) Reset() {
 	*x = FindMissingDatasheetBlobsResponse{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[7]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[12]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -622,7 +853,7 @@ func (x *FindMissingDatasheetBlobsResponse) String() string {
 func (*FindMissingDatasheetBlobsResponse) ProtoMessage() {}
 
 func (x *FindMissingDatasheetBlobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[7]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[12]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -635,7 +866,7 @@ func (x *FindMissingDatasheetBlobsResponse) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use FindMissingDatasheetBlobsResponse.ProtoReflect.Descriptor instead.
 func (*FindMissingDatasheetBlobsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{7}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{12}
 }
 
 func (x *FindMissingDatasheetBlobsResponse) GetParts() []string {
@@ -652,6 +883,69 @@ func (x *FindMissingDatasheetBlobsResponse) GetPdf() bool {
 	return false
 }
 
+type UploadDatasheetBlobsRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// parts are page parts' bytes, each an agni.v1.doc.Page.
+	Parts [][]byte `protobuf:"bytes,1,rep,name=parts,proto3" json:"parts,omitempty"`
+	// pdf is the PDF's bytes, or empty.
+	Pdf []byte `protobuf:"bytes,2,opt,name=pdf,proto3" json:"pdf,omitempty"`
+	// content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
+	ContentHash   string `protobuf:"bytes,3,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UploadDatasheetBlobsRequest) Reset() {
+	*x = UploadDatasheetBlobsRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UploadDatasheetBlobsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UploadDatasheetBlobsRequest) ProtoMessage() {}
+
+func (x *UploadDatasheetBlobsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UploadDatasheetBlobsRequest.ProtoReflect.Descriptor instead.
+func (*UploadDatasheetBlobsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *UploadDatasheetBlobsRequest) GetParts() [][]byte {
+	if x != nil {
+		return x.Parts
+	}
+	return nil
+}
+
+func (x *UploadDatasheetBlobsRequest) GetPdf() []byte {
+	if x != nil {
+		return x.Pdf
+	}
+	return nil
+}
+
+func (x *UploadDatasheetBlobsRequest) GetContentHash() string {
+	if x != nil {
+		return x.ContentHash
+	}
+	return ""
+}
+
 type UploadDatasheetBlobsResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// parts is each part's hash, "sha256:<hex>", in the request's order.
@@ -662,7 +956,7 @@ type UploadDatasheetBlobsResponse struct {
 
 func (x *UploadDatasheetBlobsResponse) Reset() {
 	*x = UploadDatasheetBlobsResponse{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[8]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[14]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -674,7 +968,7 @@ func (x *UploadDatasheetBlobsResponse) String() string {
 func (*UploadDatasheetBlobsResponse) ProtoMessage() {}
 
 func (x *UploadDatasheetBlobsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[8]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[14]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -687,7 +981,7 @@ func (x *UploadDatasheetBlobsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UploadDatasheetBlobsResponse.ProtoReflect.Descriptor instead.
 func (*UploadDatasheetBlobsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{8}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{14}
 }
 
 func (x *UploadDatasheetBlobsResponse) GetParts() []string {
@@ -697,28 +991,35 @@ func (x *UploadDatasheetBlobsResponse) GetParts() []string {
 	return nil
 }
 
-type GetDatasheetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+type BatchCreateDatasheetPagesRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Parent string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "datasheets/{datasheet}"
+	// content_hash is the hash of the PDF the pages were read from, the doc-IR's content_hash. A PDF
+	// other than the datasheet's is refused.
+	ContentHash string `protobuf:"bytes,2,opt,name=content_hash,json=contentHash,proto3" json:"content_hash,omitempty"`
+	// producer is what read the pages, the doc-IR's producer.
+	Producer string `protobuf:"bytes,3,opt,name=producer,proto3" json:"producer,omitempty"`
+	// pages name each page's part.
+	Pages         []*DocumentPage `protobuf:"bytes,4,rep,name=pages,proto3" json:"pages,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetDatasheetRequest) Reset() {
-	*x = GetDatasheetRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[9]
+func (x *BatchCreateDatasheetPagesRequest) Reset() {
+	*x = BatchCreateDatasheetPagesRequest{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[15]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetDatasheetRequest) String() string {
+func (x *BatchCreateDatasheetPagesRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetDatasheetRequest) ProtoMessage() {}
+func (*BatchCreateDatasheetPagesRequest) ProtoMessage() {}
 
-func (x *GetDatasheetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[9]
+func (x *BatchCreateDatasheetPagesRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[15]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -729,156 +1030,67 @@ func (x *GetDatasheetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetDatasheetRequest.ProtoReflect.Descriptor instead.
-func (*GetDatasheetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{9}
+// Deprecated: Use BatchCreateDatasheetPagesRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateDatasheetPagesRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{15}
 }
 
-func (x *GetDatasheetRequest) GetName() string {
+func (x *BatchCreateDatasheetPagesRequest) GetParent() string {
 	if x != nil {
-		return x.Name
+		return x.Parent
 	}
 	return ""
 }
 
-type ListDatasheetsRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	// filter takes `part = "X"` alone, or is empty for every datasheet.
-	Filter string `protobuf:"bytes,1,opt,name=filter,proto3" json:"filter,omitempty"`
-	// page_size is the most datasheets to return. 0 uses the server's default.
-	PageSize int32 `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	// page_token continues a previous call.
-	PageToken     string `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListDatasheetsRequest) Reset() {
-	*x = ListDatasheetsRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[10]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListDatasheetsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListDatasheetsRequest) ProtoMessage() {}
-
-func (x *ListDatasheetsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[10]
+func (x *BatchCreateDatasheetPagesRequest) GetContentHash() string {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListDatasheetsRequest.ProtoReflect.Descriptor instead.
-func (*ListDatasheetsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{10}
-}
-
-func (x *ListDatasheetsRequest) GetFilter() string {
-	if x != nil {
-		return x.Filter
+		return x.ContentHash
 	}
 	return ""
 }
 
-func (x *ListDatasheetsRequest) GetPageSize() int32 {
+func (x *BatchCreateDatasheetPagesRequest) GetProducer() string {
 	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListDatasheetsRequest) GetPageToken() string {
-	if x != nil {
-		return x.PageToken
+		return x.Producer
 	}
 	return ""
 }
 
-type ListDatasheetsResponse struct {
-	state      protoimpl.MessageState `protogen:"open.v1"`
-	Datasheets []*StoredDatasheet     `protobuf:"bytes,1,rep,name=datasheets,proto3" json:"datasheets,omitempty"`
-	// next_page_token is empty when the last page has been reached.
-	NextPageToken string `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListDatasheetsResponse) Reset() {
-	*x = ListDatasheetsResponse{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[11]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListDatasheetsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListDatasheetsResponse) ProtoMessage() {}
-
-func (x *ListDatasheetsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[11]
+func (x *BatchCreateDatasheetPagesRequest) GetPages() []*DocumentPage {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListDatasheetsResponse.ProtoReflect.Descriptor instead.
-func (*ListDatasheetsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{11}
-}
-
-func (x *ListDatasheetsResponse) GetDatasheets() []*StoredDatasheet {
-	if x != nil {
-		return x.Datasheets
+		return x.Pages
 	}
 	return nil
 }
 
-func (x *ListDatasheetsResponse) GetNextPageToken() string {
-	if x != nil {
-		return x.NextPageToken
-	}
-	return ""
-}
-
-type DeleteDatasheetRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
+type BatchCreateDatasheetPagesResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// created are the pages this call recorded, unchanged those that already named the same part, and
+	// kept those that already named another part, which stays.
+	Created   []int32 `protobuf:"varint,1,rep,packed,name=created,proto3" json:"created,omitempty"`
+	Unchanged []int32 `protobuf:"varint,2,rep,packed,name=unchanged,proto3" json:"unchanged,omitempty"`
+	Kept      []int32 `protobuf:"varint,3,rep,packed,name=kept,proto3" json:"kept,omitempty"`
+	// datasheet is the datasheet after the call, with its pages_present.
+	Datasheet     *Datasheet `protobuf:"bytes,4,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *DeleteDatasheetRequest) Reset() {
-	*x = DeleteDatasheetRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[12]
+func (x *BatchCreateDatasheetPagesResponse) Reset() {
+	*x = BatchCreateDatasheetPagesResponse{}
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[16]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *DeleteDatasheetRequest) String() string {
+func (x *BatchCreateDatasheetPagesResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*DeleteDatasheetRequest) ProtoMessage() {}
+func (*BatchCreateDatasheetPagesResponse) ProtoMessage() {}
 
-func (x *DeleteDatasheetRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[12]
+func (x *BatchCreateDatasheetPagesResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[16]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -889,52 +1101,37 @@ func (x *DeleteDatasheetRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use DeleteDatasheetRequest.ProtoReflect.Descriptor instead.
-func (*DeleteDatasheetRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{12}
+// Deprecated: Use BatchCreateDatasheetPagesResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateDatasheetPagesResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{16}
 }
 
-func (x *DeleteDatasheetRequest) GetName() string {
+func (x *BatchCreateDatasheetPagesResponse) GetCreated() []int32 {
 	if x != nil {
-		return x.Name
+		return x.Created
 	}
-	return ""
+	return nil
 }
 
-type DeleteDatasheetResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *DeleteDatasheetResponse) Reset() {
-	*x = DeleteDatasheetResponse{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *DeleteDatasheetResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*DeleteDatasheetResponse) ProtoMessage() {}
-
-func (x *DeleteDatasheetResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[13]
+func (x *BatchCreateDatasheetPagesResponse) GetUnchanged() []int32 {
 	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
+		return x.Unchanged
 	}
-	return mi.MessageOf(x)
+	return nil
 }
 
-// Deprecated: Use DeleteDatasheetResponse.ProtoReflect.Descriptor instead.
-func (*DeleteDatasheetResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{13}
+func (x *BatchCreateDatasheetPagesResponse) GetKept() []int32 {
+	if x != nil {
+		return x.Kept
+	}
+	return nil
+}
+
+func (x *BatchCreateDatasheetPagesResponse) GetDatasheet() *Datasheet {
+	if x != nil {
+		return x.Datasheet
+	}
+	return nil
 }
 
 type ListDatasheetPagesRequest struct {
@@ -946,7 +1143,7 @@ type ListDatasheetPagesRequest struct {
 
 func (x *ListDatasheetPagesRequest) Reset() {
 	*x = ListDatasheetPagesRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[14]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[17]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -958,7 +1155,7 @@ func (x *ListDatasheetPagesRequest) String() string {
 func (*ListDatasheetPagesRequest) ProtoMessage() {}
 
 func (x *ListDatasheetPagesRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[14]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[17]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -971,7 +1168,7 @@ func (x *ListDatasheetPagesRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDatasheetPagesRequest.ProtoReflect.Descriptor instead.
 func (*ListDatasheetPagesRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{14}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{17}
 }
 
 func (x *ListDatasheetPagesRequest) GetParent() string {
@@ -990,7 +1187,7 @@ type ListDatasheetPagesResponse struct {
 
 func (x *ListDatasheetPagesResponse) Reset() {
 	*x = ListDatasheetPagesResponse{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[15]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[18]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1002,7 +1199,7 @@ func (x *ListDatasheetPagesResponse) String() string {
 func (*ListDatasheetPagesResponse) ProtoMessage() {}
 
 func (x *ListDatasheetPagesResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[15]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[18]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1015,7 +1212,7 @@ func (x *ListDatasheetPagesResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListDatasheetPagesResponse.ProtoReflect.Descriptor instead.
 func (*ListDatasheetPagesResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{15}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{18}
 }
 
 func (x *ListDatasheetPagesResponse) GetPages() []*DatasheetPage {
@@ -1034,7 +1231,7 @@ type GetDatasheetPageRequest struct {
 
 func (x *GetDatasheetPageRequest) Reset() {
 	*x = GetDatasheetPageRequest{}
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[16]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[19]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1046,7 +1243,7 @@ func (x *GetDatasheetPageRequest) String() string {
 func (*GetDatasheetPageRequest) ProtoMessage() {}
 
 func (x *GetDatasheetPageRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[16]
+	mi := &file_agni_v1_dsapi_datasheets_proto_msgTypes[19]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1059,7 +1256,7 @@ func (x *GetDatasheetPageRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetDatasheetPageRequest.ProtoReflect.Descriptor instead.
 func (*GetDatasheetPageRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{16}
+	return file_agni_v1_dsapi_datasheets_proto_rawDescGZIP(), []int{19}
 }
 
 func (x *GetDatasheetPageRequest) GetName() string {
@@ -1073,8 +1270,8 @@ var File_agni_v1_dsapi_datasheets_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"\n" +
-	"\x1eagni/v1/dsapi/datasheets.proto\x12\ragni.v1.dsapi\x1a agni/v1/webapi/design_view.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xe7\x03\n" +
-	"\x0fStoredDatasheet\x12\x12\n" +
+	"\x1eagni/v1/dsapi/datasheets.proto\x12\ragni.v1.dsapi\x1a agni/v1/webapi/design_view.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x03\n" +
+	"\tDatasheet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\x12\x14\n" +
 	"\x05title\x18\x03 \x01(\tR\x05title\x12\x14\n" +
@@ -1084,12 +1281,13 @@ const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"\x06covers\x18\x06 \x03(\tR\x06covers\x12\x1a\n" +
 	"\bvariants\x18\a \x03(\tR\bvariants\x12\x1d\n" +
 	"\n" +
-	"source_url\x18\b \x01(\tR\tsourceUrl\x12\x1a\n" +
-	"\bproducer\x18\t \x01(\tR\bproducer\x12\x1d\n" +
+	"source_url\x18\b \x01(\tR\tsourceUrl\x12\x1d\n" +
+	"\n" +
+	"created_by\x18\t \x01(\tR\tcreatedBy\x12\x1d\n" +
 	"\n" +
 	"pdf_stored\x18\n" +
-	" \x01(\bR\tpdfStored\x121\n" +
-	"\acatalog\x18\v \x01(\v2\x17.agni.v1.webapi.PartRefR\acatalog\x12;\n" +
+	" \x01(\bR\tpdfStored\x12#\n" +
+	"\rpages_present\x18\v \x01(\x05R\fpagesPresent\x12;\n" +
 	"\vcreate_time\x18\f \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
 	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\n" +
@@ -1111,57 +1309,74 @@ const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"S\n" +
 	"\fDocumentPage\x12\x16\n" +
 	"\x06number\x18\x01 \x01(\x05R\x06number\x12+\n" +
-	"\x04part\x18\x02 \x01(\v2\x17.agni.v1.webapi.PartRefR\x04part\"\x81\x01\n" +
+	"\x04part\x18\x02 \x01(\v2\x17.agni.v1.webapi.PartRefR\x04part\"\xf7\x01\n" +
 	"\rDatasheetPage\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06number\x18\x02 \x01(\x05R\x06number\x12+\n" +
 	"\x04part\x18\x03 \x01(\v2\x17.agni.v1.webapi.PartRefR\x04part\x12\x17\n" +
-	"\araw_uri\x18\x04 \x01(\tR\x06rawUri\"\xb0\x01\n" +
-	"\x16UpdateDatasheetRequest\x12<\n" +
-	"\tdatasheet\x18\x01 \x01(\v2\x1e.agni.v1.dsapi.StoredDatasheetR\tdatasheet\x12\x18\n" +
-	"\acatalog\x18\x02 \x01(\fR\acatalog\x12\x19\n" +
-	"\bwith_pdf\x18\x03 \x01(\bR\awithPdf\x12#\n" +
-	"\rallow_missing\x18\x04 \x01(\bR\fallowMissing\"h\n" +
-	"\x1bUploadDatasheetBlobsRequest\x12\x14\n" +
-	"\x05parts\x18\x01 \x03(\fR\x05parts\x12\x10\n" +
-	"\x03pdf\x18\x02 \x01(\fR\x03pdf\x12!\n" +
-	"\fcontent_hash\x18\x03 \x01(\tR\vcontentHash\"[\n" +
-	" FindMissingDatasheetBlobsRequest\x12\x14\n" +
-	"\x05parts\x18\x01 \x03(\tR\x05parts\x12!\n" +
-	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\"K\n" +
-	"!FindMissingDatasheetBlobsResponse\x12\x14\n" +
-	"\x05parts\x18\x01 \x03(\tR\x05parts\x12\x10\n" +
-	"\x03pdf\x18\x02 \x01(\bR\x03pdf\"4\n" +
-	"\x1cUploadDatasheetBlobsResponse\x12\x14\n" +
-	"\x05parts\x18\x01 \x03(\tR\x05parts\")\n" +
+	"\araw_uri\x18\x04 \x01(\tR\x06rawUri\x12\x1a\n" +
+	"\bproducer\x18\x05 \x01(\tR\bproducer\x12\x1b\n" +
+	"\tpushed_by\x18\x06 \x01(\tR\bpushedBy\x12;\n" +
+	"\vcreate_time\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"createTime\"P\n" +
+	"\x16CreateDatasheetRequest\x126\n" +
+	"\tdatasheet\x18\x01 \x01(\v2\x18.agni.v1.dsapi.DatasheetR\tdatasheet\")\n" +
 	"\x13GetDatasheetRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"k\n" +
 	"\x15ListDatasheetsRequest\x12\x16\n" +
 	"\x06filter\x18\x01 \x01(\tR\x06filter\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"\x80\x01\n" +
-	"\x16ListDatasheetsResponse\x12>\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\"z\n" +
+	"\x16ListDatasheetsResponse\x128\n" +
 	"\n" +
-	"datasheets\x18\x01 \x03(\v2\x1e.agni.v1.dsapi.StoredDatasheetR\n" +
+	"datasheets\x18\x01 \x03(\v2\x18.agni.v1.dsapi.DatasheetR\n" +
 	"datasheets\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\",\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"\x8d\x01\n" +
+	"\x16UpdateDatasheetRequest\x126\n" +
+	"\tdatasheet\x18\x01 \x01(\v2\x18.agni.v1.dsapi.DatasheetR\tdatasheet\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\",\n" +
 	"\x16DeleteDatasheetRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x19\n" +
-	"\x17DeleteDatasheetResponse\"3\n" +
+	"\x17DeleteDatasheetResponse\"[\n" +
+	" FindMissingDatasheetBlobsRequest\x12\x14\n" +
+	"\x05parts\x18\x01 \x03(\tR\x05parts\x12!\n" +
+	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\"K\n" +
+	"!FindMissingDatasheetBlobsResponse\x12\x14\n" +
+	"\x05parts\x18\x01 \x03(\tR\x05parts\x12\x10\n" +
+	"\x03pdf\x18\x02 \x01(\bR\x03pdf\"h\n" +
+	"\x1bUploadDatasheetBlobsRequest\x12\x14\n" +
+	"\x05parts\x18\x01 \x03(\fR\x05parts\x12\x10\n" +
+	"\x03pdf\x18\x02 \x01(\fR\x03pdf\x12!\n" +
+	"\fcontent_hash\x18\x03 \x01(\tR\vcontentHash\"4\n" +
+	"\x1cUploadDatasheetBlobsResponse\x12\x14\n" +
+	"\x05parts\x18\x01 \x03(\tR\x05parts\"\xac\x01\n" +
+	" BatchCreateDatasheetPagesRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12!\n" +
+	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\x12\x1a\n" +
+	"\bproducer\x18\x03 \x01(\tR\bproducer\x121\n" +
+	"\x05pages\x18\x04 \x03(\v2\x1b.agni.v1.dsapi.DocumentPageR\x05pages\"\xa7\x01\n" +
+	"!BatchCreateDatasheetPagesResponse\x12\x18\n" +
+	"\acreated\x18\x01 \x03(\x05R\acreated\x12\x1c\n" +
+	"\tunchanged\x18\x02 \x03(\x05R\tunchanged\x12\x12\n" +
+	"\x04kept\x18\x03 \x03(\x05R\x04kept\x126\n" +
+	"\tdatasheet\x18\x04 \x01(\v2\x18.agni.v1.dsapi.DatasheetR\tdatasheet\"3\n" +
 	"\x19ListDatasheetPagesRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\"P\n" +
 	"\x1aListDatasheetPagesResponse\x122\n" +
 	"\x05pages\x18\x01 \x03(\v2\x1c.agni.v1.dsapi.DatasheetPageR\x05pages\"-\n" +
 	"\x17GetDatasheetPageRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name2\xbc\x06\n" +
-	"\x15DatasheetStoreService\x12X\n" +
-	"\x0fUpdateDatasheet\x12%.agni.v1.dsapi.UpdateDatasheetRequest\x1a\x1e.agni.v1.dsapi.StoredDatasheet\x12~\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name2\x84\b\n" +
+	"\x15DatasheetStoreService\x12R\n" +
+	"\x0fCreateDatasheet\x12%.agni.v1.dsapi.CreateDatasheetRequest\x1a\x18.agni.v1.dsapi.Datasheet\x12L\n" +
+	"\fGetDatasheet\x12\".agni.v1.dsapi.GetDatasheetRequest\x1a\x18.agni.v1.dsapi.Datasheet\x12]\n" +
+	"\x0eListDatasheets\x12$.agni.v1.dsapi.ListDatasheetsRequest\x1a%.agni.v1.dsapi.ListDatasheetsResponse\x12R\n" +
+	"\x0fUpdateDatasheet\x12%.agni.v1.dsapi.UpdateDatasheetRequest\x1a\x18.agni.v1.dsapi.Datasheet\x12`\n" +
+	"\x0fDeleteDatasheet\x12%.agni.v1.dsapi.DeleteDatasheetRequest\x1a&.agni.v1.dsapi.DeleteDatasheetResponse\x12~\n" +
 	"\x19FindMissingDatasheetBlobs\x12/.agni.v1.dsapi.FindMissingDatasheetBlobsRequest\x1a0.agni.v1.dsapi.FindMissingDatasheetBlobsResponse\x12o\n" +
-	"\x14UploadDatasheetBlobs\x12*.agni.v1.dsapi.UploadDatasheetBlobsRequest\x1a+.agni.v1.dsapi.UploadDatasheetBlobsResponse\x12R\n" +
-	"\fGetDatasheet\x12\".agni.v1.dsapi.GetDatasheetRequest\x1a\x1e.agni.v1.dsapi.StoredDatasheet\x12]\n" +
-	"\x0eListDatasheets\x12$.agni.v1.dsapi.ListDatasheetsRequest\x1a%.agni.v1.dsapi.ListDatasheetsResponse\x12`\n" +
-	"\x0fDeleteDatasheet\x12%.agni.v1.dsapi.DeleteDatasheetRequest\x1a&.agni.v1.dsapi.DeleteDatasheetResponse\x12i\n" +
+	"\x14UploadDatasheetBlobs\x12*.agni.v1.dsapi.UploadDatasheetBlobsRequest\x1a+.agni.v1.dsapi.UploadDatasheetBlobsResponse\x12~\n" +
+	"\x19BatchCreateDatasheetPages\x12/.agni.v1.dsapi.BatchCreateDatasheetPagesRequest\x1a0.agni.v1.dsapi.BatchCreateDatasheetPagesResponse\x12i\n" +
 	"\x12ListDatasheetPages\x12(.agni.v1.dsapi.ListDatasheetPagesRequest\x1a).agni.v1.dsapi.ListDatasheetPagesResponse\x12X\n" +
 	"\x10GetDatasheetPage\x12&.agni.v1.dsapi.GetDatasheetPageRequest\x1a\x1c.agni.v1.dsapi.DatasheetPageB7Z5github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapib\x06proto3"
 
@@ -1177,61 +1392,73 @@ func file_agni_v1_dsapi_datasheets_proto_rawDescGZIP() []byte {
 	return file_agni_v1_dsapi_datasheets_proto_rawDescData
 }
 
-var file_agni_v1_dsapi_datasheets_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
+var file_agni_v1_dsapi_datasheets_proto_msgTypes = make([]protoimpl.MessageInfo, 21)
 var file_agni_v1_dsapi_datasheets_proto_goTypes = []any{
-	(*StoredDatasheet)(nil),                   // 0: agni.v1.dsapi.StoredDatasheet
+	(*Datasheet)(nil),                         // 0: agni.v1.dsapi.Datasheet
 	(*DocumentCatalog)(nil),                   // 1: agni.v1.dsapi.DocumentCatalog
 	(*DocumentPage)(nil),                      // 2: agni.v1.dsapi.DocumentPage
 	(*DatasheetPage)(nil),                     // 3: agni.v1.dsapi.DatasheetPage
-	(*UpdateDatasheetRequest)(nil),            // 4: agni.v1.dsapi.UpdateDatasheetRequest
-	(*UploadDatasheetBlobsRequest)(nil),       // 5: agni.v1.dsapi.UploadDatasheetBlobsRequest
-	(*FindMissingDatasheetBlobsRequest)(nil),  // 6: agni.v1.dsapi.FindMissingDatasheetBlobsRequest
-	(*FindMissingDatasheetBlobsResponse)(nil), // 7: agni.v1.dsapi.FindMissingDatasheetBlobsResponse
-	(*UploadDatasheetBlobsResponse)(nil),      // 8: agni.v1.dsapi.UploadDatasheetBlobsResponse
-	(*GetDatasheetRequest)(nil),               // 9: agni.v1.dsapi.GetDatasheetRequest
-	(*ListDatasheetsRequest)(nil),             // 10: agni.v1.dsapi.ListDatasheetsRequest
-	(*ListDatasheetsResponse)(nil),            // 11: agni.v1.dsapi.ListDatasheetsResponse
-	(*DeleteDatasheetRequest)(nil),            // 12: agni.v1.dsapi.DeleteDatasheetRequest
-	(*DeleteDatasheetResponse)(nil),           // 13: agni.v1.dsapi.DeleteDatasheetResponse
-	(*ListDatasheetPagesRequest)(nil),         // 14: agni.v1.dsapi.ListDatasheetPagesRequest
-	(*ListDatasheetPagesResponse)(nil),        // 15: agni.v1.dsapi.ListDatasheetPagesResponse
-	(*GetDatasheetPageRequest)(nil),           // 16: agni.v1.dsapi.GetDatasheetPageRequest
-	nil,                                       // 17: agni.v1.dsapi.DocumentCatalog.AttributesEntry
-	(*webapi.PartRef)(nil),                    // 18: agni.v1.webapi.PartRef
-	(*timestamppb.Timestamp)(nil),             // 19: google.protobuf.Timestamp
+	(*CreateDatasheetRequest)(nil),            // 4: agni.v1.dsapi.CreateDatasheetRequest
+	(*GetDatasheetRequest)(nil),               // 5: agni.v1.dsapi.GetDatasheetRequest
+	(*ListDatasheetsRequest)(nil),             // 6: agni.v1.dsapi.ListDatasheetsRequest
+	(*ListDatasheetsResponse)(nil),            // 7: agni.v1.dsapi.ListDatasheetsResponse
+	(*UpdateDatasheetRequest)(nil),            // 8: agni.v1.dsapi.UpdateDatasheetRequest
+	(*DeleteDatasheetRequest)(nil),            // 9: agni.v1.dsapi.DeleteDatasheetRequest
+	(*DeleteDatasheetResponse)(nil),           // 10: agni.v1.dsapi.DeleteDatasheetResponse
+	(*FindMissingDatasheetBlobsRequest)(nil),  // 11: agni.v1.dsapi.FindMissingDatasheetBlobsRequest
+	(*FindMissingDatasheetBlobsResponse)(nil), // 12: agni.v1.dsapi.FindMissingDatasheetBlobsResponse
+	(*UploadDatasheetBlobsRequest)(nil),       // 13: agni.v1.dsapi.UploadDatasheetBlobsRequest
+	(*UploadDatasheetBlobsResponse)(nil),      // 14: agni.v1.dsapi.UploadDatasheetBlobsResponse
+	(*BatchCreateDatasheetPagesRequest)(nil),  // 15: agni.v1.dsapi.BatchCreateDatasheetPagesRequest
+	(*BatchCreateDatasheetPagesResponse)(nil), // 16: agni.v1.dsapi.BatchCreateDatasheetPagesResponse
+	(*ListDatasheetPagesRequest)(nil),         // 17: agni.v1.dsapi.ListDatasheetPagesRequest
+	(*ListDatasheetPagesResponse)(nil),        // 18: agni.v1.dsapi.ListDatasheetPagesResponse
+	(*GetDatasheetPageRequest)(nil),           // 19: agni.v1.dsapi.GetDatasheetPageRequest
+	nil,                                       // 20: agni.v1.dsapi.DocumentCatalog.AttributesEntry
+	(*timestamppb.Timestamp)(nil),             // 21: google.protobuf.Timestamp
+	(*webapi.PartRef)(nil),                    // 22: agni.v1.webapi.PartRef
+	(*fieldmaskpb.FieldMask)(nil),             // 23: google.protobuf.FieldMask
 }
 var file_agni_v1_dsapi_datasheets_proto_depIdxs = []int32{
-	18, // 0: agni.v1.dsapi.StoredDatasheet.catalog:type_name -> agni.v1.webapi.PartRef
-	19, // 1: agni.v1.dsapi.StoredDatasheet.create_time:type_name -> google.protobuf.Timestamp
-	19, // 2: agni.v1.dsapi.StoredDatasheet.update_time:type_name -> google.protobuf.Timestamp
-	17, // 3: agni.v1.dsapi.DocumentCatalog.attributes:type_name -> agni.v1.dsapi.DocumentCatalog.AttributesEntry
-	2,  // 4: agni.v1.dsapi.DocumentCatalog.pages:type_name -> agni.v1.dsapi.DocumentPage
-	18, // 5: agni.v1.dsapi.DocumentPage.part:type_name -> agni.v1.webapi.PartRef
-	18, // 6: agni.v1.dsapi.DatasheetPage.part:type_name -> agni.v1.webapi.PartRef
-	0,  // 7: agni.v1.dsapi.UpdateDatasheetRequest.datasheet:type_name -> agni.v1.dsapi.StoredDatasheet
-	0,  // 8: agni.v1.dsapi.ListDatasheetsResponse.datasheets:type_name -> agni.v1.dsapi.StoredDatasheet
-	3,  // 9: agni.v1.dsapi.ListDatasheetPagesResponse.pages:type_name -> agni.v1.dsapi.DatasheetPage
-	4,  // 10: agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet:input_type -> agni.v1.dsapi.UpdateDatasheetRequest
-	6,  // 11: agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs:input_type -> agni.v1.dsapi.FindMissingDatasheetBlobsRequest
-	5,  // 12: agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs:input_type -> agni.v1.dsapi.UploadDatasheetBlobsRequest
-	9,  // 13: agni.v1.dsapi.DatasheetStoreService.GetDatasheet:input_type -> agni.v1.dsapi.GetDatasheetRequest
-	10, // 14: agni.v1.dsapi.DatasheetStoreService.ListDatasheets:input_type -> agni.v1.dsapi.ListDatasheetsRequest
-	12, // 15: agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet:input_type -> agni.v1.dsapi.DeleteDatasheetRequest
-	14, // 16: agni.v1.dsapi.DatasheetStoreService.ListDatasheetPages:input_type -> agni.v1.dsapi.ListDatasheetPagesRequest
-	16, // 17: agni.v1.dsapi.DatasheetStoreService.GetDatasheetPage:input_type -> agni.v1.dsapi.GetDatasheetPageRequest
-	0,  // 18: agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet:output_type -> agni.v1.dsapi.StoredDatasheet
-	7,  // 19: agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs:output_type -> agni.v1.dsapi.FindMissingDatasheetBlobsResponse
-	8,  // 20: agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs:output_type -> agni.v1.dsapi.UploadDatasheetBlobsResponse
-	0,  // 21: agni.v1.dsapi.DatasheetStoreService.GetDatasheet:output_type -> agni.v1.dsapi.StoredDatasheet
-	11, // 22: agni.v1.dsapi.DatasheetStoreService.ListDatasheets:output_type -> agni.v1.dsapi.ListDatasheetsResponse
-	13, // 23: agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet:output_type -> agni.v1.dsapi.DeleteDatasheetResponse
-	15, // 24: agni.v1.dsapi.DatasheetStoreService.ListDatasheetPages:output_type -> agni.v1.dsapi.ListDatasheetPagesResponse
-	3,  // 25: agni.v1.dsapi.DatasheetStoreService.GetDatasheetPage:output_type -> agni.v1.dsapi.DatasheetPage
-	18, // [18:26] is the sub-list for method output_type
-	10, // [10:18] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	21, // 0: agni.v1.dsapi.Datasheet.create_time:type_name -> google.protobuf.Timestamp
+	21, // 1: agni.v1.dsapi.Datasheet.update_time:type_name -> google.protobuf.Timestamp
+	20, // 2: agni.v1.dsapi.DocumentCatalog.attributes:type_name -> agni.v1.dsapi.DocumentCatalog.AttributesEntry
+	2,  // 3: agni.v1.dsapi.DocumentCatalog.pages:type_name -> agni.v1.dsapi.DocumentPage
+	22, // 4: agni.v1.dsapi.DocumentPage.part:type_name -> agni.v1.webapi.PartRef
+	22, // 5: agni.v1.dsapi.DatasheetPage.part:type_name -> agni.v1.webapi.PartRef
+	21, // 6: agni.v1.dsapi.DatasheetPage.create_time:type_name -> google.protobuf.Timestamp
+	0,  // 7: agni.v1.dsapi.CreateDatasheetRequest.datasheet:type_name -> agni.v1.dsapi.Datasheet
+	0,  // 8: agni.v1.dsapi.ListDatasheetsResponse.datasheets:type_name -> agni.v1.dsapi.Datasheet
+	0,  // 9: agni.v1.dsapi.UpdateDatasheetRequest.datasheet:type_name -> agni.v1.dsapi.Datasheet
+	23, // 10: agni.v1.dsapi.UpdateDatasheetRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 11: agni.v1.dsapi.BatchCreateDatasheetPagesRequest.pages:type_name -> agni.v1.dsapi.DocumentPage
+	0,  // 12: agni.v1.dsapi.BatchCreateDatasheetPagesResponse.datasheet:type_name -> agni.v1.dsapi.Datasheet
+	3,  // 13: agni.v1.dsapi.ListDatasheetPagesResponse.pages:type_name -> agni.v1.dsapi.DatasheetPage
+	4,  // 14: agni.v1.dsapi.DatasheetStoreService.CreateDatasheet:input_type -> agni.v1.dsapi.CreateDatasheetRequest
+	5,  // 15: agni.v1.dsapi.DatasheetStoreService.GetDatasheet:input_type -> agni.v1.dsapi.GetDatasheetRequest
+	6,  // 16: agni.v1.dsapi.DatasheetStoreService.ListDatasheets:input_type -> agni.v1.dsapi.ListDatasheetsRequest
+	8,  // 17: agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet:input_type -> agni.v1.dsapi.UpdateDatasheetRequest
+	9,  // 18: agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet:input_type -> agni.v1.dsapi.DeleteDatasheetRequest
+	11, // 19: agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs:input_type -> agni.v1.dsapi.FindMissingDatasheetBlobsRequest
+	13, // 20: agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs:input_type -> agni.v1.dsapi.UploadDatasheetBlobsRequest
+	15, // 21: agni.v1.dsapi.DatasheetStoreService.BatchCreateDatasheetPages:input_type -> agni.v1.dsapi.BatchCreateDatasheetPagesRequest
+	17, // 22: agni.v1.dsapi.DatasheetStoreService.ListDatasheetPages:input_type -> agni.v1.dsapi.ListDatasheetPagesRequest
+	19, // 23: agni.v1.dsapi.DatasheetStoreService.GetDatasheetPage:input_type -> agni.v1.dsapi.GetDatasheetPageRequest
+	0,  // 24: agni.v1.dsapi.DatasheetStoreService.CreateDatasheet:output_type -> agni.v1.dsapi.Datasheet
+	0,  // 25: agni.v1.dsapi.DatasheetStoreService.GetDatasheet:output_type -> agni.v1.dsapi.Datasheet
+	7,  // 26: agni.v1.dsapi.DatasheetStoreService.ListDatasheets:output_type -> agni.v1.dsapi.ListDatasheetsResponse
+	0,  // 27: agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet:output_type -> agni.v1.dsapi.Datasheet
+	10, // 28: agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet:output_type -> agni.v1.dsapi.DeleteDatasheetResponse
+	12, // 29: agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs:output_type -> agni.v1.dsapi.FindMissingDatasheetBlobsResponse
+	14, // 30: agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs:output_type -> agni.v1.dsapi.UploadDatasheetBlobsResponse
+	16, // 31: agni.v1.dsapi.DatasheetStoreService.BatchCreateDatasheetPages:output_type -> agni.v1.dsapi.BatchCreateDatasheetPagesResponse
+	18, // 32: agni.v1.dsapi.DatasheetStoreService.ListDatasheetPages:output_type -> agni.v1.dsapi.ListDatasheetPagesResponse
+	3,  // 33: agni.v1.dsapi.DatasheetStoreService.GetDatasheetPage:output_type -> agni.v1.dsapi.DatasheetPage
+	24, // [24:34] is the sub-list for method output_type
+	14, // [14:24] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_dsapi_datasheets_proto_init() }
@@ -1245,7 +1472,7 @@ func file_agni_v1_dsapi_datasheets_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_dsapi_datasheets_proto_rawDesc), len(file_agni_v1_dsapi_datasheets_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   18,
+			NumMessages:   21,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

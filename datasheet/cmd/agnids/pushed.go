@@ -8,6 +8,7 @@ import (
 	"net/http"
 
 	"github.com/panyam/goapplib/storage/blobs"
+	"google.golang.org/protobuf/encoding/protojson"
 
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -64,6 +65,23 @@ func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore) {
 		// The page's name stays while its bytes change, and the bytes may be cached for good.
 		w.Header().Set("Cache-Control", "no-cache")
 		http.Redirect(w, r, p.GetRawUri(), http.StatusFound)
+	})
+	// A datasheet's URL, as agnids datasheets create prints it, answers its record as protojson. The
+	// workbench's page for it comes with agni issue 2578.
+	mux.HandleFunc("GET /datasheets/{datasheet}", func(w http.ResponseWriter, r *http.Request) {
+		rec, err := s.GetDatasheet(r.Context(), &dsapi.GetDatasheetRequest{Name: "datasheets/" + r.PathValue("datasheet")})
+		if err != nil {
+			http.Error(w, err.Error(), httpStatus(err))
+			return
+		}
+		b, err := protojson.Marshal(rec)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Cache-Control", "no-cache")
+		_, _ = w.Write(b)
 	})
 	mux.HandleFunc("GET "+dsservice.PushedPath+"{datasheet}/pdf", func(w http.ResponseWriter, r *http.Request) {
 		rc, err := s.PDF(r.Context(), r.PathValue("datasheet"))

@@ -1,10 +1,12 @@
-// Package upload pushes a datasheet as per-page parts (agni issue 2577). An Uploader reads a PDF
-// with an Extractor a run of pages at a time, splits each run into page parts as it goes, and sends
-// them to a PartsSink. It then writes the datasheet's record, with the catalog of every page, to a
-// RecordSink. So a 600-page PDF is never held as one doc-IR, and progress is reported per run.
+// Package upload keeps a datasheet on a server as per-page parts (agni issue 2577). An Uploader does
+// two things. Create makes the datasheet from its PDF's hash and page count, which it reads with no
+// pdf2doc, and sends the PDF unless asked not to. Push reads a range of the PDF's pages with an
+// Extractor, a run at a time, splits each run into page parts as it goes, sends a PartsSink the parts
+// it lacks, and names each page through a RecordSink. A 600-page PDF is never one doc-IR in memory,
+// progress is reported per run, and pushes of disjoint ranges run at once.
 //
-// `agnids push` runs it on a person's machine with sinks over the server's rpcs (Remote). A server
-// can run the same Uploader with sinks that write its own stores.
+// `agnids datasheets create` and `agnids push` run it on a person's machine with sinks over the
+// server's rpcs (Remote). A server can run the same Uploader with sinks that write its own stores.
 package upload
 
 import (
@@ -23,6 +25,7 @@ import (
 	"github.com/panyam/agni/datasheet/docparts"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
+	"github.com/panyam/agni/datasheet/pdfpages"
 )
 
 // DefaultRunPages is how many pages the Uploader reads at a time unless told otherwise.
@@ -41,79 +44,136 @@ type PartsSink interface {
 	Missing(ctx context.Context, parts []string, contentHash string) (missing []string, pdf bool, err error)
 	// PutParts keeps parts.
 	PutParts(ctx context.Context, parts []docparts.Part) error
-	// PutPDF keeps a PDF whose bytes hash to contentHash.
+	// PutPDF keeps a datasheet's PDF, whose bytes hash to contentHash.
 	PutPDF(ctx context.Context, contentHash string, pdf []byte) error
 }
 
-// RecordSink writes a datasheet's record from its catalog's bytes. withPDF says the PDF is kept.
+// RecordSink keeps datasheets and their page records.
 type RecordSink interface {
-	PutRecord(ctx context.Context, rec *dsapi.StoredDatasheet, catalog []byte, withPDF bool) (*dsapi.StoredDatasheet, error)
+	// Create makes the datasheet rec describes, or answers the one its content hash already names.
+	Create(ctx context.Context, rec *dsapi.Datasheet) (*dsapi.Datasheet, error)
+	// Get answers the datasheet name, or an error wrapping ErrNotFound.
+	Get(ctx context.Context, name string) (*dsapi.Datasheet, error)
+	// PutPages names pages of the datasheet parent, read from the PDF of contentHash by producer.
+	PutPages(ctx context.Context, parent, contentHash, producer string, pages []*dsapi.DocumentPage) (*dsapi.BatchCreateDatasheetPagesResponse, error)
 }
 
-// Progress is how an upload stands, reported after each run and once the record is written.
+// ErrNotFound is a RecordSink's answer for a datasheet it lacks.
+var ErrNotFound = errors.New("no such datasheet")
+
+// ErrWrongPDF is a push of a PDF other than the datasheet's.
+var ErrWrongPDF = errors.New("the PDF is not the datasheet's")
+
+// Progress is how a push stands, reported after each run and once at the end.
 type Progress struct {
-	// PagesRead of PageCount pages have been read.
-	PagesRead, PageCount int
+	// PagesRead of PagesToRead pages have been read.
+	PagesRead, PagesToRead int
 	// PartsSent parts were sent, and PartsKept the sink held already.
 	PartsSent, PartsKept int
-	// PDFSent is true once the PDF went, and Done once the record is written.
-	PDFSent, Done bool
+	// Created pages were recorded, Unchanged already named the same part, and Kept already named
+	// another part, which stays.
+	Created, Unchanged, Kept int
+	// Done is set on the last report.
+	Done bool
 }
 
-// Uploader pushes a datasheet. Extract, Parts and Records are required.
+// Uploader keeps datasheets through its sinks. Extract is needed to Push alone.
 type Uploader struct {
 	Extract Extractor
 	Parts   PartsSink
 	Records RecordSink
 	// RunPages is how many pages to read at a time, DefaultRunPages when 0.
 	RunPages int
-	// Progress, when set, hears how the upload stands.
+	// Progress, when set, hears how a push stands.
 	Progress func(Progress)
 }
 
-// Request says what to push. Datasheet carries what a person says of the document: its title,
-// maker, covers, variants and source URL. Its name is set from the PDF's hash.
-type Request struct {
+// CreateRequest says what datasheet to create. Datasheet carries what a person says of the document:
+// its title, maker, covers, variants and source URL.
+type CreateRequest struct {
 	PDF       string
-	Datasheet *dsapi.StoredDatasheet
+	Datasheet *dsapi.Datasheet
 	// NoPDF leaves the PDF off the sink, for a vendor whose licence forbids keeping it.
 	NoPDF bool
 }
 
-// Upload pushes req's PDF, and answers the record the sink wrote.
-func (u *Uploader) Upload(ctx context.Context, req Request) (*dsapi.StoredDatasheet, error) {
+// Create makes the datasheet for req's PDF from its hash and its page count, and sends the PDF unless
+// req says not to. It answers the datasheet, the one already there when the PDF was created before.
+func (u *Uploader) Create(ctx context.Context, req CreateRequest) (*dsapi.Datasheet, error) {
 	pdf, err := os.ReadFile(req.PDF)
 	if err != nil {
 		return nil, err
 	}
-	contentHash := string(blobs.HashOf(pdf))
+	n, err := pdfpages.Count(pdf)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", req.PDF, err)
+	}
+	rec := &dsapi.Datasheet{}
+	if req.Datasheet != nil {
+		rec = req.Datasheet
+	}
+	rec.ContentHash, rec.PageCount = string(blobs.HashOf(pdf)), int32(n) // #nosec G115 -- a PDF's page count
+	out, err := u.Records.Create(ctx, rec)
+	if err != nil || req.NoPDF || out.GetPdfStored() {
+		return out, err
+	}
+	if err := u.Parts.PutPDF(ctx, rec.GetContentHash(), pdf); err != nil {
+		return nil, fmt.Errorf("the PDF: %w", err)
+	}
+	return u.Records.Get(ctx, out.GetName())
+}
+
+// PushRequest says what to push: pages First to Last of the PDF of the datasheet Name. Zero for
+// either reaches the PDF's first or last page.
+type PushRequest struct {
+	Name        string
+	PDF         string
+	First, Last int
+}
+
+// Push reads the request's pages a run at a time and names each in the datasheet, sending the parts
+// the sink lacks. Pushing a range again sends and changes nothing. It answers the datasheet after the
+// last run, and refuses a datasheet the sink lacks and a PDF other than the datasheet's.
+func (u *Uploader) Push(ctx context.Context, req PushRequest) (*dsapi.Datasheet, error) {
+	rec, err := u.Records.Get(ctx, req.Name)
+	if err != nil {
+		return nil, err
+	}
+	contentHash, err := hashFile(req.PDF)
+	if err != nil {
+		return nil, err
+	}
+	if contentHash != rec.GetContentHash() {
+		return nil, fmt.Errorf("%w: %s hashes to %s, and %s is %s", ErrWrongPDF, req.PDF, contentHash, rec.GetName(), rec.GetContentHash())
+	}
+	first, last := req.First, req.Last
+	if first == 0 {
+		first = 1
+	}
+	if last == 0 || last > int(rec.GetPageCount()) {
+		last = int(rec.GetPageCount())
+	}
+	if first < 1 || first > last {
+		return nil, fmt.Errorf("pages %d to %d: %s has pages 1 to %d", req.First, req.Last, rec.GetName(), rec.GetPageCount())
+	}
 	run := u.RunPages
 	if run <= 0 {
 		run = DefaultRunPages
 	}
-	var st Progress
+	st := Progress{PagesToRead: last - first + 1}
 	report := func() {
 		if u.Progress != nil {
 			u.Progress(st)
 		}
 	}
-	var header *docpb.Document
-	var pages []*dsapi.DocumentPage
-	for first := 1; header == nil || first <= int(header.GetPageCount()); first += run {
-		last := first + run - 1
-		if header != nil {
-			last = min(last, int(header.GetPageCount()))
-		}
-		d, err := u.Extract.Extract(ctx, req.PDF, first, last)
+	for from := first; from <= last; from += run {
+		to := min(from+run-1, last)
+		d, err := u.Extract.Extract(ctx, req.PDF, from, to)
 		if err != nil {
-			return nil, fmt.Errorf("pages %d to %d: %w", first, last, err)
+			return nil, fmt.Errorf("pages %d to %d: %w", from, to, err)
 		}
-		if err := checkRun(d, contentHash, first, last); err != nil {
-			return nil, fmt.Errorf("pages %d to %d: %w", first, last, err)
-		}
-		if header == nil {
-			header = d
-			st.PageCount = int(d.GetPageCount())
+		if err := checkRun(d, contentHash, from, to); err != nil {
+			return nil, fmt.Errorf("pages %d to %d: %w", from, to, err)
 		}
 		parts, refs, err := docparts.Pages(d)
 		if err != nil {
@@ -122,38 +182,28 @@ func (u *Uploader) Upload(ctx context.Context, req Request) (*dsapi.StoredDatash
 		if err := u.send(ctx, parts, &st); err != nil {
 			return nil, err
 		}
-		pages = append(pages, refs...)
-		st.PagesRead += len(d.GetPages())
-		report()
-	}
-	if !req.NoPDF {
-		_, lacks, err := u.Parts.Missing(ctx, nil, contentHash)
+		resp, err := u.Records.PutPages(ctx, rec.GetName(), contentHash, d.GetProducer(), refs)
 		if err != nil {
 			return nil, err
 		}
-		if lacks {
-			if err := u.Parts.PutPDF(ctx, contentHash, pdf); err != nil {
-				return nil, fmt.Errorf("the PDF: %w", err)
-			}
-			st.PDFSent = true
-		}
-	}
-	catPart, err := docparts.CatalogPart(docparts.Catalog(header, pages))
-	if err != nil {
-		return nil, err
-	}
-	rec := &dsapi.StoredDatasheet{}
-	if req.Datasheet != nil {
-		rec = req.Datasheet
-	}
-	rec.Name = "datasheets/" + strings.TrimPrefix(contentHash, "sha256:")
-	out, err := u.Records.PutRecord(ctx, rec, catPart.Bytes, !req.NoPDF)
-	if err != nil {
-		return nil, err
+		st.Created += len(resp.GetCreated())
+		st.Unchanged += len(resp.GetUnchanged())
+		st.Kept += len(resp.GetKept())
+		rec = resp.GetDatasheet()
+		st.PagesRead += len(d.GetPages())
+		report()
 	}
 	st.Done = true
 	report()
-	return out, nil
+	return rec, nil
+}
+
+func hashFile(path string) (string, error) {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return "", err
+	}
+	return string(blobs.HashOf(b)), nil
 }
 
 // send puts the parts the sink lacks.

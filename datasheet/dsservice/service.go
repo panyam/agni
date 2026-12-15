@@ -43,10 +43,10 @@ type DocLoader interface {
 	Document(ctx context.Context, uri mounts.URI) (*docpb.Document, error)
 }
 
-// StoredLoader is a DocLoader that also names the pushed datasheet whose page parts hold uri's
-// doc-IR, with the doc-IR's header and no pages, or "" when none does (agni issue 2577).
+// StoredLoader is a DocLoader that also answers the pushed datasheet whose page parts hold uri's
+// doc-IR, with the doc-IR's header and no pages, or nil when none does (agni issue 2577).
 type StoredLoader interface {
-	Stored(ctx context.Context, uri mounts.URI) (string, *docpb.Document, error)
+	Stored(ctx context.Context, uri mounts.URI) (*dsapi.Datasheet, *docpb.Document, error)
 }
 
 // DraftStore keeps drafts and publishes them (agni issue 749). A draft is the editing copy of a
@@ -188,12 +188,13 @@ func (s *DatasheetService) GetDocument(ctx context.Context, req *dsapi.GetDocume
 		return nil, err
 	}
 	if sl, ok := s.loader.(StoredLoader); ok && req.GetPagesFromParts() {
-		name, header, err := sl.Stored(ctx, u)
+		ds, header, err := sl.Stored(ctx, u)
 		if err != nil {
 			return nil, service.ClassifyLoadErr(err)
 		}
-		if name != "" {
-			return &dsapi.GetDocumentResponse{Extracted: true, Document: header, Datasheet: name, ExtractAvailable: s.extractor.Available()}, nil
+		if ds != nil {
+			return &dsapi.GetDocumentResponse{Extracted: ds.GetPagesPresent() > 0, Document: header, Datasheet: ds.GetName(),
+				PagesPresent: ds.GetPagesPresent(), ExtractAvailable: s.extractor.Available()}, nil
 		}
 	}
 	d, err := s.loader.Document(ctx, u)
@@ -203,7 +204,7 @@ func (s *DatasheetService) GetDocument(ctx context.Context, req *dsapi.GetDocume
 	if d == nil {
 		return &dsapi.GetDocumentResponse{Extracted: false, ExtractAvailable: s.extractor.Available()}, nil
 	}
-	return &dsapi.GetDocumentResponse{Extracted: true, Document: d, ExtractAvailable: s.extractor.Available()}, nil
+	return &dsapi.GetDocumentResponse{Extracted: true, Document: d, PagesPresent: int32(len(d.GetPages())), ExtractAvailable: s.extractor.Available()}, nil // #nosec G115 -- a document's pages fit its int32 page_count
 }
 
 // ExtractDocIR runs the configured doc-IR producer over the datasheet and returns the produced

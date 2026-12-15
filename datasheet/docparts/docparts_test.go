@@ -54,7 +54,7 @@ func opener(parts []Part) func(string) ([]byte, error) {
 // Splitting a Document into page parts and joining them gives back the same Document.
 func TestSplitAndJoinRoundTripADocument(t *testing.T) {
 	d := fixture(t)
-	pages, cat, catPart, err := Split(d)
+	pages, cat, err := Split(d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -69,19 +69,22 @@ func TestSplitAndJoinRoundTripADocument(t *testing.T) {
 			t.Errorf("page %d's ref is %v, want type %q and size %d", i+1, p.Ref, PageType, len(p.Bytes))
 		}
 	}
-	if err := CheckPages(cat); err != nil {
-		t.Errorf("the catalog of a whole document fails its check: %v", err)
-	}
-	back, err := ParseCatalog(catPart.Bytes)
-	if err != nil || !proto.Equal(back, cat) || catPart.Ref.GetType() != CatalogType {
-		t.Fatalf("the catalog part reads back as %v (%v) of type %q, want the catalog", back, err, catPart.Ref.GetType())
-	}
-	joined, err := Join(back, opener(pages))
+	joined, err := Join(cat, opener(pages))
 	if err != nil {
 		t.Fatal(err)
 	}
 	if !proto.Equal(joined, d) {
 		t.Errorf("the joined document differs from the one split:\n got %v\nwant %v", joined, d)
+	}
+	// A catalog of some pages joins to a Document of those pages, which still validates.
+	some := proto.Clone(cat).(*dsapi.DocumentCatalog)
+	some.Pages = some.Pages[1:3]
+	part, err := Join(some, opener(pages))
+	if err != nil || len(part.GetPages()) != 2 || part.GetPageCount() != 5 {
+		t.Fatalf("a catalog of pages 2 and 3 joins to %v (%v), want those pages of 5", part, err)
+	}
+	if err := doc.Validate(part); err != nil {
+		t.Errorf("a Document of some pages fails validation: %v", err)
 	}
 }
 
@@ -89,7 +92,7 @@ func TestSplitAndJoinRoundTripADocument(t *testing.T) {
 // splitting it whole, so an uploader that reads 20 pages at a time pushes what a whole read would.
 func TestSplittingInRunsMakesTheSameCatalog(t *testing.T) {
 	d := fixture(t)
-	_, whole, wholePart, err := Split(d)
+	_, whole, err := Split(d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -105,13 +108,8 @@ func TestSplittingInRunsMakesTheSameCatalog(t *testing.T) {
 		all = append(all, parts...)
 		refs = append(refs, pr...)
 	}
-	cat := Catalog(d, refs)
-	catPart, err := CatalogPart(cat)
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !proto.Equal(cat, whole) || catPart.Ref.GetHash() != wholePart.Ref.GetHash() {
-		t.Errorf("the catalog made in runs is %s, want the whole split's %s", catPart.Ref.GetHash(), wholePart.Ref.GetHash())
+	if cat := Catalog(d, refs); !proto.Equal(cat, whole) {
+		t.Errorf("the catalog made in runs is %v, want the whole split's %v", cat, whole)
 	}
 	if len(all) != 5 {
 		t.Errorf("the runs made %d parts, want 5", len(all))
@@ -121,7 +119,7 @@ func TestSplittingInRunsMakesTheSameCatalog(t *testing.T) {
 // Join refuses a part whose bytes don't match its name, and a part that is another page.
 func TestJoinRefusesAPartThatIsNotThePageNamed(t *testing.T) {
 	d := fixture(t)
-	pages, cat, _, err := Split(d)
+	pages, cat, err := Split(d)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -141,26 +139,5 @@ func TestJoinRefusesAPartThatIsNotThePageNamed(t *testing.T) {
 	swapped.Pages[0].Part, swapped.Pages[1].Part = swapped.Pages[1].Part, swapped.Pages[0].Part
 	if _, err := Join(swapped, open); err == nil || !strings.Contains(err.Error(), "is a part of page") {
 		t.Errorf("joining swapped pages answered %v, want a page mismatch", err)
-	}
-}
-
-// CheckPages refuses a catalog with a page missing, repeated or out of order.
-func TestCheckPagesRefusesAGapOrARepeat(t *testing.T) {
-	d := fixture(t)
-	_, cat, _, err := Split(d)
-	if err != nil {
-		t.Fatal(err)
-	}
-	for name, edit := range map[string]func(c *dsapi.DocumentCatalog){
-		"missing":    func(c *dsapi.DocumentCatalog) { c.Pages = c.Pages[:4] },
-		"repeated":   func(c *dsapi.DocumentCatalog) { c.Pages[2] = c.Pages[1] },
-		"no pages":   func(c *dsapi.DocumentCatalog) { c.PageCount = 0; c.Pages = nil },
-		"wrong kind": func(c *dsapi.DocumentCatalog) { c.Pages[0].Part.Type = CatalogType },
-	} {
-		c := proto.Clone(cat).(*dsapi.DocumentCatalog)
-		edit(c)
-		if err := CheckPages(c); err == nil {
-			t.Errorf("%s: CheckPages passed", name)
-		}
 	}
 }

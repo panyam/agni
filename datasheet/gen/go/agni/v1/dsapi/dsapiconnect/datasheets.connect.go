@@ -33,24 +33,30 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
-	// DatasheetStoreServiceUpdateDatasheetProcedure is the fully-qualified name of the
-	// DatasheetStoreService's UpdateDatasheet RPC.
-	DatasheetStoreServiceUpdateDatasheetProcedure = "/agni.v1.dsapi.DatasheetStoreService/UpdateDatasheet"
-	// DatasheetStoreServiceFindMissingDatasheetBlobsProcedure is the fully-qualified name of the
-	// DatasheetStoreService's FindMissingDatasheetBlobs RPC.
-	DatasheetStoreServiceFindMissingDatasheetBlobsProcedure = "/agni.v1.dsapi.DatasheetStoreService/FindMissingDatasheetBlobs"
-	// DatasheetStoreServiceUploadDatasheetBlobsProcedure is the fully-qualified name of the
-	// DatasheetStoreService's UploadDatasheetBlobs RPC.
-	DatasheetStoreServiceUploadDatasheetBlobsProcedure = "/agni.v1.dsapi.DatasheetStoreService/UploadDatasheetBlobs"
+	// DatasheetStoreServiceCreateDatasheetProcedure is the fully-qualified name of the
+	// DatasheetStoreService's CreateDatasheet RPC.
+	DatasheetStoreServiceCreateDatasheetProcedure = "/agni.v1.dsapi.DatasheetStoreService/CreateDatasheet"
 	// DatasheetStoreServiceGetDatasheetProcedure is the fully-qualified name of the
 	// DatasheetStoreService's GetDatasheet RPC.
 	DatasheetStoreServiceGetDatasheetProcedure = "/agni.v1.dsapi.DatasheetStoreService/GetDatasheet"
 	// DatasheetStoreServiceListDatasheetsProcedure is the fully-qualified name of the
 	// DatasheetStoreService's ListDatasheets RPC.
 	DatasheetStoreServiceListDatasheetsProcedure = "/agni.v1.dsapi.DatasheetStoreService/ListDatasheets"
+	// DatasheetStoreServiceUpdateDatasheetProcedure is the fully-qualified name of the
+	// DatasheetStoreService's UpdateDatasheet RPC.
+	DatasheetStoreServiceUpdateDatasheetProcedure = "/agni.v1.dsapi.DatasheetStoreService/UpdateDatasheet"
 	// DatasheetStoreServiceDeleteDatasheetProcedure is the fully-qualified name of the
 	// DatasheetStoreService's DeleteDatasheet RPC.
 	DatasheetStoreServiceDeleteDatasheetProcedure = "/agni.v1.dsapi.DatasheetStoreService/DeleteDatasheet"
+	// DatasheetStoreServiceFindMissingDatasheetBlobsProcedure is the fully-qualified name of the
+	// DatasheetStoreService's FindMissingDatasheetBlobs RPC.
+	DatasheetStoreServiceFindMissingDatasheetBlobsProcedure = "/agni.v1.dsapi.DatasheetStoreService/FindMissingDatasheetBlobs"
+	// DatasheetStoreServiceUploadDatasheetBlobsProcedure is the fully-qualified name of the
+	// DatasheetStoreService's UploadDatasheetBlobs RPC.
+	DatasheetStoreServiceUploadDatasheetBlobsProcedure = "/agni.v1.dsapi.DatasheetStoreService/UploadDatasheetBlobs"
+	// DatasheetStoreServiceBatchCreateDatasheetPagesProcedure is the fully-qualified name of the
+	// DatasheetStoreService's BatchCreateDatasheetPages RPC.
+	DatasheetStoreServiceBatchCreateDatasheetPagesProcedure = "/agni.v1.dsapi.DatasheetStoreService/BatchCreateDatasheetPages"
 	// DatasheetStoreServiceListDatasheetPagesProcedure is the fully-qualified name of the
 	// DatasheetStoreService's ListDatasheetPages RPC.
 	DatasheetStoreServiceListDatasheetPagesProcedure = "/agni.v1.dsapi.DatasheetStoreService/ListDatasheetPages"
@@ -61,35 +67,45 @@ const (
 
 // DatasheetStoreServiceClient is a client for the agni.v1.dsapi.DatasheetStoreService service.
 type DatasheetStoreServiceClient interface {
-	// UpdateDatasheet writes a datasheet's record from its catalog (AIP-134). The catalog is a
-	// DocumentCatalog's bytes, and it names one page part per page. With allow_missing a datasheet the
-	// server lacks is created, so pushing a PDF a second time writes the same record. Parts the server
-	// lacks, and the PDF when with_pdf is set and the server lacks it, fail the call as
-	// FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail naming their hashes. The caller
-	// sends them with UploadDatasheetBlobs and asks again.
-	//
-	// The server checks what it can: each part's bytes hash to its name and parse as an
-	// agni.v1.doc.Page, the pages are numbered 1 to page_count with none missing or repeated, and the
-	// catalog's content_hash names this datasheet. It cannot judge how well the pages were read, so it
-	// records who read them in the record's producer.
-	UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.StoredDatasheet, error)
+	// CreateDatasheet creates a datasheet from its PDF's content_hash and page_count, and the metadata a
+	// person gives it. It needs no PDF bytes. The name is the content hash's, so the same PDF created
+	// twice answers the datasheet already there, unchanged, and no error. UpdateDatasheet changes its
+	// metadata.
+	CreateDatasheet(context.Context, *dsapi.CreateDatasheetRequest) (*dsapi.Datasheet, error)
+	// GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
+	GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.Datasheet, error)
+	// ListDatasheets lists the datasheets, ordered by name. filter takes `part = "X"`, which keeps the
+	// datasheets naming X among their variants or covers, compared ignoring case.
+	ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error)
+	// UpdateDatasheet changes a datasheet's metadata: title, maker, covers, variants and source_url, as
+	// update_mask names them. An empty mask changes them all. Any other field is refused.
+	UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.Datasheet, error)
+	// DeleteDatasheet removes a datasheet and its page records. Its parts and its PDF go at the next
+	// sweep that finds nothing else naming them.
+	DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error)
 	// FindMissingDatasheetBlobs answers which of the request's page parts, and whether the PDF, the
 	// server lacks. An uploader asks it for each run of pages it reads, so it sends only what is
-	// missing and never holds a long PDF's pages at once. Pushing a PDF a second time sends nothing.
+	// missing and never holds a long PDF's pages at once.
 	FindMissingDatasheetBlobs(context.Context, *dsapi.FindMissingDatasheetBlobsRequest) (*dsapi.FindMissingDatasheetBlobsResponse, error)
 	// UploadDatasheetBlobs stores page parts and a PDF by the hash of their bytes. Each part must
-	// parse as an agni.v1.doc.Page, and the PDF must hash to content_hash. Nothing names them until
-	// UpdateDatasheet writes a record, and a sweep removes what no record names after a day.
+	// parse as an agni.v1.doc.Page. A PDF must hash to content_hash, the datasheet of that hash must
+	// exist, and the PDF's page count must be its page_count. The datasheet then says its PDF is
+	// stored. A part no page record names goes at a sweep after a day.
 	UploadDatasheetBlobs(context.Context, *dsapi.UploadDatasheetBlobsRequest) (*dsapi.UploadDatasheetBlobsResponse, error)
-	// GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
-	GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.StoredDatasheet, error)
-	// ListDatasheets lists the pushed datasheets, ordered by name. filter takes `part = "X"`, which
-	// keeps the datasheets naming X among their variants or covers, compared ignoring case.
-	ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error)
-	// DeleteDatasheet removes a datasheet's record. Its parts and its PDF go at the next sweep that
-	// finds nothing else naming them.
-	DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error)
-	// ListDatasheetPages lists a datasheet's pages, "datasheets/{datasheet}/pages/{page}", in order.
+	// BatchCreateDatasheetPages names a datasheet's pages by their parts, one page record each. Parts
+	// the server lacks fail the call as FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail
+	// naming them, and the caller sends them with UploadDatasheetBlobs and asks again.
+	//
+	// The server checks what it can: the doc-IR is of this datasheet's PDF, each part's bytes hash to
+	// its name and parse as the agni.v1.doc.Page of its number, and each number is within page_count.
+	// It cannot judge how well a page was read, so each page record names its producer and pusher.
+	//
+	// Each page is its own record, so two calls over disjoint pages never write the same one. A page
+	// that already names the same part is left as it is. A page that names another part, as a second
+	// producer's read would, keeps the first, and the answer lists it in kept.
+	BatchCreateDatasheetPages(context.Context, *dsapi.BatchCreateDatasheetPagesRequest) (*dsapi.BatchCreateDatasheetPagesResponse, error)
+	// ListDatasheetPages lists the pages a datasheet has, "datasheets/{datasheet}/pages/{page}", in
+	// order. A page not yet read has no record.
 	ListDatasheetPages(context.Context, *dsapi.ListDatasheetPagesRequest) (*dsapi.ListDatasheetPagesResponse, error)
 	// GetDatasheetPage answers one page by its name.
 	GetDatasheetPage(context.Context, *dsapi.GetDatasheetPageRequest) (*dsapi.DatasheetPage, error)
@@ -106,10 +122,34 @@ func NewDatasheetStoreServiceClient(httpClient connect.HTTPClient, baseURL strin
 	baseURL = strings.TrimRight(baseURL, "/")
 	datasheetStoreServiceMethods := dsapi.File_agni_v1_dsapi_datasheets_proto.Services().ByName("DatasheetStoreService").Methods()
 	return &datasheetStoreServiceClient{
-		updateDatasheet: connect.NewClient[dsapi.UpdateDatasheetRequest, dsapi.StoredDatasheet](
+		createDatasheet: connect.NewClient[dsapi.CreateDatasheetRequest, dsapi.Datasheet](
+			httpClient,
+			baseURL+DatasheetStoreServiceCreateDatasheetProcedure,
+			connect.WithSchema(datasheetStoreServiceMethods.ByName("CreateDatasheet")),
+			connect.WithClientOptions(opts...),
+		),
+		getDatasheet: connect.NewClient[dsapi.GetDatasheetRequest, dsapi.Datasheet](
+			httpClient,
+			baseURL+DatasheetStoreServiceGetDatasheetProcedure,
+			connect.WithSchema(datasheetStoreServiceMethods.ByName("GetDatasheet")),
+			connect.WithClientOptions(opts...),
+		),
+		listDatasheets: connect.NewClient[dsapi.ListDatasheetsRequest, dsapi.ListDatasheetsResponse](
+			httpClient,
+			baseURL+DatasheetStoreServiceListDatasheetsProcedure,
+			connect.WithSchema(datasheetStoreServiceMethods.ByName("ListDatasheets")),
+			connect.WithClientOptions(opts...),
+		),
+		updateDatasheet: connect.NewClient[dsapi.UpdateDatasheetRequest, dsapi.Datasheet](
 			httpClient,
 			baseURL+DatasheetStoreServiceUpdateDatasheetProcedure,
 			connect.WithSchema(datasheetStoreServiceMethods.ByName("UpdateDatasheet")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteDatasheet: connect.NewClient[dsapi.DeleteDatasheetRequest, dsapi.DeleteDatasheetResponse](
+			httpClient,
+			baseURL+DatasheetStoreServiceDeleteDatasheetProcedure,
+			connect.WithSchema(datasheetStoreServiceMethods.ByName("DeleteDatasheet")),
 			connect.WithClientOptions(opts...),
 		),
 		findMissingDatasheetBlobs: connect.NewClient[dsapi.FindMissingDatasheetBlobsRequest, dsapi.FindMissingDatasheetBlobsResponse](
@@ -124,22 +164,10 @@ func NewDatasheetStoreServiceClient(httpClient connect.HTTPClient, baseURL strin
 			connect.WithSchema(datasheetStoreServiceMethods.ByName("UploadDatasheetBlobs")),
 			connect.WithClientOptions(opts...),
 		),
-		getDatasheet: connect.NewClient[dsapi.GetDatasheetRequest, dsapi.StoredDatasheet](
+		batchCreateDatasheetPages: connect.NewClient[dsapi.BatchCreateDatasheetPagesRequest, dsapi.BatchCreateDatasheetPagesResponse](
 			httpClient,
-			baseURL+DatasheetStoreServiceGetDatasheetProcedure,
-			connect.WithSchema(datasheetStoreServiceMethods.ByName("GetDatasheet")),
-			connect.WithClientOptions(opts...),
-		),
-		listDatasheets: connect.NewClient[dsapi.ListDatasheetsRequest, dsapi.ListDatasheetsResponse](
-			httpClient,
-			baseURL+DatasheetStoreServiceListDatasheetsProcedure,
-			connect.WithSchema(datasheetStoreServiceMethods.ByName("ListDatasheets")),
-			connect.WithClientOptions(opts...),
-		),
-		deleteDatasheet: connect.NewClient[dsapi.DeleteDatasheetRequest, dsapi.DeleteDatasheetResponse](
-			httpClient,
-			baseURL+DatasheetStoreServiceDeleteDatasheetProcedure,
-			connect.WithSchema(datasheetStoreServiceMethods.ByName("DeleteDatasheet")),
+			baseURL+DatasheetStoreServiceBatchCreateDatasheetPagesProcedure,
+			connect.WithSchema(datasheetStoreServiceMethods.ByName("BatchCreateDatasheetPages")),
 			connect.WithClientOptions(opts...),
 		),
 		listDatasheetPages: connect.NewClient[dsapi.ListDatasheetPagesRequest, dsapi.ListDatasheetPagesResponse](
@@ -159,19 +187,57 @@ func NewDatasheetStoreServiceClient(httpClient connect.HTTPClient, baseURL strin
 
 // datasheetStoreServiceClient implements DatasheetStoreServiceClient.
 type datasheetStoreServiceClient struct {
-	updateDatasheet           *connect.Client[dsapi.UpdateDatasheetRequest, dsapi.StoredDatasheet]
+	createDatasheet           *connect.Client[dsapi.CreateDatasheetRequest, dsapi.Datasheet]
+	getDatasheet              *connect.Client[dsapi.GetDatasheetRequest, dsapi.Datasheet]
+	listDatasheets            *connect.Client[dsapi.ListDatasheetsRequest, dsapi.ListDatasheetsResponse]
+	updateDatasheet           *connect.Client[dsapi.UpdateDatasheetRequest, dsapi.Datasheet]
+	deleteDatasheet           *connect.Client[dsapi.DeleteDatasheetRequest, dsapi.DeleteDatasheetResponse]
 	findMissingDatasheetBlobs *connect.Client[dsapi.FindMissingDatasheetBlobsRequest, dsapi.FindMissingDatasheetBlobsResponse]
 	uploadDatasheetBlobs      *connect.Client[dsapi.UploadDatasheetBlobsRequest, dsapi.UploadDatasheetBlobsResponse]
-	getDatasheet              *connect.Client[dsapi.GetDatasheetRequest, dsapi.StoredDatasheet]
-	listDatasheets            *connect.Client[dsapi.ListDatasheetsRequest, dsapi.ListDatasheetsResponse]
-	deleteDatasheet           *connect.Client[dsapi.DeleteDatasheetRequest, dsapi.DeleteDatasheetResponse]
+	batchCreateDatasheetPages *connect.Client[dsapi.BatchCreateDatasheetPagesRequest, dsapi.BatchCreateDatasheetPagesResponse]
 	listDatasheetPages        *connect.Client[dsapi.ListDatasheetPagesRequest, dsapi.ListDatasheetPagesResponse]
 	getDatasheetPage          *connect.Client[dsapi.GetDatasheetPageRequest, dsapi.DatasheetPage]
 }
 
+// CreateDatasheet calls agni.v1.dsapi.DatasheetStoreService.CreateDatasheet.
+func (c *datasheetStoreServiceClient) CreateDatasheet(ctx context.Context, req *dsapi.CreateDatasheetRequest) (*dsapi.Datasheet, error) {
+	response, err := c.createDatasheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetDatasheet calls agni.v1.dsapi.DatasheetStoreService.GetDatasheet.
+func (c *datasheetStoreServiceClient) GetDatasheet(ctx context.Context, req *dsapi.GetDatasheetRequest) (*dsapi.Datasheet, error) {
+	response, err := c.getDatasheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListDatasheets calls agni.v1.dsapi.DatasheetStoreService.ListDatasheets.
+func (c *datasheetStoreServiceClient) ListDatasheets(ctx context.Context, req *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error) {
+	response, err := c.listDatasheets.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // UpdateDatasheet calls agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet.
-func (c *datasheetStoreServiceClient) UpdateDatasheet(ctx context.Context, req *dsapi.UpdateDatasheetRequest) (*dsapi.StoredDatasheet, error) {
+func (c *datasheetStoreServiceClient) UpdateDatasheet(ctx context.Context, req *dsapi.UpdateDatasheetRequest) (*dsapi.Datasheet, error) {
 	response, err := c.updateDatasheet.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteDatasheet calls agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet.
+func (c *datasheetStoreServiceClient) DeleteDatasheet(ctx context.Context, req *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error) {
+	response, err := c.deleteDatasheet.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -196,27 +262,9 @@ func (c *datasheetStoreServiceClient) UploadDatasheetBlobs(ctx context.Context, 
 	return nil, err
 }
 
-// GetDatasheet calls agni.v1.dsapi.DatasheetStoreService.GetDatasheet.
-func (c *datasheetStoreServiceClient) GetDatasheet(ctx context.Context, req *dsapi.GetDatasheetRequest) (*dsapi.StoredDatasheet, error) {
-	response, err := c.getDatasheet.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListDatasheets calls agni.v1.dsapi.DatasheetStoreService.ListDatasheets.
-func (c *datasheetStoreServiceClient) ListDatasheets(ctx context.Context, req *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error) {
-	response, err := c.listDatasheets.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// DeleteDatasheet calls agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet.
-func (c *datasheetStoreServiceClient) DeleteDatasheet(ctx context.Context, req *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error) {
-	response, err := c.deleteDatasheet.CallUnary(ctx, connect.NewRequest(req))
+// BatchCreateDatasheetPages calls agni.v1.dsapi.DatasheetStoreService.BatchCreateDatasheetPages.
+func (c *datasheetStoreServiceClient) BatchCreateDatasheetPages(ctx context.Context, req *dsapi.BatchCreateDatasheetPagesRequest) (*dsapi.BatchCreateDatasheetPagesResponse, error) {
+	response, err := c.batchCreateDatasheetPages.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -244,35 +292,45 @@ func (c *datasheetStoreServiceClient) GetDatasheetPage(ctx context.Context, req 
 // DatasheetStoreServiceHandler is an implementation of the agni.v1.dsapi.DatasheetStoreService
 // service.
 type DatasheetStoreServiceHandler interface {
-	// UpdateDatasheet writes a datasheet's record from its catalog (AIP-134). The catalog is a
-	// DocumentCatalog's bytes, and it names one page part per page. With allow_missing a datasheet the
-	// server lacks is created, so pushing a PDF a second time writes the same record. Parts the server
-	// lacks, and the PDF when with_pdf is set and the server lacks it, fail the call as
-	// FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail naming their hashes. The caller
-	// sends them with UploadDatasheetBlobs and asks again.
-	//
-	// The server checks what it can: each part's bytes hash to its name and parse as an
-	// agni.v1.doc.Page, the pages are numbered 1 to page_count with none missing or repeated, and the
-	// catalog's content_hash names this datasheet. It cannot judge how well the pages were read, so it
-	// records who read them in the record's producer.
-	UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.StoredDatasheet, error)
+	// CreateDatasheet creates a datasheet from its PDF's content_hash and page_count, and the metadata a
+	// person gives it. It needs no PDF bytes. The name is the content hash's, so the same PDF created
+	// twice answers the datasheet already there, unchanged, and no error. UpdateDatasheet changes its
+	// metadata.
+	CreateDatasheet(context.Context, *dsapi.CreateDatasheetRequest) (*dsapi.Datasheet, error)
+	// GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
+	GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.Datasheet, error)
+	// ListDatasheets lists the datasheets, ordered by name. filter takes `part = "X"`, which keeps the
+	// datasheets naming X among their variants or covers, compared ignoring case.
+	ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error)
+	// UpdateDatasheet changes a datasheet's metadata: title, maker, covers, variants and source_url, as
+	// update_mask names them. An empty mask changes them all. Any other field is refused.
+	UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.Datasheet, error)
+	// DeleteDatasheet removes a datasheet and its page records. Its parts and its PDF go at the next
+	// sweep that finds nothing else naming them.
+	DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error)
 	// FindMissingDatasheetBlobs answers which of the request's page parts, and whether the PDF, the
 	// server lacks. An uploader asks it for each run of pages it reads, so it sends only what is
-	// missing and never holds a long PDF's pages at once. Pushing a PDF a second time sends nothing.
+	// missing and never holds a long PDF's pages at once.
 	FindMissingDatasheetBlobs(context.Context, *dsapi.FindMissingDatasheetBlobsRequest) (*dsapi.FindMissingDatasheetBlobsResponse, error)
 	// UploadDatasheetBlobs stores page parts and a PDF by the hash of their bytes. Each part must
-	// parse as an agni.v1.doc.Page, and the PDF must hash to content_hash. Nothing names them until
-	// UpdateDatasheet writes a record, and a sweep removes what no record names after a day.
+	// parse as an agni.v1.doc.Page. A PDF must hash to content_hash, the datasheet of that hash must
+	// exist, and the PDF's page count must be its page_count. The datasheet then says its PDF is
+	// stored. A part no page record names goes at a sweep after a day.
 	UploadDatasheetBlobs(context.Context, *dsapi.UploadDatasheetBlobsRequest) (*dsapi.UploadDatasheetBlobsResponse, error)
-	// GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
-	GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.StoredDatasheet, error)
-	// ListDatasheets lists the pushed datasheets, ordered by name. filter takes `part = "X"`, which
-	// keeps the datasheets naming X among their variants or covers, compared ignoring case.
-	ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error)
-	// DeleteDatasheet removes a datasheet's record. Its parts and its PDF go at the next sweep that
-	// finds nothing else naming them.
-	DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error)
-	// ListDatasheetPages lists a datasheet's pages, "datasheets/{datasheet}/pages/{page}", in order.
+	// BatchCreateDatasheetPages names a datasheet's pages by their parts, one page record each. Parts
+	// the server lacks fail the call as FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail
+	// naming them, and the caller sends them with UploadDatasheetBlobs and asks again.
+	//
+	// The server checks what it can: the doc-IR is of this datasheet's PDF, each part's bytes hash to
+	// its name and parse as the agni.v1.doc.Page of its number, and each number is within page_count.
+	// It cannot judge how well a page was read, so each page record names its producer and pusher.
+	//
+	// Each page is its own record, so two calls over disjoint pages never write the same one. A page
+	// that already names the same part is left as it is. A page that names another part, as a second
+	// producer's read would, keeps the first, and the answer lists it in kept.
+	BatchCreateDatasheetPages(context.Context, *dsapi.BatchCreateDatasheetPagesRequest) (*dsapi.BatchCreateDatasheetPagesResponse, error)
+	// ListDatasheetPages lists the pages a datasheet has, "datasheets/{datasheet}/pages/{page}", in
+	// order. A page not yet read has no record.
 	ListDatasheetPages(context.Context, *dsapi.ListDatasheetPagesRequest) (*dsapi.ListDatasheetPagesResponse, error)
 	// GetDatasheetPage answers one page by its name.
 	GetDatasheetPage(context.Context, *dsapi.GetDatasheetPageRequest) (*dsapi.DatasheetPage, error)
@@ -285,22 +343,10 @@ type DatasheetStoreServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewDatasheetStoreServiceHandler(svc DatasheetStoreServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	datasheetStoreServiceMethods := dsapi.File_agni_v1_dsapi_datasheets_proto.Services().ByName("DatasheetStoreService").Methods()
-	datasheetStoreServiceUpdateDatasheetHandler := connect.NewUnaryHandlerSimple(
-		DatasheetStoreServiceUpdateDatasheetProcedure,
-		svc.UpdateDatasheet,
-		connect.WithSchema(datasheetStoreServiceMethods.ByName("UpdateDatasheet")),
-		connect.WithHandlerOptions(opts...),
-	)
-	datasheetStoreServiceFindMissingDatasheetBlobsHandler := connect.NewUnaryHandlerSimple(
-		DatasheetStoreServiceFindMissingDatasheetBlobsProcedure,
-		svc.FindMissingDatasheetBlobs,
-		connect.WithSchema(datasheetStoreServiceMethods.ByName("FindMissingDatasheetBlobs")),
-		connect.WithHandlerOptions(opts...),
-	)
-	datasheetStoreServiceUploadDatasheetBlobsHandler := connect.NewUnaryHandlerSimple(
-		DatasheetStoreServiceUploadDatasheetBlobsProcedure,
-		svc.UploadDatasheetBlobs,
-		connect.WithSchema(datasheetStoreServiceMethods.ByName("UploadDatasheetBlobs")),
+	datasheetStoreServiceCreateDatasheetHandler := connect.NewUnaryHandlerSimple(
+		DatasheetStoreServiceCreateDatasheetProcedure,
+		svc.CreateDatasheet,
+		connect.WithSchema(datasheetStoreServiceMethods.ByName("CreateDatasheet")),
 		connect.WithHandlerOptions(opts...),
 	)
 	datasheetStoreServiceGetDatasheetHandler := connect.NewUnaryHandlerSimple(
@@ -315,10 +361,34 @@ func NewDatasheetStoreServiceHandler(svc DatasheetStoreServiceHandler, opts ...c
 		connect.WithSchema(datasheetStoreServiceMethods.ByName("ListDatasheets")),
 		connect.WithHandlerOptions(opts...),
 	)
+	datasheetStoreServiceUpdateDatasheetHandler := connect.NewUnaryHandlerSimple(
+		DatasheetStoreServiceUpdateDatasheetProcedure,
+		svc.UpdateDatasheet,
+		connect.WithSchema(datasheetStoreServiceMethods.ByName("UpdateDatasheet")),
+		connect.WithHandlerOptions(opts...),
+	)
 	datasheetStoreServiceDeleteDatasheetHandler := connect.NewUnaryHandlerSimple(
 		DatasheetStoreServiceDeleteDatasheetProcedure,
 		svc.DeleteDatasheet,
 		connect.WithSchema(datasheetStoreServiceMethods.ByName("DeleteDatasheet")),
+		connect.WithHandlerOptions(opts...),
+	)
+	datasheetStoreServiceFindMissingDatasheetBlobsHandler := connect.NewUnaryHandlerSimple(
+		DatasheetStoreServiceFindMissingDatasheetBlobsProcedure,
+		svc.FindMissingDatasheetBlobs,
+		connect.WithSchema(datasheetStoreServiceMethods.ByName("FindMissingDatasheetBlobs")),
+		connect.WithHandlerOptions(opts...),
+	)
+	datasheetStoreServiceUploadDatasheetBlobsHandler := connect.NewUnaryHandlerSimple(
+		DatasheetStoreServiceUploadDatasheetBlobsProcedure,
+		svc.UploadDatasheetBlobs,
+		connect.WithSchema(datasheetStoreServiceMethods.ByName("UploadDatasheetBlobs")),
+		connect.WithHandlerOptions(opts...),
+	)
+	datasheetStoreServiceBatchCreateDatasheetPagesHandler := connect.NewUnaryHandlerSimple(
+		DatasheetStoreServiceBatchCreateDatasheetPagesProcedure,
+		svc.BatchCreateDatasheetPages,
+		connect.WithSchema(datasheetStoreServiceMethods.ByName("BatchCreateDatasheetPages")),
 		connect.WithHandlerOptions(opts...),
 	)
 	datasheetStoreServiceListDatasheetPagesHandler := connect.NewUnaryHandlerSimple(
@@ -335,18 +405,22 @@ func NewDatasheetStoreServiceHandler(svc DatasheetStoreServiceHandler, opts ...c
 	)
 	return "/agni.v1.dsapi.DatasheetStoreService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
-		case DatasheetStoreServiceUpdateDatasheetProcedure:
-			datasheetStoreServiceUpdateDatasheetHandler.ServeHTTP(w, r)
-		case DatasheetStoreServiceFindMissingDatasheetBlobsProcedure:
-			datasheetStoreServiceFindMissingDatasheetBlobsHandler.ServeHTTP(w, r)
-		case DatasheetStoreServiceUploadDatasheetBlobsProcedure:
-			datasheetStoreServiceUploadDatasheetBlobsHandler.ServeHTTP(w, r)
+		case DatasheetStoreServiceCreateDatasheetProcedure:
+			datasheetStoreServiceCreateDatasheetHandler.ServeHTTP(w, r)
 		case DatasheetStoreServiceGetDatasheetProcedure:
 			datasheetStoreServiceGetDatasheetHandler.ServeHTTP(w, r)
 		case DatasheetStoreServiceListDatasheetsProcedure:
 			datasheetStoreServiceListDatasheetsHandler.ServeHTTP(w, r)
+		case DatasheetStoreServiceUpdateDatasheetProcedure:
+			datasheetStoreServiceUpdateDatasheetHandler.ServeHTTP(w, r)
 		case DatasheetStoreServiceDeleteDatasheetProcedure:
 			datasheetStoreServiceDeleteDatasheetHandler.ServeHTTP(w, r)
+		case DatasheetStoreServiceFindMissingDatasheetBlobsProcedure:
+			datasheetStoreServiceFindMissingDatasheetBlobsHandler.ServeHTTP(w, r)
+		case DatasheetStoreServiceUploadDatasheetBlobsProcedure:
+			datasheetStoreServiceUploadDatasheetBlobsHandler.ServeHTTP(w, r)
+		case DatasheetStoreServiceBatchCreateDatasheetPagesProcedure:
+			datasheetStoreServiceBatchCreateDatasheetPagesHandler.ServeHTTP(w, r)
 		case DatasheetStoreServiceListDatasheetPagesProcedure:
 			datasheetStoreServiceListDatasheetPagesHandler.ServeHTTP(w, r)
 		case DatasheetStoreServiceGetDatasheetPageProcedure:
@@ -360,8 +434,24 @@ func NewDatasheetStoreServiceHandler(svc DatasheetStoreServiceHandler, opts ...c
 // UnimplementedDatasheetStoreServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedDatasheetStoreServiceHandler struct{}
 
-func (UnimplementedDatasheetStoreServiceHandler) UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.StoredDatasheet, error) {
+func (UnimplementedDatasheetStoreServiceHandler) CreateDatasheet(context.Context, *dsapi.CreateDatasheetRequest) (*dsapi.Datasheet, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.CreateDatasheet is not implemented"))
+}
+
+func (UnimplementedDatasheetStoreServiceHandler) GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.Datasheet, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.GetDatasheet is not implemented"))
+}
+
+func (UnimplementedDatasheetStoreServiceHandler) ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.ListDatasheets is not implemented"))
+}
+
+func (UnimplementedDatasheetStoreServiceHandler) UpdateDatasheet(context.Context, *dsapi.UpdateDatasheetRequest) (*dsapi.Datasheet, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet is not implemented"))
+}
+
+func (UnimplementedDatasheetStoreServiceHandler) DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet is not implemented"))
 }
 
 func (UnimplementedDatasheetStoreServiceHandler) FindMissingDatasheetBlobs(context.Context, *dsapi.FindMissingDatasheetBlobsRequest) (*dsapi.FindMissingDatasheetBlobsResponse, error) {
@@ -372,16 +462,8 @@ func (UnimplementedDatasheetStoreServiceHandler) UploadDatasheetBlobs(context.Co
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs is not implemented"))
 }
 
-func (UnimplementedDatasheetStoreServiceHandler) GetDatasheet(context.Context, *dsapi.GetDatasheetRequest) (*dsapi.StoredDatasheet, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.GetDatasheet is not implemented"))
-}
-
-func (UnimplementedDatasheetStoreServiceHandler) ListDatasheets(context.Context, *dsapi.ListDatasheetsRequest) (*dsapi.ListDatasheetsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.ListDatasheets is not implemented"))
-}
-
-func (UnimplementedDatasheetStoreServiceHandler) DeleteDatasheet(context.Context, *dsapi.DeleteDatasheetRequest) (*dsapi.DeleteDatasheetResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet is not implemented"))
+func (UnimplementedDatasheetStoreServiceHandler) BatchCreateDatasheetPages(context.Context, *dsapi.BatchCreateDatasheetPagesRequest) (*dsapi.BatchCreateDatasheetPagesResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetStoreService.BatchCreateDatasheetPages is not implemented"))
 }
 
 func (UnimplementedDatasheetStoreServiceHandler) ListDatasheetPages(context.Context, *dsapi.ListDatasheetPagesRequest) (*dsapi.ListDatasheetPagesResponse, error) {

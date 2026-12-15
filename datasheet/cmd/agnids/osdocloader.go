@@ -14,6 +14,7 @@ import (
 	"github.com/panyam/agni/datasheet/doc"
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/dsservice"
+	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	"github.com/panyam/agni/service"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 )
@@ -58,28 +59,28 @@ func (l *osDocLoader) Document(ctx context.Context, uri mounts.URI) (*docpb.Docu
 	return l.sibling(ctx, uri)
 }
 
-// Stored names the pushed datasheet the workbench reads uri's pages from, and its catalog's header
-// with no pages, when no doc-IR in the corpus comes first (agni issue 2577). It answers "" when there
-// is none.
-func (l *osDocLoader) Stored(ctx context.Context, uri mounts.URI) (string, *docpb.Document, error) {
+// Stored answers the pushed datasheet the workbench reads uri's pages from, with its pages_present,
+// and the doc-IR's header with no pages, when no doc-IR in the corpus comes first (agni issue 2577).
+// It answers nil when there is none. Some of its pages may not be read yet.
+func (l *osDocLoader) Stored(ctx context.Context, uri mounts.URI) (*dsapi.Datasheet, *docpb.Document, error) {
 	if l.derived.datasheets == nil {
-		return "", nil, nil
+		return nil, nil, nil
 	}
 	if d, err := l.corpusDocument(ctx, uri); d != nil || err != nil {
-		return "", nil, err
+		return nil, nil, err
 	}
 	id, err := l.derived.hash(ctx, uri)
 	if err != nil {
-		return "", nil, err
+		return nil, nil, err
 	}
 	rec, cat, err := l.derived.datasheets.Catalog(ctx, id)
 	if errors.Is(err, service.ErrNotFound) || errors.Is(err, dsservice.ErrNoDatasheetStore) {
-		return "", nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return "", nil, err
+		return nil, nil, err
 	}
-	return rec.GetName(), docparts.Header(cat), nil
+	return rec, docparts.Header(cat), nil
 }
 
 // corpusDocument is the doc-IR the corpus derived for uri, or nil.

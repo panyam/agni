@@ -150,7 +150,10 @@ type GetDocumentResponse struct {
 	ExtractAvailable bool `protobuf:"varint,3,opt,name=extract_available,json=extractAvailable,proto3" json:"extract_available,omitempty"`
 	// datasheet names the pushed datasheet, "datasheets/{datasheet}", whose page parts hold this doc-IR,
 	// when the request asked for pages_from_parts and the doc-IR is one. document then has no pages.
-	Datasheet     string `protobuf:"bytes,4,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	Datasheet string `protobuf:"bytes,4,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	// pages_present counts the pages read so far of the document's page_count. Some pages of a pushed
+	// datasheet may not be read yet, and a reader shows those with no regions.
+	PagesPresent  int32 `protobuf:"varint,5,opt,name=pages_present,json=pagesPresent,proto3" json:"pages_present,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -211,6 +214,13 @@ func (x *GetDocumentResponse) GetDatasheet() string {
 		return x.Datasheet
 	}
 	return ""
+}
+
+func (x *GetDocumentResponse) GetPagesPresent() int32 {
+	if x != nil {
+		return x.PagesPresent
+	}
+	return 0
 }
 
 type ExtractDocIRRequest struct {
@@ -1539,12 +1549,13 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\"P\n" +
 	"\x12GetDocumentRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12(\n" +
-	"\x10pages_from_parts\x18\x02 \x01(\bR\x0epagesFromParts\"\xb1\x01\n" +
+	"\x10pages_from_parts\x18\x02 \x01(\bR\x0epagesFromParts\"\xd6\x01\n" +
 	"\x13GetDocumentResponse\x12\x1c\n" +
 	"\textracted\x18\x01 \x01(\bR\textracted\x121\n" +
 	"\bdocument\x18\x02 \x01(\v2\x15.agni.v1.doc.DocumentR\bdocument\x12+\n" +
 	"\x11extract_available\x18\x03 \x01(\bR\x10extractAvailable\x12\x1c\n" +
-	"\tdatasheet\x18\x04 \x01(\tR\tdatasheet\"'\n" +
+	"\tdatasheet\x18\x04 \x01(\tR\tdatasheet\x12#\n" +
+	"\rpages_present\x18\x05 \x01(\x05R\fpagesPresent\"'\n" +
 	"\x13ExtractDocIRRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\"I\n" +
 	"\x14ExtractDocIRResponse\x121\n" +

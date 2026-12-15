@@ -6,25 +6,26 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { PartRef } from "../webapi/design_view_pb";
 import { file_agni_v1_webapi_design_view } from "../webapi/design_view_pb";
-import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
+import type { FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file agni/v1/dsapi/datasheets.proto.
  */
 export const file_agni_v1_dsapi_datasheets: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL2RzYXBpL2RhdGFzaGVldHMucHJvdG8SDWFnbmkudjEuZHNhcGki4AIKD1N0b3JlZERhdGFzaGVldBIMCgRuYW1lGAEgASgJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCRINCgV0aXRsZRgDIAEoCRINCgVtYWtlchgEIAEoCRISCgpwYWdlX2NvdW50GAUgASgFEg4KBmNvdmVycxgGIAMoCRIQCgh2YXJpYW50cxgHIAMoCRISCgpzb3VyY2VfdXJsGAggASgJEhAKCHByb2R1Y2VyGAkgASgJEhIKCnBkZl9zdG9yZWQYCiABKAgSKAoHY2F0YWxvZxgLIAEoCzIXLmFnbmkudjEud2ViYXBpLlBhcnRSZWYSLwoLY3JlYXRlX3RpbWUYDCABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGA0gASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIPCgdwZGZfdXJpGA4gASgJIpYCCg9Eb2N1bWVudENhdGFsb2cSFAoMY29udGVudF9oYXNoGAEgASgJEhUKDXNvdXJjZV9mb3JtYXQYAiABKAkSDQoFdGl0bGUYAyABKAkSEAoIcHJvZHVjZXIYBCABKAkSEgoKcGFnZV9jb3VudBgFIAEoBRJCCgphdHRyaWJ1dGVzGAYgAygLMi4uYWduaS52MS5kc2FwaS5Eb2N1bWVudENhdGFsb2cuQXR0cmlidXRlc0VudHJ5EioKBXBhZ2VzGAcgAygLMhsuYWduaS52MS5kc2FwaS5Eb2N1bWVudFBhZ2UaMQoPQXR0cmlidXRlc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEiRQoMRG9jdW1lbnRQYWdlEg4KBm51bWJlchgBIAEoBRIlCgRwYXJ0GAIgASgLMhcuYWduaS52MS53ZWJhcGkuUGFydFJlZiJlCg1EYXRhc2hlZXRQYWdlEgwKBG5hbWUYASABKAkSDgoGbnVtYmVyGAIgASgFEiUKBHBhcnQYAyABKAsyFy5hZ25pLnYxLndlYmFwaS5QYXJ0UmVmEg8KB3Jhd191cmkYBCABKAkihQEKFlVwZGF0ZURhdGFzaGVldFJlcXVlc3QSMQoJZGF0YXNoZWV0GAEgASgLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSDwoHY2F0YWxvZxgCIAEoDBIQCgh3aXRoX3BkZhgDIAEoCBIVCg1hbGxvd19taXNzaW5nGAQgASgIIk8KG1VwbG9hZERhdGFzaGVldEJsb2JzUmVxdWVzdBINCgVwYXJ0cxgBIAMoDBILCgNwZGYYAiABKAwSFAoMY29udGVudF9oYXNoGAMgASgJIkcKIEZpbmRNaXNzaW5nRGF0YXNoZWV0QmxvYnNSZXF1ZXN0Eg0KBXBhcnRzGAEgAygJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCSI/CiFGaW5kTWlzc2luZ0RhdGFzaGVldEJsb2JzUmVzcG9uc2USDQoFcGFydHMYASADKAkSCwoDcGRmGAIgASgIIi0KHFVwbG9hZERhdGFzaGVldEJsb2JzUmVzcG9uc2USDQoFcGFydHMYASADKAkiIwoTR2V0RGF0YXNoZWV0UmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3REYXRhc2hlZXRzUmVxdWVzdBIOCgZmaWx0ZXIYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiZQoWTGlzdERhdGFzaGVldHNSZXNwb25zZRIyCgpkYXRhc2hlZXRzGAEgAygLMh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIiYKFkRlbGV0ZURhdGFzaGVldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIZChdEZWxldGVEYXRhc2hlZXRSZXNwb25zZSIrChlMaXN0RGF0YXNoZWV0UGFnZXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCSJJChpMaXN0RGF0YXNoZWV0UGFnZXNSZXNwb25zZRIrCgVwYWdlcxgBIAMoCzIcLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0UGFnZSInChdHZXREYXRhc2hlZXRQYWdlUmVxdWVzdBIMCgRuYW1lGAEgASgJMrwGChVEYXRhc2hlZXRTdG9yZVNlcnZpY2USWAoPVXBkYXRlRGF0YXNoZWV0EiUuYWduaS52MS5kc2FwaS5VcGRhdGVEYXRhc2hlZXRSZXF1ZXN0Gh4uYWduaS52MS5kc2FwaS5TdG9yZWREYXRhc2hlZXQSfgoZRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9icxIvLmFnbmkudjEuZHNhcGkuRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9ic1JlcXVlc3QaMC5hZ25pLnYxLmRzYXBpLkZpbmRNaXNzaW5nRGF0YXNoZWV0QmxvYnNSZXNwb25zZRJvChRVcGxvYWREYXRhc2hlZXRCbG9icxIqLmFnbmkudjEuZHNhcGkuVXBsb2FkRGF0YXNoZWV0QmxvYnNSZXF1ZXN0GisuYWduaS52MS5kc2FwaS5VcGxvYWREYXRhc2hlZXRCbG9ic1Jlc3BvbnNlElIKDEdldERhdGFzaGVldBIiLmFnbmkudjEuZHNhcGkuR2V0RGF0YXNoZWV0UmVxdWVzdBoeLmFnbmkudjEuZHNhcGkuU3RvcmVkRGF0YXNoZWV0El0KDkxpc3REYXRhc2hlZXRzEiQuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0c1JlcXVlc3QaJS5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRzUmVzcG9uc2USYAoPRGVsZXRlRGF0YXNoZWV0EiUuYWduaS52MS5kc2FwaS5EZWxldGVEYXRhc2hlZXRSZXF1ZXN0GiYuYWduaS52MS5kc2FwaS5EZWxldGVEYXRhc2hlZXRSZXNwb25zZRJpChJMaXN0RGF0YXNoZWV0UGFnZXMSKC5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRQYWdlc1JlcXVlc3QaKS5hZ25pLnYxLmRzYXBpLkxpc3REYXRhc2hlZXRQYWdlc1Jlc3BvbnNlElgKEEdldERhdGFzaGVldFBhZ2USJi5hZ25pLnYxLmRzYXBpLkdldERhdGFzaGVldFBhZ2VSZXF1ZXN0GhwuYWduaS52MS5kc2FwaS5EYXRhc2hlZXRQYWdlQjdaNWdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZGF0YXNoZWV0L2dlbi9nby9hZ25pL3YxL2RzYXBpYgZwcm90bzM", [file_agni_v1_webapi_design_view, file_google_protobuf_timestamp]);
+  fileDesc("Ch5hZ25pL3YxL2RzYXBpL2RhdGFzaGVldHMucHJvdG8SDWFnbmkudjEuZHNhcGkiyQIKCURhdGFzaGVldBIMCgRuYW1lGAEgASgJEhQKDGNvbnRlbnRfaGFzaBgCIAEoCRINCgV0aXRsZRgDIAEoCRINCgVtYWtlchgEIAEoCRISCgpwYWdlX2NvdW50GAUgASgFEg4KBmNvdmVycxgGIAMoCRIQCgh2YXJpYW50cxgHIAMoCRISCgpzb3VyY2VfdXJsGAggASgJEhIKCmNyZWF0ZWRfYnkYCSABKAkSEgoKcGRmX3N0b3JlZBgKIAEoCBIVCg1wYWdlc19wcmVzZW50GAsgASgFEi8KC2NyZWF0ZV90aW1lGAwgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIvCgt1cGRhdGVfdGltZRgNIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASDwoHcGRmX3VyaRgOIAEoCSKWAgoPRG9jdW1lbnRDYXRhbG9nEhQKDGNvbnRlbnRfaGFzaBgBIAEoCRIVCg1zb3VyY2VfZm9ybWF0GAIgASgJEg0KBXRpdGxlGAMgASgJEhAKCHByb2R1Y2VyGAQgASgJEhIKCnBhZ2VfY291bnQYBSABKAUSQgoKYXR0cmlidXRlcxgGIAMoCzIuLmFnbmkudjEuZHNhcGkuRG9jdW1lbnRDYXRhbG9nLkF0dHJpYnV0ZXNFbnRyeRIqCgVwYWdlcxgHIAMoCzIbLmFnbmkudjEuZHNhcGkuRG9jdW1lbnRQYWdlGjEKD0F0dHJpYnV0ZXNFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIkUKDERvY3VtZW50UGFnZRIOCgZudW1iZXIYASABKAUSJQoEcGFydBgCIAEoCzIXLmFnbmkudjEud2ViYXBpLlBhcnRSZWYiuwEKDURhdGFzaGVldFBhZ2USDAoEbmFtZRgBIAEoCRIOCgZudW1iZXIYAiABKAUSJQoEcGFydBgDIAEoCzIXLmFnbmkudjEud2ViYXBpLlBhcnRSZWYSDwoHcmF3X3VyaRgEIAEoCRIQCghwcm9kdWNlchgFIAEoCRIRCglwdXNoZWRfYnkYBiABKAkSLwoLY3JlYXRlX3RpbWUYByABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wIkUKFkNyZWF0ZURhdGFzaGVldFJlcXVlc3QSKwoJZGF0YXNoZWV0GAEgASgLMhguYWduaS52MS5kc2FwaS5EYXRhc2hlZXQiIwoTR2V0RGF0YXNoZWV0UmVxdWVzdBIMCgRuYW1lGAEgASgJIk4KFUxpc3REYXRhc2hlZXRzUmVxdWVzdBIOCgZmaWx0ZXIYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkiXwoWTGlzdERhdGFzaGVldHNSZXNwb25zZRIsCgpkYXRhc2hlZXRzGAEgAygLMhguYWduaS52MS5kc2FwaS5EYXRhc2hlZXQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJInYKFlVwZGF0ZURhdGFzaGVldFJlcXVlc3QSKwoJZGF0YXNoZWV0GAEgASgLMhguYWduaS52MS5kc2FwaS5EYXRhc2hlZXQSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiYKFkRlbGV0ZURhdGFzaGVldFJlcXVlc3QSDAoEbmFtZRgBIAEoCSIZChdEZWxldGVEYXRhc2hlZXRSZXNwb25zZSJHCiBGaW5kTWlzc2luZ0RhdGFzaGVldEJsb2JzUmVxdWVzdBINCgVwYXJ0cxgBIAMoCRIUCgxjb250ZW50X2hhc2gYAiABKAkiPwohRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9ic1Jlc3BvbnNlEg0KBXBhcnRzGAEgAygJEgsKA3BkZhgCIAEoCCJPChtVcGxvYWREYXRhc2hlZXRCbG9ic1JlcXVlc3QSDQoFcGFydHMYASADKAwSCwoDcGRmGAIgASgMEhQKDGNvbnRlbnRfaGFzaBgDIAEoCSItChxVcGxvYWREYXRhc2hlZXRCbG9ic1Jlc3BvbnNlEg0KBXBhcnRzGAEgAygJIoYBCiBCYXRjaENyZWF0ZURhdGFzaGVldFBhZ2VzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSFAoMY29udGVudF9oYXNoGAIgASgJEhAKCHByb2R1Y2VyGAMgASgJEioKBXBhZ2VzGAQgAygLMhsuYWduaS52MS5kc2FwaS5Eb2N1bWVudFBhZ2UiggEKIUJhdGNoQ3JlYXRlRGF0YXNoZWV0UGFnZXNSZXNwb25zZRIPCgdjcmVhdGVkGAEgAygFEhEKCXVuY2hhbmdlZBgCIAMoBRIMCgRrZXB0GAMgAygFEisKCWRhdGFzaGVldBgEIAEoCzIYLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0IisKGUxpc3REYXRhc2hlZXRQYWdlc1JlcXVlc3QSDgoGcGFyZW50GAEgASgJIkkKGkxpc3REYXRhc2hlZXRQYWdlc1Jlc3BvbnNlEisKBXBhZ2VzGAEgAygLMhwuYWduaS52MS5kc2FwaS5EYXRhc2hlZXRQYWdlIicKF0dldERhdGFzaGVldFBhZ2VSZXF1ZXN0EgwKBG5hbWUYASABKAkyhAgKFURhdGFzaGVldFN0b3JlU2VydmljZRJSCg9DcmVhdGVEYXRhc2hlZXQSJS5hZ25pLnYxLmRzYXBpLkNyZWF0ZURhdGFzaGVldFJlcXVlc3QaGC5hZ25pLnYxLmRzYXBpLkRhdGFzaGVldBJMCgxHZXREYXRhc2hlZXQSIi5hZ25pLnYxLmRzYXBpLkdldERhdGFzaGVldFJlcXVlc3QaGC5hZ25pLnYxLmRzYXBpLkRhdGFzaGVldBJdCg5MaXN0RGF0YXNoZWV0cxIkLmFnbmkudjEuZHNhcGkuTGlzdERhdGFzaGVldHNSZXF1ZXN0GiUuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0c1Jlc3BvbnNlElIKD1VwZGF0ZURhdGFzaGVldBIlLmFnbmkudjEuZHNhcGkuVXBkYXRlRGF0YXNoZWV0UmVxdWVzdBoYLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0EmAKD0RlbGV0ZURhdGFzaGVldBIlLmFnbmkudjEuZHNhcGkuRGVsZXRlRGF0YXNoZWV0UmVxdWVzdBomLmFnbmkudjEuZHNhcGkuRGVsZXRlRGF0YXNoZWV0UmVzcG9uc2USfgoZRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9icxIvLmFnbmkudjEuZHNhcGkuRmluZE1pc3NpbmdEYXRhc2hlZXRCbG9ic1JlcXVlc3QaMC5hZ25pLnYxLmRzYXBpLkZpbmRNaXNzaW5nRGF0YXNoZWV0QmxvYnNSZXNwb25zZRJvChRVcGxvYWREYXRhc2hlZXRCbG9icxIqLmFnbmkudjEuZHNhcGkuVXBsb2FkRGF0YXNoZWV0QmxvYnNSZXF1ZXN0GisuYWduaS52MS5kc2FwaS5VcGxvYWREYXRhc2hlZXRCbG9ic1Jlc3BvbnNlEn4KGUJhdGNoQ3JlYXRlRGF0YXNoZWV0UGFnZXMSLy5hZ25pLnYxLmRzYXBpLkJhdGNoQ3JlYXRlRGF0YXNoZWV0UGFnZXNSZXF1ZXN0GjAuYWduaS52MS5kc2FwaS5CYXRjaENyZWF0ZURhdGFzaGVldFBhZ2VzUmVzcG9uc2USaQoSTGlzdERhdGFzaGVldFBhZ2VzEiguYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0UGFnZXNSZXF1ZXN0GikuYWduaS52MS5kc2FwaS5MaXN0RGF0YXNoZWV0UGFnZXNSZXNwb25zZRJYChBHZXREYXRhc2hlZXRQYWdlEiYuYWduaS52MS5kc2FwaS5HZXREYXRhc2hlZXRQYWdlUmVxdWVzdBocLmFnbmkudjEuZHNhcGkuRGF0YXNoZWV0UGFnZUI3WjVnaXRodWIuY29tL3BhbnlhbS9hZ25pL2RhdGFzaGVldC9nZW4vZ28vYWduaS92MS9kc2FwaWIGcHJvdG8z", [file_agni_v1_webapi_design_view, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
- * StoredDatasheet is one pushed document, a record in --store.
+ * Datasheet is one document the server keeps, a record in --store.
  *
- * @generated from message agni.v1.dsapi.StoredDatasheet
+ * @generated from message agni.v1.dsapi.Datasheet
  */
-export type StoredDatasheet = Message<"agni.v1.dsapi.StoredDatasheet"> & {
+export type Datasheet = Message<"agni.v1.dsapi.Datasheet"> & {
   /**
    * name is "datasheets/{datasheet}". {datasheet} is the 64 lowercase hex digits of the SHA-256 of
-   * the PDF's bytes, so one PDF has one name on every server.
+   * the PDF's bytes, so one PDF has one name on every server. Output only: the server makes it from
+   * content_hash.
    *
    * @generated from field: string name = 1;
    */
@@ -43,13 +44,15 @@ export type StoredDatasheet = Message<"agni.v1.dsapi.StoredDatasheet"> & {
   title: string;
 
   /**
-   * maker is the part's manufacturer, as the person pushing it names it.
+   * maker is the part's manufacturer.
    *
    * @generated from field: string maker = 4;
    */
   maker: string;
 
   /**
+   * page_count is how many pages the PDF has.
+   *
    * @generated from field: int32 page_count = 5;
    */
   pageCount: number;
@@ -75,27 +78,26 @@ export type StoredDatasheet = Message<"agni.v1.dsapi.StoredDatasheet"> & {
   sourceUrl: string;
 
   /**
-   * producer says what read the pages and who pushed them, such as
-   * "docling/2.5.1 via agnids push, by alice". Output only.
+   * created_by names who created it. Output only.
    *
-   * @generated from field: string producer = 9;
+   * @generated from field: string created_by = 9;
    */
-  producer: string;
+  createdBy: string;
 
   /**
-   * pdf_stored is true when the PDF is in the server's uploads. A push with --no-pdf leaves it out,
-   * for a vendor whose licence forbids keeping it, and the record keeps source_url. Output only.
+   * pdf_stored is true once the PDF is in the server's uploads. A datasheet whose vendor forbids
+   * keeping the PDF never has it, and keeps source_url. Output only.
    *
    * @generated from field: bool pdf_stored = 10;
    */
   pdfStored: boolean;
 
   /**
-   * catalog is the DocumentCatalog part that names the pages. Output only.
+   * pages_present counts the pages read so far, of page_count. Output only.
    *
-   * @generated from field: agni.v1.webapi.PartRef catalog = 11;
+   * @generated from field: int32 pages_present = 11;
    */
-  catalog?: PartRef | undefined;
+  pagesPresent: number;
 
   /**
    * @generated from field: google.protobuf.Timestamp create_time = 12;
@@ -117,15 +119,16 @@ export type StoredDatasheet = Message<"agni.v1.dsapi.StoredDatasheet"> & {
 };
 
 /**
- * Describes the message agni.v1.dsapi.StoredDatasheet.
- * Use `create(StoredDatasheetSchema)` to create a new message.
+ * Describes the message agni.v1.dsapi.Datasheet.
+ * Use `create(DatasheetSchema)` to create a new message.
  */
-export const StoredDatasheetSchema: GenMessage<StoredDatasheet> = /*@__PURE__*/
+export const DatasheetSchema: GenMessage<Datasheet> = /*@__PURE__*/
   messageDesc(file_agni_v1_dsapi_datasheets, 0);
 
 /**
- * DocumentCatalog is a doc-IR Document with its pages kept as parts. It holds the Document's header
- * and one DocumentPage per page, in page order. Joining it with its parts gives back the Document.
+ * DocumentCatalog is a doc-IR Document with its pages as parts: the Document's header and one
+ * DocumentPage per page, in page order. Joining it with its parts gives back the Document. It is how
+ * a reader holds the pages present, and no store keeps it.
  *
  * @generated from message agni.v1.dsapi.DocumentCatalog
  */
@@ -200,7 +203,7 @@ export const DocumentPageSchema: GenMessage<DocumentPage> = /*@__PURE__*/
   messageDesc(file_agni_v1_dsapi_datasheets, 2);
 
 /**
- * DatasheetPage is one page of a stored datasheet, as a resource.
+ * DatasheetPage is one page of a datasheet, a record of its own.
  *
  * @generated from message agni.v1.dsapi.DatasheetPage
  */
@@ -225,11 +228,28 @@ export type DatasheetPage = Message<"agni.v1.dsapi.DatasheetPage"> & {
   /**
    * raw_uri fetches the part's bytes, "/datasheets/parts/{hash}". The page's own
    * "/datasheets/pushed/{datasheet}/pages/{page}/raw" redirects there, as a design's part's raw
-   * path does.
+   * path does. Output only.
    *
    * @generated from field: string raw_uri = 4;
    */
   rawUri: string;
+
+  /**
+   * producer is what read the page, such as "docling/2.5.1", and pushed_by who sent it.
+   *
+   * @generated from field: string producer = 5;
+   */
+  producer: string;
+
+  /**
+   * @generated from field: string pushed_by = 6;
+   */
+  pushedBy: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp create_time = 7;
+   */
+  createTime?: Timestamp | undefined;
 };
 
 /**
@@ -240,150 +260,23 @@ export const DatasheetPageSchema: GenMessage<DatasheetPage> = /*@__PURE__*/
   messageDesc(file_agni_v1_dsapi_datasheets, 3);
 
 /**
- * @generated from message agni.v1.dsapi.UpdateDatasheetRequest
+ * @generated from message agni.v1.dsapi.CreateDatasheetRequest
  */
-export type UpdateDatasheetRequest = Message<"agni.v1.dsapi.UpdateDatasheetRequest"> & {
+export type CreateDatasheetRequest = Message<"agni.v1.dsapi.CreateDatasheetRequest"> & {
   /**
-   * datasheet names the datasheet and carries what the person says of it: title, maker, covers,
-   * variants and source_url. Output only fields are ignored.
+   * datasheet carries content_hash, page_count and the metadata. Output only fields are ignored.
    *
-   * @generated from field: agni.v1.dsapi.StoredDatasheet datasheet = 1;
+   * @generated from field: agni.v1.dsapi.Datasheet datasheet = 1;
    */
-  datasheet?: StoredDatasheet | undefined;
-
-  /**
-   * catalog is a DocumentCatalog's bytes, the part the record names.
-   *
-   * @generated from field: bytes catalog = 2;
-   */
-  catalog: Uint8Array;
-
-  /**
-   * with_pdf says the PDF is stored too. Without it, a record that had the PDF keeps it.
-   *
-   * @generated from field: bool with_pdf = 3;
-   */
-  withPdf: boolean;
-
-  /**
-   * allow_missing creates the datasheet when the server has none of that name. Without it, a
-   * missing datasheet is NOT_FOUND.
-   *
-   * @generated from field: bool allow_missing = 4;
-   */
-  allowMissing: boolean;
+  datasheet?: Datasheet | undefined;
 };
 
 /**
- * Describes the message agni.v1.dsapi.UpdateDatasheetRequest.
- * Use `create(UpdateDatasheetRequestSchema)` to create a new message.
+ * Describes the message agni.v1.dsapi.CreateDatasheetRequest.
+ * Use `create(CreateDatasheetRequestSchema)` to create a new message.
  */
-export const UpdateDatasheetRequestSchema: GenMessage<UpdateDatasheetRequest> = /*@__PURE__*/
+export const CreateDatasheetRequestSchema: GenMessage<CreateDatasheetRequest> = /*@__PURE__*/
   messageDesc(file_agni_v1_dsapi_datasheets, 4);
-
-/**
- * @generated from message agni.v1.dsapi.UploadDatasheetBlobsRequest
- */
-export type UploadDatasheetBlobsRequest = Message<"agni.v1.dsapi.UploadDatasheetBlobsRequest"> & {
-  /**
-   * parts are page parts' bytes, each an agni.v1.doc.Page.
-   *
-   * @generated from field: repeated bytes parts = 1;
-   */
-  parts: Uint8Array[];
-
-  /**
-   * pdf is the PDF's bytes, or empty.
-   *
-   * @generated from field: bytes pdf = 2;
-   */
-  pdf: Uint8Array;
-
-  /**
-   * content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
-   *
-   * @generated from field: string content_hash = 3;
-   */
-  contentHash: string;
-};
-
-/**
- * Describes the message agni.v1.dsapi.UploadDatasheetBlobsRequest.
- * Use `create(UploadDatasheetBlobsRequestSchema)` to create a new message.
- */
-export const UploadDatasheetBlobsRequestSchema: GenMessage<UploadDatasheetBlobsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 5);
-
-/**
- * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsRequest
- */
-export type FindMissingDatasheetBlobsRequest = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsRequest"> & {
-  /**
-   * parts are page parts' hashes, "sha256:<hex>".
-   *
-   * @generated from field: repeated string parts = 1;
-   */
-  parts: string[];
-
-  /**
-   * content_hash is the PDF's hash, or empty to ask about parts alone.
-   *
-   * @generated from field: string content_hash = 2;
-   */
-  contentHash: string;
-};
-
-/**
- * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsRequest.
- * Use `create(FindMissingDatasheetBlobsRequestSchema)` to create a new message.
- */
-export const FindMissingDatasheetBlobsRequestSchema: GenMessage<FindMissingDatasheetBlobsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 6);
-
-/**
- * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsResponse
- */
-export type FindMissingDatasheetBlobsResponse = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsResponse"> & {
-  /**
-   * parts are the request's parts the server lacks, in the request's order.
-   *
-   * @generated from field: repeated string parts = 1;
-   */
-  parts: string[];
-
-  /**
-   * pdf is true when the request named a PDF the server lacks.
-   *
-   * @generated from field: bool pdf = 2;
-   */
-  pdf: boolean;
-};
-
-/**
- * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsResponse.
- * Use `create(FindMissingDatasheetBlobsResponseSchema)` to create a new message.
- */
-export const FindMissingDatasheetBlobsResponseSchema: GenMessage<FindMissingDatasheetBlobsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 7);
-
-/**
- * @generated from message agni.v1.dsapi.UploadDatasheetBlobsResponse
- */
-export type UploadDatasheetBlobsResponse = Message<"agni.v1.dsapi.UploadDatasheetBlobsResponse"> & {
-  /**
-   * parts is each part's hash, "sha256:<hex>", in the request's order.
-   *
-   * @generated from field: repeated string parts = 1;
-   */
-  parts: string[];
-};
-
-/**
- * Describes the message agni.v1.dsapi.UploadDatasheetBlobsResponse.
- * Use `create(UploadDatasheetBlobsResponseSchema)` to create a new message.
- */
-export const UploadDatasheetBlobsResponseSchema: GenMessage<UploadDatasheetBlobsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 8);
 
 /**
  * @generated from message agni.v1.dsapi.GetDatasheetRequest
@@ -400,7 +293,7 @@ export type GetDatasheetRequest = Message<"agni.v1.dsapi.GetDatasheetRequest"> &
  * Use `create(GetDatasheetRequestSchema)` to create a new message.
  */
 export const GetDatasheetRequestSchema: GenMessage<GetDatasheetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 9);
+  messageDesc(file_agni_v1_dsapi_datasheets, 5);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetsRequest
@@ -433,16 +326,16 @@ export type ListDatasheetsRequest = Message<"agni.v1.dsapi.ListDatasheetsRequest
  * Use `create(ListDatasheetsRequestSchema)` to create a new message.
  */
 export const ListDatasheetsRequestSchema: GenMessage<ListDatasheetsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 10);
+  messageDesc(file_agni_v1_dsapi_datasheets, 6);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetsResponse
  */
 export type ListDatasheetsResponse = Message<"agni.v1.dsapi.ListDatasheetsResponse"> & {
   /**
-   * @generated from field: repeated agni.v1.dsapi.StoredDatasheet datasheets = 1;
+   * @generated from field: repeated agni.v1.dsapi.Datasheet datasheets = 1;
    */
-  datasheets: StoredDatasheet[];
+  datasheets: Datasheet[];
 
   /**
    * next_page_token is empty when the last page has been reached.
@@ -457,7 +350,34 @@ export type ListDatasheetsResponse = Message<"agni.v1.dsapi.ListDatasheetsRespon
  * Use `create(ListDatasheetsResponseSchema)` to create a new message.
  */
 export const ListDatasheetsResponseSchema: GenMessage<ListDatasheetsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 11);
+  messageDesc(file_agni_v1_dsapi_datasheets, 7);
+
+/**
+ * @generated from message agni.v1.dsapi.UpdateDatasheetRequest
+ */
+export type UpdateDatasheetRequest = Message<"agni.v1.dsapi.UpdateDatasheetRequest"> & {
+  /**
+   * datasheet names the datasheet and carries the new metadata.
+   *
+   * @generated from field: agni.v1.dsapi.Datasheet datasheet = 1;
+   */
+  datasheet?: Datasheet | undefined;
+
+  /**
+   * update_mask names the fields to change: title, maker, covers, variants, source_url. Empty
+   * changes all five.
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.UpdateDatasheetRequest.
+ * Use `create(UpdateDatasheetRequestSchema)` to create a new message.
+ */
+export const UpdateDatasheetRequestSchema: GenMessage<UpdateDatasheetRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 8);
 
 /**
  * @generated from message agni.v1.dsapi.DeleteDatasheetRequest
@@ -474,7 +394,7 @@ export type DeleteDatasheetRequest = Message<"agni.v1.dsapi.DeleteDatasheetReque
  * Use `create(DeleteDatasheetRequestSchema)` to create a new message.
  */
 export const DeleteDatasheetRequestSchema: GenMessage<DeleteDatasheetRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 12);
+  messageDesc(file_agni_v1_dsapi_datasheets, 9);
 
 /**
  * @generated from message agni.v1.dsapi.DeleteDatasheetResponse
@@ -487,7 +407,189 @@ export type DeleteDatasheetResponse = Message<"agni.v1.dsapi.DeleteDatasheetResp
  * Use `create(DeleteDatasheetResponseSchema)` to create a new message.
  */
 export const DeleteDatasheetResponseSchema: GenMessage<DeleteDatasheetResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 10);
+
+/**
+ * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsRequest
+ */
+export type FindMissingDatasheetBlobsRequest = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsRequest"> & {
+  /**
+   * parts are page parts' hashes, "sha256:<hex>".
+   *
+   * @generated from field: repeated string parts = 1;
+   */
+  parts: string[];
+
+  /**
+   * content_hash is the PDF's hash, or empty to ask about parts alone.
+   *
+   * @generated from field: string content_hash = 2;
+   */
+  contentHash: string;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsRequest.
+ * Use `create(FindMissingDatasheetBlobsRequestSchema)` to create a new message.
+ */
+export const FindMissingDatasheetBlobsRequestSchema: GenMessage<FindMissingDatasheetBlobsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 11);
+
+/**
+ * @generated from message agni.v1.dsapi.FindMissingDatasheetBlobsResponse
+ */
+export type FindMissingDatasheetBlobsResponse = Message<"agni.v1.dsapi.FindMissingDatasheetBlobsResponse"> & {
+  /**
+   * parts are the request's parts the server lacks, in the request's order.
+   *
+   * @generated from field: repeated string parts = 1;
+   */
+  parts: string[];
+
+  /**
+   * pdf is true when the request named a PDF the server lacks.
+   *
+   * @generated from field: bool pdf = 2;
+   */
+  pdf: boolean;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.FindMissingDatasheetBlobsResponse.
+ * Use `create(FindMissingDatasheetBlobsResponseSchema)` to create a new message.
+ */
+export const FindMissingDatasheetBlobsResponseSchema: GenMessage<FindMissingDatasheetBlobsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 12);
+
+/**
+ * @generated from message agni.v1.dsapi.UploadDatasheetBlobsRequest
+ */
+export type UploadDatasheetBlobsRequest = Message<"agni.v1.dsapi.UploadDatasheetBlobsRequest"> & {
+  /**
+   * parts are page parts' bytes, each an agni.v1.doc.Page.
+   *
+   * @generated from field: repeated bytes parts = 1;
+   */
+  parts: Uint8Array[];
+
+  /**
+   * pdf is the PDF's bytes, or empty.
+   *
+   * @generated from field: bytes pdf = 2;
+   */
+  pdf: Uint8Array;
+
+  /**
+   * content_hash is "sha256:<hex>" of pdf, which the server checks. Empty when pdf is.
+   *
+   * @generated from field: string content_hash = 3;
+   */
+  contentHash: string;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.UploadDatasheetBlobsRequest.
+ * Use `create(UploadDatasheetBlobsRequestSchema)` to create a new message.
+ */
+export const UploadDatasheetBlobsRequestSchema: GenMessage<UploadDatasheetBlobsRequest> = /*@__PURE__*/
   messageDesc(file_agni_v1_dsapi_datasheets, 13);
+
+/**
+ * @generated from message agni.v1.dsapi.UploadDatasheetBlobsResponse
+ */
+export type UploadDatasheetBlobsResponse = Message<"agni.v1.dsapi.UploadDatasheetBlobsResponse"> & {
+  /**
+   * parts is each part's hash, "sha256:<hex>", in the request's order.
+   *
+   * @generated from field: repeated string parts = 1;
+   */
+  parts: string[];
+};
+
+/**
+ * Describes the message agni.v1.dsapi.UploadDatasheetBlobsResponse.
+ * Use `create(UploadDatasheetBlobsResponseSchema)` to create a new message.
+ */
+export const UploadDatasheetBlobsResponseSchema: GenMessage<UploadDatasheetBlobsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 14);
+
+/**
+ * @generated from message agni.v1.dsapi.BatchCreateDatasheetPagesRequest
+ */
+export type BatchCreateDatasheetPagesRequest = Message<"agni.v1.dsapi.BatchCreateDatasheetPagesRequest"> & {
+  /**
+   * "datasheets/{datasheet}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * content_hash is the hash of the PDF the pages were read from, the doc-IR's content_hash. A PDF
+   * other than the datasheet's is refused.
+   *
+   * @generated from field: string content_hash = 2;
+   */
+  contentHash: string;
+
+  /**
+   * producer is what read the pages, the doc-IR's producer.
+   *
+   * @generated from field: string producer = 3;
+   */
+  producer: string;
+
+  /**
+   * pages name each page's part.
+   *
+   * @generated from field: repeated agni.v1.dsapi.DocumentPage pages = 4;
+   */
+  pages: DocumentPage[];
+};
+
+/**
+ * Describes the message agni.v1.dsapi.BatchCreateDatasheetPagesRequest.
+ * Use `create(BatchCreateDatasheetPagesRequestSchema)` to create a new message.
+ */
+export const BatchCreateDatasheetPagesRequestSchema: GenMessage<BatchCreateDatasheetPagesRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 15);
+
+/**
+ * @generated from message agni.v1.dsapi.BatchCreateDatasheetPagesResponse
+ */
+export type BatchCreateDatasheetPagesResponse = Message<"agni.v1.dsapi.BatchCreateDatasheetPagesResponse"> & {
+  /**
+   * created are the pages this call recorded, unchanged those that already named the same part, and
+   * kept those that already named another part, which stays.
+   *
+   * @generated from field: repeated int32 created = 1;
+   */
+  created: number[];
+
+  /**
+   * @generated from field: repeated int32 unchanged = 2;
+   */
+  unchanged: number[];
+
+  /**
+   * @generated from field: repeated int32 kept = 3;
+   */
+  kept: number[];
+
+  /**
+   * datasheet is the datasheet after the call, with its pages_present.
+   *
+   * @generated from field: agni.v1.dsapi.Datasheet datasheet = 4;
+   */
+  datasheet?: Datasheet | undefined;
+};
+
+/**
+ * Describes the message agni.v1.dsapi.BatchCreateDatasheetPagesResponse.
+ * Use `create(BatchCreateDatasheetPagesResponseSchema)` to create a new message.
+ */
+export const BatchCreateDatasheetPagesResponseSchema: GenMessage<BatchCreateDatasheetPagesResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_dsapi_datasheets, 16);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetPagesRequest
@@ -506,7 +608,7 @@ export type ListDatasheetPagesRequest = Message<"agni.v1.dsapi.ListDatasheetPage
  * Use `create(ListDatasheetPagesRequestSchema)` to create a new message.
  */
 export const ListDatasheetPagesRequestSchema: GenMessage<ListDatasheetPagesRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 14);
+  messageDesc(file_agni_v1_dsapi_datasheets, 17);
 
 /**
  * @generated from message agni.v1.dsapi.ListDatasheetPagesResponse
@@ -523,7 +625,7 @@ export type ListDatasheetPagesResponse = Message<"agni.v1.dsapi.ListDatasheetPag
  * Use `create(ListDatasheetPagesResponseSchema)` to create a new message.
  */
 export const ListDatasheetPagesResponseSchema: GenMessage<ListDatasheetPagesResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 15);
+  messageDesc(file_agni_v1_dsapi_datasheets, 18);
 
 /**
  * @generated from message agni.v1.dsapi.GetDatasheetPageRequest
@@ -540,7 +642,7 @@ export type GetDatasheetPageRequest = Message<"agni.v1.dsapi.GetDatasheetPageReq
  * Use `create(GetDatasheetPageRequestSchema)` to create a new message.
  */
 export const GetDatasheetPageRequestSchema: GenMessage<GetDatasheetPageRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_dsapi_datasheets, 16);
+  messageDesc(file_agni_v1_dsapi_datasheets, 19);
 
 /**
  * DatasheetStoreService keeps pushed datasheets: their records, their page parts and their PDFs.
@@ -549,29 +651,65 @@ export const GetDatasheetPageRequestSchema: GenMessage<GetDatasheetPageRequest> 
  */
 export const DatasheetStoreService: GenService<{
   /**
-   * UpdateDatasheet writes a datasheet's record from its catalog (AIP-134). The catalog is a
-   * DocumentCatalog's bytes, and it names one page part per page. With allow_missing a datasheet the
-   * server lacks is created, so pushing a PDF a second time writes the same record. Parts the server
-   * lacks, and the PDF when with_pdf is set and the server lacks it, fail the call as
-   * FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail naming their hashes. The caller
-   * sends them with UploadDatasheetBlobs and asks again.
+   * CreateDatasheet creates a datasheet from its PDF's content_hash and page_count, and the metadata a
+   * person gives it. It needs no PDF bytes. The name is the content hash's, so the same PDF created
+   * twice answers the datasheet already there, unchanged, and no error. UpdateDatasheet changes its
+   * metadata.
    *
-   * The server checks what it can: each part's bytes hash to its name and parse as an
-   * agni.v1.doc.Page, the pages are numbered 1 to page_count with none missing or repeated, and the
-   * catalog's content_hash names this datasheet. It cannot judge how well the pages were read, so it
-   * records who read them in the record's producer.
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.CreateDatasheet
+   */
+  createDatasheet: {
+    methodKind: "unary";
+    input: typeof CreateDatasheetRequestSchema;
+    output: typeof DatasheetSchema;
+  },
+  /**
+   * GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.GetDatasheet
+   */
+  getDatasheet: {
+    methodKind: "unary";
+    input: typeof GetDatasheetRequestSchema;
+    output: typeof DatasheetSchema;
+  },
+  /**
+   * ListDatasheets lists the datasheets, ordered by name. filter takes `part = "X"`, which keeps the
+   * datasheets naming X among their variants or covers, compared ignoring case.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.ListDatasheets
+   */
+  listDatasheets: {
+    methodKind: "unary";
+    input: typeof ListDatasheetsRequestSchema;
+    output: typeof ListDatasheetsResponseSchema;
+  },
+  /**
+   * UpdateDatasheet changes a datasheet's metadata: title, maker, covers, variants and source_url, as
+   * update_mask names them. An empty mask changes them all. Any other field is refused.
    *
    * @generated from rpc agni.v1.dsapi.DatasheetStoreService.UpdateDatasheet
    */
   updateDatasheet: {
     methodKind: "unary";
     input: typeof UpdateDatasheetRequestSchema;
-    output: typeof StoredDatasheetSchema;
+    output: typeof DatasheetSchema;
+  },
+  /**
+   * DeleteDatasheet removes a datasheet and its page records. Its parts and its PDF go at the next
+   * sweep that finds nothing else naming them.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet
+   */
+  deleteDatasheet: {
+    methodKind: "unary";
+    input: typeof DeleteDatasheetRequestSchema;
+    output: typeof DeleteDatasheetResponseSchema;
   },
   /**
    * FindMissingDatasheetBlobs answers which of the request's page parts, and whether the PDF, the
    * server lacks. An uploader asks it for each run of pages it reads, so it sends only what is
-   * missing and never holds a long PDF's pages at once. Pushing a PDF a second time sends nothing.
+   * missing and never holds a long PDF's pages at once.
    *
    * @generated from rpc agni.v1.dsapi.DatasheetStoreService.FindMissingDatasheetBlobs
    */
@@ -582,8 +720,9 @@ export const DatasheetStoreService: GenService<{
   },
   /**
    * UploadDatasheetBlobs stores page parts and a PDF by the hash of their bytes. Each part must
-   * parse as an agni.v1.doc.Page, and the PDF must hash to content_hash. Nothing names them until
-   * UpdateDatasheet writes a record, and a sweep removes what no record names after a day.
+   * parse as an agni.v1.doc.Page. A PDF must hash to content_hash, the datasheet of that hash must
+   * exist, and the PDF's page count must be its page_count. The datasheet then says its PDF is
+   * stored. A part no page record names goes at a sweep after a day.
    *
    * @generated from rpc agni.v1.dsapi.DatasheetStoreService.UploadDatasheetBlobs
    */
@@ -593,39 +732,28 @@ export const DatasheetStoreService: GenService<{
     output: typeof UploadDatasheetBlobsResponseSchema;
   },
   /**
-   * GetDatasheet answers one datasheet by its name, "datasheets/{datasheet}".
+   * BatchCreateDatasheetPages names a datasheet's pages by their parts, one page record each. Parts
+   * the server lacks fail the call as FAILED_PRECONDITION with an agni.v1.webapi.BlobsMissing detail
+   * naming them, and the caller sends them with UploadDatasheetBlobs and asks again.
    *
-   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.GetDatasheet
+   * The server checks what it can: the doc-IR is of this datasheet's PDF, each part's bytes hash to
+   * its name and parse as the agni.v1.doc.Page of its number, and each number is within page_count.
+   * It cannot judge how well a page was read, so each page record names its producer and pusher.
+   *
+   * Each page is its own record, so two calls over disjoint pages never write the same one. A page
+   * that already names the same part is left as it is. A page that names another part, as a second
+   * producer's read would, keeps the first, and the answer lists it in kept.
+   *
+   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.BatchCreateDatasheetPages
    */
-  getDatasheet: {
+  batchCreateDatasheetPages: {
     methodKind: "unary";
-    input: typeof GetDatasheetRequestSchema;
-    output: typeof StoredDatasheetSchema;
+    input: typeof BatchCreateDatasheetPagesRequestSchema;
+    output: typeof BatchCreateDatasheetPagesResponseSchema;
   },
   /**
-   * ListDatasheets lists the pushed datasheets, ordered by name. filter takes `part = "X"`, which
-   * keeps the datasheets naming X among their variants or covers, compared ignoring case.
-   *
-   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.ListDatasheets
-   */
-  listDatasheets: {
-    methodKind: "unary";
-    input: typeof ListDatasheetsRequestSchema;
-    output: typeof ListDatasheetsResponseSchema;
-  },
-  /**
-   * DeleteDatasheet removes a datasheet's record. Its parts and its PDF go at the next sweep that
-   * finds nothing else naming them.
-   *
-   * @generated from rpc agni.v1.dsapi.DatasheetStoreService.DeleteDatasheet
-   */
-  deleteDatasheet: {
-    methodKind: "unary";
-    input: typeof DeleteDatasheetRequestSchema;
-    output: typeof DeleteDatasheetResponseSchema;
-  },
-  /**
-   * ListDatasheetPages lists a datasheet's pages, "datasheets/{datasheet}/pages/{page}", in order.
+   * ListDatasheetPages lists the pages a datasheet has, "datasheets/{datasheet}/pages/{page}", in
+   * order. A page not yet read has no record.
    *
    * @generated from rpc agni.v1.dsapi.DatasheetStoreService.ListDatasheetPages
    */

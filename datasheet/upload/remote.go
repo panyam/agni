@@ -64,16 +64,30 @@ func (r Remote) PutPDF(ctx context.Context, contentHash string, pdf []byte) erro
 	return err
 }
 
-// PutRecord implements RecordSink. A server that still lacks a blob names it, which means a part
-// went missing between the upload and the record, and the error says so.
-func (r Remote) PutRecord(ctx context.Context, rec *dsapi.StoredDatasheet, catalog []byte, withPDF bool) (*dsapi.StoredDatasheet, error) {
-	out, err := r.Client.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: rec, Catalog: catalog, WithPdf: withPDF, AllowMissing: true})
+// Create implements RecordSink.
+func (r Remote) Create(ctx context.Context, rec *dsapi.Datasheet) (*dsapi.Datasheet, error) {
+	return r.Client.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: rec})
+}
+
+// Get implements RecordSink. A datasheet the server lacks wraps ErrNotFound.
+func (r Remote) Get(ctx context.Context, name string) (*dsapi.Datasheet, error) {
+	rec, err := r.Client.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: name})
+	if connect.CodeOf(err) == connect.CodeNotFound {
+		return nil, fmt.Errorf("%w: %s: %w", ErrNotFound, name, err)
+	}
+	return rec, err
+}
+
+// PutPages implements RecordSink. A server that still lacks a part names it, which means a part
+// went missing between the upload and the page records, and the error says so.
+func (r Remote) PutPages(ctx context.Context, parent, contentHash, producer string, pages []*dsapi.DocumentPage) (*dsapi.BatchCreateDatasheetPagesResponse, error) {
+	out, err := r.Client.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: parent, ContentHash: contentHash, Producer: producer, Pages: pages})
 	var ce *connect.Error
 	if err != nil && errors.As(err, &ce) {
 		for _, d := range ce.Details() {
 			if v, derr := d.Value(); derr == nil {
 				if bm, ok := v.(*webapi.BlobsMissing); ok {
-					return nil, fmt.Errorf("the server lacks %d blobs it was sent: %w", len(bm.GetSha256()), err)
+					return nil, fmt.Errorf("the server lacks %d parts it was sent: %w", len(bm.GetSha256()), err)
 				}
 			}
 		}

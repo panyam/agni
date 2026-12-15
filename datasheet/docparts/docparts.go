@@ -1,12 +1,12 @@
 // Package docparts keeps a doc-IR Document as parts, as a design is kept (agni issue 2577). Each
 // page is one part, a doc.Page message's bytes named by their SHA-256. A DocumentCatalog holds the
 // Document's header and its pages' refs in order. Split and Join round-trip a Document exactly, and
-// Pages splits one run of pages at a time, so a long PDF is never held whole.
+// Pages splits one run of pages at a time, so a long PDF is never held whole. A catalog may name
+// some of the pages, as a datasheet with some pages read does.
 package docparts
 
 import (
 	"fmt"
-	"slices"
 
 	"google.golang.org/protobuf/proto"
 
@@ -23,11 +23,8 @@ type Part struct {
 	Bytes []byte
 }
 
-// PageType is the media type of a page part, and CatalogType a catalog's.
-var (
-	PageType    = service.PartType(string((&docpb.Page{}).ProtoReflect().Descriptor().FullName()))
-	CatalogType = service.PartType(string((&dsapi.DocumentCatalog{}).ProtoReflect().Descriptor().FullName()))
-)
+// PageType is the media type of a page part.
+var PageType = service.PartType(string((&docpb.Page{}).ProtoReflect().Descriptor().FullName()))
 
 // Pages makes one part per page of d, in d's order, and the DocumentPage naming each.
 func Pages(d *docpb.Document) ([]Part, []*dsapi.DocumentPage, error) {
@@ -58,21 +55,13 @@ func Catalog(header *docpb.Document, pages []*dsapi.DocumentPage) *dsapi.Documen
 	}
 }
 
-// CatalogPart makes cat's own part.
-func CatalogPart(cat *dsapi.DocumentCatalog) (Part, error) {
-	ref, b, err := service.MakePart(cat)
-	return Part{Ref: ref, Bytes: b}, err
-}
-
-// Split turns d into its page parts, its catalog and the catalog's own part.
-func Split(d *docpb.Document) (pages []Part, cat *dsapi.DocumentCatalog, catPart Part, err error) {
+// Split turns d into its page parts and its catalog.
+func Split(d *docpb.Document) ([]Part, *dsapi.DocumentCatalog, error) {
 	pages, refs, err := Pages(d)
 	if err != nil {
-		return nil, nil, Part{}, err
+		return nil, nil, err
 	}
-	cat = Catalog(d, refs)
-	catPart, err = CatalogPart(cat)
-	return pages, cat, catPart, err
+	return pages, Catalog(d, refs), nil
 }
 
 // Join reads cat's pages through open and answers the Document they make. A part whose bytes don't
@@ -118,45 +107,4 @@ func ParsePage(ref *webapi.PartRef, b []byte) (*docpb.Page, error) {
 		return nil, fmt.Errorf("part %s is not a page: %w", ref.GetHash(), err)
 	}
 	return pg, nil
-}
-
-// ParseCatalog parses a catalog's bytes.
-func ParseCatalog(b []byte) (*dsapi.DocumentCatalog, error) {
-	cat := &dsapi.DocumentCatalog{}
-	if err := proto.Unmarshal(b, cat); err != nil {
-		return nil, fmt.Errorf("not a document catalog: %w", err)
-	}
-	return cat, nil
-}
-
-// CheckPages checks that cat numbers its pages 1 to page_count, in order, with none missing or
-// repeated.
-func CheckPages(cat *dsapi.DocumentCatalog) error {
-	n := cat.GetPageCount()
-	if n < 1 {
-		return fmt.Errorf("the catalog has page_count %d", n)
-	}
-	if len(cat.GetPages()) != int(n) {
-		return fmt.Errorf("the catalog names %d pages of %d", len(cat.GetPages()), n)
-	}
-	for i, p := range cat.GetPages() {
-		if p.GetNumber() != int32(i+1) {
-			return fmt.Errorf("the catalog's page %d is numbered %d", i+1, p.GetNumber())
-		}
-		if p.GetPart().GetType() != PageType {
-			return fmt.Errorf("page %d's part is %q, want %q", i+1, p.GetPart().GetType(), PageType)
-		}
-	}
-	return nil
-}
-
-// Hashes is every hash cat names: its pages', without repeats, in order.
-func Hashes(cat *dsapi.DocumentCatalog) []string {
-	var out []string
-	for _, p := range cat.GetPages() {
-		if h := p.GetPart().GetHash(); !slices.Contains(out, h) {
-			out = append(out, h)
-		}
-	}
-	return out
 }

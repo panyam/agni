@@ -6,14 +6,18 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/panyam/goapplib/storage/blobs"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"github.com/panyam/agni/datasheet/doc"
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/docparts/docpartstest"
+	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/storeurl"
@@ -21,16 +25,19 @@ import (
 )
 
 // pushFixture is a store over a folder --store and in-memory blobs, and a synthetic datasheet of
-// three pages split into parts.
+// five pages split into parts.
 type pushFixture struct {
 	store          *DatasheetStore
-	parts, uploads blobs.Store
+	parts, uploads *blobs.Memory
 	refs           *service.BlobRefStore
 	pdf            []byte
+	doc            *docpb.Document
 	pages          []docparts.Part
-	cat            []byte
-	name           string
+	refsOf         []*dsapi.DocumentPage
+	name, hash     string
 }
+
+const fixturePages = 5
 
 func newPushFixture(t *testing.T) *pushFixture {
 	t.Helper()
@@ -41,212 +48,354 @@ func newPushFixture(t *testing.T) *pushFixture {
 	f := &pushFixture{parts: blobs.NewMemory(), uploads: blobs.NewMemory()}
 	f.refs = service.BlobRefsIn(storeurl.ServiceRecords{Store: records.Sub(recs, service.BlobRefsKind)})
 	f.store = NewDatasheetStore(f.parts, f.uploads, storeurl.ServiceRecords{Store: records.Sub(recs, DatasheetsKind)}, f.refs)
-	f.pdf = docpartstest.PDF("TXB0104", 3)
-	d := docpartstest.Doc(f.pdf, "TXB0104", 3)
-	if err := doc.Validate(d); err != nil {
+	f.pdf = docpartstest.PDF("TXB0104", fixturePages)
+	f.doc = docpartstest.Doc(f.pdf, "TXB0104", fixturePages)
+	if err := doc.Validate(f.doc); err != nil {
 		t.Fatal(err)
 	}
-	pages, _, catPart, err := docparts.Split(d)
-	if err != nil {
+	if f.pages, f.refsOf, err = docparts.Pages(f.doc); err != nil {
 		t.Fatal(err)
 	}
-	f.pages, f.cat = pages, catPart.Bytes
-	f.name = "datasheets/" + strings.TrimPrefix(d.GetContentHash(), "sha256:")
+	f.hash = f.doc.GetContentHash()
+	f.name = "datasheets/" + strings.TrimPrefix(f.hash, "sha256:")
 	return f
 }
 
-func (f *pushFixture) update(ctx context.Context, withPDF bool) (*dsapi.StoredDatasheet, error) {
-	return f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{
-		Datasheet: &dsapi.StoredDatasheet{Name: f.name, Maker: "Texas Instruments", Covers: []string{"TXB0104"},
-			Variants: []string{"TXB0104PWR", "TXB0104RGYR"}, SourceUrl: "https://www.ti.com/lit/ds/symlink/txb0104.pdf"},
-		Catalog: f.cat, WithPdf: withPDF, AllowMissing: true,
-	})
+func (f *pushFixture) create(ctx context.Context) (*dsapi.Datasheet, error) {
+	return f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{
+		ContentHash: f.hash, PageCount: fixturePages, Title: "TXB0104", Maker: "Texas Instruments", Covers: []string{"TXB0104"},
+		Variants: []string{"TXB0104PWR", "TXB0104RGYR"}, SourceUrl: "https://www.ti.com/lit/ds/symlink/txb0104.pdf",
+	}})
 }
 
-func (f *pushFixture) upload(ctx context.Context, hashes []string, withPDF bool) error {
-	req := &dsapi.UploadDatasheetBlobsRequest{}
-	for _, p := range f.pages {
-		if slices.Contains(hashes, p.Ref.GetHash()) {
-			req.Parts = append(req.Parts, p.Bytes)
-		}
+// push sends pages first to last as agnids push does: their parts, then their records.
+func (f *pushFixture) push(ctx context.Context, first, last int) (*dsapi.BatchCreateDatasheetPagesResponse, error) {
+	up := &dsapi.UploadDatasheetBlobsRequest{}
+	for _, p := range f.pages[first-1 : last] {
+		up.Parts = append(up.Parts, p.Bytes)
 	}
-	if withPDF {
-		req.Pdf, req.ContentHash = f.pdf, string(blobs.HashOf(f.pdf))
+	if _, err := f.store.UploadDatasheetBlobs(ctx, up); err != nil {
+		return nil, err
 	}
-	_, err := f.store.UploadDatasheetBlobs(ctx, req)
-	return err
+	return f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{
+		Parent: f.name, ContentHash: f.hash, Producer: "docpartstest/1", Pages: f.refsOf[first-1 : last]})
 }
 
 func signedIn(who string) context.Context {
 	return service.WithCaller(context.Background(), service.Caller{Subject: who})
 }
 
-// A push asks for what the server lacks, sends it, and writes a record naming the catalog, the
-// producer and its pusher. Pushing again sends nothing, and the doc-IR joined from the parts is the
-// one pushed (agni issue 2577).
-func TestAPushSendsWhatIsMissingAndWritesTheRecord(t *testing.T) {
+// A datasheet is created from its PDF's hash and page count, with no bytes. Creating it again answers
+// the one there, unchanged, and UpdateDatasheet changes its metadata (agni issue 2577).
+func TestCreateNeedsNoPDFAndIsIdempotent(t *testing.T) {
 	ctx := signedIn("alice")
 	f := newPushFixture(t)
-	_, err := f.update(ctx, true)
+	rec, err := f.create(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec.GetName() != f.name || rec.GetPageCount() != fixturePages || rec.GetPagesPresent() != 0 || rec.GetPdfStored() || rec.GetCreatedBy() != "alice" {
+		t.Errorf("the created datasheet is %v, want %s of 5 pages, none read, no PDF, made by alice", rec, f.name)
+	}
+	again, err := f.store.CreateDatasheet(signedIn("bob"), &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{ContentHash: f.hash, PageCount: fixturePages, Maker: "Someone else"}})
+	if err != nil || again.GetMaker() != "Texas Instruments" || again.GetCreatedBy() != "alice" {
+		t.Errorf("creating it again answered %v (%v), want the datasheet already there, unchanged", again, err)
+	}
+	if _, err := f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{ContentHash: f.hash, PageCount: 9}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("creating it with another page count answered %v, want an invalid argument", err)
+	}
+	if _, err := f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{ContentHash: "sha256:TXB", PageCount: 1}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a create with no hash answered %v, want an invalid argument", err)
+	}
+	upd, err := f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: &dsapi.Datasheet{Name: f.name, Maker: "TI", Title: "ignored"},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"maker"}}})
+	if err != nil || upd.GetMaker() != "TI" || upd.GetTitle() != "TXB0104" || len(upd.GetVariants()) != 2 {
+		t.Errorf("updating the maker answered %v (%v), want only the maker changed", upd, err)
+	}
+	if _, err := f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: &dsapi.Datasheet{Name: f.name},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"page_count"}}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("updating page_count answered %v, want an invalid argument", err)
+	}
+}
+
+// Pages need their datasheet, and only its PDF's pages are taken.
+func TestPagesNeedTheirDatasheetAndItsPDF(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	if _, err := f.push(ctx, 1, 2); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("pushing pages before the datasheet exists answered %v, want not found", err)
+	}
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	other := docpartstest.Doc([]byte("%PDF- another"), "TXB0104", fixturePages)
+	_, otherRefs, err := docparts.Pages(other)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: other.GetContentHash(), Pages: otherRefs})
+	if !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("pages of another PDF answered %v, want an invalid argument", err)
+	}
+	_, err = f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Pages: f.refsOf[4:5]})
 	var missing *MissingError
-	if !errors.As(err, &missing) {
-		t.Fatalf("the first push answered %v, want the missing blobs", err)
+	if !errors.As(err, &missing) || len(missing.Hashes) != 1 {
+		t.Errorf("a page whose part wasn't sent answered %v, want it named missing", err)
 	}
-	want := []string{string(blobs.HashOf(f.pdf))}
-	for _, p := range f.pages {
-		want = append(want, p.Ref.GetHash())
-	}
-	if !sameSet(missing.Hashes, want) {
-		t.Fatalf("the first push asked for %v, want the 3 pages and the PDF %v", missing.Hashes, want)
-	}
-	if err := f.upload(ctx, missing.Hashes, true); err != nil {
+	if _, err := f.push(ctx, 1, 2); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := f.update(ctx, true)
-	if err != nil {
+	invalid := func(what string, pages ...*dsapi.DocumentPage) {
+		t.Helper()
+		_, err := f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Pages: pages})
+		if !errors.Is(err, service.ErrInvalidArgument) {
+			t.Errorf("%s answered %v, want an invalid argument", what, err)
+		}
+	}
+	swapped := proto.Clone(f.refsOf[1]).(*dsapi.DocumentPage)
+	swapped.Number = 1
+	invalid("page 2's part named page 1", swapped)
+	bigger := proto.Clone(f.refsOf[0]).(*dsapi.DocumentPage)
+	bigger.Part.Size++
+	invalid("a part of the wrong size", bigger)
+	past := proto.Clone(f.refsOf[0]).(*dsapi.DocumentPage)
+	past.Number = fixturePages + 1
+	invalid("a page past page_count", past)
+	invalid("one page twice", f.refsOf[0], f.refsOf[0])
+	if _, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Parts: [][]byte{[]byte("not a page at all")}}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("uploading bytes that are not a page answered %v, want an invalid argument", err)
+	}
+}
+
+// Two pushes of disjoint ranges run at once and both land, since each page is a record of its own.
+// The datasheet then has every page, and the doc-IR joined from them is the one read.
+func TestDisjointPushesRunAtOnce(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	if _, err := f.create(ctx); err != nil {
 		t.Fatal(err)
 	}
-	if rec.GetName() != f.name || rec.GetPageCount() != 3 || !rec.GetPdfStored() || rec.GetTitle() != "TXB0104" || rec.GetMaker() != "Texas Instruments" {
-		t.Errorf("the record is %v, want %s of 3 pages with its PDF, titled TXB0104 by Texas Instruments", rec, f.name)
+	var wg sync.WaitGroup
+	results := make([]*dsapi.BatchCreateDatasheetPagesResponse, 2)
+	errs := make([]error, 2)
+	for i, r := range [][2]int{{1, 2}, {3, 5}} {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			results[i], errs[i] = f.push(signedIn([]string{"alice", "bob"}[i]), r[0], r[1])
+		}()
 	}
-	if rec.GetProducer() != "docpartstest/1 via agnids push, by alice" {
-		t.Errorf("the record's producer is %q, want the doc-IR's producer and its pusher", rec.GetProducer())
+	wg.Wait()
+	if errs[0] != nil || errs[1] != nil {
+		t.Fatalf("the pushes answered %v and %v", errs[0], errs[1])
 	}
-	if rec.GetCatalog().GetType() != docparts.CatalogType || !strings.HasSuffix(rec.GetPdfUri(), "/pdf") {
-		t.Errorf("the record names catalog %v and PDF %q, want a catalog part and a PDF URI", rec.GetCatalog(), rec.GetPdfUri())
+	if !slices.Equal(results[0].GetCreated(), []int32{1, 2}) || !slices.Equal(results[1].GetCreated(), []int32{3, 4, 5}) {
+		t.Errorf("the pushes recorded pages %v and %v, want 1-2 and 3-5", results[0].GetCreated(), results[1].GetCreated())
 	}
-	again, err := f.update(ctx, true)
-	if err != nil {
-		t.Errorf("pushing the same datasheet again answered %v, want no blob asked for", err)
-	} else if !again.GetCreateTime().AsTime().Equal(rec.GetCreateTime().AsTime()) {
-		t.Errorf("pushing again moved the create time from %v to %v", rec.GetCreateTime(), again.GetCreateTime())
+	rec, err := f.store.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: f.name})
+	if err != nil || rec.GetPagesPresent() != fixturePages {
+		t.Errorf("the datasheet has %d pages read (%v), want all 5", rec.GetPagesPresent(), err)
 	}
 	got, err := f.store.Document(ctx, strings.TrimPrefix(f.name, "datasheets/"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !proto.Equal(got, docpartstest.Doc(f.pdf, "TXB0104", 3)) {
-		t.Errorf("the doc-IR joined from the parts is %v, want the one pushed", got)
+	want := proto.Clone(f.doc).(*docpb.Document)
+	want.Producer = "docpartstest/1"
+	if !proto.Equal(got, want) {
+		t.Errorf("the doc-IR joined from the pages is %v, want the one read", got)
 	}
-	refs, err := f.refs.Get(ctx, f.name)
+	page5, err := f.store.GetDatasheetPage(ctx, &dsapi.GetDatasheetPageRequest{Name: f.name + "/pages/5"})
+	if err != nil || page5.GetPushedBy() != "bob" || page5.GetProducer() != "docpartstest/1" || page5.GetRawUri() != PartsPath+f.pages[4].Ref.GetHash() {
+		t.Errorf("page 5 is %v (%v), want bob's, its producer and its part's raw URI", page5, err)
+	}
+}
+
+// Pushing a range again changes nothing. A page an earlier push named with other bytes keeps the
+// first, and the push reports it.
+func TestOverlappingPushesKeepTheFirstPage(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.push(ctx, 1, 3); err != nil {
+		t.Fatal(err)
+	}
+	again, err := f.push(ctx, 2, 4)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(refs.GetParts()) != 4 || !slices.Equal(refs.GetUploads(), []string{rec.GetContentHash()}) {
-		t.Errorf("the blob references name parts %v and uploads %v, want the catalog and 3 pages, and the PDF", refs.GetParts(), refs.GetUploads())
+	if !slices.Equal(again.GetCreated(), []int32{4}) || !slices.Equal(again.GetUnchanged(), []int32{2, 3}) || len(again.GetKept()) != 0 {
+		t.Errorf("an overlapping push recorded %v, left %v and kept %v, want 4 recorded and 2, 3 unchanged", again.GetCreated(), again.GetUnchanged(), again.GetKept())
+	}
+	reread := docpartstest.Page(2, "a second read of page 2")
+	parts, refs, err := docparts.Pages(&docpb.Document{Pages: []*docpb.Page{reread}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Parts: [][]byte{parts[0].Bytes}}); err != nil {
+		t.Fatal(err)
+	}
+	other, err := f.store.BatchCreateDatasheetPages(ctx, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name, ContentHash: f.hash, Producer: "another/2", Pages: refs})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !slices.Equal(other.GetKept(), []int32{2}) {
+		t.Errorf("another read of page 2 answered %v, want page 2 kept", other)
+	}
+	p2, err := f.store.GetDatasheetPage(ctx, &dsapi.GetDatasheetPageRequest{Name: f.name + "/pages/2"})
+	if err != nil || p2.GetPart().GetHash() != f.pages[1].Ref.GetHash() {
+		t.Errorf("page 2 names %v (%v), want the first read's part", p2.GetPart(), err)
+	}
+	refsOf2, err := f.refs.Get(ctx, f.name+"/pages/2")
+	if err != nil || !slices.Equal(refsOf2.GetParts(), []string{f.pages[1].Ref.GetHash()}) {
+		t.Errorf("page 2's blob reference names %v (%v), want the first read's part", refsOf2.GetParts(), err)
+	}
+}
+
+// A datasheet with some pages read reports how many, and reads as a doc-IR of those pages.
+func TestAPartialDatasheetReportsItsPages(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if d, err := f.store.Document(ctx, strings.TrimPrefix(f.name, "datasheets/")); d != nil || err != nil {
+		t.Errorf("a datasheet with no page read reads as %v (%v), want no doc-IR", d, err)
+	}
+	resp, err := f.push(ctx, 2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if resp.GetDatasheet().GetPagesPresent() != 2 || resp.GetDatasheet().GetPageCount() != fixturePages {
+		t.Errorf("after pages 2 and 3 the datasheet reports %d of %d, want 2 of 5", resp.GetDatasheet().GetPagesPresent(), resp.GetDatasheet().GetPageCount())
+	}
+	d, err := f.store.Document(ctx, strings.TrimPrefix(f.name, "datasheets/"))
+	if err != nil || d.GetPageCount() != fixturePages || len(d.GetPages()) != 2 || d.GetPages()[0].GetNumber() != 2 {
+		t.Fatalf("the partial doc-IR is %v (%v), want pages 2 and 3 of 5", d, err)
+	}
+	if err := doc.Validate(d); err != nil {
+		t.Errorf("the partial doc-IR fails validation: %v", err)
 	}
 	pages, err := f.store.ListDatasheetPages(ctx, &dsapi.ListDatasheetPagesRequest{Parent: f.name})
-	if err != nil || len(pages.GetPages()) != 3 || pages.GetPages()[2].GetName() != f.name+"/pages/3" || pages.GetPages()[2].GetRawUri() != PartsPath+f.pages[2].Ref.GetHash() {
-		t.Errorf("the pages list as %v (%v), want 3 named by number with their part's raw URI", pages, err)
+	if err != nil || len(pages.GetPages()) != 2 {
+		t.Errorf("the pages list %d (%v), want 2", len(pages.GetPages()), err)
+	}
+	if _, err := f.store.GetDatasheetPage(ctx, &dsapi.GetDatasheetPageRequest{Name: f.name + "/pages/1"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a page not read answered %v, want not found", err)
 	}
 }
 
-// A push with --no-pdf keeps the pages and the source URL, and says the PDF isn't stored.
-func TestAPushWithoutThePDFKeepsThePages(t *testing.T) {
+// The PDF follows the create. It must be the datasheet's, with its page count.
+func TestThePDFFollowsItsDatasheet(t *testing.T) {
 	ctx := signedIn("alice")
 	f := newPushFixture(t)
-	_, err := f.update(ctx, false)
-	var missing *MissingError
-	if !errors.As(err, &missing) || len(missing.Hashes) != 3 {
-		t.Fatalf("a push with no PDF answered %v, want the 3 pages asked for and no PDF", err)
+	upload := func() error {
+		_, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: f.hash})
+		return err
 	}
-	if err := f.upload(ctx, missing.Hashes, false); err != nil {
+	if err := upload(); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a PDF before its datasheet answered %v, want not found", err)
+	}
+	if _, err := f.store.CreateDatasheet(ctx, &dsapi.CreateDatasheetRequest{Datasheet: &dsapi.Datasheet{ContentHash: f.hash, PageCount: 3}}); err != nil {
 		t.Fatal(err)
 	}
-	rec, err := f.update(ctx, false)
+	if err := upload(); !errors.Is(err, service.ErrInvalidArgument) || !strings.Contains(err.Error(), "has 5 pages") {
+		t.Errorf("a 5-page PDF for a datasheet of 3 answered %v, want its page count refused", err)
+	}
+	if _, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: "sha256:" + strings.Repeat("0", 64)}); !errors.Is(err, service.ErrInvalidArgument) {
+		t.Errorf("a PDF under another hash answered %v, want an invalid argument", err)
+	}
+
+	g := newPushFixture(t)
+	if _, err := g.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := g.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: g.pdf, ContentHash: g.hash}); err != nil {
+		t.Fatal(err)
+	}
+	rec, err := g.store.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: g.name})
+	if err != nil || !rec.GetPdfStored() || !strings.HasSuffix(rec.GetPdfUri(), "/pdf") {
+		t.Errorf("after its PDF the datasheet is %v (%v), want the PDF stored", rec, err)
+	}
+	refs, err := g.refs.Get(ctx, g.name+"/pdf")
+	if err != nil || !slices.Equal(refs.GetUploads(), []string{g.hash}) {
+		t.Errorf("the PDF's blob reference names %v (%v), want the PDF", refs.GetUploads(), err)
+	}
+}
+
+// The parts sweep keeps every page a push named, by each page's blob reference, and a delete lets
+// them go.
+func TestTheSweepKeepsEveryPushedPage(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.push(ctx, 1, 3); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.push(ctx, 4, 5); err != nil {
+		t.Fatal(err)
+	}
+	ref, b, err := service.MakePart(docpartstest.Page(9, "a page no record names"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	if rec.GetPdfStored() || rec.GetPdfUri() != "" || rec.GetSourceUrl() == "" {
-		t.Errorf("the record is %v, want no PDF stored and the source URL kept", rec)
-	}
-	if ok, _ := f.uploads.Has(ctx, blobs.HashOf(f.pdf)); ok {
-		t.Error("a push with --no-pdf stored the PDF")
-	}
-	if _, err := f.store.PDF(ctx, strings.TrimPrefix(f.name, "datasheets/")); !errors.Is(err, service.ErrNotFound) {
-		t.Errorf("the PDF of a datasheet pushed without it answered %v, want not found", err)
-	}
-	if d, err := f.store.Document(ctx, strings.TrimPrefix(f.name, "datasheets/")); err != nil || len(d.GetPages()) != 3 {
-		t.Errorf("the pages of a datasheet pushed without its PDF read as %d (%v), want 3", len(d.GetPages()), err)
-	}
-}
-
-// The server checks what it can of a push: parts parse as pages, the PDF hashes to its name, the
-// catalog names this datasheet and numbers its pages 1 to page_count, and each part is the page the
-// catalog says.
-func TestThePushChecksThePartsAndTheCatalog(t *testing.T) {
-	ctx := signedIn("alice")
-	f := newPushFixture(t)
-	if err := f.upload(ctx, []string{f.pages[0].Ref.GetHash(), f.pages[1].Ref.GetHash(), f.pages[2].Ref.GetHash()}, true); err != nil {
+	if err := service.PutPart(ctx, f.parts, nil, "", ref, b); err != nil {
 		t.Fatal(err)
 	}
-	invalid := func(what string, err error) {
-		t.Helper()
-		if !errors.Is(err, service.ErrInvalidArgument) {
-			t.Errorf("%s answered %v, want an invalid argument", what, err)
+	f.parts.Later(48 * time.Hour)
+	if _, err := f.parts.Sweep(ctx, 24*time.Hour, f.refs.PartsReferrer()); err != nil {
+		t.Fatal(err)
+	}
+	for i, p := range f.pages {
+		if ok, _ := f.parts.Has(ctx, blobs.Hash(p.Ref.GetHash())); !ok {
+			t.Errorf("the sweep removed page %d", i+1)
 		}
 	}
-	_, err := f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Parts: [][]byte{[]byte("not a page at all")}})
-	invalid("uploading bytes that are not a page", err)
-	_, err = f.store.UploadDatasheetBlobs(ctx, &dsapi.UploadDatasheetBlobsRequest{Pdf: f.pdf, ContentHash: "sha256:" + strings.Repeat("0", 64)})
-	invalid("uploading a PDF under another hash", err)
-
-	edit := func(what string, change func(*dsapi.DocumentCatalog)) {
-		t.Helper()
-		cat, err := docparts.ParseCatalog(f.cat)
-		if err != nil {
-			t.Fatal(err)
-		}
-		change(cat)
-		b, err := proto.Marshal(cat)
-		if err != nil {
-			t.Fatal(err)
-		}
-		_, err = f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: &dsapi.StoredDatasheet{Name: f.name}, Catalog: b, AllowMissing: true})
-		invalid(what, err)
+	if ok, _ := f.parts.Has(ctx, blobs.Hash(ref.GetHash())); ok {
+		t.Error("the sweep kept a part no page names")
 	}
-	edit("a catalog of another document", func(c *dsapi.DocumentCatalog) { c.ContentHash = "sha256:" + strings.Repeat("1", 64) })
-	edit("a catalog missing a page", func(c *dsapi.DocumentCatalog) { c.Pages = c.Pages[:2] })
-	edit("a catalog naming a page twice", func(c *dsapi.DocumentCatalog) { c.Pages[2] = c.Pages[1] })
-	edit("a catalog naming page 2's part as page 1", func(c *dsapi.DocumentCatalog) {
-		c.Pages[0].Part, c.Pages[1].Part = c.Pages[1].Part, c.Pages[0].Part
-	})
-	edit("a catalog giving a part the wrong size", func(c *dsapi.DocumentCatalog) { c.Pages[0].Part.Size++ })
-	_, err = f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: &dsapi.StoredDatasheet{Name: "datasheets/TXB0104"}, Catalog: f.cat, AllowMissing: true})
-	invalid("a name that is not a PDF's hash", err)
-	if _, err := f.store.UpdateDatasheet(ctx, &dsapi.UpdateDatasheetRequest{Datasheet: &dsapi.StoredDatasheet{Name: f.name}, Catalog: f.cat}); !errors.Is(err, service.ErrNotFound) {
-		t.Errorf("an update of a datasheet the server lacks, without allow_missing, answered %v, want not found", err)
+	if _, err := f.store.DeleteDatasheet(ctx, &dsapi.DeleteDatasheetRequest{Name: f.name}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.parts.Sweep(ctx, 24*time.Hour, f.refs.PartsReferrer()); err != nil {
+		t.Fatal(err)
+	}
+	if ok, _ := f.parts.Has(ctx, blobs.Hash(f.pages[0].Ref.GetHash())); ok {
+		t.Error("after the delete the sweep kept page 1")
 	}
 }
 
-// A server that asks who calls refuses a push from no one, as a publish needs a signed-in caller.
-func TestAPushNeedsACallerWhenTheServerAsks(t *testing.T) {
+// A server that asks who calls refuses a write from no one, as a publish needs a signed-in caller.
+func TestAWriteNeedsACallerWhenTheServerAsks(t *testing.T) {
 	f := newPushFixture(t)
 	f.store.RequireCaller()
 	anon := context.Background()
-	if err := f.upload(anon, []string{f.pages[0].Ref.GetHash()}, false); !errors.Is(err, service.ErrPermissionDenied) {
+	if _, err := f.create(anon); !errors.Is(err, service.ErrPermissionDenied) {
+		t.Errorf("a create from no one answered %v, want permission denied", err)
+	}
+	if _, err := f.store.UploadDatasheetBlobs(anon, &dsapi.UploadDatasheetBlobsRequest{Parts: [][]byte{f.pages[0].Bytes}}); !errors.Is(err, service.ErrPermissionDenied) {
 		t.Errorf("an upload from no one answered %v, want permission denied", err)
 	}
-	if _, err := f.update(anon, false); !errors.Is(err, service.ErrPermissionDenied) {
-		t.Errorf("an update from no one answered %v, want permission denied", err)
+	if _, err := f.store.BatchCreateDatasheetPages(anon, &dsapi.BatchCreateDatasheetPagesRequest{Parent: f.name}); !errors.Is(err, service.ErrPermissionDenied) {
+		t.Errorf("pages from no one answered %v, want permission denied", err)
 	}
 	if _, err := f.store.DeleteDatasheet(anon, &dsapi.DeleteDatasheetRequest{Name: f.name}); !errors.Is(err, service.ErrPermissionDenied) {
 		t.Errorf("a delete from no one answered %v, want permission denied", err)
 	}
-	if err := f.upload(signedIn("alice"), []string{f.pages[0].Ref.GetHash()}, false); err != nil {
-		t.Errorf("an upload from alice answered %v", err)
+	if _, err := f.create(signedIn("alice")); err != nil {
+		t.Errorf("a create from alice answered %v", err)
 	}
 }
 
-// A family datasheet is found by any ordering code or designation it names, ignoring case, and a
-// delete drops its blob references.
+// A family datasheet is found by any ordering code or designation it names, ignoring case.
 func TestListFindsADatasheetByAnyPartItNames(t *testing.T) {
 	ctx := signedIn("alice")
 	f := newPushFixture(t)
-	if err := f.upload(ctx, []string{f.pages[0].Ref.GetHash(), f.pages[1].Ref.GetHash(), f.pages[2].Ref.GetHash()}, true); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := f.update(ctx, true); err != nil {
+	if _, err := f.create(ctx); err != nil {
 		t.Fatal(err)
 	}
 	for part, n := range map[string]int{"txb0104rgyr": 1, " TXB0104PWR ": 1, "TXB0104": 1, "TXB0108": 0, "": 1} {
@@ -262,15 +411,6 @@ func TestListFindsADatasheetByAnyPartItNames(t *testing.T) {
 	if _, err := f.store.ListDatasheets(ctx, &dsapi.ListDatasheetsRequest{Filter: "maker = x"}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("an unknown filter answered %v, want an invalid argument", err)
 	}
-	if _, err := f.store.DeleteDatasheet(ctx, &dsapi.DeleteDatasheetRequest{Name: f.name}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := f.refs.Get(ctx, f.name); !errors.Is(err, service.ErrNotFound) {
-		t.Errorf("after the delete the blob references answer %v, want none", err)
-	}
-	if _, err := f.store.GetDatasheet(ctx, &dsapi.GetDatasheetRequest{Name: f.name}); !errors.Is(err, service.ErrNotFound) {
-		t.Errorf("after the delete the datasheet answers %v, want not found", err)
-	}
 }
 
 // A server with no stores tells the caller so.
@@ -282,11 +422,4 @@ func TestAStorelessServerSaysSo(t *testing.T) {
 	if d, err := none.Document(context.Background(), strings.Repeat("a", 64)); d != nil || err != nil {
 		t.Errorf("a server with no store read a document %v (%v), want none", d, err)
 	}
-}
-
-func sameSet(a, b []string) bool {
-	a, b = slices.Clone(a), slices.Clone(b)
-	slices.Sort(a)
-	slices.Sort(b)
-	return slices.Equal(a, b)
 }

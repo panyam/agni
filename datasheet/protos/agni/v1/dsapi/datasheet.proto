@@ -125,6 +125,9 @@ message GetDocumentResponse {
   // datasheet names the pushed datasheet, "datasheets/{datasheet}", whose page parts hold this doc-IR,
   // when the request asked for pages_from_parts and the doc-IR is one. document then has no pages.
   string datasheet = 4;
+  // pages_present counts the pages read so far of the document's page_count. Some pages of a pushed
+  // datasheet may not be read yet, and a reader shows those with no regions.
+  int32 pages_present = 5;
 }
 
 message ExtractDocIRRequest {
