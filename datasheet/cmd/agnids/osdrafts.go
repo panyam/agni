@@ -120,7 +120,7 @@ func locateDraft(fsys fs.FS, mpn, maker string) (string, *dsapi.Draft, error) {
 	return file, found, nil
 }
 
-// ListByDocument implements dsservice.DraftStore.
+// ListByDocument implements dsservice.DraftStore. An empty documentURI lists every draft.
 func (s *draftStore) ListByDocument(ctx context.Context, documentURI string) ([]*dsapi.Draft, error) {
 	fsys, err := s.fs(ctx)
 	if err != nil {
@@ -132,7 +132,7 @@ func (s *draftStore) ListByDocument(ctx context.Context, documentURI string) ([]
 	}
 	var out []*dsapi.Draft
 	for _, d := range all {
-		if slices.Contains(d.GetDocumentUris(), documentURI) {
+		if documentURI == "" || slices.Contains(d.GetDocumentUris(), documentURI) {
 			out = append(out, d)
 		}
 	}

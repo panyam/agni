@@ -21,6 +21,17 @@ vi.mock("./paramspanel.js", () => ({
   paramsPanelIsland: () => ({ island: stubIsland(), view: { setState: () => {} } }),
 }));
 
+// The landing page's sources answer nothing here. landing.test.tsx drives them.
+vi.mock("./api.js", async (orig) => ({
+  ...(await orig<typeof import("./api.js")>()),
+  catalogClients: () => ({
+    store: { listDatasheets: async () => ({ datasheets: [], nextPageToken: "" }) },
+    listing: { listDatasheets: async () => ({ datasheets: [] }) },
+    specs: { listPartSpecs: async () => ({ specs: [], nextPageToken: "" }) },
+    drafts: { listDrafts: async () => ({ drafts: [] }) },
+  }),
+}));
+
 beforeAll(async () => {
   localStorage.clear();
   document.body.innerHTML = `<details id="ds-browse"><div id="ds-tree"></div></details><div id="ds-params"></div><div id="ds-landing"></div><div id="ds-view"></div>`;

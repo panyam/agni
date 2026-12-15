@@ -32,6 +32,21 @@
   .ld-title { font-size: 20px; margin: 0 0 4px; }
   .ld-lead { color: var(--ds-muted); margin: 0 0 16px; }
   .ld-link { border: 0; background: none; padding: 0; font: inherit; color: var(--ds-accent); cursor: pointer; text-decoration: underline; }
+  .ld-sec { margin: 0 0 22px; }
+  .ld-sec h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ds-muted); margin: 0 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--ds-rule); display: flex; align-items: baseline; gap: 10px; }
+  .ld-search-label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+  .ld-search-input { font: inherit; font-size: 15px; font-weight: 400; padding: 8px 10px; border: 1px solid var(--ds-border); border-radius: 6px; color: var(--ds-fg); }
+  .ld-search-input:focus { outline: 2px solid var(--ds-accent-wash); border-color: var(--ds-accent); }
+  .ld-note, .ld-none { color: var(--ds-faint); font-size: 12px; padding: 6px 0; }
+  .ld-results, .ld-list { list-style: none; margin: 6px 0 0; padding: 0; }
+  .ld-result, .ld-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; padding: 6px 4px; border-bottom: 1px solid var(--ds-rule); }
+  .ld-part { font-weight: 600; color: var(--ds-accent); text-decoration: none; }
+  .ld-part:hover { text-decoration: underline; }
+  .ld-maker, .ld-meta { color: var(--ds-muted); font-size: 12px; }
+  .ld-badge { font-size: 11px; padding: 0 7px; border-radius: 9px; border: 1px solid var(--ds-border); background: var(--ds-wash); color: var(--ds-muted); }
+  .ld-badge-published { border-color: var(--ds-ok); background: var(--ds-ok-wash); color: var(--ds-ok); }
+  .ld-badge-draft { border-color: var(--ds-warn); background: var(--ds-warn-wash); color: var(--ds-warn); }
+  .ld-badge-datasheet { border-color: var(--ds-accent); background: var(--ds-accent-wash); color: var(--ds-accent); }
   .ds-browse > summary { cursor: pointer; font-size: 12px; color: var(--ds-muted); padding: 4px 0; }
   .ds-app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
   .ds-sidebar { flex: 0 0 300px; border-right: 1px solid #ddd; overflow: auto; padding: 8px; background: #fafafa; display: flex; flex-direction: column; }
