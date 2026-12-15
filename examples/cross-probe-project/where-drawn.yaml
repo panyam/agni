@@ -12,3 +12,6 @@ queries:
   - name: Bottom-side parts on the Power sheet
     description: The parts drawn on /Power whose body the board mounts on B.Cu.
     query: board.mount_layer(?ref, "B.Cu"), component.sheet(?ref, "/Power") => ?ref
+  - name: Copper layers per part on the Power sheet
+    description: The copper layers each part drawn on /Power touches with its pads. Every part of the cut is SMD, so each touches its mount layer alone.
+    query: component.sheet(?ref, "/Power"), board.part_layer(?ref, ?layer) => ?ref, ?layer

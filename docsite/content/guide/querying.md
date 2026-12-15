@@ -28,6 +28,8 @@ Each fact is a named relation with a few fields. You query them by name:
 | `board.via_drill(net, mm)` | a net's smallest {{ explainable "via" }} drill | the PCB |
 | `board.layer(net, layer)` | a layer the net is routed on | the PCB |
 | `board.mount_layer(ref, layer)` | the copper layer a part is mounted on, which is its side | the PCB |
+| `board.part_layer(ref, layer)` | a copper layer one of the part's pads touches | the PCB |
+| `board.pin_layer(ref, pin, layer)` | a copper layer the pin's pad touches | the PCB |
 | `component.sheet(ref, sheet)` | a schematic sheet that draws the part | the drawing |
 | `net.sheet(net, sheet)` | a schematic sheet that draws the net | the drawing |
 
@@ -784,6 +786,12 @@ alone, answers no rows. The `board.*` relations say where a part sits on the boa
 `board.mount_layer(?r, "B.Cu"), component.sheet(?r, "/Power") => ?r` lists the bottom-side parts
 drawn on `/Power`. A through-hole part's pads reach every layer, and its mount layer still names
 the side its body is on.
+
+`board.part_layer(ref, layer)` names every copper layer a part's pads touch, in the same layer
+names, and `board.pin_layer(ref, pin, layer)` names them per pin. An SMD part on the top touches
+`F.Cu` alone. A through-hole part touches every copper layer of the board, inner planes included.
+So `board.part_layer(?r, "B.Cu"), board.mount_layer(?r, "F.Cu") => ?r` lists the top-side parts
+whose pins reach the bottom copper, such as through-hole connectors.
 
 The engine reads the drawing only for a query that names a sheet relation, so any other query
 costs what it did. `examples/cross-probe-project/where-drawn.yaml` is a query set of these
