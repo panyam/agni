@@ -25,6 +25,9 @@ from first read through to a house checklist gating CI, adding one capability at
 - **[Cross-probing a schematic and its board](cross-probing/)** opens the board beside the schematic, and the board turns to each part's side.
 - **[Seeing the board's layer stack](board-stack/)** draws the board's layers apart, so you can see which inner layer carries a net and which layers a via joins.
 - **[Running the server](running-the-server/)** brings the viewer up with Docker over your mounted designs.
+- **[Keeping designs on a server](server-designs/)** keeps designs, revisions and runs in its store, linked to their repos.
+- **[Sharing a server and signing in](server-sign-in/)** runs one server for a team, with TLS and sign-in.
+- **[A server's performance](server-performance/)** covers kept reads, replicas, memory and request time.
 - **[Deploying](deploying/)** takes an admin from a fresh machine or cluster to agni against their own GitHub Enterprise Server.
 - **[Sizing a server](sizing-a-server/)** measures what serving your own boards costs, with a report that holds nothing from them, and turns it into a pod's memory.
 - **[CLI reference](cli-reference/)** lists every command and flag.

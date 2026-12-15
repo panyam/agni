@@ -257,7 +257,7 @@ For Entra ID, Okta or Google Workspace, register a client there with the redirec
 
 On Entra ID, `domain:` admits a work account only with the `xms_edov` optional claim, or with
 `AGNI_OIDC_ALLOW_UNVERIFIED_EMAIL=true` (the chart's `oidc.allowUnverifiedEmail`) on your own single
-tenant. The server guide's [Entra ID](../running-the-server/#entra-id) section walks through it.
+tenant. The server guide's [Entra ID](../server-sign-in/#entra-id) section walks through it.
 
 `/signin` then offers both. Someone who signs in through the provider holds no GitHub connection, and
 adds their own before linking from a private repo:
@@ -343,7 +343,7 @@ its flags:
   and `azure.eventSecret`.
 - `cache.uploads.maxBytes`, once `uploadsCache.maxBytes`, bounds the pod's local copies of uploads,
   by default half the free space at start
-  ([the store and the uploads](../running-the-server/#the-store-and-the-uploads), agni issue 2305).
+  ([the store and the uploads](../server-designs/#the-store-and-the-uploads), agni issue 2305).
 
 #### What to make in Azure first
 
@@ -399,7 +399,7 @@ The compose bundle takes the same settings in `.env` (agni issue 2005). On an Az
 as the VM's managed identity, and `AZURE_CLIENT_ID` picks one of several. `AGNI_AZBLOB_ENDPOINT`
 names a national cloud. `AGNI_AZURE_EVENT_SECRET` names a file holding the Event Grid secret.
 `access.yaml` takes `write:`, naming who may publish into a source. The server guide's
-[Azure Blob Storage](../running-the-server/#azure-blob-storage) section has more.
+[Azure Blob Storage](../server-designs/#azure-blob-storage) section has more.
 
 #### Try the whole setup on a sandbox subscription
 
