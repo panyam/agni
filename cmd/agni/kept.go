@@ -477,6 +477,15 @@ func orDefault(v, def string) string {
 // ruleSetName turns <id> or rulesets/<id> into a rule set's resource name.
 func ruleSetName(arg string) string { return ruleSetsKindCLI.name(arg) }
 
+// libraryNames turns each library argument, <id> or libraries/<id>, into a resource name.
+func libraryNames(args []string) []string {
+	var out []string
+	for _, a := range args {
+		out = append(out, librariesKindCLI.name(a))
+	}
+	return out
+}
+
 // ruleSetNames turns each --rule-set value into a resource name.
 func ruleSetNames(args []string) []string {
 	var out []string

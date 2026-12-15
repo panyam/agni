@@ -146,6 +146,7 @@ func serveCmd() *cobra.Command {
 	var grantsFile string
 	var pollEvery time.Duration
 	var ingestMounts []string
+	var defaultLibraries []string
 	var bootstrapPath, configPath string
 	var checkOnly, checkStrict bool
 	c := &cobra.Command{
@@ -359,7 +360,7 @@ func serveCmd() *cobra.Command {
 				grants:        granted,
 				writeGrants:   writable,
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
-				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
+				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, defaultLibraries: defaultLibraries, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, datasheets: sheets,
 				profilePath: profilePath, conventions: conventions,
@@ -517,6 +518,7 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&checkOnly, "check", false, "reach what the server would at start and exit without listening (agni issue 2269): ping a postgres:// --store, write and read a probe blob in a bucket --uploads and --answers-store, list each bootstrap mount's Blob Storage container, read --oidc-issuer's discovery document, and fetch the Azure identity's token when one signs. It prints a line for each, ok, FAIL with the error, or skip, and exits 1 if any failed. It reads no design")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
 	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
+	c.Flags().StringArrayVar(&defaultLibraries, "default-library", nil, "a library every design reads under when its project names no default libraries, or when it is in no project, as <id> or libraries/<id> (agni issue 2607); repeatable, in the order they layer. A design's own libraries layer after it")
 	c.Flags().StringArrayVar(&ingestMounts, "ingest-mount", nil, "a mount whose folders become stored designs as they arrive, such as the blob container a customer drops boards into (agni issue 2268); repeatable. The server reads the source as it is now, proposes the designs its files make, as agni propose does, and adds each with its artifacts following their files, as a linked design's do, so it is prepared into parts before anyone opens it. A later look adds a file that landed late, such as a board after its schematic, and a changed file syncs as any linked design's does. It looks at start, on each --poll pass, and on each Event Grid or Graph change in the mount's source. A design id the mount did not make is left alone, and a folder that leaves the mount keeps its design. Needs --store and --uploads")
 	c.Flags().StringVar(&tlsCert, "tls-cert", "", "a PEM certificate file to serve HTTPS with, HTTP/2 included, so gRPC clients reach the server over TLS; with --tls-key")
 	c.Flags().StringVar(&tlsKey, "tls-key", "", "the PEM private key file for --tls-cert")
@@ -565,6 +567,9 @@ type viewerOpts struct {
 	marksDir string
 	// uploadsDir is --uploads' folder, where the server keeps uploaded files by hash.
 	uploadsDir string
+	// defaultLibraries are --default-library's libraries, which a design reads under when its project
+	// names none (agni issue 2607).
+	defaultLibraries []string
 	// githubAPI is the GitHub REST API's base URL, which a github:// mount reads through.
 	githubAPI string
 	// githubRaw is the host a linked github:// artifact's files are downloaded from, defaultGitHubRaw
@@ -1205,6 +1210,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
+	if _, err := projectSvc.WithDefaultLibraries(libraryNames(o.defaultLibraries)); err != nil {
+		return fmt.Errorf("--default-library: %w", err)
+	}
 	// The parts' brotli copies and the cached answers' go through one stage, so their encoders'
 	// memory has one bound however many designs are being made into parts and answered at once (agni
 	// issue 2258). At the default --part-copy-level both write brotli at one quality and window, so a

@@ -244,3 +244,51 @@ func runSub(t *testing.T, cmd *cobra.Command, url string, args ...string) (strin
 	err := cmd.ExecuteContext(context.Background())
 	return out.String(), err
 }
+
+// agni projects libraries sets the libraries every design in a project reads under, and a report
+// of one of its designs reads under them before the design's own. Naming none clears the list (agni
+// issue 2607).
+func TestAReportReadsUnderItsProjectsDefaultLibraries(t *testing.T) {
+	ctx := context.Background()
+	srv := designServer(t, t.TempDir(), t.TempDir())
+	project := tutorialProject(t)
+	pushProject(t, srv.URL, project)
+	if out, err := runDesigns(t, srv.URL, "push", filepath.Join(project, "boards", "gw"), "--id", "gw", "--yes"); err != nil {
+		t.Fatalf("designs push: %v\n%s", err, out)
+	}
+	projects := webapiconnect.NewProjectServiceClient(http.DefaultClient, srv.URL)
+	if _, err := projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runProjects(t, srv.URL, "add", "lab", "gw"); err != nil {
+		t.Fatalf("projects add = %q, %v", out, err)
+	}
+	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "extra", Library: &webapi.Library{Title: "Extra"}}); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := runProjects(t, srv.URL, "libraries", "lab", "extra"); err != nil || out != "projects/lab\tlibraries/extra\n" {
+		t.Fatalf("projects libraries = %q, %v; want libraries/extra listed", out, err)
+	}
+	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  library\tlibraries/extra\n") {
+		t.Errorf("projects get = %q, %v; want its default library", out, err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	report := func() []string {
+		t.Helper()
+		r, err := designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/gw"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return r.GetLibraries()
+	}
+	if got := report(); !slices.Equal(got, []string{"libraries/extra", "libraries/gateway"}) {
+		t.Errorf("a report's libraries = %v; want the project's, then gw's own", got)
+	}
+	if out, err := runProjects(t, srv.URL, "libraries", "lab"); err != nil || out != "" {
+		t.Fatalf("clearing the project's libraries = %q, %v; want nothing listed", out, err)
+	}
+	if got := report(); !slices.Equal(got, []string{"libraries/gateway"}) {
+		t.Errorf("a report's libraries once the project names none = %v; want gw's own alone", got)
+	}
+}

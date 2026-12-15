@@ -428,18 +428,21 @@ func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, 
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	var sets []string
+	var sets, projectLibs []string
 	if s := d.GetSeries(); s != "" {
 		projects := webapiconnect.NewProjectServiceClient(r.http, r.url)
 		series, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: s})
 		if err == nil && series.GetProject() != "" {
 			p, perr := projects.GetProject(ctx, &webapi.GetProjectRequest{Name: series.GetProject()})
 			err = perr
-			sets = p.GetDefaultRuleSets()
+			sets, projectLibs = p.GetDefaultRuleSets(), p.GetDefaultLibraries()
 		}
 		if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
 			return nil, rpcFailed(err)
 		}
+	}
+	if len(projectLibs) > 0 && d.GetShipReport() == "" {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its project's libraries %s\n", arg, strings.Join(projectLibs, ", "))
 	}
 	if libs := d.GetLibraries(); len(libs) > 0 {
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its libraries %s\n", arg, strings.Join(libs, ", "))
