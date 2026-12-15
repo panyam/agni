@@ -55,7 +55,10 @@ type Datasheet struct {
 	UpdateTime   *timestamppb.Timestamp `protobuf:"bytes,13,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// pdf_uri fetches the PDF when it is stored, "/datasheets/pushed/{datasheet}/pdf", and is empty
 	// otherwise. Output only.
-	PdfUri        string `protobuf:"bytes,14,opt,name=pdf_uri,json=pdfUri,proto3" json:"pdf_uri,omitempty"`
+	PdfUri string `protobuf:"bytes,14,opt,name=pdf_uri,json=pdfUri,proto3" json:"pdf_uri,omitempty"`
+	// file_name is the PDF's file name as its creator picked it, such as "txb0104.pdf". It only
+	// prefills the `agnids push` command a page shows, since the server never sees the file.
+	FileName      string `protobuf:"bytes,15,opt,name=file_name,json=fileName,proto3" json:"file_name,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -184,6 +187,13 @@ func (x *Datasheet) GetUpdateTime() *timestamppb.Timestamp {
 func (x *Datasheet) GetPdfUri() string {
 	if x != nil {
 		return x.PdfUri
+	}
+	return ""
+}
+
+func (x *Datasheet) GetFileName() string {
+	if x != nil {
+		return x.FileName
 	}
 	return ""
 }
@@ -1270,7 +1280,7 @@ var File_agni_v1_dsapi_datasheets_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"\n" +
-	"\x1eagni/v1/dsapi/datasheets.proto\x12\ragni.v1.dsapi\x1a agni/v1/webapi/design_view.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xd6\x03\n" +
+	"\x1eagni/v1/dsapi/datasheets.proto\x12\ragni.v1.dsapi\x1a agni/v1/webapi/design_view.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xf3\x03\n" +
 	"\tDatasheet\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12!\n" +
 	"\fcontent_hash\x18\x02 \x01(\tR\vcontentHash\x12\x14\n" +
@@ -1292,7 +1302,8 @@ const file_agni_v1_dsapi_datasheets_proto_rawDesc = "" +
 	"createTime\x12;\n" +
 	"\vupdate_time\x18\r \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x17\n" +
-	"\apdf_uri\x18\x0e \x01(\tR\x06pdfUri\"\xec\x02\n" +
+	"\apdf_uri\x18\x0e \x01(\tR\x06pdfUri\x12\x1b\n" +
+	"\tfile_name\x18\x0f \x01(\tR\bfileName\"\xec\x02\n" +
 	"\x0fDocumentCatalog\x12!\n" +
 	"\fcontent_hash\x18\x01 \x01(\tR\vcontentHash\x12#\n" +
 	"\rsource_format\x18\x02 \x01(\tR\fsourceFormat\x12\x14\n" +

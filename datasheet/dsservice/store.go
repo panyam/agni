@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"path"
 	"regexp"
 	"slices"
 	"sort"
@@ -161,6 +162,7 @@ func (s *DatasheetStore) CreateDatasheet(ctx context.Context, req *dsapi.CreateD
 	rec := &dsapi.Datasheet{
 		Name: "datasheets/" + id, ContentHash: in.GetContentHash(), PageCount: in.GetPageCount(),
 		Title: in.GetTitle(), Maker: in.GetMaker(), Covers: in.GetCovers(), Variants: in.GetVariants(), SourceUrl: in.GetSourceUrl(),
+		FileName: path.Base(in.GetFileName()),
 		CreatedBy: who, CreateTime: now, UpdateTime: now,
 	}
 	b, err := protojson.Marshal(rec)

@@ -13,12 +13,15 @@ import { clampPage, regionsForPage, type Region } from "./regions.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import type { StoredDs } from "./landingdata.js";
 import { loadFacts, type Fact, type FactSources } from "./facts.js";
-import { sha256Hex } from "./adddatasheet.js";
+import { PLACEHOLDER_PDF, pushCommands, sha256Hex } from "./adddatasheet.js";
 
 // PushedRecord is a pushed datasheet's record, as GetDatasheet answers it.
 export interface PushedRecord extends StoredDs {
   contentHash: string;
   pdfUri: string;
+  // fileName is the PDF's file name as its creator picked it, "" for a datasheet created before the
+  // record kept it.
+  fileName?: string;
 }
 
 // PushedDeps is what the page reads. The boot passes the real clients, and a test passes fakes.
@@ -32,6 +35,10 @@ export interface PushedDeps {
   pdf: PdfSource;
   // facts finds the specs and drafts that cite the datasheet.
   facts: FactSources;
+  // origin is this server, which the printed push commands name.
+  origin: string;
+  // copy puts a push command on the clipboard.
+  copy(text: string): Promise<void>;
 }
 
 // PushedState names the datasheet the page shows, by its id, the PDF's SHA-256 in hex.
@@ -48,6 +55,11 @@ export interface PushedViewHandle {
 // the viewport, and the regions are placed in percent of the page, so the raster never needs to match
 // the zoom.
 const RENDER_SCALE = 2;
+
+// missingRuns are the runs of pages not yet read, in page order.
+export function missingRuns(spans: PageSpan[]): PageSpan[] {
+  return spans.filter((sp) => !sp.read);
+}
 
 // spanText renders a run of pages, "21–29 (not yet)" for one not extracted.
 export function spanText(sp: PageSpan): string {
@@ -94,6 +106,9 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
   const [reload, setReload] = createSignal(0);
   const [attachMsg, setAttachMsg] = createSignal<{ ok: boolean; text: string } | null>(null);
   const [attaching, setAttaching] = createSignal(false);
+  // uploading shows how to send the missing pages, since this version can't upload from the browser.
+  const [uploading, setUploading] = createSignal(false);
+  const [copiedAt, setCopiedAt] = createSignal(-1);
 
   const [data] = createResource(
     () => {
@@ -306,6 +321,43 @@ function PushedView(props: { state: () => PushedState | null; deps: PushedDeps }
                     )}
                   </For>
                 </div>
+                <Show when={d().pages.present < d().pages.pageCount}>
+                  <div>
+                    <button class="pv-upload" type="button" onClick={() => setUploading(!uploading())}>
+                      Upload pages…
+                    </button>
+                  </div>
+                </Show>
+                <Show when={uploading() && d().pages.present < d().pages.pageCount}>
+                  <div class="pv-upload-help">
+                    <div class="pv-upload-note">
+                      This version can't upload pages from the browser. From the machine with{" "}
+                      {d().rec.fileName ? <code>{d().rec.fileName}</code> : "the PDF"}, run:
+                    </div>
+                    <For each={pushCommands(props.deps.origin, d().rec, missingRuns(d().pages.spans()))}>
+                      {(cmd, i) => (
+                        <div class="ld-cmd-row">
+                          <code class="ld-cmd pv-upload-cmd">{cmd}</code>
+                          <button
+                            class="ld-copy"
+                            type="button"
+                            onClick={() =>
+                              void props.deps.copy(cmd).then(() => {
+                                setCopiedAt(i());
+                              })
+                            }
+                          >
+                            {copiedAt() === i() ? "Copied" : "Copy"}
+                          </button>
+                        </div>
+                      )}
+                    </For>
+                    <Show when={!d().rec.fileName}>
+                      <div class="ld-hint">Replace {PLACEHOLDER_PDF} with the PDF's path.</div>
+                    </Show>
+                    <div class="ld-hint">Each command sends only its own pages, so several machines can run them at once.</div>
+                  </div>
+                </Show>
               </header>
               <div class="pv-bar">
                 <span class="ds-pager">

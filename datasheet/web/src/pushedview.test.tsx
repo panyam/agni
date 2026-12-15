@@ -45,10 +45,11 @@ interface Fake {
   uploads: { pdf: Uint8Array; contentHash: string }[];
   specs: PartSpec[];
   drafts: { mpn: string; spec?: PartSpec }[];
+  copied: string[];
 }
 
 function fake(rec: PushedRecord = record()): Fake {
-  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], specs: [], drafts: [], deps: undefined as never };
+  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], specs: [], drafts: [], copied: [], deps: undefined as never };
   const parts = new Map<string, ArrayBuffer>();
   for (const n of READ) {
     const page = create(PageSchema, {
@@ -93,6 +94,10 @@ function fake(rec: PushedRecord = record()): Fake {
       return b;
     },
     pdf,
+    origin: "https://agni.example.com",
+    copy: async (text) => {
+      f.copied.push(text);
+    },
   };
   return f;
 }
@@ -120,6 +125,39 @@ describe("a pushed datasheet's page", () => {
     expect(el.querySelector(".pv-maker")?.textContent).toBe("Texas Instruments");
     expect(el.querySelector(".pv-extracted")?.textContent).toBe("Pages 41 of 50 extracted: 1–20, 21–29 (not yet), 30–50");
     expect([...el.querySelectorAll(".pv-span-gap")].map((s) => s.textContent)).toEqual(["21–29 (not yet)"]);
+  });
+
+  // This version can't upload from the browser, so Upload pages prints the commands that send the
+  // missing pages, prefilled with the datasheet's URL and the PDF's file name.
+  it("prints a push command for each run of missing pages when Upload pages is pressed", async () => {
+    const f = fake(record({ fileName: "txb0104.pdf" }));
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-upload")).toBeTruthy());
+    expect(el.querySelector(".pv-upload-help")).toBeNull();
+    (el.querySelector(".pv-upload") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector(".pv-upload-help")).toBeTruthy());
+    expect(el.querySelector(".pv-upload-note")?.textContent).toContain("can't upload pages from the browser");
+    const cmds = [...el.querySelectorAll(".pv-upload-cmd")].map((c) => c.textContent);
+    expect(cmds).toEqual([`agnids push https://agni.example.com/datasheets/${ID} txb0104.pdf --remote https://agni.example.com --pages 21-29`]);
+    (el.querySelector(".pv-upload-help .ld-copy") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(f.copied).toEqual(cmds));
+  });
+
+  it("names a placeholder for the PDF when the datasheet records no file name", async () => {
+    const el = open(fake(record({ fileName: "" })));
+    await vi.waitFor(() => expect(el.querySelector(".pv-upload")).toBeTruthy());
+    (el.querySelector(".pv-upload") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector(".pv-upload-cmd")).toBeTruthy());
+    expect(el.querySelector(".pv-upload-cmd")?.textContent).toContain(" <file.pdf> --remote ");
+    expect(el.querySelector(".pv-upload-help")?.textContent).toContain("Replace <file.pdf> with the PDF's path.");
+  });
+
+  it("offers no upload once every page is read", async () => {
+    const f = fake(record({ pagesPresent: 50 }));
+    f.deps.store.listDatasheetPages = async () => ({ pages: Array.from({ length: 50 }, (_, i) => ({ number: i + 1, part: { hash: "page-1" } as never })) });
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-title")).toBeTruthy());
+    expect(el.querySelector(".pv-upload")).toBeNull();
   });
 
   it("walks every page, with an extracted page's regions and a gap page's PDF alone", async () => {

@@ -294,8 +294,9 @@ listed document, else `/datasheets/resolve/<mpn>`.
 
 "Parts your boards need data for" lists the parts agni's stored designs need datasheet facts for,
 with the symbols needed, the checks they block and the boards. A row opens
-`/datasheets/resolve/<mpn>/<symbol>` for its first symbol. Until agni serves that list, the section
-says no boards report needs yet. Below it are the drafts and the pushed datasheets, each with "Pages
+`/datasheets/resolve/<mpn>/<symbol>` for its first symbol. agni answers the list through
+`DesignService.ListDatasheetWork`, from the latest revision of each series, and All revisions adds
+the older ones. A workbench served with no agni beside it says no boards report needs yet. Below it are the drafts and the pushed datasheets, each with "Pages
 X of N extracted" and whether the server keeps its PDF. Browse files shows the mounted folders'
 tree.
 
@@ -313,7 +314,9 @@ on an https page or localhost.
 
 A datasheet's URL opens its page in a browser. The header names its parts and lists its pages, such
 as "Pages 41 of 50 extracted: 1–20, 21–29 (not yet), 30–50", and the page walks every page number.
-An extracted page shows its regions, and a page not extracted yet shows the PDF alone. The side
+An extracted page shows its regions, and a page not extracted yet shows the PDF alone. While pages
+are missing, Upload pages prints one `agnids push` command per run of them, with the datasheet's
+URL and the PDF's file name filled in, since this version can't upload pages from the browser. The side
 panel lists the facts citing the datasheet, from published specs and drafts, each opening its page
 and region. When the server does not keep the PDF, the page says so, links the source URL, and still
 draws each extracted page's text and regions. Attach PDF sends the PDF only when its SHA-256 is the
