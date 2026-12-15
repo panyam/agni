@@ -15,6 +15,7 @@ import (
 	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	"github.com/panyam/agni/datasheet/doc"
+	"github.com/panyam/agni/datasheet/doccache"
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/docparts/docpartstest"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
@@ -507,5 +508,45 @@ func TestPushesWithAGapListInPageOrder(t *testing.T) {
 	}
 	if err := doc.Validate(joined); err != nil {
 		t.Errorf("the doc-IR with a gap fails validation: %v", err)
+	}
+}
+
+// Editors of one pushed datasheet read one join of its pages, and a page pushed after it is in the
+// next Document, never hidden by the kept join (agni issue 2617).
+func TestDocumentSharesOneJoinUntilAPageArrives(t *testing.T) {
+	ctx := signedIn("alice")
+	f := newPushFixture(t)
+	docs := doccache.New(doccache.DefaultBytes)
+	f.store.WithDocCache(docs)
+	if _, err := f.create(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.push(ctx, 1, 2); err != nil {
+		t.Fatal(err)
+	}
+	id := strings.TrimPrefix(f.hash, "sha256:")
+	a, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if a != b || len(a.GetPages()) != 2 {
+		t.Fatalf("two reads: same copy %v, %d pages; want one join of 2 pages", a == b, len(a.GetPages()))
+	}
+	if _, err := f.push(ctx, 3, 5); err != nil {
+		t.Fatal(err)
+	}
+	c, err := f.store.Document(ctx, id)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(c.GetPages()) != fixturePages {
+		t.Errorf("after pushing pages 3-5 Document has %d pages; want %d", len(c.GetPages()), fixturePages)
+	}
+	if h, m, _ := docs.Stats(); h != 1 || m != 2 {
+		t.Errorf("cache: %d hits, %d joins; want 1 hit and 2 joins", h, m)
 	}
 }

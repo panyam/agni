@@ -33,7 +33,7 @@ func TestAPublishIntoTheStoreReachesAReadServer(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	workbench := httptest.NewServer(newWorkbenchMuxFor(nil, workbenchAccess{}, "", nil, "", nil, kept, kept, kept, nil))
+	workbench := httptest.NewServer(newWorkbenchMuxFor(nil, workbenchAccess{}, "", nil, "", nil, kept, kept, kept, nil, docCaches{}))
 	defer workbench.Close()
 	h, closeRead, err := storePartSpecHandler(ctx, storeURL)
 	if err != nil {

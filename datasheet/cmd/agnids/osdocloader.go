@@ -12,6 +12,7 @@ import (
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/datasheet/doc"
+	"github.com/panyam/agni/datasheet/doccache"
 	"github.com/panyam/agni/datasheet/docparts"
 	"github.com/panyam/agni/datasheet/dsservice"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -42,7 +43,8 @@ type osDocLoader struct {
 //
 // It reads the corpus's derived doc-IR first, so an existing corpus and the workbench's Extract read
 // as before. Then a pushed datasheet of the same PDF, joined from its page parts (agni issue 2577).
-// Then the doc-IR an older layout wrote beside the PDF.
+// Then the doc-IR an older layout wrote beside the PDF. Each source's parse is kept in the derived
+// docs cache, so the document it answers may be shared with other requests and is not to be changed.
 func (l *osDocLoader) Document(ctx context.Context, uri mounts.URI) (*docpb.Document, error) {
 	if d, err := l.corpusDocument(ctx, uri); d != nil || err != nil {
 		return d, err
@@ -96,7 +98,9 @@ func (l *osDocLoader) corpusDocument(ctx context.Context, uri mounts.URI) (*docp
 	if err != nil || data == nil {
 		return nil, err
 	}
-	return doc.Load(bytes.NewReader(data))
+	return l.derived.docs.Get(doccache.BytesKey("corpus", data), func() (*docpb.Document, error) {
+		return doc.Load(bytes.NewReader(data))
+	})
 }
 
 // sibling is the doc-IR an older layout wrote beside the PDF, or nil.
@@ -105,21 +109,16 @@ func (l *osDocLoader) sibling(ctx context.Context, uri mounts.URI) (*docpb.Docum
 	if err != nil {
 		return nil, err
 	}
-	return loadDoc(abs)
-}
-
-// loadDoc parses the doc-IR an older layout wrote beside the PDF, at abs. A missing file returns
-// (nil, nil).
-func loadDoc(abs string) (*docpb.Document, error) {
-	f, err := os.Open(abs) // #nosec G304 -- abs comes from resolveSibling, which resolves inside the mount
+	data, err := os.ReadFile(abs) // #nosec G304 -- abs comes from resolveSibling, which resolves inside the mount
+	if errors.Is(err, fs.ErrNotExist) {
+		return nil, nil // not yet extracted
+	}
 	if err != nil {
-		if errors.Is(err, fs.ErrNotExist) {
-			return nil, nil // not yet extracted
-		}
 		return nil, err
 	}
-	defer f.Close()
-	return doc.Load(f)
+	return l.derived.docs.Get(doccache.BytesKey("sibling", data), func() (*docpb.Document, error) {
+		return doc.Load(bytes.NewReader(data))
+	})
 }
 
 // docSibling maps a datasheet source path to its doc-IR sibling, the same directory and stem with

@@ -22,6 +22,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"github.com/panyam/agni/core/param"
+	"github.com/panyam/agni/datasheet/doccache"
 	"github.com/panyam/agni/datasheet/docparts"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
@@ -80,12 +81,23 @@ type DatasheetStore struct {
 	copyEncoding  string
 	requireCaller bool
 	now           func() time.Time
+	// docs keeps the documents Document joins, keyed by their pages' parts (agni issue 2617). Nil
+	// joins on every call.
+	docs *doccache.Cache
 }
 
 // NewDatasheetStore returns the service over its ports. A nil parts or records answers every call
 // ErrNoDatasheetStore, and a nil uploads refuses a PDF.
 func NewDatasheetStore(parts service.PartStore, uploads blobs.Store, records Records, refs *service.BlobRefStore) *DatasheetStore {
 	return &DatasheetStore{parts: parts, uploads: uploads, records: records, refs: refs, now: time.Now}
+}
+
+// WithDocCache keeps the documents Document joins in docs, so the workbench's requests for one
+// datasheet share one join (agni issue 2617). A page pushed after a join changes the key, so the next
+// Document joins again with it.
+func (s *DatasheetStore) WithDocCache(docs *doccache.Cache) *DatasheetStore {
+	s.docs = docs
+	return s
 }
 
 // RequireCaller refuses a write from a caller the transport named no one for, as
@@ -716,7 +728,8 @@ func (s *DatasheetStore) Catalog(ctx context.Context, id string) (*dsapi.Datashe
 
 // Document answers the doc-IR of the datasheet whose PDF hashes to id, joined from the pages it has
 // so far, or nil when no datasheet of that id is kept or it has no page yet. A server with no store
-// answers nil.
+// answers nil. The document may be shared with other callers (WithDocCache), so a caller
+// clones it before changing it.
 func (s *DatasheetStore) Document(ctx context.Context, id string) (*docpb.Document, error) {
 	if s.ready() != nil {
 		return nil, nil
@@ -728,7 +741,13 @@ func (s *DatasheetStore) Document(ctx context.Context, id string) (*docpb.Docume
 	if err != nil || len(cat.GetPages()) == 0 {
 		return nil, err
 	}
-	return docparts.Join(cat, func(h string) ([]byte, error) { return s.read(ctx, h) })
+	parts := make([]string, len(cat.GetPages()))
+	for i, p := range cat.GetPages() {
+		parts[i] = fmt.Sprintf("%d=%s", p.GetNumber(), p.GetPart().GetHash())
+	}
+	return s.docs.Get(doccache.PartsKey("pushed", id, parts), func() (*docpb.Document, error) {
+		return docparts.Join(cat, func(h string) ([]byte, error) { return s.read(ctx, h) })
+	})
 }
 
 // ListDatasheetPages implements DatasheetStoreService.
