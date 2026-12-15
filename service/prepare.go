@@ -13,6 +13,7 @@ import (
 
 	"google.golang.org/protobuf/types/known/timestamppb"
 
+	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -52,6 +53,12 @@ type Preparer struct {
 	// design's latest, for a write that waited past its pass.
 	ops  OperationStore
 	last map[string]string
+
+	// work keeps each design's datasheet work list, workOf computes one from a snapshot, and
+	// workDesign answers the design's record (WithDatasheetWork, agni issue 2578).
+	work       *DatasheetWorkStore
+	workOf     func(ctx context.Context, snapshot string) ([]*checkspb.WorkItem, error)
+	workDesign func(ctx context.Context, name string) (*webapi.Design, []*webapi.Artifact, error)
 }
 
 // prepareJob is one design waiting for the slot or being prepared.
@@ -279,13 +286,15 @@ func (p *Preparer) WithManifests(manifests ManifestStore, stored func(ctx contex
 // Backfill queues, with Arrived, each design names lists whose parts this build has not made (agni
 // issue 2274), and answers the names it queued. That is a design with no manifest, such as one stored
 // before parts existed, or one with an entry that is not done or that another producer version made.
-// A design whose manifest is current is left alone, so a server whose every manifest is current reads
-// one manifest per design and prepares nothing. It reads no design file, and it does nothing without
-// WithManifests. A failed entry is queued again, so each start retries it once. A producer the
+// With WithDatasheetWork it also queues a design with no datasheet work list, such as one prepared
+// before the lists existed (agni issue 2578). A design whose manifest is current and that has a work
+// list is left alone, so a server whose every design is current reads one manifest and one work list
+// per design and prepares nothing. It reads no design file, and it does nothing without WithManifests
+// or WithDatasheetWork. A failed entry is queued again, so each start retries it once. A producer the
 // manifest has no entry for is not noticed, since only the design's files say whether it has, say, a
-// board. A manifest the store cannot read stops the pass, and answers the names queued so far.
+// board. A record the store cannot read stops the pass, and answers the names queued so far.
 func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]string, error)) ([]string, error) {
-	if p == nil || p.manifests == nil {
+	if p == nil || (p.manifests == nil && p.work == nil) {
 		return nil, nil
 	}
 	all, err := names(ctx)
@@ -294,11 +303,20 @@ func (p *Preparer) Backfill(ctx context.Context, names func(context.Context) ([]
 	}
 	var queued []string
 	for _, name := range all {
-		m, _, err := p.manifests.Get(ctx, name)
-		if err != nil {
-			return queued, err
+		stale := false
+		if p.manifests != nil {
+			m, _, err := p.manifests.Get(ctx, name)
+			if err != nil {
+				return queued, err
+			}
+			stale = !manifestCurrent(m)
 		}
-		if manifestCurrent(m) {
+		if !stale {
+			if stale, err = p.needsWork(ctx, name); err != nil {
+				return queued, err
+			}
+		}
+		if !stale {
 			continue
 		}
 		p.Arrived(name)
@@ -418,9 +436,10 @@ func manifestCurrent(m *webapi.PartsManifest) bool {
 }
 
 // Prepare ingests the design named "designs/{design}" with its board, makes its parts (or, with no
-// manifests, packs its board), and drops the design's reads from the cache, now, unless a request opened the design here meanwhile. A design with no artifact a reader opens yet, or with no board,
-// has nothing to prepare and answers nil. It reads as the server itself, past the access guard, since
-// no caller asked.
+// manifests, packs its board), records its datasheet work list with WithDatasheetWork, and drops the
+// design's reads from the cache, now, unless a request opened the design here meanwhile. A design
+// with no artifact a reader opens yet, or with no board, has nothing to prepare and answers nil. It
+// reads as the server itself, past the access guard, since no caller asked.
 func (p *Preparer) Prepare(ctx context.Context, name string) error {
 	ctx = preparing(unguarded(ctx))
 	since := p.cache.Tick()
@@ -434,16 +453,24 @@ func (p *Preparer) Prepare(ctx context.Context, name string) error {
 	defer func() {
 		_, _ = p.snaps.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: snap.GetName()})
 	}()
+	var partsErr error
 	if p.manifests != nil {
 		if err := p.prepareParts(ctx, name, snap.GetName()); errors.Is(err, ErrConflict) {
 			// Another server wrote the manifest while this one prepared, so it holds the design's
 			// parts, and this one leaves them to it.
 			p.log("prepare %s: another server prepared it meanwhile: %v", name, err)
 		} else if err != nil {
-			return err
+			partsErr = err
 		}
 	} else if _, err := p.view.GetBoardCatalog(ctx, &webapi.GetBoardCatalogRequest{Snapshot: snap.GetName()}); err != nil && !errors.Is(err, ErrNotFound) {
-		return err
+		partsErr = err
+	}
+	// The work list runs after the parts, so its rules read the board from them (agni issue 2578).
+	if ctx.Err() == nil {
+		p.recordWork(ctx, name, snap.GetName())
+	}
+	if partsErr != nil {
+		return partsErr
 	}
 	t := snap.GetTiers()
 	p.cache.Drop(map[string]bool{t.GetNetlistUri(): true, t.GetBoardUri(): true, t.GetGeometryUri(): true}, since)
