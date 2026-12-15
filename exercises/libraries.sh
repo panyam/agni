@@ -193,7 +193,7 @@ step "2. edit the library's sections over their services, into one draft"
 check 2638 "BomMappingService reads lab's BOM mapping" \
   eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\"}" && is "$(get mapping.mpnColumn)" MPN'
 check 2638 "UpdateBomMapping sets the quantity column to Qty in the draft" \
-  eval 'rpc BomMappingService/UpdateBomMapping "{\"bomMapping\":{\"name\":\"$lib/bomMapping\",\"mapping\":{\"quantityColumn\":\"Qty\"}},\"updateMask\":\"mapping.quantity_column\",\"draft\":\"$draft\"}" &&
+  eval 'rpc BomMappingService/UpdateBomMapping "{\"bomMapping\":{\"name\":\"$lib/bomMapping\",\"mapping\":{\"quantityColumn\":\"Qty\"}},\"updateMask\":\"mapping.quantityColumn\",\"draft\":\"$draft\"}" &&
         is "$(get mapping.quantityColumn)" Qty && is "$(get mapping.mpnColumn)" MPN'
 check 2638 "CreateLibraryKey declares key bus in the draft" \
   eval 'rpc LibraryKeyService/CreateLibraryKey "{\"parent\":\"$lib\",\"keyId\":\"bus\",\"key\":{\"spec\":{\"type\":\"string\"}},\"draft\":\"$draft\"}"'
