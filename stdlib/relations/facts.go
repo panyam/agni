@@ -81,6 +81,9 @@ const (
 	RelBoardLayer      = "board.layer"       // board.layer(net, layer): a layer the net's copper occupies. doc: facts/docs/board.layer.md
 	RelBoardCopper     = "board.copper"      // board.copper(net, layer, kind): the net has copper of a kind (track, via, pour) on a layer. doc: facts/docs/board.copper.md
 	RelBoardZone       = "board.zone"        // board.zone(net, layer): a zone the designer drew for the net on a layer. doc: facts/docs/board.zone.md
+	// board.mount_layer is the side a part sits on, named as the copper layer its placement names,
+	// so the board relations share board.layer's layer names (agni issue 2591).
+	RelBoardMountLayer = "board.mount_layer" // board.mount_layer(ref_des, layer): the copper layer a part is mounted on. doc: facts/docs/board.mount_layer.md
 
 	// Drawing-tier relations (agni issue 2591) name the schematic sheets that draw an entity, by the
 	// id a viewer opens the sheet with. They answer from the host's check.Drawing, so a query places
@@ -359,6 +362,7 @@ var modelTiers = []struct {
 	)},
 	{facts.KindBoard, []facts.TierProjector{
 		boardFacts,
+		mountLayerFacts,
 	}},
 	{facts.KindDrawing, plain(
 		drawingFacts,
@@ -1620,6 +1624,28 @@ func boardFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
 		}
 		seen[k] = true
 		out = append(out, facts.Row{Relation: RelBoardZone, Subject: z.Net, Object: z.Layer, Cites: cite("board zone " + z.Net + " on " + z.Layer)})
+	}
+	return out, nil
+}
+
+// mountLayerFacts projects board.mount_layer, the copper layer each placed part sits on (agni issue
+// 2591). It is the layer LocateSubjects answers for a part on the board, which reads the same
+// placement layer. A placement that names no layer gets no row. A through-hole part's pads span
+// every copper layer, so its mount layer is the one fact that says its side.
+func mountLayerFacts(ctx context.Context, m check.Model) ([]facts.Row, error) {
+	placed, err := m.Board().Placements(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var out []facts.Row
+	seen := map[string]bool{}
+	for _, pl := range placed {
+		ref, layer := pl.GetRefDes(), pl.GetLayer()
+		if ref == "" || layer == "" || seen[ref] {
+			continue
+		}
+		seen[ref] = true
+		out = append(out, facts.Row{Relation: RelBoardMountLayer, Subject: ref, Object: layer, Cites: cite("board placement " + ref)})
 	}
 	return out, nil
 }

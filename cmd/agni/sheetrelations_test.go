@@ -10,6 +10,7 @@ import (
 
 	"github.com/panyam/goapplib/storage/mounts"
 
+	"github.com/panyam/agni/gen/go/agni/v1/checks"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
@@ -100,9 +101,81 @@ func TestTheWhereDrawnSetAnswers(t *testing.T) {
 	if err != nil {
 		t.Fatalf("%v\n%s", err, out)
 	}
-	for _, want := range []string{"Sheets GND crosses", "/USB Debug, PD", "C261"} {
+	for _, want := range []string{"Sheets GND crosses", "/USB Debug, PD", "C261", "U61"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("the set printed\n%s\nwithout %q", out, want)
+		}
+	}
+}
+
+// board.mount_layer answers the copper layer LocateSubjects answers for each part on the board, on a
+// side the board view turns to, from a server that reads the board and one that reads its parts
+// (agni issue 2591). The cut's README lists eleven parts on the back.
+func TestBoardMountLayerAnswersWhatLocateSubjectsAnswers(t *testing.T) {
+	abs, err := filepath.Abs("../../examples/cross-probe-project")
+	if err != nil {
+		t.Fatal(err)
+	}
+	const uri = "mount://j/boards/jetson-cut/jetson-cut.kicad_sch"
+	all, _, _ := locateSubjects(t, filepath.Join(jetsonCut, "jetson-cut.kicad_sch"))
+	var parts []*checks.Subject
+	for _, s := range all {
+		if s.GetKind() == "component" {
+			parts = append(parts, s)
+		}
+	}
+	back := []string{"C133", "C134", "C135", "C261", "C30", "C34", "C38", "C44", "Q5", "U6", "U61"}
+	for _, fromParts := range []bool{false, true} {
+		ctx := context.Background()
+		s := serveAnswers(t, viewerOpts{extraMounts: []mounts.Mount{mountset.Folder("j", abs)}, parts: fromParts})
+		snaps := webapiconnect.NewSnapshotServiceClient(http.DefaultClient, s.url)
+		view := webapiconnect.NewDesignViewServiceClient(http.DefaultClient, s.url)
+		queries := webapiconnect.NewQueryServiceClient(http.DefaultClient, s.url)
+		snap, err := snaps.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: uri}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		loc, err := view.LocateSubjects(ctx, &webapi.LocateSubjectsRequest{Snapshot: snap.GetName(), Subjects: parts, Board: true})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var want []string
+		side := map[string]string{}
+		for _, l := range loc.GetSubjects() {
+			for _, ly := range l.GetBoardLayers() {
+				want = append(want, l.GetSubject().GetRef()+"|"+ly)
+			}
+			side[l.GetSubject().GetRef()] = l.GetBoardSide()
+		}
+		slices.Sort(want)
+		rows := func(q string) []string {
+			resp, err := queries.RunQuery(ctx, &webapi.RunQueryRequest{Snapshot: snap.GetName(), Query: q, OmitLocations: true})
+			if err != nil {
+				t.Fatalf("parts %v: %s: %v", fromParts, q, err)
+			}
+			var out []string
+			for _, row := range resp.GetRows() {
+				out = append(out, strings.Join(row.GetCells(), "|"))
+			}
+			slices.Sort(out)
+			return out
+		}
+		got := rows(`board.mount_layer(?r, ?l) => ?r, ?l`)
+		bottom := rows(`board.mount_layer(?r, "B.Cu") => ?r`)
+		s.stop()
+		if len(parts) != 19 || len(want) != 19 {
+			t.Fatalf("parts %v: LocateSubjects placed %d of %d parts on a board layer, want all 19", fromParts, len(want), len(parts))
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("parts %v: board.mount_layer answers\n%v\nand LocateSubjects\n%v", fromParts, got, want)
+		}
+		if !slices.Equal(bottom, back) {
+			t.Errorf("parts %v: the bottom parts are %v, want %v", fromParts, bottom, back)
+		}
+		for _, r := range bottom {
+			if side[r] != "back" {
+				t.Errorf("parts %v: %s mounts on B.Cu and LocateSubjects puts it on the %q side", fromParts, r, side[r])
+			}
 		}
 	}
 }

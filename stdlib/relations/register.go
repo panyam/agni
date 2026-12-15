@@ -132,6 +132,7 @@ var builtinSchema = map[string][]facts.Field{
 	RelBoardLayer:      {facts.FieldSubject, facts.FieldObject},                   // board.layer(net, layer)
 	RelBoardCopper:     {facts.FieldSubject, facts.FieldObject, facts.FieldValue}, // board.copper(net, layer, kind)
 	RelBoardZone:       {facts.FieldSubject, facts.FieldObject},                   // board.zone(net, layer)
+	RelBoardMountLayer: {facts.FieldSubject, facts.FieldObject},                   // board.mount_layer(ref, layer)
 }
 
 // builtinCatalog is the human-facing metadata for the built-in relations: the picker's name, arg
@@ -150,6 +151,7 @@ var builtinCatalog = []facts.RelationInfo{
 	{Name: "net.signal_level", Args: []string{"net", "volts"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "volts": {Unit: unitVolt}}, Summary: "the signalling level a NON-RAIL net's name declares, the other half of net.nominal_voltage. A house convention that encodes a level into a signal net's name lands here rather than being read as a rail nominal; a regulator internal is on neither relation", Kind: facts.KindNetlist},
 	{Name: "board.layer", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "a net appears on a board copper layer", Kind: facts.KindBoard},
 	{Name: "board.copper", Args: []string{"net", "layer", "kind"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "kind": {ValidOptions: []string{"track", "via", "pour"}}}, Summary: "a net has copper of a kind (track, via or pour) on a board layer, as etched", Kind: facts.KindBoard},
+	{Name: "board.mount_layer", Args: []string{"ref_des", "layer"}, ArgKinds: map[string]facts.ArgKind{"ref_des": {Entity: check.KindComponent}}, Summary: "the copper layer a part's body is mounted on, which names its side in board.layer's layer names", Kind: facts.KindBoard},
 	{Name: "board.zone", Args: []string{"net", "layer"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}}, Summary: "the designer drew a zone to be filled with a net on a board layer; intent, not copper", Kind: facts.KindBoard},
 	{Name: "board.track_width", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a copper track's width on a net (metres, shown in mm)", Kind: facts.KindBoard},
 	{Name: "board.via_drill", Args: []string{"net", "mm"}, ArgKinds: map[string]facts.ArgKind{"net": {Entity: check.KindNet}, "mm": {Unit: unitMetre}}, Summary: "a via's drill diameter on a net (metres, shown in mm)", Kind: facts.KindBoard},

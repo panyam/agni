@@ -9,3 +9,6 @@ queries:
     query: net.sheet(?net, "/Power"), net.sheet(?net, "/USB Debug, PD") => ?net
   - name: Capacitors on the Power sheet
     query: component.sheet(?ref, "/Power"), component.class(?ref, "capacitor") => ?ref
+  - name: Bottom-side parts on the Power sheet
+    description: The parts drawn on /Power whose body the board mounts on B.Cu.
+    query: board.mount_layer(?ref, "B.Cu"), component.sheet(?ref, "/Power") => ?ref

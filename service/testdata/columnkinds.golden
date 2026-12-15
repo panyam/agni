@@ -10,6 +10,8 @@ board.layer	arg0=net	kind="net"	kindVar=""	ref=-
 board.layer	arg1=layer	kind=""	kindVar=""	ref=-
 board.length	arg0=net	kind="net"	kindVar=""	ref=-
 board.length	arg1=mm	kind=""	kindVar=""	ref=-
+board.mount_layer	arg0=ref_des	kind="component"	kindVar=""	ref=-
+board.mount_layer	arg1=layer	kind=""	kindVar=""	ref=-
 board.part_distance	arg0=from	kind="component"	kindVar=""	ref=-
 board.part_distance	arg1=part	kind="component"	kindVar=""	ref=-
 board.part_distance	arg2=centre_mm	kind=""	kindVar=""	ref=-

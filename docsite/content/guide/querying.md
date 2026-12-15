@@ -27,6 +27,7 @@ Each fact is a named relation with a few fields. You query them by name:
 | `board.track_width(net, mm)` | a net's thinnest copper track | the PCB |
 | `board.via_drill(net, mm)` | a net's smallest {{ explainable "via" }} drill | the PCB |
 | `board.layer(net, layer)` | a layer the net is routed on | the PCB |
+| `board.mount_layer(ref, layer)` | the copper layer a part is mounted on, which is its side | the PCB |
 | `component.sheet(ref, sheet)` | a schematic sheet that draws the part | the drawing |
 | `net.sheet(net, sheet)` | a schematic sheet that draws the net | the drawing |
 
@@ -778,9 +779,14 @@ component.sheet(?u, "/Power"), component.class(?u, "ic"), component.net(?u, ?n),
 ```
 
 The board is not a sheet here. A design with no drawn schematic, such as a netlist or a board read
-alone, answers no rows, and the `board.*` relations say where a part sits on the board. The engine
-reads the drawing only for a query that names one of these relations, so any other query costs
-what it did. `examples/cross-probe-project/queries/where-drawn.yaml` is a query set of these
+alone, answers no rows. The `board.*` relations say where a part sits on the board.
+`board.mount_layer(ref, layer)` names the side as a copper layer in `board.layer`'s names, so
+`board.mount_layer(?r, "B.Cu"), component.sheet(?r, "/Power") => ?r` lists the bottom-side parts
+drawn on `/Power`. A through-hole part's pads reach every layer, and its mount layer still names
+the side its body is on.
+
+The engine reads the drawing only for a query that names a sheet relation, so any other query
+costs what it did. `examples/cross-probe-project/queries/where-drawn.yaml` is a query set of these
 questions.
 
 ### Follow a rail through passives (reaches)
