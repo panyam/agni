@@ -69,7 +69,10 @@ ended up without asking again.
   given subjects first, as it does for a link carrying the same hints.
 - `SelectFinding` focuses a finding of the last run, as clicking its row does, except that selecting
   the focused finding again keeps it rather than clearing it.
-- `LocateEntity` highlights a net, part or pin, as clicking a query result does.
+- `LocateEntity` highlights a net, part or pin, as clicking a query result does, and frames it.
+  With no `sheet`, a page whose sheet doesn't draw it opens the first sheet that does, and the
+  location it returns names that sheet. A reader's own closer zoom on something already in view
+  stays. An entity no sheet draws is an error (agni issue 2587).
 - `ShowSheet` opens a sheet by its id. It opens the sheet on the canvas, or in the sheet view that
   its `view` names.
 - `OpenSheetView` opens a sheet view beside the canvas on one sheet, as the Sheets panel's open
