@@ -514,7 +514,9 @@
     .drop-design-note { color: var(--fg-8a5a00); font-size: 12px; margin: 4px 0; }
     .drop-design-yaml { width: 100%; font-family: monospace; font-size: 12px; box-sizing: border-box; }
     .drop-unread { font-size: 12px; color: var(--fg-666); }
-    .engine-note { flex: 0 1 auto; padding: 0 0 5px 8px; color: var(--fg-8a5a00); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    /* The notice keeps up to 36 characters as the bar fills, so a short line such as an add's
+       "Added the board." stays whole (agni issue 2569). A longer line is cut, and its title holds it. */
+    .engine-note { flex: 0 0 auto; max-width: 36ch; padding: 0 0 5px 8px; color: var(--fg-8a5a00); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     /* WS9-049: the visited-sheet tab strip. It takes the bar's free width (so the Compare/Panels
        chrome stays right-aligned) and scrolls horizontally rather than wrapping the bar taller. */
     .sheet-tabs-host { flex: 1 1 auto; min-width: 0; }
