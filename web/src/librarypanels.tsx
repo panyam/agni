@@ -146,6 +146,13 @@ function SeriesPicker(props: { value: string; onChange: (series: string) => void
   );
 }
 
+// offersFiles says whether this server offers the mounts browser. The library page's shell writes
+// data-files="false" on a --role serve replica, which opens no file from its mounts (agni issue
+// 2621). A page with no shell, such as a test's, offers it.
+export function offersFiles(): boolean {
+  return document.getElementById("library")?.dataset.files !== "false";
+}
+
 // StoreNav links the store's lists, marking the one shown.
 export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "rulesets" }) {
   const link = (k: "designs" | "projects" | "libraries" | "rulesets", label: string) => (
@@ -558,7 +565,11 @@ function Library() {
     <div class="lb-library">
       <StoreNav here="designs" />
       <p class="lb-tagline">
-        The designs this server keeps. <a href="/mounts/">Browse the mounted folders</a> to add the boards in one as designs, or open a file that is not a design.
+        The designs this server keeps.
+        <Show when={offersFiles()}>
+          {" "}
+          <a href="/mounts/">Browse the mounted folders</a> to add the boards in one as designs, or open a file that is not a design.
+        </Show>
       </p>
       <div class="lb-filter" data-testid="design-filter">
         <input type="search" name="text" placeholder="Filter by id, title or series" value={text()} onInput={(e) => setText(e.currentTarget.value)} />

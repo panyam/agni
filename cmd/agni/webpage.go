@@ -50,6 +50,21 @@ type serveApp struct {
 	// designKey is the routing key of the design a page opens, given the URI its path names and the
 	// design its `design=` names, if any (agni issue 1827). Nil writes none, as a static page does.
 	designKey func(ctx context.Context, u mounts.URI, design string) string
+	// servesOnlyPrepared marks a --role serve replica, which answers only from parts the ingest side
+	// prepared for a design by name (agni issue 2621). A file opened by its mount path is a snapshot
+	// nothing prepares, so the pages offer no way into the mounts.
+	servesOnlyPrepared bool
+}
+
+// Offers says which destinations a page links to beyond the store's pages. Files, the mounts
+// browser, is offered by every server but a --role serve replica (agni issue 2621).
+type Offers struct {
+	Files bool
+}
+
+// offers is what a's pages link to.
+func (a *serveApp) offers() Offers {
+	return Offers{Files: !a.servesOnlyPrepared}
 }
 
 // ViewerPage is the server-rendered work page of the web viewer. Its template is
@@ -59,6 +74,7 @@ type serveApp struct {
 type ViewerPage struct {
 	Title string
 	Branding
+	Offers
 	// Engine is the engine the page analyses its design on, written into the shell for the bundle
 	// to read. The mount in the URL says where the design's files live and this says who reads them,
 	// so a design keeps one URL under either (agni issue 853).
@@ -107,6 +123,7 @@ func (p *ViewerPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[
 // fill sets the shell fields the viewer and the Load page both carry.
 func (p *ViewerPage) fill(a *serveApp) {
 	p.Branding = a.branding()
+	p.Offers = a.offers()
 	p.Engine = a.engine
 	if p.Engine == "" {
 		p.Engine = engineServer
@@ -182,12 +199,14 @@ func (p *LoadPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*s
 type BrowsePage struct {
 	Title string
 	Branding
+	Offers
 }
 
 // Load populates the browse page before render. The shell is static. The mount listing and each
 // preview arrive over the Connect API, and which folder is open lives in the URL.
 func (p *BrowsePage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.Branding = app.Context.branding()
+	p.Offers = app.Context.offers()
 	p.Title = p.BrandName + " files"
 	return nil, false
 }
@@ -204,6 +223,7 @@ type LandingPage struct {
 	// DatasheetsURL is the workbench's base URL, and the card and datasheet recents render only when
 	// it is set, since the workbench is a separate service (agni issue 744).
 	DatasheetsURL string
+	Offers
 }
 
 // Load populates the landing page before render. Nothing is fetched here, since the recents are
@@ -211,6 +231,7 @@ type LandingPage struct {
 // keeps the shell identical for every visitor and cacheable.
 func (p *LandingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.Branding = app.Context.branding()
+	p.Offers = app.Context.offers()
 	p.Title = p.BrandName
 	p.DatasheetsURL = app.Context.datasheetsURL
 	return nil, false
@@ -224,11 +245,13 @@ func (p *LandingPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 type LibraryPage struct {
 	Title string
 	Branding
+	Offers
 }
 
 // Load populates the library page before render. The designs arrive over the Connect API.
 func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.Branding = app.Context.branding()
+	p.Offers = app.Context.offers()
 	switch {
 	case strings.HasPrefix(r.URL.Path, projectsPrefix):
 		p.Title = p.BrandName + " projects"

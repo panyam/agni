@@ -466,3 +466,56 @@ func TestAnUploadsFileLinkReadsItsDesignByName(t *testing.T) {
 		}
 	}
 }
+
+// A --role serve replica answers only from parts prepared for a design by name, so a file opened from
+// its mounts never opens there (agni issue 2621). Its pages offer no way into the mounts, and the
+// mounts browser says where designs open. The default role, the control, keeps every link.
+func TestAServeOnlyReplicaOffersNoFiles(t *testing.T) {
+	pages := map[string][]string{
+		"/":                                 {`id="ld-files"`},
+		"/mounts/m/boards/b.kicad_sch/view": {`href="/mounts/">Files</a>`},
+		"/mounts/m/boards/b.kicad_sch/load": {`href="/mounts/">Files</a>`},
+		"/designs/":                         {`data-files="true"`},
+		"/mounts/":                          {`id="browse-tree"`, "/static/browse.js"},
+		"/mounts/m/boards/":                 {`id="browse-tree"`},
+	}
+	get := func(app *serveApp, path string) string {
+		t.Helper()
+		mux := http.NewServeMux()
+		registerPages(newPageApp(filepath.Join("..", "..", "web"), app), mux)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if rec.Code != http.StatusOK {
+			t.Fatalf("GET %s = %d, want 200", path, rec.Code)
+		}
+		return rec.Body.String()
+	}
+	checked := 0
+	for path, marks := range pages {
+		local, serve := get(&serveApp{}, path), get(&serveApp{servesOnlyPrepared: true}, path)
+		for _, m := range marks {
+			if !strings.Contains(local, m) {
+				t.Errorf("GET %s on the default role lacks %q", path, m)
+			}
+			if strings.Contains(serve, m) {
+				t.Errorf("GET %s on a serve-only replica still has %q", path, m)
+			}
+			checked++
+		}
+		if strings.Contains(serve, `href="/mounts/"`) {
+			t.Errorf("GET %s on a serve-only replica links to /mounts/", path)
+		}
+	}
+	if checked != 7 {
+		t.Fatalf("checked %d marks, want 7", checked)
+	}
+	for _, path := range []string{"/mounts/", "/mounts/m/boards/"} {
+		body := get(&serveApp{servesOnlyPrepared: true}, path)
+		if !strings.Contains(body, `data-testid="files-off"`) || !strings.Contains(body, `<a href="/designs/">Designs</a>`) {
+			t.Errorf("GET %s on a serve-only replica = no note pointing at Designs:\n%s", path, body)
+		}
+	}
+	if strings.Contains(get(&serveApp{}, "/mounts/"), `data-testid="files-off"`) {
+		t.Errorf("the default role's mounts browser shows the serve-only note")
+	}
+}
