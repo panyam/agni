@@ -8,6 +8,27 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.6] - 2026-12-15
+
+A project names the libraries its designs read under, and a server names default ones. The datasheet corpus lives in the store, and the team install moves its corpus there. The canvas bar is one row with a status bar, and Windows CI passes. Full write-up in [`RELEASES/v0.19.6.md`](RELEASES/v0.19.6.md).
+
+### Added
+
+- A project's default libraries, `agni projects libraries`, and the project page's list (PR 2611).
+- `agni serve --default-library` (PR 2611).
+- An upload says when its `design.yaml` extends a project it did not hold (PR 2611).
+- `agnids serve --store` keeps the corpus in the store, with `agnids corpus import`, `export` and `delete` (PRs 2610, 2615).
+
+### Changed
+
+- On a Postgres or Datastore store, the chart runs the workbench and read pods on the store's corpus, and imports an existing corpus once (PR 2615).
+- The canvas bar is one row, with arrow selection steps, a status bar under the drawing, and the one-off notes as toasts that close (PRs 2609, 2616).
+- A frozen design reads its pinned libraries alone (PR 2611).
+
+### Fixed
+
+- The Windows workflow passes (PR 2605).
+
 ## [v0.19.5] - 2026-12-15
 
 Datasheets push from a laptop as per-page parts, the workbench opens on a landing page with the parts boards need data for, queries ask where something is drawn and which layers a part touches, and a board pushed into a mounted folder's project gets its checklist. Full write-up in [`RELEASES/v0.19.5.md`](RELEASES/v0.19.5.md).
