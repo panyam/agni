@@ -190,18 +190,25 @@ diagnostics:
 brand:
   note: "The team install on this machine, at $version"
 VALUES
+  # serve collects the serve: keys, so the section prints once.
+  local serve=()
   if [ -f "$ds_on" ]; then
     printf 'datasheets:\n  url: %s\n' "$ds_params_url"
+    # The datasheet release runs the workbench, so the chart can't tell agni where it is. It answers
+    # under /datasheets/ on agni's host, and the landing page's Datasheets card links there.
+    serve+=("workbench_url: $url")
   fi
   if [ "$blobs" = folder ]; then
     cat <<VALUES
 # Every pod mounts /team/blobs, a folder on the one kind node (agni issue 2546).
 sharedFiles: true
 uploads: $(blob_url uploads)
-serve:
-  answers_store: $(blob_url answers)
-  s3_endpoint: null
 VALUES
+    serve+=("answers_store: $(blob_url answers)" "s3_endpoint: null")
+  fi
+  if [ ${#serve[@]} -gt 0 ]; then
+    echo "serve:"
+    printf '  %s\n' "${serve[@]}"
   fi
   local dev=()
   [ "$version" = dev ] && dev=("dev-bin:/team/dev/agni:/usr/local/bin/agni:File:ro" "dev-web:/team/dev/web:/srv/agni/web:Directory:ro")
@@ -291,6 +298,8 @@ up() {
     blobs=s3 kindstack_s3=1
   fi
   blobs_check
+  local fresh=1
+  has_namespace && fresh=0
   step "the image, $ref"
   if [ "$version" = dev ]; then
     make -C "$root" image-present IMAGE="$ref" >/dev/null
@@ -329,6 +338,9 @@ up() {
   fi
   step "agni at $version"
   agni_release
+  # helm leaves a pod whose spec is unchanged running, and at dev that pod runs the binary build_dev
+  # just replaced.
+  [ "$version" = dev ] && [ "$fresh" = 0 ] && restart_pods
   local ok=0
   for _ in $(seq 1 150); do
     curl -s -f -o /dev/null --cacert "$out/ca.pem" "$url/healthz" && { ok=1; break; }
@@ -411,6 +423,14 @@ reload() {
   [ "$version" = dev ] || die "reload builds this checkout, so it needs AGNI_VERSION=dev"
   has_namespace || die "no install to reload; make team-up first"
   build_dev
+  restart_pods
+  pass "every agni pod runs $(cat "$node/dev/stamp")"
+}
+
+# restart_pods restarts every agni pod, in both namespaces, and waits for them. A dev pod mounts the
+# binary build_dev writes as a file, and a new build replaces that file, so a pod that started on the
+# old one fails every exec until it restarts.
+restart_pods() {
   local ns d
   for ns in "$namespace" "$ds_namespace"; do
     kubectl get namespace "$ns" >/dev/null 2>&1 || continue
@@ -419,7 +439,6 @@ reload() {
       kubectl -n "$ns" rollout status "$d" --timeout 3m >/dev/null || die "$d didn't roll out"
     done
   done
-  pass "every agni pod runs $(cat "$node/dev/stamp")"
 }
 
 watch() {

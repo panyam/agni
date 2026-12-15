@@ -294,6 +294,31 @@ func TestTheTeamAgniReleaseReadsTheCorpusOnceTheDatasheetSideIsUp(t *testing.T) 
 	}
 }
 
+// The landing page's Datasheets card opens the workbench, which the datasheet release runs on agni's
+// host, so agni's release names that host once the datasheet side is up, and none before (agni
+// issue 2562). Both serve keys print in one serve: section, beside the folder mode's.
+func TestTheTeamAgniReleaseLinksTheWorkbenchOnceTheDatasheetSideIsUp(t *testing.T) {
+	dir := t.TempDir()
+	_, ms := renderTeamRelease(t, "values", "agni", "dev", dir)
+	if v, ok := argValue(flagsOf(t, ms, "agni"), "--workbench-url"); ok {
+		t.Errorf("with no datasheet side agni links the workbench at %q; want no link", v)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "state"), 0o750); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "state", "ds.on"), nil, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	_, ms = renderTeamRelease(t, "values", "agni", "dev", dir, "TEAM_BLOBS=folder")
+	flags := flagsOf(t, ms, "agni")
+	if v, _ := argValue(flags, "--workbench-url"); v != "https://localhost:9443" {
+		t.Errorf("with the datasheet side up agni links the workbench at %q; want https://localhost:9443, agni's own host", v)
+	}
+	if v, _ := argValue(flags, "--answers-store"); v != "file:///team/blobs/answers" {
+		t.Errorf("--answers-store = %q; want file:///team/blobs/answers, so the folder mode's serve keys survive beside the workbench's", v)
+	}
+}
+
 func mountsAt(mounts []struct {
 	Name      string `yaml:"name"`
 	MountPath string `yaml:"mountPath"`
