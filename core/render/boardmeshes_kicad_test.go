@@ -12,6 +12,7 @@ import (
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/internal/geomath"
+	"github.com/panyam/agni/internal/sampletest"
 	"github.com/panyam/agni/readers/formats"
 )
 
@@ -19,6 +20,7 @@ import (
 // each part's outline seen from above as a CCW ring in board units, and its top in millimetres. move
 // shifts every mesh point in the footprint's frame before placement, for the positive control.
 func placedMeshes(t *testing.T, b *geom.BoardGeometry, pcb string, move [3]float64) (rings map[string][]float64, tops map[string]float64, unread map[string]string) {
+	sampletest.RemoteOrSkip(t, kicadModelsDir)
 	t.Helper()
 	keys := map[string]bool{}
 	for _, p := range b.GetPlacements() {
@@ -179,6 +181,7 @@ func TestMeshOracleCatchesAMovedMesh(t *testing.T) {
 // BoardStack, and returns each part's outline from above as a CCW ring in board units and its top
 // in millimetres off its face. shift moves every placed point, in millimetres, for the control.
 func stackMeshes(t *testing.T, b *geom.BoardGeometry, pcb string, shift [3]float64) (rings map[string][]float64, tops map[string]float64) {
+	sampletest.RemoteOrSkip(t, kicadModelsDir)
 	t.Helper()
 	bodies := partBodies(b, DefaultStyle)
 	keys := map[string]bool{}
@@ -311,6 +314,7 @@ func readKiCadColours(t *testing.T, path string) map[string][]kicadColour {
 // colours in linear light. halfTurn turns every model half a turn about its footprint's origin first,
 // for the control.
 func colourDrift(t *testing.T, pcb string, kicad map[string][]kicadColour, halfTurn bool) map[string]float64 {
+	sampletest.RemoteOrSkip(t, kicadModelsDir)
 	t.Helper()
 	b := readKiCadBoard(t, pcb, kicadModelsDir)
 	if halfTurn {
