@@ -78,7 +78,7 @@ type pinEvent struct {
 // The two `continue`s before the event is built are NOT drops and yield nothing. A part with no pin
 // bindings belongs to the alias rules, and a pin that is not a supply input is not a subject of
 // these rules at all. A drop is a terminal the rule DOES claim and cannot answer for.
-func eachSupplyPin(m check.Model, kind parampb.LimitKind, kindName string, yield func(pinEvent)) {
+func eachSupplyPin(m check.Model, kind parampb.LimitKind, kindName string, voltsOf railReading, yield func(pinEvent)) {
 	for _, c := range m.Components() {
 		spec := pinBoundSpec(m, c.RefDes)
 		if spec == nil {
@@ -108,9 +108,9 @@ func eachSupplyPin(m check.Model, kind parampb.LimitKind, kindName string, yield
 				yield(ev)
 				continue
 			}
-			volts, ok := m.NominalVoltage(net)
+			volts, _, ok := voltsOf(m, net)
 			if !ok {
-				ev.drop = fmt.Sprintf("rail %q does not name a nominal voltage", net)
+				ev.drop = fmt.Sprintf("rail %q states no voltage", net)
 				yield(ev)
 				continue
 			}
@@ -193,11 +193,12 @@ func pinLimitVerdicts(
 	kind parampb.LimitKind,
 	kindName string, // names the kind in a drop reason: "absolute-maximum"
 	limitName string, // names the bound in a witness: "absolute maximum"
+	voltsOf railReading, // how the rule reads the rail's voltage
 	boundOf func(*parampb.Parameter) check.Bound,
 	findingFor func(pinEvent, *parampb.Parameter, check.Bound) *check.Finding,
 ) []check.Verdict {
 	var out []check.Verdict
-	eachSupplyPin(m, kind, kindName, func(ev pinEvent) {
+	eachSupplyPin(m, kind, kindName, voltsOf, func(ev pinEvent) {
 		if ev.drop != "" {
 			v := pinVerdict(rule, ev, check.NotConsidered, nil, nil)
 			v.Reason = ev.drop
@@ -229,6 +230,9 @@ func pinContext(ev pinEvent) []check.ContextSubject {
 func pinAbsMaxVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 	return pinLimitVerdicts(m, "pin-exceeds-abs-max",
 		parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX, "absolute-maximum", "absolute maximum",
+		// The top of the rail's claims, as supply-exceeds-abs-max reads it, so a voltage the design's
+		// intent declares for a rail whose name states none is judged too.
+		maxVolts,
 		func(r *parampb.Parameter) check.Bound { return check.Bound{Max: r.Value.Max} },
 		func(ev pinEvent, row *parampb.Parameter, _ check.Bound) *check.Finding {
 			return &check.Finding{Subject: check.Entity{Kind: check.KindComponent, Ref: ev.component.RefDes}, Message: fmt.Sprintf("pin %s (%s) on rail %q: nominal %gV exceeds that pin's absolute-maximum %s %gV, per %s",
@@ -241,6 +245,7 @@ func pinAbsMaxVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 func pinRecommendedVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 	return pinLimitVerdicts(m, "pin-out-of-recommended",
 		parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING, "recommended-operating", "recommended range",
+		nameVolts,
 		func(r *parampb.Parameter) check.Bound { return check.Bound{Min: r.Value.Min, Max: r.Value.Max} },
 		func(ev pinEvent, row *parampb.Parameter, b check.Bound) *check.Finding {
 			// Which side was crossed, for the message only. The OUTCOME came from the comparison in
@@ -265,7 +270,7 @@ var pinExceedsAbsMax = &check.Rule{
 	Impact:     "Exceeding an absolute-maximum rating is outside the vendor's stress envelope: the part may be damaged immediately or degrade in the field. Unlike the part-level check, this compares against the limit the datasheet states for THIS terminal, so a part whose supplies are rated differently is answered per supply rather than against its most restrictive one.",
 	Remedy:     "Move this terminal to a rail inside its own rated maximum. A part's supplies are often rated differently from one another, so work from this pin's number rather than the part's.",
 	Primitives: []string{"select", "traverse", "pin-role", "param-join"},
-	Reads:      []string{"param.pin", "param.pin_range", "pin.electrical_type", "net.name", "on_net"},
+	Reads:      []string{"param.pin", "param.pin_range", "pin.electrical_type", "net.property", "on_net"},
 	Tags: map[string]string{
 		check.KeyCategory:     check.CategoryDatasheet,
 		check.KeyTier:         "R",

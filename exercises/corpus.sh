@@ -203,8 +203,11 @@ step "4. a part's maker, the parts with no part number, and approved alternates"
 # judged against its own maker's entry, so the two spellings have to match, and each datasheet
 # citation names the maker whose entry it came from. DV0 places no part number several makers sell, so
 # judging a part against each maker's entry is TestAPartNamingNoMakerIsJudgedAgainstEveryMakersEntry's.
-check_d1=$(as_admin check "$d1" --format json 2>>"$out/checks.log" || true)
-check - "DV0 @1's check cites a datasheet entry (the control)" \
+# The citations are read off the verdicts, a pass's included, since a board whose parts are within
+# their ratings has no finding to cite. agni-samples' design.yaml declares the board's 24 V input,
+# VCC_IN, so the SiC431 on it is judged against its 25 V VIN rating (agni issue 2612).
+check_d1=$(as_admin check "$d1" --verdicts --format json 2>>"$out/checks.log" || true)
+check - "DV0 @1's verdicts cite a datasheet entry (the control)" \
   eval '[ "$(jq "[.. | objects | select(has(\"docRef\"))] | length" <<<"$check_d1")" -gt 0 ]'
 check 2503 "DV0 @1's SiC431s, which name Vishay, are judged on Vishay Siliconix's entry, and every citation names its entry's maker" \
   eval '[ "$(jq "[.. | objects | select(has(\"docRef\")) | select(.manufacturer == \"Vishay Siliconix\")] | length" <<<"$check_d1")" -gt 0 ] &&
