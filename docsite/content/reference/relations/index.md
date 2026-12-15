@@ -69,6 +69,14 @@ The relations a datalog query joins over. Each documented relation links to its 
 | [`reader.supplies(capability)`](reader.supplies/) | a capability the reader declared it computed, such as dnp, ref_des_collisions or junction_taps, so an absent row means the reader never looked rather than found nothing (agni issue 1964) |
 | [`reader.unresolved_symbol(ref_des, symref)`](reader.unresolved_symbol/) | a placement whose symbol did not resolve, so it carries no pins (WS1-052) |
 
+## drawing
+
+| Relation | Summary |
+|---|---|
+| [`component.sheet(ref_des, sheet)`](component.sheet/) | a schematic sheet draws one of the part's units |
+| [`net.sheet(net, sheet)`](net.sheet/) | a schematic sheet draws the net, by a wire, a label or a power symbol |
+| [`pin.sheet(ref_des, pin, sheet)`](pin.sheet/) | a schematic sheet draws the unit the pin belongs to |
+
 ## board
 
 | Relation | Summary |
