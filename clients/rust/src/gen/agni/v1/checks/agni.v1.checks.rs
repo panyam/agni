@@ -512,8 +512,9 @@ pub struct ReviewItem {
     /// the rule firings that made the item fail
     #[prost(message, repeated, tag="5")]
     pub findings: ::prost::alloc::vec::Vec<Finding>,
-    /// The datasheet facts this item needed and did not find, when outcome is needs-data.
-    /// Empty for every other outcome.
+    /// The datasheet facts this item needed and did not find. On needs-data they are why the item
+    /// could not be answered. On any other outcome they name the parts a rule skipped for want of a
+    /// value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
     #[prost(message, repeated, tag="6")]
     pub unmet: ::prost::alloc::vec::Vec<UnmetDependency>,
     /// verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one

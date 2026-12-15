@@ -1562,8 +1562,9 @@ type ReviewItem struct {
 	Outcome  string     `protobuf:"bytes,3,opt,name=outcome,proto3" json:"outcome,omitempty"`
 	Note     string     `protobuf:"bytes,4,opt,name=note,proto3" json:"note,omitempty"`         // why, for an outcome that is neither pass nor fail
 	Findings []*Finding `protobuf:"bytes,5,rep,name=findings,proto3" json:"findings,omitempty"` // the rule firings that made the item fail
-	// The datasheet facts this item needed and did not find, when outcome is needs-data.
-	// Empty for every other outcome.
+	// The datasheet facts this item needed and did not find. On needs-data they are why the item
+	// could not be answered. On any other outcome they name the parts a rule skipped for want of a
+	// value, so a pass or a fail says what it did not cover (agni issues 1207, 2507).
 	Unmet []*UnmetDependency `protobuf:"bytes,6,rep,name=unmet,proto3" json:"unmet,omitempty"`
 	// verdict_outcomes is what this item's rules concluded about each subject in the item's scope, one
 	// id and outcome per verdict. It is empty when no rule ran, such as on a not-applicable or a
