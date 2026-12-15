@@ -112,8 +112,12 @@ export interface Label {
   // back-side text (geom.PackedLabel.mirror).
   mirror?: boolean;
   // textKind is a board text's role, "reference", "value", "user" or "gr", which a viewer shows,
-  // hides or thins on its own (agni issue 2251). A schematic label has none.
+  // hides or thins on its own (agni issue 2251). On a schematic it is "cell" for a part's Cell
+  // caption (agni issue 2581), and absent on every other label.
   textKind?: string;
+  // refDes is the part a placement field belongs to (geom.PackedLabel.ref_des), absent for any other
+  // label.
+  refDes?: string;
   // fontFamily is the label's own font, such as an xschem code block's Monospace
   // (geom.PackedLabel.font_family, agni issue 154). Absent draws in the sheet's font.
   fontFamily?: string;
@@ -265,6 +269,9 @@ export function decodeLabels(cols: PackedLabels | undefined): Label[] {
   }
   (cols?.kinds ?? []).forEach((k, i) => {
     if (i < n && str(k)) out[i].textKind = str(k);
+  });
+  (cols?.refDes ?? []).forEach((r, i) => {
+    if (i < n && str(r)) out[i].refDes = str(r);
   });
   return out;
 }

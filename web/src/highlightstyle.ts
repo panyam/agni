@@ -2,6 +2,7 @@
 // focused net's PATH marker (WS9-040/043). It is dock chrome, persisted per-browser in
 // localStorage, NOT presenter state. The presenter stamps a style onto the focus specs, and an
 // unset style (nothing saved) leaves the built-in look untouched.
+import { CAPTION_MODE_KEY, parseCaptionMode, type CaptionMode } from "./cellcaption.js";
 import { DEFAULT_HIGHLIGHT_COLOR } from "./highlights.js";
 
 // HighlightStyle carries the three tunable properties of the focus highlighter. alpha is the
@@ -71,6 +72,25 @@ export function saveShowAll(storage: Pick<Storage, "setItem">, on: boolean): voi
   }
 }
 
+// loadCaptionMode reads the reader's caption choice, the export's own captions when nothing is saved
+// or the store cannot be read (agni issue 2581).
+export function loadCaptionMode(storage: Pick<Storage, "getItem">): CaptionMode {
+  try {
+    return parseCaptionMode(storage.getItem(CAPTION_MODE_KEY));
+  } catch {
+    return "export";
+  }
+}
+
+// saveCaptionMode persists the choice, best-effort as saveShowAll is.
+export function saveCaptionMode(storage: Pick<Storage, "setItem">, mode: CaptionMode): void {
+  try {
+    storage.setItem(CAPTION_MODE_KEY, mode);
+  } catch {
+    // best-effort persistence
+  }
+}
+
 // highlightMenu renders the top bar's "Highlight" dropdown (WS9-044), a color picker plus opacity
 // and width sliders for the focus marker. Editing a control persists the style and calls onChange
 // with it. Reset clears the saved style and calls onChange(undefined), so the presenter restores
@@ -81,6 +101,7 @@ export function highlightMenu(
   storage: MenuStorage,
   onChange: (style: HighlightStyle | undefined) => void,
   onShowAll?: (on: boolean) => void,
+  onCaptions?: (mode: CaptionMode) => void,
 ): void {
   const doc = host.ownerDocument;
   const style = loadHighlightStyle(storage) ?? { ...DEFAULT_HIGHLIGHT_STYLE };
@@ -129,6 +150,22 @@ export function highlightMenu(
     });
     const row = labeledRow(doc, "Show every finding", all);
     row.title = "Light every finding of the run on the drawing at once, rather than only the one clicked";
+    panel.append(row);
+  }
+  if (onCaptions) {
+    // A part's Cell caption may name its library cell rather than its MPN (agni issue 2581). The
+    // reader can caption parts by MPN instead, which changes the drawing only.
+    const byMpn = doc.createElement("input");
+    byMpn.type = "checkbox";
+    byMpn.className = "captions-by-mpn";
+    byMpn.checked = loadCaptionMode(storage) === "mpn";
+    byMpn.addEventListener("change", () => {
+      const mode: CaptionMode = byMpn.checked ? "mpn" : "export";
+      saveCaptionMode(storage, mode);
+      onCaptions(mode);
+    });
+    const row = labeledRow(doc, "Caption parts by MPN", byMpn);
+    row.title = "Where the export captions a part with its library cell, draw the part's MPN instead. The design and its checks do not change.";
     panel.append(row);
   }
   btn.addEventListener("click", () => {

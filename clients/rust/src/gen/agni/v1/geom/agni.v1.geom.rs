@@ -1706,10 +1706,16 @@ pub struct PackedLabel {
     #[prost(string, tag="13")]
     pub font_family: ::prost::alloc::string::String,
     /// kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-    /// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-    /// label, and for a board text its reader gave no kind.
+    /// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+    /// reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+    /// draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+    /// other schematic label has none.
     #[prost(string, tag="14")]
     pub kind: ::prost::alloc::string::String,
+    /// ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+    /// can join the text to the part (agni issue 2581). Empty for any other label.
+    #[prost(string, tag="15")]
+    pub ref_des: ::prost::alloc::string::String,
 }
 /// PackedImage is one raster image positioned in sheet-relative world coordinates (rebased by
 /// origin_x/origin_y, like PackedLabel and the vertex blob). A GPU line pipeline draws no
@@ -1941,9 +1947,13 @@ pub struct PackedLabels {
     pub fonts: ::prost::alloc::vec::Vec<PackedLabelFont>,
     /// kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
     /// records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-    /// It is empty when no label has a kind, as on a schematic.
+    /// It is empty when no label has a kind.
     #[prost(uint32, repeated, tag="5")]
     pub kinds: ::prost::alloc::vec::Vec<u32>,
+    /// ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+    /// kinds does (agni issue 2581). It is empty when no label belongs to a part.
+    #[prost(uint32, repeated, tag="6")]
+    pub ref_des: ::prost::alloc::vec::Vec<u32>,
 }
 /// PackedLabelFont is one label's own font family, for PackedLabels.fonts.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

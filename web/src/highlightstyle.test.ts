@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi } from "vitest";
-import { DEFAULT_HIGHLIGHT_STYLE, HIGHLIGHT_STYLE_KEY, SHOW_ALL_KEY, highlightMenu, loadHighlightStyle, loadShowAll, saveHighlightStyle, type HighlightStyle } from "./highlightstyle.js";
+import { DEFAULT_HIGHLIGHT_STYLE, HIGHLIGHT_STYLE_KEY, SHOW_ALL_KEY, highlightMenu, loadCaptionMode, loadHighlightStyle, loadShowAll, saveHighlightStyle, type HighlightStyle } from "./highlightstyle.js";
+import { CAPTION_MODE_KEY, type CaptionMode } from "./cellcaption.js";
 
 function memStorage(initial: Record<string, string> = {}): Pick<Storage, "getItem" | "setItem" | "removeItem"> {
   const data = new Map(Object.entries(initial));
@@ -104,5 +105,40 @@ describe("Show every finding", () => {
 
   it("offers no toggle to a host that does not handle it", () => {
     expect(mountMenu(memStorage()).querySelector(".highlight-show-all")).toBeNull();
+  });
+});
+
+// The reader may caption parts by MPN where the export captions them by library cell (agni issue
+// 2581). The export's captions are the default.
+describe("Caption parts by MPN", () => {
+  const mountMenu = (storage: ReturnType<typeof memStorage>, onCaptions?: (mode: CaptionMode) => void) => {
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    highlightMenu(host, storage, () => {}, undefined, onCaptions);
+    return host;
+  };
+
+  it("keeps the export's captions unless saved otherwise, and when the store cannot be read", () => {
+    expect(loadCaptionMode(memStorage())).toBe("export");
+    expect(loadCaptionMode(memStorage({ [CAPTION_MODE_KEY]: "mpn" }))).toBe("mpn");
+    expect(loadCaptionMode({ getItem: () => { throw new Error("blocked"); } })).toBe("export");
+  });
+
+  it("reports and saves the reader's choice, and shows it when the menu mounts again", () => {
+    const storage = memStorage();
+    const onCaptions = vi.fn();
+    const box = mountMenu(storage, onCaptions).querySelector<HTMLInputElement>(".captions-by-mpn")!;
+    expect(box.checked).toBe(false);
+    box.checked = true;
+    box.dispatchEvent(new Event("change"));
+    expect(onCaptions).toHaveBeenCalledWith("mpn");
+    expect(mountMenu(storage, vi.fn()).querySelector<HTMLInputElement>(".captions-by-mpn")!.checked).toBe(true);
+    box.checked = false;
+    box.dispatchEvent(new Event("change"));
+    expect(onCaptions).toHaveBeenLastCalledWith("export");
+  });
+
+  it("offers no toggle to a host that does not handle it", () => {
+    expect(mountMenu(memStorage()).querySelector(".captions-by-mpn")).toBeNull();
   });
 });

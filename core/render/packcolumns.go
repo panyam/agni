@@ -76,18 +76,26 @@ func packLabels(labels []*geom.PackedLabel) *geom.PackedLabels {
 			out.Fonts = append(out.Fonts, &geom.PackedLabelFont{Label: num.Uint32(i), FontFamily: l.GetFontFamily()})
 		}
 	}
-	// A kind column only when some label has a kind, so a schematic's labels carry none.
-	for _, l := range labels {
-		if l.GetKind() != "" {
-			out.Kinds = make([]uint32, len(labels))
-			for i, l := range labels {
-				out.Kinds[i] = t.of(l.GetKind())
-			}
-			break
-		}
-	}
+	// A kind or part column only when some label has one, so most sheets carry neither.
+	out.Kinds = labelColumn(labels, t, (*geom.PackedLabel).GetKind)
+	out.RefDes = labelColumn(labels, t, (*geom.PackedLabel).GetRefDes)
 	out.Strings, out.Records = t.strings, rec
 	return out
+}
+
+// labelColumn indexes each label's value of one string field into t, in record order. It returns nil
+// when no label has a value, so the column costs nothing on a sheet that has none.
+func labelColumn(labels []*geom.PackedLabel, t *stringTable, field func(*geom.PackedLabel) string) []uint32 {
+	for _, l := range labels {
+		if field(l) != "" {
+			col := make([]uint32, len(labels))
+			for i, l := range labels {
+				col[i] = t.of(field(l))
+			}
+			return col
+		}
+	}
+	return nil
 }
 
 // PackedKeys decodes a packed sheet's key columns into one PrimitiveKey per keyed primitive, in
@@ -145,6 +153,11 @@ func PackedLabels(sheet *geom.PackedSheet) []*geom.PackedLabel {
 	for i, k := range c.GetKinds() {
 		if i < n {
 			out[i].Kind = str(k)
+		}
+	}
+	for i, r := range c.GetRefDes() {
+		if i < n {
+			out[i].RefDes = str(r)
 		}
 	}
 	return out

@@ -30,9 +30,19 @@ def stamp(hexdigest):
     return BASE + int(hexdigest[:7], 16)
 
 
+# Windows can't stamp a symlink itself (agni issue 2582). There a symlink is skipped and a file is
+# stamped through the path.
+NOFOLLOW = os.utime in os.supports_follow_symlinks
+
+
 def set_mtime(path, t):
     try:
-        os.utime(path, (t, t), follow_symlinks=False)
+        if NOFOLLOW:
+            os.utime(path, (t, t), follow_symlinks=False)
+        elif os.path.islink(path):
+            return False
+        else:
+            os.utime(path, (t, t))
         return True
     except OSError:
         return False

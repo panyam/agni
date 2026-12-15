@@ -643,9 +643,14 @@ type PackedLabel struct {
 	// the sheet's PackedSheet.font_family.
 	FontFamily string `protobuf:"bytes,13,opt,name=font_family,json=fontFamily,proto3" json:"font_family,omitempty"`
 	// kind is a board text's role, as BoardText.kind gives it: "reference", "value", "user" or "gr".
-	// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a schematic
-	// label, and for a board text its reader gave no kind.
-	Kind          string `protobuf:"bytes,14,opt,name=kind,proto3" json:"kind,omitempty"`
+	// A viewer shows, hides or thins each kind on its own (agni issue 2251). Empty for a board text its
+	// reader gave no kind. On a schematic it is "cell" for a part's Cell field, the caption an export
+	// draws from the library cell's name, which may not be the part's MPN (agni issue 2581). Every
+	// other schematic label has none.
+	Kind string `protobuf:"bytes,14,opt,name=kind,proto3" json:"kind,omitempty"`
+	// ref_des is the part a placement field belongs to, such as U1 for U1's Cell caption, so a viewer
+	// can join the text to the part (agni issue 2581). Empty for any other label.
+	RefDes        string `protobuf:"bytes,15,opt,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -774,6 +779,13 @@ func (x *PackedLabel) GetFontFamily() string {
 func (x *PackedLabel) GetKind() string {
 	if x != nil {
 		return x.Kind
+	}
+	return ""
+}
+
+func (x *PackedLabel) GetRefDes() string {
+	if x != nil {
+		return x.RefDes
 	}
 	return ""
 }
@@ -1540,8 +1552,11 @@ type PackedLabels struct {
 	Fonts []*PackedLabelFont `protobuf:"bytes,4,rep,name=fonts,proto3" json:"fonts,omitempty"`
 	// kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
 	// records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-	// It is empty when no label has a kind, as on a schematic.
-	Kinds         []uint32 `protobuf:"varint,5,rep,packed,name=kinds,proto3" json:"kinds,omitempty"`
+	// It is empty when no label has a kind.
+	Kinds []uint32 `protobuf:"varint,5,rep,packed,name=kinds,proto3" json:"kinds,omitempty"`
+	// ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+	// kinds does (agni issue 2581). It is empty when no label belongs to a part.
+	RefDes        []uint32 `protobuf:"varint,6,rep,packed,name=ref_des,json=refDes,proto3" json:"ref_des,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1607,6 +1622,13 @@ func (x *PackedLabels) GetFonts() []*PackedLabelFont {
 func (x *PackedLabels) GetKinds() []uint32 {
 	if x != nil {
 		return x.Kinds
+	}
+	return nil
+}
+
+func (x *PackedLabels) GetRefDes() []uint32 {
+	if x != nil {
+		return x.RefDes
 	}
 	return nil
 }
@@ -3203,7 +3225,7 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"KIND_PLAIN\x10\x00\x12\x10\n" +
 	"\fKIND_OVERBAR\x10\x01\x12\x12\n" +
 	"\x0eKIND_SUBSCRIPT\x10\x02\x12\x14\n" +
-	"\x10KIND_SUPERSCRIPT\x10\x03\"\xe9\x02\n" +
+	"\x10KIND_SUPERSCRIPT\x10\x03\"\x82\x03\n" +
 	"\vPackedLabel\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\x12\n" +
@@ -3220,7 +3242,8 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\x05width\x18\f \x01(\x05R\x05width\x12\x1f\n" +
 	"\vfont_family\x18\r \x01(\tR\n" +
 	"fontFamily\x12\x12\n" +
-	"\x04kind\x18\x0e \x01(\tR\x04kind\"\xa8\x01\n" +
+	"\x04kind\x18\x0e \x01(\tR\x04kind\x12\x17\n" +
+	"\aref_des\x18\x0f \x01(\tR\x06refDes\"\xa8\x01\n" +
 	"\vPackedImage\x12\f\n" +
 	"\x01x\x18\x01 \x01(\x05R\x01x\x12\f\n" +
 	"\x01y\x18\x02 \x01(\x05R\x01y\x12\f\n" +
@@ -3289,13 +3312,14 @@ const file_agni_v1_geom_geom_packed_proto_rawDesc = "" +
 	"\n" +
 	"PackedKeys\x12\x18\n" +
 	"\astrings\x18\x01 \x03(\tR\astrings\x12\x18\n" +
-	"\arecords\x18\x02 \x01(\fR\arecords\"\xc0\x01\n" +
+	"\arecords\x18\x02 \x01(\fR\arecords\"\xd9\x01\n" +
 	"\fPackedLabels\x12\x18\n" +
 	"\astrings\x18\x01 \x03(\tR\astrings\x12\x18\n" +
 	"\arecords\x18\x02 \x01(\fR\arecords\x121\n" +
 	"\x04runs\x18\x03 \x03(\v2\x1d.agni.v1.geom.PackedLabelRunsR\x04runs\x123\n" +
 	"\x05fonts\x18\x04 \x03(\v2\x1d.agni.v1.geom.PackedLabelFontR\x05fonts\x12\x14\n" +
-	"\x05kinds\x18\x05 \x03(\rR\x05kinds\"H\n" +
+	"\x05kinds\x18\x05 \x03(\rR\x05kinds\x12\x17\n" +
+	"\aref_des\x18\x06 \x03(\rR\x06refDes\"H\n" +
 	"\x0fPackedLabelFont\x12\x14\n" +
 	"\x05label\x18\x01 \x01(\rR\x05label\x12\x1f\n" +
 	"\vfont_family\x18\x02 \x01(\tR\n" +

@@ -19,7 +19,13 @@ func Build(dir string) (string, error) {
 		return "", fmt.Errorf("agnidstest: no caller to find the checkout from")
 	}
 	module := filepath.Join(filepath.Dir(self), "..", "..", "..", "datasheet")
-	out := filepath.Join(dir, "agnids")
+	// Windows runs only a .exe (agni issue 2582). datasheets.ExeName says the same, and importing it
+	// here would make a cycle with datasheets' own tests.
+	name := "agnids"
+	if runtime.GOOS == "windows" {
+		name += ".exe"
+	}
+	out := filepath.Join(dir, name)
 	build := exec.Command("go", "build", "-o", out, "./cmd/agnids") // #nosec G204 -- go itself, building this checkout's agnids into a test folder
 	build.Dir = module
 	if b, err := build.CombinedOutput(); err != nil {

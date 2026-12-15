@@ -145,7 +145,7 @@ public interface PackedLabelsOrBuilder extends
    * <pre>
    * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
    * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-   * It is empty when no label has a kind, as on a schematic.
+   * It is empty when no label has a kind.
    * </pre>
    *
    * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
@@ -156,7 +156,7 @@ public interface PackedLabelsOrBuilder extends
    * <pre>
    * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
    * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-   * It is empty when no label has a kind, as on a schematic.
+   * It is empty when no label has a kind.
    * </pre>
    *
    * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
@@ -167,7 +167,7 @@ public interface PackedLabelsOrBuilder extends
    * <pre>
    * kinds holds each label's PackedLabel.kind as an index into strings, in record order, so the
    * records keep their layout and a reader that predates it reads them unchanged (agni issue 2251).
-   * It is empty when no label has a kind, as on a schematic.
+   * It is empty when no label has a kind.
    * </pre>
    *
    * <code>repeated uint32 kinds = 5 [json_name = "kinds"];</code>
@@ -175,4 +175,36 @@ public interface PackedLabelsOrBuilder extends
    * @return The kinds at the given index.
    */
   int getKinds(int index);
+
+  /**
+   * <pre>
+   * ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+   * kinds does (agni issue 2581). It is empty when no label belongs to a part.
+   * </pre>
+   *
+   * <code>repeated uint32 ref_des = 6 [json_name = "refDes"];</code>
+   * @return A list containing the refDes.
+   */
+  java.util.List<java.lang.Integer> getRefDesList();
+  /**
+   * <pre>
+   * ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+   * kinds does (agni issue 2581). It is empty when no label belongs to a part.
+   * </pre>
+   *
+   * <code>repeated uint32 ref_des = 6 [json_name = "refDes"];</code>
+   * @return The count of refDes.
+   */
+  int getRefDesCount();
+  /**
+   * <pre>
+   * ref_des holds each label's PackedLabel.ref_des as an index into strings, in record order, as
+   * kinds does (agni issue 2581). It is empty when no label belongs to a part.
+   * </pre>
+   *
+   * <code>repeated uint32 ref_des = 6 [json_name = "refDes"];</code>
+   * @param index The index of the element to return.
+   * @return The refDes at the given index.
+   */
+  int getRefDes(int index);
 }

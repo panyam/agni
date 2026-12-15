@@ -220,11 +220,13 @@ describe("the packed columns twin", () => {
         mirror: l.mirror ?? false,
         runs: ((l.runs ?? []) as { text?: string; kind?: string }[]).map((r) => ({ text: r.text ?? "", kind: kinds[r.kind ?? "KIND_PLAIN"] })),
         ...(l.kind ? { textKind: l.kind } : {}),
+        ...(l.refDes ? { refDes: l.refDes } : {}),
         ...(l.fontFamily ? { fontFamily: l.fontFamily } : {}),
       })),
     );
     expect(sheet.labels.filter((l) => l.fontFamily).length).toBeGreaterThan(1);
     expect(sheet.labels.filter((l) => l.textKind).length).toBeGreaterThan(1);
+    expect(sheet.labels.filter((l) => l.refDes).length).toBeGreaterThan(1);
   });
 
   it("writes labels as the Go packer does (testpacked.labelColumns)", () => {
@@ -235,6 +237,7 @@ describe("the packed columns twin", () => {
     expect(mine.runs.map((r) => [r.label, r.runs.map((x) => [x.text, x.kind])])).toEqual(msg.labelColumns?.runs.map((r) => [r.label, r.runs.map((x) => [x.text, x.kind])]));
     expect(mine.fonts.map((f) => [f.label, f.fontFamily])).toEqual(msg.labelColumns?.fonts.map((f) => [f.label, f.fontFamily]));
     expect(mine.kinds).toEqual(msg.labelColumns?.kinds);
+    expect(mine.refDes).toEqual(msg.labelColumns?.refDes);
   });
 
   it("writes keys as the Go packer does (testpacked.keyColumns)", () => {

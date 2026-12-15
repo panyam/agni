@@ -5,6 +5,7 @@ import { wheelZoomFactor } from "@agni/web-shared/panzoom.js";
 import { hexToRgba, Renderer } from "./webgl.js";
 import { Glide, lerpCamera } from "./glide.js";
 import { TextOverlay } from "./textoverlay.js";
+import type { CaptionMode } from "./cellcaption.js";
 import {
   DEFAULT_HIGHLIGHT_COLOR,
   boardNetAlpha,
@@ -213,6 +214,7 @@ export class CanvasComponent extends BaseComponent {
     if (!sheet || sheet !== this.sheet || !this.overlay || !this.camera) return;
     const t = performance.now();
     this.overlay.setContent(sheet.images, sheet.labels, sheet.fontFamily);
+    this.applyCaptions();
     const canvas = this.rootElement as HTMLCanvasElement;
     this.overlay.update(this.camera.getView(), canvas.clientWidth, canvas.clientHeight, this.dpr(), orientTurn(this.orientation));
     // The stack view puts the new text on its planes at its next frame.
@@ -235,6 +237,18 @@ export class CanvasComponent extends BaseComponent {
       this.camera.setBounds(this.shownBounds(this.sheet));
       if (!this.touched) this.fit();
     }
+  }
+
+  // setCaptions marks the Cell captions that differ from their part's MPN (agni issue 2581), kept and
+  // applied again when a new sheet arrives. mpnOf is null until the design's parts are read.
+  setCaptions(mpnOf: ((refDes: string) => string | undefined) | null, mode: CaptionMode): void {
+    this.captions = { mpnOf, mode };
+    this.applyCaptions();
+  }
+  private captions: { mpnOf: ((refDes: string) => string | undefined) | null; mode: CaptionMode } = { mpnOf: null, mode: "export" };
+
+  private applyCaptions(): void {
+    this.overlay?.markCaptions(this.captions.mpnOf, this.captions.mode);
   }
 
   // setRecolour forwards the reader's layer colours to the renderer and its text (agni issue 2179),
