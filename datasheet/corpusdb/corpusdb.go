@@ -26,6 +26,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"maps"
 	"path"
@@ -36,6 +37,7 @@ import (
 	"sync"
 	"testing/fstest"
 
+	"github.com/panyam/goapplib/storage/blobs"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 
@@ -45,6 +47,7 @@ import (
 	"github.com/panyam/agni/datasheet/folder"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	storepb "github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
 )
@@ -73,6 +76,9 @@ var ErrNotEmpty = errors.New("the store already holds a corpus")
 // safe for concurrent use, and several processes may share one store.
 type Corpus struct {
 	st records.Store
+	// parts and refs keep each derived file but an annotation (WithParts). Nil keeps none.
+	parts blobs.Store
+	refs  *service.BlobRefStore
 
 	mu    sync.Mutex
 	gen   uint64
@@ -580,6 +586,29 @@ func (c *Corpus) Datasheets(ctx context.Context) ([]*parampb.Datasheet, error) {
 	return out, nil
 }
 
+// ErrNoParts is a doc-IR written to a corpus with no parts store to hold it. A doc-IR runs to
+// megabytes, so it never goes in the records store (agni issue 2537).
+var ErrNoParts = errors.New("this corpus keeps no doc-IR: start agnids with --answers-store, where a doc-IR goes as a part")
+
+// WithParts keeps each derived file other than an annotation as a part in parts, under its hash, and
+// records the part in refs, so agni serve's sweep keeps it. The derived file's record then holds only
+// the part's hash.
+func (c *Corpus) WithParts(parts blobs.Store, refs *service.BlobRefStore) *Corpus {
+	c.parts, c.refs = parts, refs
+	return c
+}
+
+// derivedRecord is a derived file's record: the part holding its bytes, or, for an annotation, its
+// bytes.
+type derivedRecord struct {
+	Part string `json:"part,omitempty"`
+	Data []byte `json:"data,omitempty"`
+}
+
+// inRecord says whether the derived file at p stays in its record: an author's annotations, a few
+// kilobytes of JSON. Anything else, such as a doc-IR, is a part.
+func inRecord(p string) bool { return strings.Contains(p, "/annotations/") }
+
 // ReadDerived returns the derived file at p, such as "derived/<sha>/doc.txtpb", or nil when there is
 // none.
 func (c *Corpus) ReadDerived(ctx context.Context, p string) ([]byte, error) {
@@ -590,7 +619,29 @@ func (c *Corpus) ReadDerived(ctx context.Context, p string) ([]byte, error) {
 	if errors.Is(err, fs.ErrNotExist) {
 		return nil, nil
 	}
-	return b, err
+	if err != nil {
+		return nil, err
+	}
+	var r derivedRecord
+	if err := json.Unmarshal(b, &r); err != nil {
+		return nil, fmt.Errorf("derived record %s: %w", p, err)
+	}
+	if r.Part == "" {
+		return r.Data, nil
+	}
+	if c.parts == nil {
+		return nil, ErrNoParts
+	}
+	h, err := blobs.ParseHash(r.Part)
+	if err != nil {
+		return nil, fmt.Errorf("derived record %s: %w", p, err)
+	}
+	rc, err := c.parts.Open(ctx, h)
+	if err != nil {
+		return nil, fmt.Errorf("%s's part %s: %w", p, r.Part, err)
+	}
+	defer rc.Close()
+	return io.ReadAll(rc)
 }
 
 // ListDerived returns the names of the files directly in the derived folder p, none when it holds
@@ -612,12 +663,34 @@ func (c *Corpus) ListDerived(ctx context.Context, p string) ([]string, error) {
 	return names, nil
 }
 
-// WriteDerived puts data at the derived path p, over whatever is there.
+// WriteDerived puts data at the derived path p, over whatever is there. An annotation goes in its
+// record. Anything else goes in the parts store first, so a doc-IR never reaches the records store,
+// and with no parts store it is ErrNoParts.
 func (c *Corpus) WriteDerived(ctx context.Context, p string, data []byte) error {
 	if err := derivedPath(p); err != nil {
 		return err
 	}
-	return c.st.Put(ctx, p, data)
+	r := derivedRecord{Data: data}
+	if !inRecord(p) {
+		if c.parts == nil {
+			return ErrNoParts
+		}
+		h, err := c.parts.Put(ctx, bytes.NewReader(data))
+		if err != nil {
+			return err
+		}
+		if c.refs != nil {
+			if err := c.refs.Put(ctx, &storepb.BlobRefs{Owner: Kind + "/" + p, Parts: []string{string(h)}}); err != nil {
+				return err
+			}
+		}
+		r = derivedRecord{Part: string(h)}
+	}
+	b, err := json.Marshal(r)
+	if err != nil {
+		return err
+	}
+	return c.st.Put(ctx, p, b)
 }
 
 // derivedPath refuses a path outside derived/.
