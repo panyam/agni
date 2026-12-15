@@ -192,6 +192,17 @@ which is kept in `localStorage`. When the field is on, a focus stacks over it as
 presenter reads the field through one helper, `field()`, so every path that paints it honours the
 choice.
 
+Some EDIF exports caption a part with its library cell rather than its part number (agni issue
+2581). U1 reads `40012345` on the sheet, and its MPN, `TLV70033DDCR`, is a hidden property. The
+reader draws the caption as a `Cell` field, as the export asks. The packer marks that field's label
+as kind `cell` and names its part in the label's `ref_des` column. The viewer looks the part's MPN up
+in the inventory Properties reads. When the caption differs from the MPN, ignoring case and spaces,
+the caption gets a small amber ≠, and hovering it names the MPN. Highlight › Caption parts by MPN
+draws the MPN in the caption's place instead. The choice is kept in `localStorage`, and it changes
+the drawing only. A part with no MPN, or whose caption already names it, draws as the export drew
+it. The WebGL canvas marks captions. The SVG drawing and the sheet views beside the canvas do not
+yet.
+
 ## The client
 
 - **The presenter is a humble object.** It owns the semantic loop (open a file, get its sheets,
