@@ -1226,6 +1226,336 @@
    ]
   },
   {
+   "Relation": "board.mount_layer",
+   "Subject": "B0_0",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B0_0"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B0_1",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B0_1"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B0_2",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B0_2"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B0_3",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B0_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B1_3",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B1_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B2_3",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B2_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B3_3",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B3_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B4_0",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B4_0"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B4_1",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B4_1"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B4_2",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B4_2"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "B4_3",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement B4_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T0_0",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T0_0"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T0_1",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T0_1"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T0_2",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T0_2"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T0_3",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T0_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T1_3",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T1_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T2_3",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T2_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T3_3",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T3_3"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T4_0",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T4_0"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T4_1",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T4_1"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T4_2",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T4_2"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "T4_3",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement T4_3"
+   ]
+  },
+  {
    "Relation": "board.track_width",
    "Subject": "SIG0",
    "Object": "",

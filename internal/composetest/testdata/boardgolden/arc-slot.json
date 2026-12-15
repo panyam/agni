@@ -146,6 +146,36 @@
    ]
   },
   {
+   "Relation": "board.mount_layer",
+   "Subject": "J1",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J1"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "J2",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement J2"
+   ]
+  },
+  {
    "Relation": "board.track_width",
    "Subject": "SHLD",
    "Object": "",

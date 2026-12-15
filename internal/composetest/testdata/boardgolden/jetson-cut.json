@@ -12663,6 +12663,291 @@
    ]
   },
   {
+   "Relation": "board.mount_layer",
+   "Subject": "C133",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C133"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C134",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C134"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C135",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C135"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C261",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C261"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C30",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C30"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C34",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C34"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C38",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C38"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "C44",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement C44"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "D20",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement D20"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "D21",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement D21"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "Q2",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement Q2"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "Q5",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement Q5"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "R119",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement R119"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "R120",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement R120"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "R123",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement R123"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "R124",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement R124"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "TP76",
+   "Object": "F.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement TP76"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "U6",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement U6"
+   ]
+  },
+  {
+   "Relation": "board.mount_layer",
+   "Subject": "U61",
+   "Object": "B.Cu",
+   "Value": "",
+   "Num": null,
+   "Min": null,
+   "BaseUnit": "",
+   "Conditions": "",
+   "Qualifier": "",
+   "Tag": "",
+   "Cites": [
+    "board placement U61"
+   ]
+  },
+  {
    "Relation": "board.track_width",
    "Subject": "/Power/USBPD1_HV",
    "Object": "",
