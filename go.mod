@@ -20,7 +20,7 @@ require (
 	github.com/jaqx0r/filterexpression v0.0.3
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.8.35
+	github.com/panyam/goapplib v0.8.36
 	github.com/panyam/goapplib/storage v0.8.35
 	github.com/panyam/goapplib/storage/backends/gae v0.8.35
 	github.com/panyam/goapplib/storage/backends/gorm v0.8.35
