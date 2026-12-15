@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet, parseResolveUrl, resolveToUrl } from "./dsrouter.js";
+import { parseDsUrl, dsToUrl, emptyDs, hasDatasheet, parsePushedUrl, parseResolveUrl, pushedToUrl, resolveToUrl } from "./dsrouter.js";
 
 describe("dsrouter", () => {
   it("round-trips a datasheet location", () => {
@@ -52,4 +52,20 @@ describe("dsrouter", () => {
     expect(parseResolveUrl("/datasheets/mounts/ds/ti/LM1117.pdf")).toBeNull();
     expect(parseDsUrl("/datasheets/resolve/RP2040/IOVDD")).toEqual(emptyDs());
   });
+
+  it("round-trips a pushed datasheet's page by its PDF's hash", () => {
+    const id = "19068bb66f42e6c257ecd88324a405378b050e8b5e210c72dc8a81771d51d97c";
+    expect(pushedToUrl(id)).toBe(`/datasheets/${id}`);
+    expect(pushedToUrl(`datasheets/${id}`)).toBe(`/datasheets/${id}`);
+    expect(parsePushedUrl(pushedToUrl(id))).toBe(id);
+    expect(parsePushedUrl(`/datasheets/${id}/`)).toBe(id);
+  });
+
+  it("reads no pushed datasheet from other workbench paths", () => {
+    expect(parsePushedUrl("/datasheets/")).toBeNull();
+    expect(parsePushedUrl("/datasheets/healthz")).toBeNull();
+    expect(parsePushedUrl("/datasheets/resolve/LM1117")).toBeNull();
+    expect(parsePushedUrl(`/datasheets/${"A".repeat(64)}`)).toBeNull();
+  });
 });
+

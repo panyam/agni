@@ -2,6 +2,37 @@
 
 {{ define "HeadExtra" }}
 <style>
+  /* Colours for the landing page and the pushed datasheet's page (agni issue 2578). Their rules name
+     these variables, never a colour. */
+  :root {
+    --ds-fg: #1c1c1c;
+    --ds-muted: #6b6b6b;
+    --ds-faint: #999;
+    --ds-border: #ddd;
+    --ds-rule: #eee;
+    --ds-panel: #fff;
+    --ds-wash: #f7f7f5;
+    --ds-accent: #2563eb;
+    --ds-accent-fg: #fff;
+    --ds-accent-wash: #eef3fe;
+    --ds-ok: #1a7e3f;
+    --ds-ok-wash: #e7f5ec;
+    --ds-warn: #b9770f;
+    --ds-warn-wash: #fdf5e6;
+    --ds-bad: #b00;
+    --ds-bad-wash: #fdf0ee;
+    --ds-code: #f3f3f0;
+  }
+  /* The main area shows one hole at a time, as the body's data-ds-view says. */
+  body[data-ds-view="landing"] #ds-view,
+  body:not([data-ds-view="landing"]) #ds-landing { display: none; }
+  body[data-ds-view="landing"] .ds-extracted-sec { display: none; }
+  #ds-landing { height: 100%; overflow: auto; background: var(--ds-panel); }
+  .ld-page { max-width: 980px; margin: 0 auto; padding: 24px 28px 48px; color: var(--ds-fg); }
+  .ld-title { font-size: 20px; margin: 0 0 4px; }
+  .ld-lead { color: var(--ds-muted); margin: 0 0 16px; }
+  .ld-link { border: 0; background: none; padding: 0; font: inherit; color: var(--ds-accent); cursor: pointer; text-decoration: underline; }
+  .ds-browse > summary { cursor: pointer; font-size: 12px; color: var(--ds-muted); padding: 4px 0; }
   .ds-app { display: flex; height: 100vh; width: 100vw; overflow: hidden; }
   .ds-sidebar { flex: 0 0 300px; border-right: 1px solid #ddd; overflow: auto; padding: 8px; background: #fafafa; display: flex; flex-direction: column; }
   .ds-sidebar h1 { font-size: 13px; margin: 0 0 8px; color: #333; }
@@ -159,16 +190,24 @@
 <div class="ds-app">
   <div class="ds-sidebar">
     <!-- Same as the browse page: the heading carries the way back to the landing page. -->
-    <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / Datasheets</h1>
+    <h1>{{ if .ViewerURL }}<a class="ld-home" href="{{ .ViewerURL }}/">Agni</a>{{ else }}Agni{{ end }} / <a class="ld-home" href="/datasheets/">Datasheets</a></h1>
     <!-- agni 261: which part and parameter /datasheets/resolve/ asks for, and what the listing answered -->
     <div id="ds-resolve" data-component="ds-resolve"></div>
-    <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs) -->
-    <div id="ds-tree" data-component="ds-tree"></div>
-    <h2>Extracted</h2>
-    <!-- the extracted-parameters list; click a row to locate its page + region -->
-    <div id="ds-params" data-component="ds-params"></div>
+    <!-- WS13-006: the datasheet-tree island mounts here (reuses WorkspaceService, filtered to PDFs).
+         agni 2578: it sits closed behind Browse files, since the landing page asks for a part. -->
+    <details id="ds-browse" class="ds-browse">
+      <summary>Browse files</summary>
+      <div id="ds-tree" data-component="ds-tree"></div>
+    </details>
+    <div class="ds-extracted-sec">
+      <h2>Extracted</h2>
+      <!-- the extracted-parameters list; click a row to locate its page + region -->
+      <div id="ds-params" data-component="ds-params"></div>
+    </div>
   </div>
   <div class="ds-main">
+    <!-- agni 2578: the landing page, shown while no document is open -->
+    <div id="ds-landing" data-component="ds-landing"></div>
     <!-- WS13-006: the workbench (page viewer + marquee edit + transcribe panel) mounts here -->
     <div id="ds-view" data-component="ds-view"></div>
   </div>
