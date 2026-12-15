@@ -9,7 +9,7 @@ import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
-import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore } from "./librarypanels.jsx";
+import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore, offersFiles } from "./librarypanels.jsx";
 
 const fake = vi.hoisted(() => ({
   designs: [] as unknown[],
@@ -809,5 +809,19 @@ describe("a design's archive and delete (agni issue 2442)", () => {
     (el.querySelector("[data-testid=force-delete]") as HTMLButtonElement).click();
     await vi.waitFor(() => expect(fake.deletedDesigns).toEqual([{ name: "designs/bb", force: true }]));
     confirm.mockRestore();
+  });
+});
+
+// agni issue 2621: a --role serve replica's shell writes data-files="false", and the page then offers
+// no way into the mounts.
+describe("offersFiles", () => {
+  it("reads the library shell's data-files", () => {
+    document.body.innerHTML = "";
+    expect(offersFiles(), "a page with no shell offers Files").toBe(true);
+    document.body.innerHTML = `<div id="library" data-files="true"></div>`;
+    expect(offersFiles()).toBe(true);
+    document.body.innerHTML = `<div id="library" data-files="false"></div>`;
+    expect(offersFiles()).toBe(false);
+    document.body.innerHTML = "";
   });
 });
