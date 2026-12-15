@@ -151,13 +151,20 @@ windows_smoke() {
   local bin
   bin=$(mktemp -d)
   go build -tags embedweb -o "$bin/agni.exe" ./cmd/agni || return 1
+  # The tutorial project reads its datasheets folder through agnids, which agni starts from beside
+  # itself (agni issue 2585).
+  (cd datasheet && go build -o "$bin/agnids.exe" ./cmd/agnids) || return 1
   (cd web && pnpm exec playwright-core install chromium) || return 1
   (cd web && node browser/smoke.mjs "$(cygpath -w "$bin/agni.exe")" "$(cygpath -w "$PWD/../examples/tutorial-project")" boards/gateway)
 }
 
 group_windows() {
   deps
-  step fetch-samples ./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium remote-boards
+  # remote-boards is left out: its 235 downloads from the publishers' repos ran past the job's hour,
+  # so the tests that read it skip here and say so (internal/sampletest, agni issue 2585). The other
+  # sets take seconds. They stay in one call, since fetch_samples checks what the call extracted as a
+  # whole, and the Allegro or Altium set alone holds no schematic.
+  step fetch-samples ./hack/fetch_samples.sh tutorial-board oracle-corpus odb-altium allegro cadence-exports altium
   step viewer-bundle bash -c 'cd web && pnpm build'
   step windows-go-test windows_go_test
   cat "$log_dir/windows/skipped.log" 2>/dev/null
