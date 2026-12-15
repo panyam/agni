@@ -1,0 +1,245 @@
+#!/usr/bin/env bash
+# The libraries mission's exercise (agni issues 2637, 2638). It drives agni serve's API with curl, as
+# Connect JSON, the way a web or API customer would. A team keeps library "lab" on the server and
+# edits it there. It quantity-checks its BOM, declares a bus key, adds an i2c assignment and approves
+# an alternate part, each over its own service into one draft. It tries the draft against the board
+# that reads under the library, commits, and checks the board again. Then it exports the library as
+# yaml, imports that yaml as a second library, and compares the two.
+#
+# The board, BOM and library are written here, and every name and part number is invented.
+#
+# A check a mission ticket still has to make pass prints WAIT #N and doesn't fail the run. Once
+# GitHub reports #N closed, the same check has to pass, and a failure prints FAIL. Without gh every
+# wait stands. EXERCISE_CLOSED=2638,2645 treats those tickets as closed, to see their checks fail
+# before the work lands. The exercise exits non-zero on any FAIL and kills only the server it
+# started.
+# The checks read variables inside single-quoted strings that check runs with eval.
+# shellcheck disable=SC2034,SC2016
+set -euo pipefail
+
+agni=${AGNI:-bin/agni}
+case $agni in /*) ;; *) agni=$PWD/$agni ;; esac
+out=${EXERCISE_OUT:-/tmp/agni-exercise}/libraries
+port=${EXERCISE_PORT:-18731}
+url=http://127.0.0.1:$port
+
+rm -rf "$out"
+mkdir -p "$out"
+out=$(cd "$out" && pwd)
+
+# The tickets the checks wait on, and which of them count as closed.
+want_closed=${EXERCISE_CLOSED:-}
+closed=" ${want_closed//,/ } "
+if [ -z "$want_closed" ]; then
+  if command -v gh >/dev/null 2>&1; then
+    for n in 2638 2645; do
+      [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
+    done
+  else
+    echo "no gh on the PATH, so every WAIT stands"
+  fi
+fi
+
+pid=
+serve() {
+  # From $out, so a checkout's unbuilt web/ is not taken for the viewer. The server answers the API.
+  (cd "$out" && exec "$agni" serve --store "file://$out/store" --uploads "file://$out/uploads" --addr "127.0.0.1:$port") >>"$out/serve.log" 2>&1 &
+  pid=$!
+  for _ in $(seq 1 100); do
+    curl -fs -o /dev/null "$url/" && return 0
+    sleep 0.1
+  done
+  echo "agni serve did not answer at $url; see $out/serve.log" >&2
+  exit 1
+}
+stop() { [ -n "$pid" ] && kill "$pid" 2>/dev/null && wait "$pid" 2>/dev/null; pid=; }
+trap stop EXIT
+
+# rpc Service/Method JSON calls the API and keeps the answer in $out/last.json. It succeeds when the
+# server answers 200. Each call and its answer go to $out/calls.log.
+calls=0
+rpc() {
+  calls=$((calls + 1))
+  local code
+  code=$(curl -s -o "$out/last.json" -w '%{http_code}' -H 'Content-Type: application/json' \
+    -d "$2" "$url/agni.v1.webapi.$1") || code=000
+  printf '%d %s %s\n  -> %s %s\n' "$calls" "$1" "$2" "$code" "$(head -c 400 "$out/last.json")" >>"$out/calls.log"
+  [ "$code" = 200 ]
+}
+# get PATH prints a field of the last answer, such as name or assignments.0.name, or nothing.
+get() {
+  python3 -c 'import json,sys
+try: v=json.load(open(sys.argv[1]))
+except Exception: sys.exit(0)
+for k in sys.argv[2].split("."):
+    if isinstance(v,list): v=v[int(k)] if k.isdigit() and int(k)<len(v) else None
+    elif isinstance(v,dict): v=v.get(k)
+    else: v=None
+    if v is None: sys.exit(0)
+print(json.dumps(v) if isinstance(v,(dict,list)) else v)' "$out/last.json" "$1"
+}
+# has TEXT succeeds when the last answer holds TEXT.
+has() { grep -q -F -- "$1" "$out/last.json"; }
+# found RULE succeeds when the last report has a finding of RULE.
+found() { python3 -c 'import json,sys; sys.exit(not any(f.get("rule")==sys.argv[2] for f in json.load(open(sys.argv[1])).get("results",{}).get("findings",[])))' "$out/last.json" "$1"; }
+
+fail=0
+rows=()
+step() { printf '\n== %s\n' "$*"; }
+# check TICKETS DESCRIPTION CONDITION... runs CONDITION. It passes, or waits while any of TICKETS
+# (space-separated, or "-" for none) is open, or fails.
+check() {
+  local tickets=$1 what=$2 n open=()
+  shift 2
+  if "$@" >/dev/null 2>&1; then
+    echo "PASS: $what"
+    rows+=("PASS  $what")
+    return 0
+  fi
+  if [ "$tickets" != - ]; then
+    for n in $tickets; do [[ $closed == *" $n "* ]] || open+=("#$n"); done
+  fi
+  if [ ${#open[@]} -gt 0 ]; then
+    echo "WAIT ${open[*]}: $what"
+    rows+=("WAIT  $what (${open[*]})")
+  else
+    echo "FAIL: $what" >&2
+    rows+=("FAIL  $what")
+    fail=1
+  fi
+}
+is() { [ -n "$1" ] && [ "$1" = "$2" ]; }
+
+# sha256 FILE prints the file's SHA-256 in hex. Linux has sha256sum, and macOS has shasum.
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+# files DIR uploads every file in DIR and prints them as a SnapshotFile list.
+files() {
+  local dir=$1 f list="" b64 h
+  for f in "$dir"/*; do
+    b64=$(base64 <"$f" | tr -d '\n')
+    h=$(sha256 "$f")
+    rpc SnapshotService/UploadBlobs "{\"contents\":[\"$b64\"]}" || return 1
+    list+="${list:+,}{\"path\":\"$(basename "$f")\",\"sha256\":\"sha256:$h\",\"size\":$(wc -c <"$f" | tr -d ' ')}"
+  done
+  echo "[$list]"
+}
+# report checks the board under its libraries and keeps the answer in $out/last.json.
+report() { rpc DesignService/CreateReport '{"parent":"designs/lab-board","report":{}}'; }
+# claims reads the board again and lists its claims matching FILTER into $out/last.json.
+claims() {
+  rpc SnapshotService/Ingest '{"snapshot":{"design":"designs/lab-board"}}' || return 1
+  local snap
+  snap=$(get name)
+  rpc PropertyService/ListClaims "{\"snapshot\":\"$snap\",\"filter\":$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1")}"
+}
+# try_draft runs TryPackDraft on the draft and waits for its operation.
+try_draft() {
+  rpc PackDraftService/TryPackDraft "{\"name\":\"$draft\"}" || return 1
+  local op state
+  op=$(get name)
+  for _ in $(seq 1 300); do
+    rpc OperationService/GetOperation "{\"name\":\"$op\"}" || return 1
+    state=$(get state)
+    case $state in OPERATION_STATE_DONE) return 0 ;; OPERATION_STATE_FAILED) return 1 ;; esac
+    sleep 0.1
+  done
+  return 1
+}
+
+# The board's BOM orders R1 and R2 on one line that says 3, and the library reads no quantity column,
+# so nothing compares the count yet.
+mkdir -p "$out/board" "$out/lib"
+cat >"$out/board/lab.tel" <<'EOF'
+$PACKAGES
+'RES-10K' ! 'RC0603FR-0710KL' ;  R1 R2
+'CAP-100N' ! 'GRM155R61H104KE14D' ;  C1
+'IC-MCU' ! 'STM32G0B1' ;  U1
+$NETS
+'+3V3' ;  U1.1 R1.1 R2.1 C1.1
+'SDA' ;  U1.2 R1.2
+'SCL' ;  U1.3 R2.2
+'GND' ;  U1.4 C1.2
+$END
+EOF
+printf 'Ref,MPN,Qty\n"R1,R2",RC0603FR-0710KL,3\nC1,GRM155R61H104KE14D,1\nU1,STM32G0B1,1\n' >"$out/board/bom.csv"
+printf 'name: lab-board\nbom: bom.csv\n' >"$out/board/design.yaml"
+cat >"$out/lib/project.yaml" <<'EOF'
+name: lab
+title: Lab libraries
+bom_mapping:
+  ref_des_column: Ref
+  mpn_column: MPN
+conventions:
+  name: lab
+EOF
+
+serve
+lib=libraries/lab
+draft=$lib/drafts/cap-alt
+
+step "1. keep library lab on the server, and a board that reads under it"
+llist=$(files "$out/lib" || true)
+blist=$(files "$out/board" || true)
+check - "ImportLibraryFiles keeps library lab from its project.yaml" \
+  eval 'rpc LibraryService/ImportLibraryFiles "{\"libraryId\":\"lab\",\"files\":$llist}"'
+check - "the board is stored, with its BOM, and reads under lab" \
+  eval 'rpc DesignService/CreateDesign "{\"designId\":\"lab-board\",\"design\":{\"libraries\":[\"$lib\"]}}" &&
+        rpc DesignService/ImportDesignFiles "{\"parent\":\"designs/lab-board\",\"files\":$blist,\"waitPrepared\":true}"'
+# The sanity rows: before any edit, the check compares no quantity and SDA carries no bus claim.
+check - "before the edits, a check of the board finds no BOM quantity to compare" eval 'report && ! found bom-quantity-mismatch'
+check - "before the edits, SDA carries no bus claim" eval 'claims "key = \"bus\"" && ! has "\"SDA\""'
+
+step "2. edit the library's sections over their services, into one draft"
+check 2638 "BomMappingService reads lab's BOM mapping" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\"}" && is "$(get mapping.mpnColumn)" MPN'
+check 2638 "UpdateBomMapping sets the quantity column to Qty in the draft" \
+  eval 'rpc BomMappingService/UpdateBomMapping "{\"bomMapping\":{\"name\":\"$lib/bomMapping\",\"mapping\":{\"quantityColumn\":\"Qty\"}},\"updateMask\":\"mapping.quantity_column\",\"draft\":\"$draft\"}" &&
+        is "$(get mapping.quantityColumn)" Qty && is "$(get mapping.mpnColumn)" MPN'
+check 2638 "CreateLibraryKey declares key bus in the draft" \
+  eval 'rpc LibraryKeyService/CreateLibraryKey "{\"parent\":\"$lib\",\"keyId\":\"bus\",\"key\":{\"spec\":{\"type\":\"string\"}},\"draft\":\"$draft\"}"'
+check 2638 "CreateLibraryAssignment adds assignment i2c, which sets bus=i2c on SDA" \
+  eval 'rpc LibraryAssignmentService/CreateLibraryAssignment "{\"parent\":\"$lib\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SDA\",\"sets\":{\"bus\":\"i2c\"}}},\"draft\":\"$draft\"}" &&
+        is "$(get name)" "$lib/assignments/i2c"'
+check 2638 "a second CreateLibraryAssignment of i2c is refused as already_exists" \
+  eval '! rpc LibraryAssignmentService/CreateLibraryAssignment "{\"parent\":\"$lib\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SCL\"}},\"draft\":\"$draft\"}" && is "$(get code)" already_exists'
+check 2645 "CreateApprovedPart approves Samsung CL05B104KB5NNNC as an alternate for the 100 nF cap" \
+  eval 'rpc ApprovedPartService/CreateApprovedPart "{\"parent\":\"$lib\",\"approvedPart\":{\"part\":{\"partNumber\":\"CAP-100N\",\"sources\":[{\"manufacturer\":\"Murata\",\"mpn\":\"GRM155R61H104KE14D\"},{\"manufacturer\":\"Samsung\",\"mpn\":\"CL05B104KB5NNNC\"}]}},\"draft\":\"$draft\"}"'
+check 2638 "the library itself is unchanged until the draft commits" \
+  eval 'rpc PackDraftService/GetPackDraft "{\"name\":\"$draft\"}" && rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && [ -z "$(get config.bom.quantityColumn)" ] && ! has "\"i2c\""'
+check 2638 "reading through the draft shows every edit" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\",\"draft\":\"$draft\"}" && is "$(get mapping.quantityColumn)" Qty &&
+        rpc LibraryAssignmentService/ListLibraryAssignments "{\"parent\":\"$lib\",\"draft\":\"$draft\"}" && is "$(get assignments.0.name)" "$lib/assignments/i2c"'
+
+step "3. try the draft against the board, then commit it"
+check 2638 "TryPackDraft reads the board under the draft, and SDA gains its bus claim" \
+  eval 'try_draft && rpc PackDraftService/GetPackDraft "{\"name\":\"$draft\"}" && is "$(get lastTry.designs.0)" designs/lab-board && has "\"i2c\""'
+check 2638 "CommitPackDraft writes lab's next version" \
+  eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"$draft\"}" && [[ $(get hash) == sha256:* ]]'
+check 2638 "after the commit, lab's BOM mapping reads Qty" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\"}" && is "$(get mapping.quantityColumn)" Qty'
+
+step "4. check the board under the new version"
+check 2638 "the check compares the BOM's quantity and finds R1 and R2 ordered as 3" eval 'report && found bom-quantity-mismatch'
+check 2638 "SDA carries bus=i2c from assignment i2c" eval 'claims "key = \"bus\"" && has "\"SDA\"" && has "i2c"'
+check 2645 "the check judges the 100 nF cap's Samsung alternate too" eval 'report && has CL05B104KB5NNNC'
+
+step "5. export lab as yaml, import it as lab-copy, and compare"
+check 2638 "BatchGetLibraryAssignments reads assignment i2c by name" \
+  eval 'rpc LibraryAssignmentService/BatchGetLibraryAssignments "{\"parent\":\"$lib\",\"names\":[\"$lib/assignments/i2c\"]}" && is "$(get assignments.0.assignment.nameIs)" SDA'
+check 2638 "agni libraries export writes yaml carrying the quantity column, key bus and assignment i2c" \
+  eval '"$agni" libraries export lab "$out/export" --server "$url" && grep -q "quantity_column: Qty" "$out/export/project.yaml" &&
+        grep -q "bus:" "$out/export/project.yaml" && grep -q "name: i2c" "$out/export/project.yaml"'
+check 2645 "the exported yaml carries the approved alternate" eval 'grep -q CL05B104KB5NNNC "$out/export/project.yaml"'
+check 2638 "agni libraries import keeps lab-copy from the exported yaml, with lab's config" \
+  eval '"$agni" libraries import lab-copy "$out/export" --server "$url" &&
+        rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && cp "$out/last.json" "$out/lab.json" &&
+        rpc LibraryService/GetLibrary "{\"name\":\"libraries/lab-copy\"}" &&
+        python3 -c "import json,sys; a,b=(json.load(open(f))[\"config\"] for f in sys.argv[1:]); sys.exit(a!=b)" "$out/lab.json" "$out/last.json"'
+stop
+
+step "result"
+printf '%s\n' "${rows[@]}"
+printf '\n%d pass, %d wait, %d fail. Calls: %s\n' \
+  "$(printf '%s\n' "${rows[@]}" | grep -c '^PASS' || true)" "$(printf '%s\n' "${rows[@]}" | grep -c '^WAIT' || true)" \
+  "$(printf '%s\n' "${rows[@]}" | grep -c '^FAIL' || true)" "$out/calls.log"
+exit $fail
