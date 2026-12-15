@@ -67,7 +67,7 @@ import { glDrawing, locatedOf, parseTurn, turnKey, type Located, type SheetPane 
 import { LayerPopover } from "./layerpopover.js";
 import { chooseSheet } from "./sheetfollow.js";
 import { SheetFormat } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
-import { highlightMenu, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
+import { highlightMenu, loadCaptionMode, loadHighlightStyle, loadShowAll } from "./highlightstyle.js";
 import { BOARD_PARAM, appBase, currentLocation, hasFile, locationToUrl, pageDesign, pageFlattens, withBoard, withFlatten, type ViewerLocation } from "./router.js";
 import { storedFilesControl, takeAddNote, type FilesControl } from "./designslots.js";
 import { designAddIsland } from "./designaddmenu.js";
@@ -970,6 +970,10 @@ class AppRoot extends BaseComponent {
     // The engine says where a selected part or net is drawn (LocateSubjects, agni issue 1325). It
     // adds the board only while the board is on screen, since this worker has read the board then, and
     // asking on a schematic would read a large board for one panel row (agni issue 943).
+    // captionMpn looks up a part's MPN in the open design, and captionMode is the reader's caption
+    // choice from the top bar's menu (agni issue 2581).
+    let captionMpn: ((ref: string) => string | undefined) | null = null;
+    let captionMode = loadCaptionMode(window.localStorage);
     const propertiesPresenter = new PropertiesPresenter(properties.view, {
       getSummary: async (uri, readMask) => designViewClient().getSummary({ snapshot: await snapshots().of(uri, presenter.overlayConfig()), readMask: { paths: readMask } }),
       drawn: () => surface.drawn(),
@@ -1006,7 +1010,8 @@ class AppRoot extends BaseComponent {
       onInventory: (inv) => {
         trace.view.setPicks(tracePicks(inv));
         // A Cell caption that names a library cell rather than its part's MPN is marked (agni 2581).
-        canvas.setCaptions(inv ? (ref) => inv.components.get(ref)?.mpn : null, "export");
+        captionMpn = inv ? (ref) => inv.components.get(ref)?.mpn : null;
+        canvas.setCaptions(captionMpn, captionMode);
         findBox.setEntries(inv ? findEntries(inv) : []);
         // A newly read design has a board of its own, so the names forget the old one's features.
         surface.netLabels.setFeatures(null, (f) => featureOnShow(f, (row) => presenter.boardRowShown(row)));
@@ -1632,6 +1637,10 @@ class AppRoot extends BaseComponent {
         window.localStorage,
         (style) => presenter.setHighlightStyle(style),
         (on) => void presenter.setShowAllFindings(on),
+        (mode) => {
+          captionMode = mode;
+          canvas.setCaptions(captionMpn, mode);
+        },
       );
     }
 

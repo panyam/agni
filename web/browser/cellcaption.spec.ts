@@ -47,4 +47,18 @@ describe("a Cell caption that is not its part's MPN", () => {
       });
     }, 180_000);
   }
+
+  it("draws the MPN instead when the reader captions parts by MPN, and the export's text again after", async () => {
+    await withPage(browser, async (page) => {
+      await open(page, "mode=webgl");
+      await expect.poll(() => marked(page).then((m) => m.length), { timeout: 30_000 }).toBe(1);
+      await page.click(".highlight-btn");
+      await page.locator(".captions-by-mpn").check();
+      await expect.poll(() => marked(page).then((m) => m[0]?.text ?? ""), { timeout: 10_000 }).toMatch(/^TLV70033DDCR/);
+      expect((await marked(page))[0].title).toContain("40012345");
+      await page.locator(".captions-by-mpn").uncheck();
+      await expect.poll(() => marked(page).then((m) => m[0]?.text ?? ""), { timeout: 10_000 }).toMatch(/^40012345/);
+      expect(await marked(page)).toHaveLength(1);
+    });
+  }, 180_000);
 });
