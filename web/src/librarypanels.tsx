@@ -17,7 +17,7 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, extendsWords, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
@@ -283,14 +283,16 @@ export interface NewRevision {
 }
 
 // createAndUpload makes a design and sends its files, and returns the design's name with the files
-// the server left out as no reader opens them. A design it made and could not fill is deleted before
-// the error is passed on, so a failed upload leaves nothing behind.
-export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: NewRevision, files: Picked, status: (s: string) => void = () => undefined): Promise<{ name: string; unread: string[] }> {
+// the server left out as no reader opens them, and the extends its design.yaml names that the upload
+// did not hold (agni issue 2607). A design it made and could not fill is deleted before the error is
+// passed on, so a failed upload leaves nothing behind.
+export async function createAndUpload(c: LibraryClient, uploads: UploadsClient, d: NewRevision, files: Picked, status: (s: string) => void = () => undefined): Promise<{ name: string; unread: string[]; extendsLeftOut: string }> {
   status("Creating the design…");
   const made = await c.createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor ?? "" } });
   try {
     status("Sending files…");
-    return { name: made.name, unread: (await importFolder(c, uploads, made.name, files, status)).unread };
+    const r = await importFolder(c, uploads, made.name, files, status);
+    return { name: made.name, unread: r.unread, extendsLeftOut: r.extendsLeftOut };
   } catch (err) {
     await c.deleteDesign({ name: made.name }).catch(() => undefined);
     throw err;
@@ -327,10 +329,12 @@ function NewDesign(props: { files: boolean; onDone: (id: string) => void }) {
       const d = { id: "", title: title().trim() || folder(), series: series(), predecessor: await designNameOf(predecessor()) };
       const files = picked();
       let unread: string[] = [];
+      let extendsLeftOut = "";
       let failed = "";
       if (files) {
         const r = await createAndUpload(designClient(), uploadsClient(), d, files, setStatus);
         unread = r.unread;
+        extendsLeftOut = r.extendsLeftOut;
         setMade(designId(r.name));
         setStatus("");
         const p = createPreparing(r.name);
@@ -338,9 +342,9 @@ function NewDesign(props: { files: boolean; onDone: (id: string) => void }) {
         const op = await p.afterWrite();
         if (op?.state === OperationState.FAILED) failed = operationWords(op);
       } else setMade(designId((await designClient().createDesign({ designId: d.id, design: { title: d.title, series: d.series, predecessor: d.predecessor } })).name));
-      if (unread.length > 0 || failed) {
+      if (unread.length > 0 || extendsLeftOut || failed) {
         setStatus("");
-        setLeftOut([unreadWords(unread), failed].filter(Boolean).join(" "));
+        setLeftOut([unreadWords(unread), extendsWords(extendsLeftOut), failed].filter(Boolean).join(" "));
         return;
       }
       props.onDone(made());
@@ -474,7 +478,7 @@ export function NextRevision(props: { series: string; onDone: (name: string) => 
     try {
       const pred = await designNameOf(predecessor());
       const r = await createAndUpload(designClient(), uploadsClient(), { id: "", title: title(), series: props.series, predecessor: pred }, files, setStatus);
-      setStatus(r.unread.length ? `Left out, as no reader opens them: ${r.unread.join(", ")}` : "");
+      setStatus([r.unread.length ? `Left out, as no reader opens them: ${r.unread.join(", ")}.` : "", extendsWords(r.extendsLeftOut)].filter(Boolean).join(" "));
       setPicked(null);
       props.onDone(r.name);
     } catch (err) {
@@ -1320,7 +1324,7 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
                   setLeftOut("");
                   if (kind === "folder") {
                     const r = await importFolder(designClient(), uploadsClient(), name, files, setStatus);
-                    setLeftOut(unreadWords(r.unread));
+                    setLeftOut([unreadWords(r.unread), extendsWords(r.extendsLeftOut)].filter(Boolean).join(" "));
                   } else {
                     const rounds = leftOutOf(setStatus);
                     await addArtifact(designClient(), uploadsClient(), name, id, kind, files, rounds.onRound);

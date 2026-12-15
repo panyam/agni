@@ -4,7 +4,7 @@ import { create } from "@bufbuild/protobuf";
 import { BlobsMissingSchema } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ArtifactSchema, ArtifactType } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import { addArtifact, slotId, groupBySeries, importFolder, leftOutOf, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickedFolder, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
+import { addArtifact, extendsWords, slotId, groupBySeries, importFolder, leftOutOf, nextArtifactId, libraryRoute, libraryUrl, manifestOf, missingUnread, pickedFolder, pickWords, roundWords, sizeWords, stripCommonFolder, summarize, unreadWords, withUploads, type Picked, type Round } from "./libraryupload.js";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -176,6 +176,14 @@ describe("what a pick and an import say (agni issue 2204)", () => {
     expect(roundWords({ files: 1, bytes: 10, unread: [] })).toBe("Sending 1 file, 10 bytes…");
     expect(unreadWords([])).toBe("");
     expect(unreadWords(["README.md", "a.png", "b.png", "c.png", "d.png"])).toBe("Left out 5 files no reader opens: README.md, a.png, b.png and 2 more.");
+  });
+
+  // agni issue 2607
+  it("says when the design.yaml extends a project the upload did not hold", () => {
+    expect(extendsWords("")).toBe("");
+    expect(extendsWords("../../project.yaml")).toBe(
+      "The design.yaml extends ../../project.yaml, which the upload did not hold, so the design reads without it. A project's default libraries, on its project page, give its designs that project's lexicon and symbols.",
+    );
   });
 
   it("reads the unread paths a BlobsMissing names", () => {

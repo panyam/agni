@@ -282,6 +282,13 @@ export function unreadWords(unread: string[]): string {
   return `Left out ${unread.length} ${unread.length === 1 ? "file" : "files"} no reader opens: ${shown}${more}.`;
 }
 
+// extendsWords says the uploaded design.yaml extends a project the upload did not hold, so the design
+// reads without that project's config, or nothing when it held it (agni issue 2607).
+export function extendsWords(extendsLeftOut: string): string {
+  if (!extendsLeftOut) return "";
+  return `The design.yaml extends ${extendsLeftOut}, which the upload did not hold, so the design reads without it. A project's default libraries, on its project page, give its designs that project's lexicon and symbols.`;
+}
+
 // replaceArtifact replaces one artifact's files whole with picked files. The server keeps only the
 // files a reader opens (agni issue 2212), and onRound hears each round with the files it left out.
 export async function replaceArtifact(designs: DesignsClient, uploads: UploadsClient, artifact: string, files: Picked, onRound: (r: Round) => void = () => undefined): Promise<Artifact> {

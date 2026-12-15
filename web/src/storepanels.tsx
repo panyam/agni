@@ -52,6 +52,9 @@ function Projects() {
                 <span class="lb-label">{p.title || lastSegment(p.name)}</span>
                 <span class="lb-id">{lastSegment(p.name)}</span>
               </a>
+              <Show when={p.defaultLibraries.length}>
+                <span class="lb-when">libraries {p.defaultLibraries.map(lastSegment).join(", ")}</span>
+              </Show>
               <Show when={p.defaultRuleSets.length}>
                 <span class="lb-when">rule sets {p.defaultRuleSets.map(lastSegment).join(", ")}</span>
               </Show>
@@ -188,6 +191,7 @@ function ProjectPage(props: { id: string }) {
   const [project, setProject] = createSignal<Project | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
   const [packs, setPacks] = createSignal<Kept[]>([]);
+  const [libraries, setLibraries] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const load = async () => {
     const p = await projectClient().getProject({ name });
@@ -199,15 +203,16 @@ function ProjectPage(props: { id: string }) {
   void listKept(RULE_SETS)
     .then(setPacks)
     .catch(() => setPacks([]));
-  const update = (patch: { defaultRuleSets?: string[] }, paths: string[]) => {
+  void listKept(LIBRARIES)
+    .then(setLibraries)
+    .catch(() => setLibraries([]));
+  const update = (patch: { defaultRuleSets?: string[]; defaultLibraries?: string[] }, paths: string[]) => {
     setStatus("Saving…");
     void projectClient()
       .updateProject({ project: { name, ...patch }, updateMask: { paths } })
       .then(load)
       .catch((err) => setStatus(explain(err)));
   };
-  const setPackList = (names: string[]) => update({ defaultRuleSets: names }, ["default_rule_sets"]);
-  const unused = () => packs().filter((k) => !project()?.defaultRuleSets.includes(k.name));
   return (
     <div class="lb-design" data-testid="project-page">
       <StoreNav here="projects" />
@@ -217,28 +222,31 @@ function ProjectPage(props: { id: string }) {
             <h2 class="lb-title">{p().title || props.id}</h2>
             <p class="lb-meta">{name}</p>
             <ProjectSeries project={name} designs={designs()} />
+            <h2>Default libraries</h2>
+            <p class="lb-note">
+              Every design in this project reads under these, in this order, before its own libraries. A library says how to read a design: its symbols, derived relations, BOM mapping and naming lexicon.
+            </p>
+            <KeptOrder
+              names={p().defaultLibraries}
+              kept={libraries()}
+              testid="project-libraries"
+              attr="data-library"
+              add="Add a library"
+              addTestid="add-library"
+              empty="None. This project's designs read under the server's default libraries, if it names any."
+              onChange={(names) => update({ defaultLibraries: names }, ["default_libraries"])}
+            />
             <h2>Default rule sets</h2>
             <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
-            <ol class="lb-packs" data-testid="project-rulesets">
-              <For each={p().defaultRuleSets}>
-                {(k, i) => (
-                  <li data-ruleset={k}>
-                    <a href={keptPageOf(k)}>{k}</a>{" "}
-                    <Show when={i() > 0}>
-                      <button type="button" onClick={() => setPackList(moveUp(p().defaultRuleSets, i()))}>
-                        Up
-                      </button>
-                    </Show>{" "}
-                    <button type="button" class="lb-delete" onClick={() => setPackList(p().defaultRuleSets.filter((x) => x !== k))}>
-                      Remove
-                    </button>
-                  </li>
-                )}
-              </For>
-            </ol>
-            <Show when={unused().length > 0}>
-              <AddOne label="Add a rule set" testid="add-ruleset" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultRuleSets, k])} />
-            </Show>
+            <KeptOrder
+              names={p().defaultRuleSets}
+              kept={packs()}
+              testid="project-rulesets"
+              attr="data-ruleset"
+              add="Add a rule set"
+              addTestid="add-ruleset"
+              onChange={(names) => update({ defaultRuleSets: names }, ["default_rule_sets"])}
+            />
           </>
         )}
       </Show>
@@ -246,6 +254,42 @@ function ProjectPage(props: { id: string }) {
         {status()}
       </p>
     </div>
+  );
+}
+
+// KeptOrder is an ordered list of library or rule set names, each with Up and Remove, and a picker
+// that adds one the list does not hold yet. attr names the data attribute each row carries its name
+// in. onChange gets the whole new list.
+function KeptOrder(props: { names: string[]; kept: Kept[]; testid: string; attr: string; add: string; addTestid: string; empty?: string; onChange: (names: string[]) => void }) {
+  const unused = () => props.kept.filter((k) => !props.names.includes(k.name));
+  return (
+    <>
+      <Show when={props.names.length === 0 && props.empty}>
+        <p class="lb-note" data-testid={`${props.testid}-empty`}>
+          {props.empty}
+        </p>
+      </Show>
+      <ol class="lb-packs" data-testid={props.testid}>
+        <For each={props.names}>
+          {(k, i) => (
+            <li {...{ [props.attr]: k }}>
+              <a href={keptPageOf(k)}>{k}</a>{" "}
+              <Show when={i() > 0}>
+                <button type="button" onClick={() => props.onChange(moveUp(props.names, i()))}>
+                  Up
+                </button>
+              </Show>{" "}
+              <button type="button" class="lb-delete" onClick={() => props.onChange(props.names.filter((x) => x !== k))}>
+                Remove
+              </button>
+            </li>
+          )}
+        </For>
+      </ol>
+      <Show when={unused().length > 0}>
+        <AddOne label={props.add} testid={props.addTestid} options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => props.onChange([...props.names, k])} />
+      </Show>
+    </>
   );
 }
 
