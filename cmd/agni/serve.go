@@ -1534,7 +1534,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		mux.Handle("/", apiOnlyHandler(apiPaths))
 		lines.Printf("note: no web dir was named and there is no ./%s here, so this serves the API without the viewer. Point --web-dir, web_dir in an agni.yaml, or %s at a built web/ directory for the viewer. %s.", defaultWebDir, envWebDir, assets.why)
 	default:
-		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: strings.TrimSuffix(o.datasheetsURL, "/"), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
+		registerPages(newPageApp(dir, &serveApp{mounts: table, datasheetsURL: workbenchBase(o.datasheetsURL), engine: o.engine, wasmMaxBytes: o.wasmMaxBytes, embedOrigins: o.embedOrigins, viewerRooms: o.viewerRooms, boardLayers: o.boardLayers, designs: projectResolver.Designs, brand: o.brand, designKey: pageDesignKeys(projectResolver, keys)}), mux)
 	}
 
 	// The GitHub App connects GitHub for an import, for a person who signed in any way, or for
@@ -2244,4 +2244,12 @@ func pruneTokens(ctx context.Context, tokens authgate.Keys, log *serveLog) {
 			prune()
 		}
 	}
+}
+
+// workbenchBase is the workbench's base URL, where agnids serves its pages under /datasheets/. A URL
+// that already ends in /datasheets, as a person writes the address they open, names the same
+// workbench, so it loses that path, and the landing page's link doesn't double it (agni issue 2562).
+func workbenchBase(url string) string {
+	url = strings.TrimSuffix(url, "/")
+	return strings.TrimSuffix(url, "/datasheets")
 }

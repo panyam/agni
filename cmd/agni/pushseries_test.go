@@ -222,3 +222,49 @@ func TestARevisionReadsItsPredecessorsArtifactsAsThePredecessorDoes(t *testing.T
 		time.Sleep(50 * time.Millisecond)
 	}
 }
+
+// A design.yaml push can't write, as in a folder the compose bundle mounts read-only, doesn't stop
+// the push. The series is made and the design stored, and a note names the --series that appends
+// to it next time (agni issue 2557).
+func TestPushOfAFolderWhoseDesignYAMLCantBeWrittenStoresItAnyway(t *testing.T) {
+	url := storeServer(t, t.TempDir()).URL
+	dir := filepath.Join(t.TempDir(), "ro")
+	yaml := "name: ro\nentry: mb.tel\n"
+	boardFolder(t, dir, "mb.tel", 2, yaml)
+	yamlPath := filepath.Join(dir, "design.yaml")
+	if err := os.Chmod(yamlPath, 0o444); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(yamlPath, 0o644) })
+	if canWrite(yamlPath) {
+		t.Skip("this user can write a 0444 file, as root can, so the read-only case can't be set up")
+	}
+
+	out, err := runDesigns(t, url, "push", dir)
+	series := seriesNameRE.FindString(out)
+	if err != nil || series == "" || !strings.Contains(out, "append revision 1") || !strings.Contains(out, "pass --series "+series) {
+		t.Fatalf("a push with a read-only design.yaml = %q, %v; want revision 1 stored and a note naming its series", out, err)
+	}
+	if got := readFile(t, yamlPath); got != yaml {
+		t.Errorf("design.yaml after the push = %q; want it unchanged", got)
+	}
+	editFolder := func() {
+		_ = os.Chmod(yamlPath, 0o644)
+		boardFolder(t, dir, "mb.tel", 3, yaml)
+		_ = os.Chmod(yamlPath, 0o444)
+	}
+	editFolder()
+	if out, err := runDesigns(t, url, "push", dir, "--series", series); err != nil || !strings.Contains(out, "append revision 2") {
+		t.Errorf("a push --series %s = %q, %v; want revision 2 of the same series", series, out, err)
+	}
+	if out, err := runSeries(t, url, "list"); err != nil || strings.Count(out, "series/") != 1 {
+		t.Errorf("series after both pushes = %q, %v; want the one series", out, err)
+	}
+
+	// The writable control: the same first push asks for --yes.
+	rw := filepath.Join(t.TempDir(), "rw")
+	boardFolder(t, rw, "mb.tel", 2, yaml)
+	if _, err := runDesigns(t, url, "push", rw); err == nil || !strings.Contains(err.Error(), "pass --yes") {
+		t.Errorf("a push with a writable design.yaml = %v; want it to stop and ask for --yes, as before", err)
+	}
+}

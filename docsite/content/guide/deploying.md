@@ -124,7 +124,8 @@ helm install agni oci://ghcr.io/panyam/charts/agni --version 0.11.0 \
 - `--set datasheets.enabled=true --set datasheets.sameHost=true` adds the datasheet side: the
   workbench under `/datasheets/` on agni's host, and read pods of `agnids params serve` that the agni
   pods read datasheet facts from (agni issue 2481). agni's session reaches the workbench there, so
-  one sign-in covers both (agni issue 2528). `datasheets.host=ds.example.com` gives the workbench a
+  one sign-in covers both (agni issue 2528). The chart tells agni where the workbench is, so the landing
+  page's Datasheets card opens it (agni issue 2562). `datasheets.host=ds.example.com` gives the workbench a
   host of its own in place of `sameHost`, and then a person signs in there too. `datasheets.corpus` names a bucket prefix, such as
   `s3://datasheets/corpus`, which the workbench writes and the read pods read, and then
   `datasheets.params.replicas` can run more than one read pod. Without it the corpus sits on the
@@ -212,8 +213,9 @@ values of their own apply to the datasheet pods alone:
   set, the pods mount no chart Secret, so a key your platform's secrets driver mounts can stand in.
 
 Your platform's agni pods then read the read pods and link to the workbench. In `serve.yaml` that is
-`datasheets: [http://agni-params:8090]` and `workbench_url:`, the address people open the workbench
-at. To serve the workbench on agni's own host, as `datasheets.sameHost` does, route the path prefix
+`datasheets: [http://agni-params:8090]` and `workbench_url:`, the host people open the workbench on,
+such as `https://agni.example.com`. agni adds the `/datasheets/` path, and a URL that already ends in
+it works too. To serve the workbench on agni's own host, as `datasheets.sameHost` does, route the path prefix
 `/datasheets/` to `agni-datasheets` on port 80. agni's session cookie then reaches it, so one
 sign-in covers both. A route on a host of its own works too, and then a person signs in there as
 well.
