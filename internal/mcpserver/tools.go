@@ -122,7 +122,7 @@ func (s *srv) designsTool(ctx context.Context, _ designsInput) (core.ToolResult,
 		}
 	}
 	if len(list.Mounts) > 0 {
-		fmt.Fprintf(&b, "\nmounts: %s. A design outside a project is named by its file, as mount/path.\n", strings.Join(list.Mounts, ", "))
+		fmt.Fprintf(&b, "\nmounts: %s. A design the server stores is named designs/{design}; one in a mounted folder by its file, as mount/path.\n", strings.Join(list.Mounts, ", "))
 	}
 	return answer(b.String(), map[string]any{"designs": list.Designs, "mounts": list.Mounts})
 }
@@ -611,7 +611,8 @@ func (s *srv) listDesigns(ctx context.Context) (listed, error) {
 	if s.api.Design == nil {
 		return out, nil
 	}
-	// Every design the server stores (agni issue 1694), named by the path of its current files.
+	// Every design the server stores (agni issue 1694), named designs/{design}, so a tool reads it
+	// under its project and with the parts the server prepared for it.
 	for token := ""; ; {
 		ds, err := s.api.Design.ListDesigns(ctx, &webapi.ListDesignsRequest{PageToken: token})
 		if err != nil {
@@ -621,7 +622,11 @@ func (s *srv) listDesigns(ctx context.Context) (listed, error) {
 			if seen[d.GetUri()] {
 				continue
 			}
-			out.Designs = append(out.Designs, listedDesign{Design: bare(d.GetUri()), Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
+			name := d.GetName()
+			if name == "" {
+				name = bare(d.GetUri())
+			}
+			out.Designs = append(out.Designs, listedDesign{Design: name, Title: d.GetTitle(), Project: d.GetConfig().GetExtends(), Series: d.GetSeries()})
 		}
 		if token = ds.GetNextPageToken(); token == "" {
 			return out, nil

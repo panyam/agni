@@ -3,6 +3,7 @@ package mcpserver
 import (
 	"context"
 	"errors"
+	"strings"
 	"sync"
 
 	"google.golang.org/protobuf/types/known/emptypb"
@@ -59,7 +60,13 @@ func (d *designs) snapshot(ctx context.Context, u mounts.URI) (*webapi.Snapshot,
 	if h.snap != nil {
 		return h.snap, nil
 	}
-	s, err := d.svc.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Uri: u.String()}})
+	def := &webapi.Snapshot{Uri: u.String()}
+	if name := storedDesign(u); name != "" {
+		// A stored design reads by its name, under its project and with the parts the server
+		// prepared for it, which a replica that serves only prepared designs requires.
+		def = &webapi.Snapshot{Design: name}
+	}
+	s, err := d.svc.Ingest(ctx, &webapi.IngestRequest{Snapshot: def})
 	if err != nil {
 		return nil, err
 	}
@@ -95,4 +102,13 @@ func (d *designs) forget(ctx context.Context, u mounts.URI, s *webapi.Snapshot) 
 	}
 	h.mu.Unlock()
 	_, _ = d.svc.DeleteSnapshot(context.WithoutCancel(ctx), &webapi.DeleteSnapshotRequest{Name: s.GetName()})
+}
+
+// storedDesign is the resource name "designs/{design}" when an agent named a stored design that way,
+// which designURI parses as mount "designs", or "".
+func storedDesign(u mounts.URI) string {
+	if u.Mount != "designs" || u.Path == "" || strings.Contains(u.Path, "/") {
+		return ""
+	}
+	return "designs/" + u.Path
 }
