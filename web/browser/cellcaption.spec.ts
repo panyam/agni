@@ -66,6 +66,25 @@ describe("a Cell caption that is not its part's MPN", () => {
     });
   }, 180_000);
 
+  for (const renderer of ["svg", "webgl"]) {
+    it(`marks the caption in a sheet view beside the canvas (${renderer}, agni issue 2584)`, async () => {
+      await withPage(browser, async (page) => {
+        await open(page, "mode=svg&devpage=1");
+        await page.waitForFunction(() => "__agniViewerPage" in window, null, { timeout: 60_000 });
+        type Api = { location(): { sheet: string }; openSheetView(s: string, r: string): Promise<{ id: string }> };
+        const view = await page.evaluate(async (r) => {
+          const api = (window as unknown as { __agniViewerPage: Api }).__agniViewerPage;
+          return api.openSheetView(api.location().sheet, r);
+        }, renderer);
+        const inView = `[data-sheetview="${view.id}"]`;
+        await expect.poll(() => marked(page, inView).then((m) => m.length), { timeout: 30_000 }).toBe(1);
+        const [u1] = await marked(page, inView);
+        expect(u1.ref).toBe("U1");
+        expect(u1.title).toContain("MPN TLV70033DDCR");
+      });
+    }, 180_000);
+  }
+
   it("draws the MPN instead when the reader captions parts by MPN, and the export's text again after", async () => {
     await withPage(browser, async (page) => {
       await open(page, "mode=webgl");

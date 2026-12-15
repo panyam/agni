@@ -121,3 +121,25 @@ export function markSvgCaptions(root: ParentNode, mpnOf: ((refDes: string) => st
   }
   return marked;
 }
+
+// CaptionState holds the open design's MPN lookup and the reader's caption mode, for every drawing
+// on the page: the canvas and each sheet view beside it (agni issue 2584). A drawing subscribes and
+// marks its captions again on each change.
+export class CaptionState {
+  mpnOf: ((refDes: string) => string | undefined) | null = null;
+  mode: CaptionMode = "export";
+  private readonly listeners = new Set<() => void>();
+
+  // set changes the lookup, the mode or both, and tells every subscriber.
+  set(change: { mpnOf?: ((refDes: string) => string | undefined) | null; mode?: CaptionMode }): void {
+    if (change.mpnOf !== undefined) this.mpnOf = change.mpnOf;
+    if (change.mode !== undefined) this.mode = change.mode;
+    for (const l of this.listeners) l();
+  }
+
+  // subscribe calls fn on each change, and returns the call that stops it.
+  subscribe(fn: () => void): () => void {
+    this.listeners.add(fn);
+    return () => this.listeners.delete(fn);
+  }
+}

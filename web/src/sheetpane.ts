@@ -17,6 +17,7 @@ import { UPRIGHT, flip, flipped, fromBelow, rotateBy, type Orientation } from ".
 import type { BoardLayerRow, BoardStackView, PayloadStats } from "@panyam/agni-client/gen/agni/v1/geom/geom_packed_pb";
 import { carrySide, openHidden, sideRows, type EveryLayerSetting } from "./boardlayers.js";
 import { LIVE } from "./popouts.js";
+import type { CaptionState } from "./cellcaption.js";
 import type { LayerColours } from "./layercolours.js";
 import { everyChunk, shownChunks } from "./boardchunks.js";
 import { LayerPopover } from "./layerpopover.js";
@@ -182,6 +183,9 @@ export interface SheetPaneDeps {
   everyLayer?: EveryLayerSetting;
   // layerColours is the reader's own layer colours, which every board view draws in (agni issue 2179).
   layerColours?: LayerColours;
+  // captions is the open design's MPN lookup and the reader's caption mode, which a view marks Cell
+  // captions by, as the canvas does (agni issue 2584).
+  captions?: CaptionState;
   // overlay returns the highlight overlay for specs on a sheet, framed like render's document.
   overlay: (sheetId: string, specs: HighlightSpec[]) => Promise<string>;
   // drawnOn lists the sheets that draw a selection, the board included when board is set. With
@@ -297,6 +301,7 @@ export class SheetPane {
   // 2029). Both act on the board under the pointer, so the view has no buttons for them.
   private stopNetNames: (() => void) | null = null;
   private stopColours: (() => void) | null = null;
+  private stopCaptions: (() => void) | null = null;
   private netNames: NetNamesSetting | null = null;
   private readonly stackBar: HTMLElement;
   private readonly explodeInput: HTMLInputElement;
@@ -540,6 +545,11 @@ export class SheetPane {
       markView: id,
       readout: null,
     });
+    const captions = deps.captions;
+    if (captions) {
+      this.surface.setCaptions(captions.mpnOf, captions.mode);
+      this.stopCaptions = captions.subscribe(() => this.surface.setCaptions(captions.mpnOf, captions.mode));
+    }
     const colours = deps.layerColours;
     if (colours) {
       this.surface.setLayerColours(colours.all);
@@ -1155,6 +1165,7 @@ export class SheetPane {
   dispose(): void {
     this.stopNetNames?.();
     this.stopColours?.();
+    this.stopCaptions?.();
     this.surface.svg.dispose();
     this.layerPop.dispose();
     this.gl?.dispose();
