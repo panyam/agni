@@ -47,6 +47,18 @@ else
 fi
 mv "$work/upstream-gone" "$up"
 
+# A folder a samples tarball filled, stamps included, needs nothing from upstream or the cache, as
+# the kicad-models tarball delivers KiCad's models (agni issue 2625).
+cp -R "$dest" "$work/remote-shipped"
+mv "$up" "$work/upstream-gone"
+if AGNI_SAMPLES_CACHE="$work/empty-cache" "$fetch" "$pin" "$work/remote-shipped" >/dev/null 2>&1 \
+   && [ -f "$work/remote-shipped/gadget/gadget.brd" ] && [ ! -e "$work/empty-cache/$(sum "$work/upstream-gone/gadget.brd")" ]; then
+  ok "a file a tarball placed with its stamp is not downloaded"
+else
+  fail "a fetch over a placed folder went upstream or failed"
+fi
+mv "$work/upstream-gone" "$up"
+
 bad="$work/bad.pin"
 printf '%s  gadget  file://%s/gadget.brd\n' "$(printf '0%.0s' {1..64})" "$up" > "$bad"
 out=$("$fetch" "$bad" "$work/remote3" 2>&1)
