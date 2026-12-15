@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
+	"github.com/panyam/agni/internal/sampletest"
 	"github.com/panyam/agni/readers/formats"
 )
 
@@ -96,6 +97,7 @@ func readKiCadBoard(t *testing.T, path string, modelDirs ...string) *geom.BoardG
 		t.Fatalf("sample corpus missing, run `make samples-oracle`: %v", err)
 	}
 	for _, d := range modelDirs {
+		sampletest.RemoteOrSkip(t, d)
 		if _, err := os.Stat(d); err != nil {
 			t.Fatalf("KiCad models missing, run `make samples-oracle`: %v", err)
 		}

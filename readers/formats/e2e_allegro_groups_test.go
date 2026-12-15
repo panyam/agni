@@ -8,6 +8,7 @@ import (
 
 	"github.com/panyam/agni/core/check"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/sampletest"
 )
 
 // TestAllegroBoardsDeclareTheirPairs reads the differential pairs and match groups two Allegro
@@ -96,6 +97,7 @@ func TestAllegroBoardsDeclareTheirPairs(t *testing.T) {
 // its publisher's repo through the remote-boards pin (agni issue 1446).
 func TestA166StrobePairSitsInItsLane(t *testing.T) {
 	l := &Loader{}
+	sampletest.RemoteOrSkip(t, "../../tools/samples/remote/beagleboard-x15/BB_X15_revB1_public.brd")
 	x15, err := l.ReadDesign("../../tools/samples/remote/beagleboard-x15/BB_X15_revB1_public.brd")
 	if err != nil {
 		t.Fatalf("%v (run `make samples-oracle`)", err)
