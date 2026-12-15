@@ -236,7 +236,7 @@ func (s *RuleSetService) GetRuleSetAssert(ctx context.Context, req *webapi.GetRu
 }
 
 // RenderLibrary writes a library as the project.yaml that holds it: its name, title, symbol and
-// library folders, BOM mapping and lexicon.
+// library folders, BOM mapping, lexicon and approved parts.
 func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error) {
 	id, title, cfg := strings.TrimPrefix(req.GetName(), "libraries/"), req.GetTitle(), req.GetConfig()
 	if req.GetName() != "" {
@@ -255,8 +255,17 @@ func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLi
 	}
 	return renderPack(id, title, []packSection{
 		{"symbols", cfg.GetSymbolPathUris()}, {"lib", cfg.GetLibraryUris()},
-		{"bom_mapping", cfg.GetBom()}, {"conventions", conv},
+		{"bom_mapping", cfg.GetBom()}, {"conventions", conv}, {"approved_parts", messages(cfg.GetApprovedParts())},
 	})
+}
+
+// messages is each item of list as a proto.Message, for a packSection.
+func messages[M proto.Message](list []M) []proto.Message {
+	out := make([]proto.Message, len(list))
+	for i, m := range list {
+		out[i] = m
+	}
+	return out
 }
 
 // RenderRuleSet writes a rule set as the project.yaml that holds it.
@@ -283,8 +292,8 @@ func (s *RuleSetService) RenderRuleSet(ctx context.Context, req *webapi.RenderRu
 	})
 }
 
-// packSection is one top-level key of a rendered project.yaml: a list of paths, or a message written
-// with the field names the YAML binding reads. A message with no key spreads its fields at the top.
+// packSection is one top-level key of a rendered project.yaml: a list of paths, or a message or list
+// of messages written with the field names the YAML binding reads. A message with no key spreads its fields at the top.
 type packSection struct {
 	key   string
 	value any
@@ -310,6 +319,19 @@ func renderPack(id, title string, sections []packSection) (*webapi.RenderedPack,
 			list := &yaml.Node{Kind: yaml.SequenceNode}
 			for _, p := range v {
 				list.Content = append(list.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: p})
+			}
+			add(sec.key, list)
+		case []proto.Message:
+			if len(v) == 0 {
+				continue
+			}
+			list := &yaml.Node{Kind: yaml.SequenceNode}
+			for _, m := range v {
+				n, err := protoNode(m)
+				if err != nil {
+					return nil, err
+				}
+				list.Content = append(list.Content, n)
 			}
 			add(sec.key, list)
 		case proto.Message:

@@ -9,6 +9,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	"github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/service"
@@ -70,6 +71,37 @@ func TestALibraryReadsPartByPart(t *testing.T) {
 	}
 	if id != "house" || p.GetTitle() != "House" || !proto.Equal(p.GetConfig().GetConventions().GetLexicon(), lex) {
 		t.Errorf("read back %s %q with lexicon %v, want house's\n%s", id, p.GetTitle(), p.GetConfig().GetConventions().GetLexicon(), r.GetContent())
+	}
+}
+
+// A library's BOM mapping and approved parts render into its project.yaml and read back the same, so
+// an export carries them (agni issue 2638).
+func TestALibraryRendersItsBomMappingAndApprovedParts(t *testing.T) {
+	ctx := context.Background()
+	libs, _ := libraryAndRuleSets(t, blobs{})
+	cfg := &webapi.LibraryConfig{
+		Bom: &configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty", PartNumberColumn: "PN"},
+		ApprovedParts: []*ir.ApprovedPart{{PartNumber: "CAP-100N", Sources: []*ir.PartSource{
+			{Mpn: "GRM155R61H104KE14D", Manufacturer: "Murata"}, {Mpn: "CL05B104KB5NNNC", Manufacturer: "Samsung"},
+		}}},
+	}
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "lab", Library: &webapi.Library{Config: cfg}}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/lab"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatalf("the rendered library does not read back: %v\n%s", err, r.GetContent())
+	}
+	if !proto.Equal(p.GetConfig().GetBom(), cfg.GetBom()) {
+		t.Errorf("bom_mapping read back as %v, want %v\n%s", p.GetConfig().GetBom(), cfg.GetBom(), r.GetContent())
+	}
+	got := p.GetConfig().GetApprovedParts()
+	if len(got) != 1 || !proto.Equal(got[0], cfg.GetApprovedParts()[0]) {
+		t.Errorf("approved_parts read back as %v, want CAP-100N with Murata and Samsung\n%s", got, r.GetContent())
 	}
 }
 
