@@ -295,6 +295,33 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 	if err != nil {
 		return nil, err
 	}
+	all, err := s.allProjects(ctx)
+	if err != nil {
+		return nil, err
+	}
+	var kept []*webapi.Project
+	seen := map[string]bool{}
+	for _, p := range all {
+		if seen[p.GetName()] {
+			return nil, fmt.Errorf("%s is both declared in a mounted folder and stored; a project id is unique per server", p.GetName())
+		}
+		seen[p.GetName()] = true
+		if (mount == "" || uriMount(p.GetUri()) == mount) && (title == "" || p.GetTitle() == title) {
+			kept = append(kept, p)
+		}
+	}
+	sort.Slice(kept, func(i, j int) bool { return kept[i].GetName() < kept[j].GetName() })
+	page, next := paginate(len(kept), req.GetPageSize(), req.GetPageToken(), func(i int) string { return kept[i].GetName() })
+	resp := &webapi.ListProjectsResponse{NextPageToken: next}
+	for _, i := range page {
+		resp.Projects = append(resp.Projects, kept[i])
+	}
+	return resp, nil
+}
+
+// allProjects returns the projects declared in mounted folders, each with the rule sets linked from
+// its folder, then the ones the server stores.
+func (s *ProjectService) allProjects(ctx context.Context) ([]*webapi.Project, error) {
 	var all []*webapi.Project
 	if s.store != nil {
 		mounted, err := s.store.Projects(ctx)
@@ -315,24 +342,7 @@ func (s *ProjectService) ListProjects(ctx context.Context, req *webapi.ListProje
 		}
 		all = append(all, stored...)
 	}
-	var kept []*webapi.Project
-	seen := map[string]bool{}
-	for _, p := range all {
-		if seen[p.GetName()] {
-			return nil, fmt.Errorf("%s is both declared in a mounted folder and stored; a project id is unique per server", p.GetName())
-		}
-		seen[p.GetName()] = true
-		if (mount == "" || uriMount(p.GetUri()) == mount) && (title == "" || p.GetTitle() == title) {
-			kept = append(kept, p)
-		}
-	}
-	sort.Slice(kept, func(i, j int) bool { return kept[i].GetName() < kept[j].GetName() })
-	page, next := paginate(len(kept), req.GetPageSize(), req.GetPageToken(), func(i int) string { return kept[i].GetName() })
-	resp := &webapi.ListProjectsResponse{NextPageToken: next}
-	for _, i := range page {
-		resp.Projects = append(resp.Projects, kept[i])
-	}
-	return resp, nil
+	return all, nil
 }
 
 // applyingLinked returns p, a project a mounted folder declares, with the rule sets linked from that
@@ -622,27 +632,46 @@ func uriMount(s string) string {
 	return u.Mount
 }
 
-// ProjectApplying returns the stored project that applies ruleSet by default, "projects/{project}",
-// so a design checked under a project.yaml's rules sits in one project with the others that are
-// (agni issue 2451). It is the first stored project, by name, whose default rule sets list ruleSet,
-// or a new one titled title that lists it alone. A server that keeps no projects answers "".
-func (s *ProjectService) ProjectApplying(ctx context.Context, ruleSet, title string) (string, error) {
+// ProjectApplying returns the project a new series of a design checked under ruleSet goes in,
+// "projects/{project}", so a design checked under a project.yaml's rules sits in one project with the
+// others that are (agni issues 2451, 2603). It is ApplyingProject's answer over every project
+// ListProjects answers, mounted ones included, else a new one titled title that lists ruleSet alone.
+// id is the project id the project.yaml declares. A server that keeps no projects answers "".
+func (s *ProjectService) ProjectApplying(ctx context.Context, ruleSet, id, title string) (string, error) {
 	if s.records == nil {
 		return "", nil
 	}
-	all, err := s.records.List(ctx)
+	all, err := s.allProjects(ctx)
 	if err != nil {
 		return "", err
 	}
-	slices.SortFunc(all, func(a, b *webapi.Project) int { return strings.Compare(a.GetName(), b.GetName()) })
-	for _, p := range all {
-		if slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
-			return p.GetName(), nil
-		}
+	if name := ApplyingProject(all, ruleSet, id); name != "" {
+		return name, nil
 	}
 	p, err := s.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: title, DefaultRuleSets: []string{ruleSet}}})
 	if err != nil {
 		return "", err
 	}
 	return p.GetName(), nil
+}
+
+// ApplyingProject picks, from projects, the one a new series of a design checked under ruleSet goes
+// in (agni issues 2599, 2603). It is projects/{id} when that project lists ruleSet among its default
+// rule sets, else the first by name that lists it, else "". id is the project id the design's
+// project.yaml declares. agni designs push and AddDesigns both pick through it, so the two put a
+// board's series in the same project.
+func ApplyingProject(projects []*webapi.Project, ruleSet, id string) string {
+	first := ""
+	for _, p := range projects {
+		if !slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
+			continue
+		}
+		if id != "" && p.GetName() == ProjectName(id) {
+			return p.GetName()
+		}
+		if first == "" || p.GetName() < first {
+			first = p.GetName()
+		}
+	}
+	return first
 }

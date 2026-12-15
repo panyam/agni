@@ -846,30 +846,20 @@ func (c *designsClient) projectApplying(ctx context.Context, ruleSet, id, title 
 	return p.GetName(), nil
 }
 
-// applyingProject returns the project id, the one a project.yaml declares, when that project applies
-// ruleSet, else the first listed that applies it, else "". After agni issue 2599 a mounted folder's
-// project applies the rule sets linked from its folder, so a push from that folder finds it and makes
-// no second project of the same title.
+// applyingProject returns service.ApplyingProject's answer over every project the server lists, so
+// push picks the project AddDesigns picks (agni issues 2599, 2603). After agni issue 2599 a mounted
+// folder's project applies the rule sets linked from its folder, so a push from that folder finds it
+// and makes no second project of the same title.
 func (c *designsClient) applyingProject(ctx context.Context, ruleSet, id string) (string, error) {
-	first := ""
+	var all []*webapi.Project
 	for token, pages := "", 0; ; pages++ {
 		resp, err := c.projects.ListProjects(ctx, &webapi.ListProjectsRequest{PageToken: token})
 		if err != nil {
 			return "", err
 		}
-		for _, p := range resp.GetProjects() {
-			if !slices.Contains(p.GetDefaultRuleSets(), ruleSet) {
-				continue
-			}
-			if p.GetName() == service.ProjectName(id) {
-				return p.GetName(), nil
-			}
-			if first == "" {
-				first = p.GetName()
-			}
-		}
+		all = append(all, resp.GetProjects()...)
 		if token = resp.GetNextPageToken(); token == "" || pages > 10000 {
-			return first, nil
+			return service.ApplyingProject(all, ruleSet, id), nil
 		}
 	}
 }
