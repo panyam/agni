@@ -389,7 +389,11 @@ waits for **Open the design**, since the design's page cannot know (agni issue 2
 GitHub instead** swaps in a form that copies one commit of a repo. It names the design after the
 repo and the folder, so an import of the same folder again adds a revision.
 
-A design's page, `/designs/<id>`, leads with an **Open in viewer** button. It lists the design's
+A design's page, `/designs/<id>`, leads with an **Open in viewer** button. A design in a series has
+a revision picker beside it, newest first. Picking a revision swaps the page to it in place, and
+the address follows, so a revision's own address opens the page on that revision. **New
+revision…** uploads a folder as the series' next revision and picks it. Archive and Delete act on
+the revision shown. It lists the design's
 artifacts, and each row has a **Replace…** control and a **Delete** button. **Add files…** adds one
 more artifact, uploaded or linked from a mount, and each artifact records where it came from. It
 starts closed, unless the design has no artifacts yet. The folder browser is at `/mounts/`, and an

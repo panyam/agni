@@ -17,7 +17,7 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
-import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
+import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
 import { designFeatures, FilePicker, type DesignFeatures } from "./designslots.js";
 import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
@@ -440,6 +440,66 @@ export function NewDesignDialog(props: { features: DesignFeatures; onClose: () =
         </p>
       </div>
     </div>
+  );
+}
+
+// NextRevision uploads a folder as the series' next revision, after its latest unless the person
+// names another predecessor, in any series. onDone gets the new revision's name. The series page and
+// a design's page both show it (agni issue 2568).
+export function NextRevision(props: { series: string; onDone: (name: string) => void }) {
+  const [title, setTitle] = createSignal("");
+  const [predecessor, setPredecessor] = createSignal("");
+  const [picked, setPicked] = createSignal<Picked | null>(null);
+  const [status, setStatus] = createSignal("");
+  const [busy, setBusy] = createSignal(false);
+  const submit = async () => {
+    const files = picked();
+    if (!files) return;
+    setBusy(true);
+    try {
+      const pred = await designNameOf(predecessor());
+      const r = await createAndUpload(designClient(), uploadsClient(), { id: "", title: title(), series: props.series, predecessor: pred }, files, setStatus);
+      setStatus(r.unread.length ? `Left out, as no reader opens them: ${r.unread.join(", ")}` : "");
+      setPicked(null);
+      props.onDone(r.name);
+    } catch (err) {
+      setStatus(explain(err));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <form
+      class="lb-new"
+      data-testid="next-revision"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void submit();
+      }}
+    >
+      <h2>Upload the next revision</h2>
+      <label>
+        Title <input name="title" placeholder="r18" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+      </label>
+      <label>
+        After{" "}
+        <input name="predecessor" placeholder="the latest revision, or series/…@n" value={predecessor()} onInput={(e) => setPredecessor(e.currentTarget.value)} />
+      </label>
+      <FilePicker label="Drop the revision's folder here, or" testid="next-files" onPick={setPicked} />
+      <Show when={picked()}>
+        {(p) => (
+          <p class="lb-note" data-testid="next-picked">
+            {pickWords(summarize(p()))}
+          </p>
+        )}
+      </Show>
+      <button type="submit" class="lb-submit" disabled={busy() || !picked()}>
+        Upload
+      </button>
+      <p class="lb-status" data-testid="next-status">
+        {status()}
+      </p>
+    </form>
   );
 }
 
@@ -1021,7 +1081,36 @@ function LinkControls(props: { design: string; name: string; short: string; sour
   );
 }
 
-function DesignPage(props: { id: string }) {
+// RevisionPicker picks among the revisions of a design's series, newest first, archived ones marked
+// (agni issue 2568). onPick gets the chosen revision's id, and the page swaps to it in place.
+function RevisionPicker(props: { design: Design; onPick: (id: string) => void }) {
+  const [revs, setRevs] = createSignal<Design[]>([props.design]);
+  void listAll(`series = "${props.design.series}"`, true)
+    .then((r) => {
+      const all = r.designs.some((d) => d.name === props.design.name) ? r.designs : [...r.designs, props.design];
+      setRevs([...all].sort((a, b) => b.revision - a.revision));
+    })
+    .catch(() => undefined);
+  return (
+    <label class="lb-pick-revision">
+      Revision{" "}
+      <select data-testid="revision-picker" onChange={(e) => props.onPick(e.currentTarget.value)}>
+        <For each={revs()}>
+          {(d) => (
+            <option value={designId(d.name)} selected={d.name === props.design.name}>
+              {`@${d.revision} ${d.title || designId(d.name)}${d.archived ? " (archived)" : ""}`}
+            </option>
+          )}
+        </For>
+      </select>
+    </label>
+  );
+}
+
+// DesignPage shows one design: its revision picker and viewer button, its artifacts and the control
+// that adds files, a diff with another design, and its reports. A design declared in a mounted folder
+// has no artifacts and is read-only. onPick swaps the page to another revision of the series.
+function DesignPage(props: { id: string; onPick: (id: string) => void }) {
   const name = `designs/${props.id}`;
   const [design, setDesign] = createSignal<Design | null>(null);
   const [artifacts, setArtifacts] = createSignal<Artifact[]>([]);
@@ -1071,11 +1160,24 @@ function DesignPage(props: { id: string }) {
         {(d) => (
           <>
             <h2 class="lb-title">{d().title || props.id}</h2>
-            {/* The page leads with the viewer, the one thing most visits come for (agni issue 2568). */}
-            <Show when={d().entryUri} fallback={<p class="lb-note">Nothing to open yet. Add the design's files below.</p>}>
-              <a class="lb-open-main" data-testid="open-viewer" href={designViewUrl(d().name, [])}>
-                Open in viewer
-              </a>
+            {/* The page leads with the viewer, the one thing most visits come for. A design in a
+                series picks its revision here, so no revision needs a page of its own (agni issue
+                2568). */}
+            <div class="lb-head">
+              <Show when={d().series}>
+                <RevisionPicker design={d()} onPick={props.onPick} />
+              </Show>
+              <Show when={d().entryUri} fallback={<span class="lb-note">Nothing to open yet. Add the design's files below.</span>}>
+                <a class="lb-open-main" data-testid="open-viewer" href={designViewUrl(d().name, [])}>
+                  Open in viewer
+                </a>
+              </Show>
+            </div>
+            <Show when={d().series && !d().readOnly && keepsFiles()}>
+              <details class="lb-add" data-testid="new-revision">
+                <summary>New revision…</summary>
+                <NextRevision series={d().series} onDone={(n) => props.onPick(designId(n))} />
+              </details>
             </Show>
             <p class="lb-meta">
               {designId(d().name)}
@@ -1241,7 +1343,30 @@ export function libraryIsland(el: HTMLElement, eventBus: EventBus | null): Solid
   return new SolidIsland("library", el, () => <Library />, eventBus);
 }
 
+// DesignPages shows one design's page, and swaps it in place for another revision the picker
+// chooses. The address follows, so a revision's own address opens the page on it, and Back returns
+// to the revision before (agni issue 2568).
+function DesignPages(props: { id: string }) {
+  const [id, setId] = createSignal(props.id);
+  const pick = (next: string) => {
+    if (!next || next === id()) return;
+    window.history.pushState(null, "", libraryUrl(next));
+    setId(next);
+  };
+  const onPop = () => {
+    const r = libraryRoute(window.location.pathname);
+    if (r.kind === "design") setId(r.id);
+  };
+  window.addEventListener("popstate", onPop);
+  onCleanup(() => window.removeEventListener("popstate", onPop));
+  return (
+    <Show when={id()} keyed>
+      {(i) => <DesignPage id={i} onPick={pick} />}
+    </Show>
+  );
+}
+
 // designIsland mounts one design's page.
 export function designIsland(el: HTMLElement, eventBus: EventBus | null, id: string): SolidIsland {
-  return new SolidIsland("library-design", el, () => <DesignPage id={id} />, eventBus);
+  return new SolidIsland("library-design", el, () => <DesignPages id={id} />, eventBus);
 }

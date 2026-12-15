@@ -15,6 +15,8 @@ const fake = vi.hoisted(() => ({
   designs: [] as unknown[],
   artifacts: [] as unknown[],
   design: undefined as unknown,
+  // byName answers getDesign for a name it holds, ahead of design.
+  byName: {} as Record<string, unknown>,
   listError: undefined as unknown,
   reports: [] as unknown[],
   packs: [] as unknown[],
@@ -48,7 +50,7 @@ vi.mock("./api.js", () => ({
       const all = fake.designs as { archived?: boolean }[];
       return { designs: req?.showArchived ? all : all.filter((d) => !d.archived), unreachable: [], nextPageToken: "" };
     },
-    getDesign: async () => fake.design,
+    getDesign: async (req: { name: string }) => fake.byName[req.name] ?? fake.design,
     syncDesign: async (req: unknown) => {
       fake.synced.push(req);
       return { artifacts: [] };
@@ -60,8 +62,9 @@ vi.mock("./api.js", () => ({
     },
     createDesign: async (req: { designId: string }) => {
       fake.madeDesigns.push(req);
-      return create(DesignSchema, { name: `designs/${req.designId}` });
+      return create(DesignSchema, { name: `designs/${req.designId || "dnew"}` });
     },
+    importDesignFiles: async () => ({ unread: [] }),
     deleteDesign: async (req: { force?: boolean }) => {
       if (fake.refuseDelete && !req.force) throw new ConnectError(fake.refuseDelete, Code.FailedPrecondition);
       fake.deletedDesigns.push(req);
@@ -128,6 +131,7 @@ beforeEach(() => {
   fake.archivedUpdates = [];
   fake.artifacts = [];
   fake.design = undefined;
+  fake.byName = {};
   fake.listError = undefined;
   fake.operation = undefined;
   fake.finish = undefined;
@@ -368,7 +372,7 @@ describe("a design's page", () => {
     fake.artifacts = [create(ArtifactSchema, { name: "designs/bb/artifacts/schematic", type: ArtifactType.SCHEMATIC, entry: "bb.kicad_sch", files: [{ path: "bb.kicad_sch" }] })];
     const el = mount((e) => designIsland(e, null, "bb"));
     await vi.waitFor(() => expect(el.querySelectorAll("tr[data-artifact]").length).toBe(1));
-    const open = el.querySelector(".lb-title + .lb-open-main") as HTMLAnchorElement;
+    const open = el.querySelector(".lb-title + .lb-head .lb-open-main") as HTMLAnchorElement;
     expect(open?.textContent).toBe("Open in viewer");
     expect(open.getAttribute("href")).toBe("/designs/bb/view");
     expect(el.querySelector('[data-testid="slots"]')).toBeNull();
@@ -476,6 +480,49 @@ describe("a design's page", () => {
     await vi.waitFor(() => expect(el.textContent).toMatch(/declared in a mounted folder/));
     expect(el.querySelector('[data-testid="artifacts"]')).toBeNull();
     expect(el.querySelector('[data-testid="import-files"]')).toBeNull();
+  });
+});
+
+// agni issue 2568: a design's page picks among its series' revisions in place, so the viewer is one
+// click from the list and no revision needs a page of its own to reach it.
+describe("a design's revisions on its page", () => {
+  const rev = (id: string, n: number, title: string) => create(DesignSchema, { name: `designs/${id}`, title, series: "series/sdv0", revision: n, entryUri: `mount://uploads/${id}/x/schematic/a.kicad_sch` });
+
+  it("picks another revision of the series in place, and opens that one in the viewer", async () => {
+    fake.designs = [rev("d1", 1, "DV0 r1"), rev("d2", 2, "DV0 r2")];
+    fake.byName = { "designs/d1": fake.designs[0], "designs/d2": fake.designs[1] };
+    window.history.replaceState(null, "", "/designs/d2");
+    const el = mount((e) => designIsland(e, null, "d2"));
+    const picker = () => el.querySelector('select[data-testid="revision-picker"]') as HTMLSelectElement;
+    await vi.waitFor(() => expect(picker()?.options.length).toBe(2));
+    expect([...picker().options].map((o) => [o.value, o.textContent])).toEqual([
+      ["d2", "@2 DV0 r2"],
+      ["d1", "@1 DV0 r1"],
+    ]);
+    expect(picker().value).toBe("d2");
+    expect(el.querySelector('[data-testid="open-viewer"]')?.getAttribute("href")).toBe("/designs/d2/view");
+    set(picker(), "d1", "change");
+    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("DV0 r1"));
+    expect(el.querySelector('[data-testid="open-viewer"]')?.getAttribute("href")).toBe("/designs/d1/view");
+    expect(window.location.pathname).toBe("/designs/d1");
+    expect(picker().value).toBe("d1");
+  });
+
+  it("uploads the series' next revision from the page, and picks it", async () => {
+    fake.designs = [rev("d1", 1, "DV0 r1")];
+    fake.byName = { "designs/d1": fake.designs[0], "designs/dnew": rev("dnew", 2, "r2") };
+    const el = mount((e) => designIsland(e, null, "d1"));
+    const form = () => el.querySelector('[data-testid="next-revision"]') as HTMLElement;
+    await vi.waitFor(() => expect(form()).not.toBeNull());
+    expect((el.querySelector('details[data-testid="new-revision"]') as HTMLDetailsElement).open).toBe(false);
+    const input = form().querySelector('[data-testid="next-files-files"]') as HTMLInputElement;
+    Object.defineProperty(input, "files", { value: [new File(["x"], "a.kicad_sch")], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    await vi.waitFor(() => expect(form().querySelector('[data-testid="next-picked"]')).not.toBeNull());
+    (form().querySelector("button[type=submit]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(fake.madeDesigns).toEqual([{ designId: "", design: { title: "", series: "series/sdv0", predecessor: "" } }]));
+    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("r2"));
+    expect(window.location.pathname).toBe("/designs/dnew");
   });
 });
 
