@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 212" role="img" aria-labelledby="ingestion-and-ir-archives-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="ingestion-and-ir-archives-title">An archive read in four steps. A file such as board.tar.zst arrives. The stream compressor, one of gzip, bzip2, xz or zstd, is peeled off first. The zip, tar or 7z inside is read as the folder it was made from, and this step is highlighted. The format reader then reads that folder and never knows an archive was involved. Below, the bounds internal/archivefs holds every archive to: the decoder is chosen from bytes, not the name, and a read stops past 100,000 files, 512 MiB for one file or 1 GiB in all.</title>
+  <defs>
+    <marker id="ingestion-and-ir-archives-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35">
+    <rect x="16" y="30" width="128" height="60" rx="3"/>
+    <rect x="176" y="30" width="128" height="60" rx="3"/>
+    <rect x="496" y="30" width="128" height="60" rx="3"/>
+  </g>
+  <rect x="336" y="30" width="128" height="60" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.85" text-anchor="middle">
+    <text x="240" y="54">peel the stream</text>
+    <text x="560" y="54">the reader</text>
+  </g>
+  <text x="80" y="54" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="monospace" font-weight="600" opacity="0.85">board.tar.zst</text>
+  <text x="400" y="54" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">read as a folder</text>
+  <g fill="currentColor" font-size="9.5" opacity="0.6" text-anchor="middle">
+    <text x="80" y="74">as it arrived</text>
+    <text x="240" y="74">gzip, bzip2, xz, zstd</text>
+    <text x="400" y="74">zip, tar, 7z</text>
+    <text x="560" y="74">never sees an archive</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#ingestion-and-ir-archives-arrow)">
+    <line x1="144" y1="60" x2="172" y2="60"/>
+    <line x1="304" y1="60" x2="332" y2="60"/>
+    <line x1="464" y1="60" x2="492" y2="60"/>
+  </g>
+  <rect x="16" y="112" width="608" height="56" rx="3" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.35"/>
+  <text x="30" y="132" fill="currentColor" font-size="10.5" font-weight="600" opacity="0.75">internal/archivefs, for every host</text>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="30" y="154">decoder chosen from bytes, not the name</text>
+    <text x="248" y="154">100,000 files, 512 MiB one file, 1 GiB in all</text>
+    <text x="516" y="154">encrypted fails</text>
+  </g>
+  <text x="320" y="196" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a stream compressor names nothing, so it comes off before the folder is read</text>
+</svg>
