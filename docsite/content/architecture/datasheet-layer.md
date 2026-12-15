@@ -129,8 +129,8 @@ rather than the document number, which the field is specified to carry, and a sn
 number reads identically before and after a reissue.
 
 The workbench saves a DRAFT. The draft is keyed by its MPN and cites its source datasheets, so a
-family datasheet can feed one draft per part. Drafts live in the corpus store
-(`agnids serve --corpus`) beside the published specs, and opening a datasheet lists the drafts that
+family datasheet can feed one draft per part. Drafts live in the corpus
+(`agnids serve --corpus`, or `--store`) beside the published specs, and opening a datasheet lists the drafts that
 cite it. Nothing is written until the author confirms an MPN, so browsing writes nothing. The rest of
 the workbench is described in [Web app](../web-app/).
 
@@ -601,8 +601,7 @@ a human.
 `derive_test.go` asserts that deriving the raw-shaped BSS138 doc-IR reproduces every hand-encoded
 row. Any change must keep that agreement or deliberately update the goldens. The render golden SVGs
 follow the same regression discipline. An ensemble or VLM second path with agreement gating is still
-deferred, and so are the verification queue, a persistence store (specs and manifests are files
-today), realtime on-demand derivation, curves as data, and where the recipe catalog lives once a
+deferred, and so are the verification queue, realtime on-demand derivation, curves as data, and where the recipe catalog lives once a
 second vendor family accumulates.
 
 ## How resolution is scheduled
@@ -820,6 +819,35 @@ side. It holds no state, ships in the agni image, and runs as many copies as the
 a workbench that crashes or runs out of memory on a PDF never takes reads down. The chart runs both as
 its datasheet piece (`datasheets.corpus`, `datasheets.params.replicas`), and the agni pods read the
 read pods with `--datasheets` (`datasheets.url`).
+
+### The corpus in --store
+
+A team's install keeps its tokens, accounts and marks in `--store`, and the corpus can live there
+too (agni issue 2537, `datasheet/corpusdb`). `agnids serve --store <url>` with no `--corpus` keeps
+the published specs, the drafts, the listing and the derived files as records of the store's
+`corpus` kind. `agnids params serve --store <url>` is the read side over the same records. With both
+flags, `--corpus` names the corpus and agnids prints a note saying to move it.
+
+| Record | Holds |
+|---|---|
+| `corpus/specs/{file}` | one published spec, its text byte for byte, its MPN, maker and hash |
+| `corpus/generation` | the corpus generation |
+| `corpus/drafts/{mpn}/{maker}` | one draft, `_` for a draft that names no maker |
+| `corpus/listing/{pdf}` | one listing row and its place in the listing |
+| `corpus/derived/{sha256}/...` | a PDF's doc-IR and annotations |
+
+The records store writes one key at a time, so a publish cannot write a spec and move the generation
+together. It claims the next generation with a versioned write, writes the spec stamped with that
+generation, and then moves the generation once more. A reader caching at the claimed generation asks
+again after the second move. A publish that crashed between the two leaves a spec stamped at the
+current generation, and `corpusdb.Open` moves the generation past it at the next start. Two
+workbenches publishing at once both try to claim. One claim loses, and that publish reads the
+specs again.
+
+A corpus folder stays the interchange format. `agnids corpus import <folder> --store <url>` loads
+one into an empty store, refusing a folder whose index no longer matches its specs. `agnids corpus
+export <folder> --store <url>` writes the same files back, so a team can keep its corpus in git and
+check it in CI. A project's own `params/` folder is still read as a folder.
 
 ### A pushed datasheet, kept as parts
 

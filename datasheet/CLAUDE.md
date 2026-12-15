@@ -40,6 +40,7 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 - **A corpus is a folder or a bucket prefix**, opened through `storeurl.OpenCorpus` (agni 2481). The workbench writes it with guarded puts. `agnids params serve <url>` is the read side the chart runs as pods, from the datasheet image, and `agnids serve --corpus` still answers reads for one machine. The datasheet service is agnids, read and write, and agni is only its client: it starts `agnids params serve` over a project's `file://` folder and reads that too (agni 2523). `agni --datasheets` reads either through `param.Remote`.
 - `Lookup` returns no error, so a remote provider is a `param.Prefetcher`. `service.BuildModel` fetches the design's MPNs through `Prefetch`, and an unreachable corpus then returns `ErrUnavailable` rather than reading every part as unseeded.
 - A new model-building path that skips `Prefetch` gets no datasheet tier.
+- **`agnids serve --store` with no `--corpus` keeps the corpus as records** (`datasheet/corpusdb`, agni 2537). `agnids corpus import` and `export` move it to and from a folder. A publish moves the generation twice, as `architecture/datasheet-layer.md` says.
 
 ## Pushed datasheets
 
