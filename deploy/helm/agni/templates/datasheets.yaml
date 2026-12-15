@@ -7,7 +7,13 @@ workbench's claim, which one read pod shares on the workbench's node (agni issue
 {{- $corpus := include "agni.dsCorpus" . -}}
 {{- /* A corpus folder sharedFiles names sits on a volume every pod mounts, so it is treated as a
 bucket is: no corpus claim, and any number of read pods (agni issue 2546). */ -}}
-{{- $bucket := or (regexMatch "^(s3|gs|azblob)://" $corpus) (and .Values.sharedFiles .Values.datasheets.corpus) -}}
+{{- /* A database store holds the corpus itself, as records every pod reads (agni issue 2537). The
+workbench loads datasheets.corpus into it once, at its first start, and a corpus claim an earlier
+release made is mounted and loaded the same way. A file or sqlite store sits on agni's claim, which
+the workbench mounts read-only, so its corpus stays a folder or a bucket. */ -}}
+{{- $inStore := regexMatch "^(postgres|postgresql|datastore)://" (include "agni.store" .) -}}
+{{- $oldClaim := and $inStore (not .Values.datasheets.corpus) (lookup "v1" "PersistentVolumeClaim" .Release.Namespace (printf "%s-corpus" (include "agni.name" .))) -}}
+{{- $bucket := or $inStore (regexMatch "^(s3|gs|azblob)://" $corpus) (and .Values.sharedFiles .Values.datasheets.corpus) -}}
 {{- $readers := int ((.Values.datasheets.params | default dict).replicas | default 1) -}}
 {{- if and (not $bucket) (gt $readers 1) -}}
 {{- fail "set datasheets.corpus to a bucket prefix, such as s3://<bucket>/<prefix>, to run more than one read pod: the corpus claim mounts on one node" -}}
@@ -59,7 +65,13 @@ spec:
           args:
             - serve
             - --addr=:8090
+            {{- if not $inStore }}
             - --corpus={{ $corpus }}
+            {{- else if .Values.datasheets.corpus }}
+            - --import-corpus={{ $corpus }}
+            {{- else if $oldClaim }}
+            - --import-corpus=file:///corpus
+            {{- end }}
             {{- include "agni.dsEndpoints" . | nindent 12 }}
             - --store={{ include "agni.store" . }}
             - --uploads={{ include "agni.uploads" . }}
@@ -99,6 +111,10 @@ spec:
             {{- if not $bucket }}
             - name: corpus
               mountPath: /corpus
+            {{- else if $oldClaim }}
+            - name: corpus
+              mountPath: /corpus
+              readOnly: true
             {{- end }}
             {{- if $onClaim }}
             - name: data
@@ -123,7 +139,7 @@ spec:
       volumes:
         {{- /* A bucket corpus holds what the workbench derives too, so the workbench keeps no
         claim (agni issue 2516). */}}
-        {{- if not $bucket }}
+        {{- if or (not $bucket) $oldClaim }}
         - name: corpus
           persistentVolumeClaim:
             claimName: {{ include "agni.name" . }}-corpus
@@ -213,7 +229,11 @@ spec:
           args:
             - params
             - serve
+            {{- if $inStore }}
+            - --store={{ include "agni.store" . }}
+            {{- else }}
             - {{ $corpus }}
+            {{- end }}
             - --addr=:8090
             {{- include "agni.dsEndpoints" . | nindent 12 }}
           ports:

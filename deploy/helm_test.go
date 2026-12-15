@@ -1067,7 +1067,7 @@ func TestTheChartRefusesIngestOverOnePodsClaim(t *testing.T) {
 
 // sharedFiles says file:// paths sit on a volume every pod mounts, such as an RWX volume or a one-node
 // cluster's host path (agni issue 2546). With it, two serve pods and an ingest pod keep their uploads
-// and answers in a folder, and two read pods share a folder corpus with no claim. The store still has
+// and answers in a folder, and two read pods read the corpus with no claim. The store still has
 // to be Postgres or Datastore, and without the value the chart refuses each folder as before.
 func TestSharedFilesLetsEveryPodUseOneFolder(t *testing.T) {
 	folders := []string{"replicas=2", "diagnostics.key=true", "ingest.enabled=true", "store=postgres://agni@db/agni",
@@ -1077,8 +1077,10 @@ func TestSharedFilesLetsEveryPodUseOneFolder(t *testing.T) {
 		t.Fatalf("folders with no sharedFiles = %v; want the uploads refused (the control)", err)
 	}
 	ms := mustRender(t, append(slices.Clone(folders), "sharedFiles=true")...)
-	if v, _ := argValue(flagsOf(t, ms, "agni-datasheets"), "--corpus"); v != "file:///shared/datasheets" {
-		t.Errorf("the workbench reads --corpus=%q; want the shared folder", v)
+	// The store is Postgres, so it holds the corpus, and the shared folder is loaded into it once
+	// (agni issue 2537).
+	if v, _ := argValue(flagsOf(t, ms, "agni-datasheets"), "--import-corpus"); v != "file:///shared/datasheets" {
+		t.Errorf("the workbench imports --import-corpus=%q; want the shared folder", v)
 	}
 	for _, m := range ms {
 		if m.Kind == "PersistentVolumeClaim" && strings.HasSuffix(m.Metadata.Name, "-corpus") {

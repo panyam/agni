@@ -367,12 +367,16 @@ datasheets:
   # sameHost serves the workbench under /datasheets/ on ingress.host, with ingress.tlsSecret, in place
   # of host. agni's session cookie then reaches it, so one sign-in covers both (agni issue 2528).
   sameHost: false
-  # corpus is where the published datasheet facts live: a bucket prefix, s3://<bucket>/<prefix>,
+  # A store that is Postgres or Datastore holds the published datasheet facts, the drafts and what
+  # the workbench derives from a PDF, as records every pod reads (agni issue 2537). corpus then names
+  # an earlier corpus, which the workbench loads into the store once, at its first start. A corpus
+  # claim an earlier release made is loaded the same way.
+  # With a file or sqlite store, corpus is where the facts live: a bucket prefix, s3://<bucket>/<prefix>,
   # gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, which the workbench writes and
   # the read pods read, signed in as the agni pods' bucket is. Empty keeps it on the corpus claim,
   # which one read pod shares beside the workbench (agni issue 2481).
   corpus: ""
-  # Without a bucket corpus, the claim holds the corpus, and what the workbench derives from a PDF.
+  # With neither a database store nor a bucket corpus, the claim holds the corpus.
   corpusSize: 10Gi
   resources: {}
   # command replaces the datasheet image's entrypoint, and extraVolumes and extraVolumeMounts add to
@@ -387,7 +391,7 @@ datasheets:
   url: ""
   # The read side: agnids params serve from the datasheet image, which the agni pods read with
   # --datasheets.
-  # More than one needs corpus to be a bucket.
+  # More than one needs a database store or a bucket corpus.
   params:
     replicas: 1
     resources: {}

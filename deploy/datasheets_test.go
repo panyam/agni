@@ -61,6 +61,40 @@ func TestOneReadPodSharesTheCorpusClaimAndTwoAreRefused(t *testing.T) {
 	}
 }
 
+// A database store holds the corpus as records (agni issue 2537). The workbench reads and writes it
+// there, and loads datasheets.corpus into it once at its first start, so an install's existing corpus
+// moves with it. The read pods read the store, any number of them, and no pod holds a corpus claim.
+func TestADatabaseStoreHoldsTheCorpus(t *testing.T) {
+	const store = "postgres://agni@db.example.com/agni"
+	ms := mustRender(t, "store="+store, "datasheets.enabled=true", "datasheets.host=ds.example.com", "datasheets.corpus=s3://datasheets/corpus", "datasheets.params.replicas=3")
+	ds := flagsOf(t, ms, "agni-datasheets")
+	if v, ok := argValue(ds, "--corpus"); ok {
+		t.Errorf("the workbench names --corpus=%q; want the store to hold the corpus", v)
+	}
+	if v, _ := argValue(ds, "--store"); v != store {
+		t.Errorf("the workbench reads --store=%q; want %s", v, store)
+	}
+	if v, _ := argValue(ds, "--import-corpus"); v != "s3://datasheets/corpus" {
+		t.Errorf("the workbench imports --import-corpus=%q; want the bucket corpus it kept before", v)
+	}
+	read := find(t, ms, "Deployment", "agni-params")
+	if args := read.Spec.Template.Spec.Containers[0].Args; !slices.Equal(args[:3], []string{"params", "serve", "--store=" + store}) {
+		t.Errorf("a read pod runs %v; want agnids params serve over the store", args)
+	}
+	if read.Spec.Replicas == nil || *read.Spec.Replicas != 3 {
+		t.Errorf("the read pods run %v replicas; want 3", read.Spec.Replicas)
+	}
+	if slices.Contains(names(ms), "PersistentVolumeClaim/agni-corpus") {
+		t.Errorf("a store corpus still makes the corpus claim: %v", names(ms))
+	}
+
+	// With no datasheets.corpus there is nothing to import, and three read pods need no bucket.
+	ms = mustRender(t, "store="+store, "datasheets.enabled=true", "datasheets.host=ds.example.com", "datasheets.params.replicas=3")
+	if v, ok := argValue(flagsOf(t, ms, "agni-datasheets"), "--import-corpus"); ok {
+		t.Errorf("with no corpus to move the workbench imports --import-corpus=%q", v)
+	}
+}
+
 // A release that runs agni alone reads another release's read service, named by datasheets.url, as a
 // team that runs one datasheet service for several installs does. params.url, the value's old name,
 // still works, and datasheets.url wins when both are set (agni issue 2536). With neither, the agni
