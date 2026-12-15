@@ -15,7 +15,7 @@ import (
 const docContentDir = "../../docsite/content"
 
 // docCommandCount is how many `agni ...` commands the extractor finds in hand-written fences across
-// the whole content tree. The test asserts it, so a block in a shape the extractor does not
+// the content tree, outside the generated reference/cli. The test asserts it, so a block in a shape the extractor does not
 // recognise shows up as a coverage DROP rather than as silence. Silence is the failure mode of every
 // scanner that reports only on what it managed to read.
 //
@@ -45,10 +45,18 @@ const docCommandCount = 143
 // output matters wants an agniRun spec instead, which runs it.
 func TestDocumentedCommandsParse(t *testing.T) {
 	cmds := docCommands(t)
-	if len(cmds) != docCommandCount {
+	// The pages under reference/cli are generated from the help, and their usage lines and examples
+	// move with it, so the count covers only hand-written pages. Their commands are still parsed.
+	handWritten := 0
+	for _, c := range cmds {
+		if !strings.HasPrefix(c.where, "reference/cli/") {
+			handWritten++
+		}
+	}
+	if handWritten != docCommandCount {
 		t.Errorf("found %d documented commands, expected %d. A fence written in a shape the extractor "+
 			"does not recognise is invisible to this test, so a drop is a coverage loss rather than a "+
-			"cleanup; update docCommandCount only once you know which way it moved", len(cmds), docCommandCount)
+			"cleanup; update docCommandCount only once you know which way it moved", handWritten, docCommandCount)
 	}
 	for _, c := range cmds {
 		t.Run(c.where, func(t *testing.T) {
