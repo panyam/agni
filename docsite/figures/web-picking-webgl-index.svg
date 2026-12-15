@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 276" role="img" aria-labelledby="web-picking-webgl-index-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-picking-webgl-index-title">How the WebGL canvas answers a click without a DOM. On the left, a grid lies over the packed sheet, with pads in some cells and a large pour spanning many cells. The probe lands in one cell, and only that cell's pour triangles are drawn as tested. On the right, five steps in order. The click's nine probes go through Camera.pixelToWorld. Each probe looks up its grid cell in the PickIndex, which is built on the first click. The oversize list adds pours and frame lines too big for a cell. A pour past 64 triangles tests only the triangles in the probe's own cell, bucketed the first time a pick reaches it. bestOf ranks the hits in the same order as the SVG view. Groups 254 and 255 hold the board's pick areas, and no renderer draws them.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="22">PACKED SHEET AND PICK GRID</text>
+    <text x="300" y="22">ONE PICK</text>
+  </g>
+  <path d="M70,92 L232,84 L244,186 L64,192 Z" fill="currentColor" opacity="0.1"/>
+  <g fill="none" stroke="currentColor" stroke-width="0.8" opacity="0.3">
+    <rect x="20" y="36" width="240" height="160"/>
+    <path d="M60,36 L60,196 M100,36 L100,196 M140,36 L140,196 M180,36 L180,196 M220,36 L220,196"/>
+    <path d="M20,76 L260,76 M20,116 L260,116 M20,156 L260,156"/>
+  </g>
+  <g fill="currentColor" opacity="0.5">
+    <rect x="30" y="46" width="10" height="16" rx="2"/>
+    <rect x="46" y="46" width="10" height="16" rx="2"/>
+    <rect x="108" y="44" width="16" height="10" rx="2"/>
+    <rect x="108" y="60" width="16" height="10" rx="2"/>
+    <rect x="196" y="48" width="12" height="12" rx="2"/>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1" opacity="0.9">
+    <rect x="140" y="116" width="40" height="40" stroke-width="1.6"/>
+    <path d="M140,116 L180,156 M140,136 L160,156 M160,116 L180,136 M140,156 L180,116"/>
+  </g>
+  <circle cx="158" cy="138" r="3.4" fill="var(--accent-color)"/>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="20" y="214">a pour is one primitive of many triangles</text>
+    <text x="20" y="228">a probe tests only its own cell's triangles</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="300" y="32" width="320" height="34" rx="3"/>
+    <rect x="300" y="72" width="320" height="34" rx="3"/>
+    <rect x="300" y="112" width="320" height="34" rx="3"/>
+    <rect x="300" y="192" width="320" height="34" rx="3"/>
+  </g>
+  <rect x="300" y="152" width="320" height="34" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g fill="currentColor" font-size="11" opacity="0.85">
+    <text x="310" y="46">1  nine probes into world space</text>
+    <text x="310" y="86">2  the grid cell under each probe</text>
+    <text x="310" y="126">3  plus the oversize list</text>
+    <text x="310" y="206">5  bestOf ranks the hits</text>
+  </g>
+  <text x="310" y="166" fill="var(--accent-color)" font-size="11" font-weight="600">4  only this cell's pour triangles</text>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="328" y="60">Camera.pixelToWorld</text>
+    <text x="328" y="100">PickIndex, built on the first click</text>
+    <text x="328" y="140">pours, frame lines too big for a cell</text>
+    <text x="328" y="180">past 64 triangles, bucketed once (2181)</text>
+    <text x="328" y="220">same order as the SVG view</text>
+  </g>
+  <text x="320" y="252" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a board that is only looked at never builds the index</text>
+  <text x="320" y="268" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">groups 254 and 255 hold the board's pick areas, and no renderer draws them</text>
+</svg>
