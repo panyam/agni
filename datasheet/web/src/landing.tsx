@@ -6,6 +6,7 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import { resolveToUrl } from "@agni/web-shared/dsrouter.js";
 import { badges, label, loadCatalog, openTarget, partsOf, searchParts, type CatalogClients } from "./landingdata.js";
+import { needTarget, readNeeds, type NeedsCall } from "./needs.js";
 
 // LandingDeps is what the landing page reads and calls. The page's boot passes the real clients, and
 // a test passes fakes.
@@ -13,6 +14,8 @@ export interface LandingDeps {
   // browse shows the mounted folders' tree.
   browse: () => void;
   catalog: CatalogClients;
+  // needs lists the parts the boards need data for, or is null while no rpc answers it.
+  needs: NeedsCall | null;
 }
 
 function Search(props: { deps: LandingDeps }) {
@@ -33,7 +36,7 @@ function Search(props: { deps: LandingDeps }) {
         />
       </label>
       <Show when={catalog.loading}>
-        <div class="ld-note">Reading the datasheets, specs and drafts…</div>
+        <div class="ld-note ld-loading">Reading the datasheets, specs and drafts…</div>
       </Show>
       <Show when={query().trim() && !catalog.loading}>
         <Show
@@ -69,6 +72,68 @@ function Search(props: { deps: LandingDeps }) {
   );
 }
 
+// Needs lists the parts the boards need data for, the latest revision of each series unless the
+// person asks for every revision. The rows keep the rpc's order.
+function Needs(props: { deps: LandingDeps }) {
+  const [all, setAll] = createSignal(false);
+  // The source is an object, since createResource never fetches for a false source. A failure other
+  // than a missing rpc says so, rather than reading as no needs.
+  const [failed, setFailed] = createSignal(false);
+  const [rows] = createResource(
+    () => ({ all: all() }),
+    (src) =>
+      readNeeds(props.deps.needs, src.all).then(
+        (r) => (setFailed(false), r),
+        (e) => {
+          console.error("listing the parts boards need failed", e);
+          setFailed(true);
+          return null;
+        },
+      ),
+  );
+  return (
+    <section class="ld-sec ld-needs">
+      <h3>
+        Parts your boards need data for
+        <label class="ld-toggle">
+          <input type="checkbox" class="ld-all-revs" checked={all()} onChange={(e) => setAll(e.currentTarget.checked)} />
+          All revisions
+        </label>
+      </h3>
+      <Show when={!rows.loading} fallback={<div class="ld-note">Asking which parts the boards need…</div>}>
+        <Show
+          when={rows()?.length}
+          fallback={
+            <div class="ld-note ld-needs-none">
+              {failed() ? "Asking which parts the boards need failed (see console)." : "No boards report needs yet."}
+            </div>
+          }
+        >
+          <ul class="ld-list">
+            <For each={rows() ?? []}>
+              {(r) => (
+                <li class="ld-row ld-need">
+                  <a class="ld-part" href={needTarget(r)}>
+                    {r.mpn}
+                  </a>
+                  <Show when={r.maker}>
+                    <span class="ld-maker">{r.maker}</span>
+                  </Show>
+                  <span class="ld-symbols">{r.symbols.join(", ")}</span>
+                  <span class="ld-meta ld-blocked">
+                    {r.checksBlocked} {r.checksBlocked === 1 ? "check" : "checks"} blocked
+                  </span>
+                  <span class="ld-meta ld-boards">{r.boards.join(", ")}</span>
+                </li>
+              )}
+            </For>
+          </ul>
+        </Show>
+      </Show>
+    </section>
+  );
+}
+
 export function Landing(props: { deps: LandingDeps }) {
   return (
     <div class="ld-page">
@@ -80,6 +145,7 @@ export function Landing(props: { deps: LandingDeps }) {
         </button>
       </p>
       <Search deps={props.deps} />
+      <Needs deps={props.deps} />
     </div>
   );
 }

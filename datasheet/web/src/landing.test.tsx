@@ -51,7 +51,7 @@ function sources(): CatalogClients {
 function mount(over: Partial<LandingDeps> = {}): HTMLElement {
   const el = document.createElement("div");
   document.body.appendChild(el);
-  render(() => <Landing deps={{ browse: () => {}, catalog: sources(), ...over }} />, el);
+  render(() => <Landing deps={{ browse: () => {}, catalog: sources(), needs: null, ...over }} />, el);
   return el;
 }
 
@@ -86,7 +86,7 @@ describe("the landing page's search", () => {
 
   it("merges the sources into one row per part, with its state", async () => {
     const el = mount();
-    await vi.waitFor(() => expect(el.querySelector(".ld-note")).toBeNull());
+    await vi.waitFor(() => expect(el.querySelector(".ld-loading")).toBeNull());
     search(el, "TXB0104");
     await vi.waitFor(() => expect(rows(el).length).toBe(2));
     expect(rows(el)).toEqual([
@@ -97,7 +97,7 @@ describe("the landing page's search", () => {
 
   it("finds parts on no board, and opens a listed document or resolves the part", async () => {
     const el = mount();
-    await vi.waitFor(() => expect(el.querySelector(".ld-note")).toBeNull());
+    await vi.waitFor(() => expect(el.querySelector(".ld-loading")).toBeNull());
     search(el, "nts01");
     await vi.waitFor(() => expect(rows(el).length).toBe(2));
     expect(rows(el)).toEqual([
@@ -110,7 +110,7 @@ describe("the landing page's search", () => {
 
   it("finds a datasheet by its title", async () => {
     const el = mount();
-    await vi.waitFor(() => expect(el.querySelector(".ld-note")).toBeNull());
+    await vi.waitFor(() => expect(el.querySelector(".ld-loading")).toBeNull());
     search(el, "voltage translator");
     await vi.waitFor(() => expect(rows(el).length).toBe(2));
     expect(rows(el)[0]).toContain(`/datasheets/${TXB_ID}`);
@@ -118,7 +118,7 @@ describe("the landing page's search", () => {
 
   it("offers the part's resolve page when nothing matches", async () => {
     const el = mount();
-    await vi.waitFor(() => expect(el.querySelector(".ld-note")).toBeNull());
+    await vi.waitFor(() => expect(el.querySelector(".ld-loading")).toBeNull());
     search(el, "LM1117");
     await vi.waitFor(() => expect(el.querySelector(".ld-none")).toBeTruthy());
     expect(el.querySelector(".ld-none")?.textContent).toContain("No part or datasheet matches LM1117.");
@@ -143,5 +143,76 @@ describe("the landing page's search", () => {
     ]);
     search(el, "SYNTH");
     await vi.waitFor(() => expect(rows(el)).toEqual([`SYNTH0104PWR |  | Datasheet pushed, no spec yet -> /datasheets/${SYN_ID}`]));
+  });
+});
+
+// needRow is a part the boards need data for, from the rpc's answer.
+const needRow = (mpn: string, maker: string, symbols: string[], checksBlocked: number, boards: string[]) => ({ mpn, maker, symbols, checksBlocked, boards });
+
+describe("the parts the boards need data for", () => {
+  it("lists the rpc's rows in its order, each opening the part's resolve page", async () => {
+    const asked: boolean[] = [];
+    const el = mount({
+      needs: async ({ allRevisions }) => {
+        asked.push(allRevisions);
+        return {
+          parts: allRevisions
+            ? [needRow("NTS0102GT", "NXP", ["VIH"], 1, ["jetson-carrier"])]
+            : [
+                needRow("TXB0104PWR", "Texas Instruments", ["VCCA", "VIH"], 4, ["jetson-carrier", "sensor-board"]),
+                needRow("NTS0104BQ", "", ["VIL"], 4, ["jetson-carrier"]),
+                needRow("NTS0102GT", "NXP", ["VIH"], 1, ["jetson-carrier"]),
+              ],
+        };
+      },
+    });
+    const needs = () =>
+      [...el.querySelectorAll(".ld-need")].map((li) =>
+        [".ld-part", ".ld-maker", ".ld-symbols", ".ld-blocked", ".ld-boards"].map((c) => li.querySelector(c)?.textContent ?? "").join(" | ") +
+        " -> " +
+        li.querySelector(".ld-part")?.getAttribute("href"),
+      );
+    await vi.waitFor(() => expect(needs().length).toBe(3));
+    expect(needs()).toEqual([
+      "TXB0104PWR | Texas Instruments | VCCA, VIH | 4 checks blocked | jetson-carrier, sensor-board -> /datasheets/resolve/TXB0104PWR/VCCA",
+      "NTS0104BQ |  | VIL | 4 checks blocked | jetson-carrier -> /datasheets/resolve/NTS0104BQ/VIL",
+      "NTS0102GT | NXP | VIH | 1 check blocked | jetson-carrier -> /datasheets/resolve/NTS0102GT/VIH",
+    ]);
+    // The latest revision of each series by default, and every revision when asked.
+    expect(asked).toEqual([false]);
+    const all = el.querySelector(".ld-all-revs") as HTMLInputElement;
+    all.checked = true;
+    all.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(needs().length).toBe(1));
+    expect(asked).toEqual([false, true]);
+  });
+
+  it("says no boards report needs when the server has no such rpc", async () => {
+    const el = mount({
+      needs: async () => {
+        throw new ConnectError("unknown method", Code.Unimplemented);
+      },
+    });
+    await vi.waitFor(() => expect(el.querySelector(".ld-needs-none")?.textContent).toBe("No boards report needs yet."));
+    expect(el.querySelectorAll(".ld-need").length).toBe(0);
+  });
+
+  it("says the same with no rpc wired, and when the rpc answers no parts", async () => {
+    const none = mount({ needs: null });
+    const empty = mount({ needs: async () => ({ parts: [] }) });
+    for (const el of [none, empty]) {
+      await vi.waitFor(() => expect(el.querySelector(".ld-needs-none")?.textContent).toBe("No boards report needs yet."));
+    }
+  });
+});
+
+describe("a failing needs rpc", () => {
+  it("says it failed, rather than that no boards report needs", async () => {
+    const el = mount({
+      needs: async () => {
+        throw new ConnectError("database down", Code.Internal);
+      },
+    });
+    await vi.waitFor(() => expect(el.querySelector(".ld-needs-none")?.textContent).toBe("Asking which parts the boards need failed (see console)."));
   });
 });

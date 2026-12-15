@@ -12,6 +12,7 @@ import { DatasheetStoreService } from "./gen/agni/v1/dsapi/datasheets_pb.js";
 import { PartSpecService } from "./gen/agni/v1/param/service_pb.js";
 import { fetchDatasheetPart, type FetchPart } from "./partpages.js";
 import type { CatalogClients } from "./landingdata.js";
+import type { NeedsCall } from "./needs.js";
 
 // datasheetClient returns a typed client for DatasheetService. The service serves a datasheet's
 // doc-IR, its shared PartSpec draft, and the per-author annotations.
@@ -49,4 +50,10 @@ export function partSpecClient(baseUrl = API_BASE): Client<typeof PartSpecServic
 // catalogClients are the four sources the landing page searches (agni issue 2578).
 export function catalogClients(): CatalogClients {
   return { store: datasheetStoreClient(), listing: listingClient(), specs: partSpecClient(), drafts: datasheetClient() };
+}
+
+// needsCall asks agni which parts the stored designs need datasheet facts for (agni issue 2578). It
+// is null until agni serves that rpc, and the landing page then says no boards report needs yet.
+export function needsCall(): NeedsCall | null {
+  return null;
 }
