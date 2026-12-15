@@ -62,15 +62,21 @@ side you left. Silkscreen you hid on the front stays hidden on the back, and so 
 The view keeps its layers with its turn, so a reload brings both back.
 
 **M** turns Measure on and off, and **N** draws net names on the copper. Both act on the board under
-the pointer, the canvas or a board view. Press **?**, or the **?** button under the canvas's bar, to
+the pointer, the canvas or a board view. Press **?**, or the **?** button in the canvas's bar, to
 list every key. A row in that list runs its key when you click it, so a reader with no keyboard
 reaches each one too.
+
+The status bar under the canvas names the sheet on show and how many shapes it draws, and holds the
+agreement control. A note that says something once about the design, such as that the export renamed
+placements or that the read left blocks out, opens as a note at the canvas's top right. Its **×**
+closes it for that design until you close the tab, and **Notes** in the status bar shows it again
+(agni issue 2608).
 
 The board view draws in WebGL, and its **WebGL** checkbox switches it to SVG. The browser draws an SVG
 board in one go and answers no clicks until it finishes. On a board of more than 150,000 shapes, a
 board view asks before it switches to SVG and keeps WebGL until you press **Switch to SVG**.
 
-To jump to a part, a net or a pin by name, press **Find** under the canvas's bar, or press **/**.
+To jump to a part, a net or a pin by name, press **Find** in the canvas's bar, or press **/**.
 Type part of the name, and Enter goes to the first match. When no name holds what you typed, its
 letters in order find a name too, so `usbc4dp` finds `/USB Hub/USBC4_D+`. There a `p` or an `n`
 stands for a pair's `+` or `-`. A match at
@@ -252,8 +258,9 @@ JOURNEY=measure-a-net-length` plays it.
 
 Say you follow a fault from a connector pin to a protection diode, then to a regulator, then to its
 feedback divider. You want to get back to the connector. Press `[` to step back one selection at a
-time, and `]` to step forward again. **← Back** and **Forward →** in the canvas bar do the same, and
-so do the arrows in each sheet view's bar. Each step selects that part or net again in every view, and
+time, and `]` to step forward again. The **←** and **→** arrows in the canvas bar do the same, and
+so do the arrows in each sheet view's bar. They sit beside the sheet steps, **‹** and **›**, at the
+bar's right end, and their tooltips say they step through selections, not sheets. Each step selects that part or net again in every view, and
 each view moves to it as its link says.
 
 The viewer keeps the last 100 selections. A new selection made after stepping back drops the ones
@@ -302,7 +309,7 @@ beside it. Then that view steps, and the canvas does not move.
 
 Say you click a resistor on the schematic and nothing lights on the board. The board may lack the
 part, or the cross-probe may have failed, and the two look the same. Before you trust a click, open
-the agreement control at the right of the canvas bar. It compares the design's schematic with its
+the agreement control at the right of the status bar under the canvas. It compares the design's schematic with its
 board and says how much of each they share, such as "146 of 149 parts on the board". Afterwards the
 button reads the short form, such as "146/149 parts · 160/167 nets", until you open another design. On a
 design with no board the button is greyed out, and its tooltip says there is no board to compare

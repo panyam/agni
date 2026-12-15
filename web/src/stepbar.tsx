@@ -23,7 +23,8 @@ export const STEP_KEYS = { back: "[", forward: "]", prev: ",", next: "." } as co
 type Handlers = { onBack: () => void; onForward: () => void; onPrev: () => void; onNext: () => void };
 
 // Every control is always drawn and disabled where it goes nowhere, so a reader finds each once
-// (agni issue 348). Each names its action in data-action, which the cross-probe walk clicks by.
+// (agni issue 348). The selection steps are arrows alone, and their titles say they step through
+// selections, so the sheet stepper beside them reads as the only sheet control (agni issue 2608). Each names its action in data-action, which the cross-probe walk clicks by.
 function StepBar(props: { state: () => StepBarState } & Handlers) {
   return (
     <div class="step-bar">
@@ -32,20 +33,22 @@ function StepBar(props: { state: () => StepBarState } & Handlers) {
         class="mode-btn step-back"
         data-action="selection-back"
         disabled={!props.state().canBack}
-        title={`step back to the previous selection (${STEP_KEYS.back})`}
+        title={`step back to the previous selection, not the previous sheet (${STEP_KEYS.back})`}
+        aria-label="previous selection"
         onClick={() => props.onBack()}
       >
-        ← Back
+        ←
       </button>
       <button
         type="button"
         class="mode-btn step-forward"
         data-action="selection-forward"
         disabled={!props.state().canForward}
-        title={`step forward to the next selection (${STEP_KEYS.forward})`}
+        title={`step forward to the next selection, not the next sheet (${STEP_KEYS.forward})`}
+        aria-label="next selection"
         onClick={() => props.onForward()}
       >
-        Forward →
+        →
       </button>
       <button
         type="button"
@@ -57,7 +60,7 @@ function StepBar(props: { state: () => StepBarState } & Handlers) {
       >
         ‹
       </button>
-      <span class="step-place" data-sheet-place>
+      <span class="step-place" data-sheet-place title={props.state().place}>
         {props.state().place}
       </span>
       <button

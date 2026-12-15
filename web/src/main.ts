@@ -9,6 +9,7 @@ import { type CompareTarget, comparePickerIsland } from "./comparepicker.js";
 import { seriesNavIsland } from "./seriesnav.js";
 import { controlBarIsland } from "./controlbar.js";
 import { stepBarIsland } from "./stepbar.js";
+import { canvasToasts } from "./canvastoast.js";
 import { agreementIslands, type AgreementBarState } from "./agreementbar.js";
 import { notCompared, readAgreement, type AgreementEntry } from "./agreement.js";
 import { SelectionHistory } from "./selectionhistory.js";
@@ -213,6 +214,14 @@ class AppRoot extends BaseComponent {
     // The design's back-annotation replaced some drawn designators, and this strip names them in the
     // CLI's wording (agni issue 154).
     const setBackAnnotatedNote = drawingStrip(document.getElementById("back-annotated-note"));
+    // The hierarchy and back-annotation notes state a fact about the design once, so each shows as a
+    // toast the reader can close, per design and tab (agni issue 2608).
+    canvasToasts(
+      document.querySelector<HTMLElement>(".canvas-toasts"),
+      document.getElementById("toast-notes") as HTMLButtonElement | null,
+      window.location.pathname,
+      typeof sessionStorage === "undefined" ? null : sessionStorage,
+    );
     const readoutEl = document.getElementById("readout");
     // Clicking the drawing selects what is under the cursor and asks the query engine about it. The
     // wiring is deferred to the end of this method because it needs the query panel, which is built
@@ -560,12 +569,12 @@ class AppRoot extends BaseComponent {
       onMode: (mode) => void presenter.setMode(mode),
       onClearHighlights: () => void presenter.clearHighlights(),
     });
-    // Find and the keys button sit in one row under the canvas's bar, outside the bar's grid, so the
-    // step controls keep their places (agni issue 2001). Measure and Nets are the keys M and N, and
-    // the keys button lists every key (agni issue 2184).
+    // Find, the colour-by lens and the keys button share the bar's middle slot, which wraps inside
+    // itself, so the step controls keep their places (agni issues 2001, 2608). Measure and Nets are the
+    // keys M and N, and the keys button lists every key (agni issue 2184).
     const tools = document.createElement("div");
     tools.className = "canvas-tools";
-    (controlsEl.closest(".canvas-bar") ?? controlsEl).after(tools);
+    controlsEl.after(tools);
     // The page says when the canvas draws a board Measure can read, for the board keys and the walks.
     surface.measure.onSheet = (available) => {
       document.body.dataset.boardOnCanvas = String(available);
