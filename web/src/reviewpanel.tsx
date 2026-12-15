@@ -4,6 +4,7 @@ import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { EventBus } from "@panyam/tsappkit";
 import type { WitnessValue } from "./query.js";
 import { WitnessTree } from "./witnesstree.jsx";
+import { resolveToUrl } from "@agni/web-shared/dsrouter.js";
 import {
   type FindingExplain,
   type ReviewState,
@@ -11,6 +12,7 @@ import {
   type ReviewRunView,
   type ReviewItemView,
   type Tally,
+  type UnmetView,
   areaTally,
   covered,
   emptyReview,
@@ -68,9 +70,39 @@ function OutcomeChip(props: { outcome: string }) {
 //
 // A finding of an inline-query item also opens onto how it holds (agni issue 1166), asked only when
 // a reader opens it, as a query row is.
+// unmetUrl opens the workbench's resolve page for an unmet value, which finds the part's datasheet
+// and proposes the first symbol the rule looked for (agni issue 2507).
+export function unmetUrl(datasheetsUrl: string, u: UnmetView): string {
+  return datasheetsUrl + resolveToUrl({ mpn: u.mpn, symbol: u.symbol.split("/")[0] ?? "", maker: u.manufacturer });
+}
+
+// UnmetList names the datasheet values an item lacked, each part linked to the workbench when the
+// server names one (agni issue 2507).
+function UnmetList(props: { unmet: UnmetView[]; datasheetsUrl: string }) {
+  return (
+    <div class="rv-unmet">
+      <span class="rv-unmet-label">Needs datasheet values:</span>
+      <For each={props.unmet}>
+        {(u) => (
+          <span class="rv-unmet-part">
+            <Show when={props.datasheetsUrl} fallback={<span class="rv-unmet-mpn">{u.mpn}</span>}>
+              <a class="rv-unmet-link" href={unmetUrl(props.datasheetsUrl, u)} target="_blank" rel="noopener noreferrer" title="open the part's datasheet in the workbench">
+                {u.mpn}
+              </a>
+            </Show>{" "}
+            <span class="rv-unmet-symbol">{u.symbol}</span>
+            {u.specAbsent ? " (no datasheet yet)" : ""}
+          </span>
+        )}
+      </For>
+    </div>
+  );
+}
+
 function ReviewItemRow(props: {
   run: string;
   item: ReviewItemView;
+  datasheetsUrl: string;
   explained: () => Record<string, FindingExplain> | undefined;
   onLocate: (f: FindingItem) => void;
   onExplain?: (item: string, index: number) => void;
@@ -99,6 +131,9 @@ function ReviewItemRow(props: {
       </div>
       <Show when={props.item.note}>
         <div class="rv-item-note">{props.item.note}</div>
+      </Show>
+      <Show when={(props.item.unmet ?? []).length > 0}>
+        <UnmetList unmet={props.item.unmet ?? []} datasheetsUrl={props.datasheetsUrl} />
       </Show>
       <Show when={findings().length > 0}>
         <button type="button" class="rv-findings-toggle" onClick={() => setOpen(!open())}>
@@ -179,6 +214,8 @@ function ReviewItemRow(props: {
 // stored history, a create control, then the selected run's areas and per-item outcomes.
 function ReviewPanel(props: {
   state: () => ReviewState;
+  // datasheetsUrl is the workbench's base URL, and "" when the server names none.
+  datasheetsUrl: string;
   onSelectRun: (name: string) => void;
   onSelectChecklist: (ref: string) => void;
   onCreate: () => void;
@@ -305,6 +342,7 @@ function ReviewPanel(props: {
                           <ReviewItemRow
                             run={r().name}
                             item={item}
+                            datasheetsUrl={props.datasheetsUrl}
                             explained={() => props.state().explained}
                             onLocate={props.onLocate}
                             onExplain={props.onExplain}
@@ -348,6 +386,7 @@ export function reviewPanelIsland(
     () => (
       <ReviewPanel
         state={state}
+        datasheetsUrl={el.dataset.datasheetsUrl ?? ""}
         onSelectRun={handlers.onSelectRun}
         onSelectChecklist={handlers.onSelectChecklist}
         onCreate={handlers.onCreate}

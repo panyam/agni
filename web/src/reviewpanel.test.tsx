@@ -314,4 +314,41 @@ describe("reviewPanel explaining a finding", () => {
     });
     expect(el.querySelector(".rv-finding-note")?.textContent).toBe("This finding no longer holds.");
   });
+
+  // An item lists the parts its rules lacked a datasheet value for, whatever its outcome, each linked
+  // to the workbench's resolve page for that part and symbol (agni issue 2507).
+  it("links each part an item lacked a datasheet value for to the workbench", () => {
+    const r = run();
+    r.areas[0].items = [
+      {
+        id: "C1",
+        title: "capacitor voltage ratings",
+        outcome: "fail",
+        note: "",
+        findings: [],
+        unmet: [
+          { mpn: "GRM155R61H104KE14D", manufacturer: "", symbol: "VDC/VR/VRATED/WV", specAbsent: true },
+          { mpn: "CL05B104KB5NNNC", manufacturer: "Samsung", symbol: "VDC/VR/VRATED/WV", specAbsent: false },
+        ],
+      },
+    ];
+    const handlers = { onSelectRun: vi.fn(), onSelectChecklist: vi.fn(), onCreate: vi.fn(), onLocate: vi.fn() };
+    const el = document.createElement("div");
+    el.dataset.datasheetsUrl = "https://agni.example.com";
+    document.body.appendChild(el);
+    const panel = reviewPanelIsland(el, null, handlers);
+    panel.island.activate();
+    panel.view.setState({ ...emptyReview(), ...withRun, runs: [r] });
+    const links = [...el.querySelectorAll(".rv-unmet-link")].map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(links).toEqual([
+      ["GRM155R61H104KE14D", "https://agni.example.com/datasheets/resolve/GRM155R61H104KE14D/VDC"],
+      ["CL05B104KB5NNNC", "https://agni.example.com/datasheets/resolve/CL05B104KB5NNNC/VDC?maker=Samsung"],
+    ]);
+    expect(el.querySelector(".rv-unmet")?.textContent).toContain("(no datasheet yet)");
+
+    // With no workbench named, the parts are plain text.
+    const plain = mount({ ...withRun, runs: [r] });
+    expect(plain.el.querySelectorAll(".rv-unmet-link")).toHaveLength(0);
+    expect([...plain.el.querySelectorAll(".rv-unmet-mpn")].map((x) => x.textContent)).toEqual(["GRM155R61H104KE14D", "CL05B104KB5NNNC"]);
+  });
 });

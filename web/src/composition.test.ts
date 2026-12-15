@@ -50,6 +50,7 @@ const servedFields: Record<string, string> = {
   "{{ .ViewerRooms }}": "",
   "{{ .BoardLayers }}": "",
   "{{ .DesignKey }}": "",
+  "{{ .DatasheetsURL }}": "",
   // An unbranded server's page: no logo, and agni's own name (agni issue 1986).
   '{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}': "",
   "{{ .BrandName }}": "Agni",

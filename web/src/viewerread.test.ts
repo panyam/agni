@@ -22,6 +22,7 @@ const servedFields: Record<string, string> = {
   "{{ .ViewerRooms }}": "",
   "{{ .BoardLayers }}": "",
   "{{ .DesignKey }}": "",
+  "{{ .DatasheetsURL }}": "",
   '{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}': "",
   "{{ .BrandName }}": "Agni",
 };
