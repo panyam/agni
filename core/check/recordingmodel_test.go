@@ -17,6 +17,9 @@ func TestTierOf(t *testing.T) {
 		"pin.electrical_type":         TierConnectivity,
 		"pin.role":                    TierConnectivity,
 		"on_net":                      TierConnectivity,
+		"component.sheet":             TierDrawing,
+		"net.sheet":                   TierDrawing,
+		"pin.sheet":                   TierDrawing, // a name, ahead of the pin. prefix
 		"net.names":                   "",
 		"component.class":             "",
 		"wire.junction":               "",
