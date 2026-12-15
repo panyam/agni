@@ -252,8 +252,15 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 	// Pushed datasheets, kept as a design is kept (agni issue 2577). Registered with no store too, so a
 	// caller is told what to start agnids with.
 	api.Handle(dsapiconnect.NewDatasheetStoreServiceHandler(datasheets, dsserver.CodedErrors()))
+	// The workbench's page, which a pushed datasheet's URL answers too (agni issue 2578). An empty
+	// webDir serves the API alone, with no page.
+	var page http.Handler
+	if webDir != "" {
+		app := goal.NewApp(&dsApp{viewerURL: viewerURL}, goal.SetupTemplates(filepath.Join(webDir, "templates")))
+		page = goal.Register[*DatasheetsPage](app, http.NewServeMux(), "/datasheets/")
+	}
 	if datasheets != nil {
-		handlePushed(mux, datasheets)
+		handlePushed(mux, datasheets, page)
 	}
 	mux.Handle("/", api)
 	mux.Handle(APIPrefix+"/", http.StripPrefix(APIPrefix, api))
@@ -275,8 +282,7 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		static := http.FileServer(http.Dir(filepath.Join(webDir, "static")))
 		mux.Handle("/static/", http.StripPrefix("/static/", static))
 		mux.Handle(StaticPrefix+"/", http.StripPrefix(StaticPrefix+"/", static))
-		app := goal.NewApp(&dsApp{viewerURL: viewerURL}, goal.SetupTemplates(filepath.Join(webDir, "templates")))
-		goal.Register[*DatasheetsPage](app, mux, "/datasheets/")
+		mux.Handle("/datasheets/", page)
 		mux.Handle("GET /{$}", http.RedirectHandler("/datasheets/", http.StatusFound))
 	}
 	healthz := func(w http.ResponseWriter, _ *http.Request) {

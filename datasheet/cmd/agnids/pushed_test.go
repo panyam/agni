@@ -43,7 +43,7 @@ type pushedServer struct {
 
 const serverPages = 3
 
-func newPushedServer(t *testing.T, gated bool) (*pushedServer, string) {
+func newPushedServer(t *testing.T, gated bool, webDir ...string) (*pushedServer, string) {
 	t.Helper()
 	ctx := context.Background()
 	storeDir, uploads, answers, pdfs := t.TempDir(), t.TempDir(), t.TempDir(), t.TempDir()
@@ -65,7 +65,7 @@ func newPushedServer(t *testing.T, gated bool) (*pushedServer, string) {
 	}
 	s.hash = d.GetContentHash()
 	s.name = "datasheets/" + strings.TrimPrefix(s.hash, "sha256:")
-	mux := newWorkbenchMuxFor(tableOf([]mounts.Mount{mountset.Folder("m", pdfs)}), workbenchAccess{}, "", nil, "", nil, nil, nil, ds)
+	mux := newWorkbenchMuxFor(tableOf([]mounts.Mount{mountset.Folder("m", pdfs)}), workbenchAccess{}, strings.Join(webDir, ""), nil, "", nil, nil, nil, ds)
 	key := ""
 	var h http.Handler = mux
 	if gated {
@@ -318,5 +318,48 @@ func TestAgnidsCreateThenPushRangesAtOnce(t *testing.T) {
 	}
 	if !strings.Contains(report, "pushed 3 pages: 0 parts sent, 3 the server held; 0 pages recorded, 3 unchanged") || !strings.Contains(out, "3 of 3 pages read") {
 		t.Errorf("a push of every page reported %q and printed %q, want nothing sent and all 3 pages read", report, out)
+	}
+}
+
+// fetch GETs url with an Accept header.
+func fetch(t *testing.T, url, accept string) (*http.Response, string) {
+	t.Helper()
+	req, err := http.NewRequest(http.MethodGet, url, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	req.Header.Set("Accept", accept)
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer resp.Body.Close()
+	b, _ := io.ReadAll(resp.Body)
+	return resp, string(b)
+}
+
+// A datasheet's URL opens its page in the workbench for a browser, and answers its record as JSON to
+// an API client, by Accept or by ?format=json (agni issue 2578).
+func TestADatasheetsURLOpensItsPageInABrowser(t *testing.T) {
+	s, _ := newPushedServer(t, false, "../../web")
+	c := dsapiconnect.NewDatasheetStoreServiceClient(http.DefaultClient, s.url+APIPrefix)
+	s.createAndPush(t, c, 1, 2)
+	url := s.url + "/" + s.name
+	const browser = "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+
+	resp, body := fetch(t, url, browser)
+	if resp.StatusCode != http.StatusOK || !strings.HasPrefix(resp.Header.Get("Content-Type"), "text/html") || !strings.Contains(body, `id="ds-landing"`) {
+		t.Errorf("a browser at the datasheet's URL got %d %q, want the workbench's page", resp.StatusCode, resp.Header.Get("Content-Type"))
+	}
+	for name, at := range map[string][2]string{
+		"Accept: application/json": {url, "application/json"},
+		"Accept: */*":              {url, "*/*"},
+		"?format=json":             {url + "?format=json", browser},
+	} {
+		resp, body := fetch(t, at[0], at[1])
+		var got map[string]any
+		if err := json.Unmarshal([]byte(body), &got); err != nil || resp.StatusCode != http.StatusOK || got["name"] != s.name {
+			t.Errorf("%s answered %d %q, want the record as JSON", name, resp.StatusCode, resp.Header.Get("Content-Type"))
+		}
 	}
 }

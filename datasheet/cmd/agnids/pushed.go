@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strings"
 
 	"github.com/panyam/goapplib/storage/blobs"
 	"google.golang.org/protobuf/encoding/protojson"
@@ -48,8 +49,9 @@ func openDatasheetStore(ctx context.Context, st *storeurl.Store, answers string,
 
 // handlePushed serves a pushed datasheet's bytes: its parts by hash, a page's raw path as a redirect
 // to its part, and its PDF. The gate in front of agnids decides who reads them, as it does every
-// rpc, so a part needs no token of its own.
-func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore) {
+// rpc, so a part needs no token of its own. page is the workbench's page, which the datasheet's own
+// URL answers a browser with, or nil when agnids serves the API alone.
+func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore, page http.Handler) {
 	mux.Handle("GET "+dsservice.PartsPath+"{hash}", blobs.Handler(s.Parts(), blobs.HandlerOptions{
 		Allow:     blobs.AllowAll,
 		Type:      func(blobs.Hash) string { return "application/x-protobuf" },
@@ -66,9 +68,14 @@ func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore) {
 		w.Header().Set("Cache-Control", "no-cache")
 		http.Redirect(w, r, p.GetRawUri(), http.StatusFound)
 	})
-	// A datasheet's URL, as agnids datasheets create prints it, answers its record as protojson. The
-	// workbench's page for it comes with agni issue 2578.
+	// A datasheet's URL, as agnids datasheets create prints it, opens its page in the workbench when a
+	// browser asks for HTML (agni issue 2578). Any other request, and ?format=json, gets the record as
+	// protojson, so an API client reads the same URL.
 	mux.HandleFunc("GET /datasheets/{datasheet}", func(w http.ResponseWriter, r *http.Request) {
+		if page != nil && wantsPage(r) {
+			page.ServeHTTP(w, r)
+			return
+		}
 		rec, err := s.GetDatasheet(r.Context(), &dsapi.GetDatasheetRequest{Name: "datasheets/" + r.PathValue("datasheet")})
 		if err != nil {
 			http.Error(w, err.Error(), httpStatus(err))
@@ -81,6 +88,7 @@ func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		w.Header().Set("Cache-Control", "no-cache")
+		w.Header().Set("Vary", "Accept")
 		_, _ = w.Write(b)
 	})
 	mux.HandleFunc("GET "+dsservice.PushedPath+"{datasheet}/pdf", func(w http.ResponseWriter, r *http.Request) {
@@ -94,6 +102,15 @@ func handlePushed(mux *http.ServeMux, s *dsservice.DatasheetStore) {
 		w.Header().Set("Cache-Control", "private, max-age=31536000, immutable")
 		_, _ = io.Copy(w, rc)
 	})
+}
+
+// wantsPage says whether a request to a datasheet's URL wants the workbench's page: one whose Accept
+// names text/html, as a browser's does, and that does not ask for ?format=json.
+func wantsPage(r *http.Request) bool {
+	if r.URL.Query().Get("format") == "json" {
+		return false
+	}
+	return strings.Contains(r.Header.Get("Accept"), "text/html")
 }
 
 // httpStatus is an rpc error's status on a plain HTTP path.

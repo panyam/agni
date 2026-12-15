@@ -13,14 +13,16 @@ import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
 import { findDocument } from "./resolve.js";
-import { catalogClients, datasheetStoreClient, listingClient, needsCall } from "./api.js";
+import { catalogClients, datasheetStoreClient, listingClient, needsCall, partFetcher } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { landingIsland } from "./landing.js";
+import { pushedViewIsland, type PushedViewHandle } from "./pushedview.js";
+import { parsePushedUrl } from "@agni/web-shared/dsrouter.js";
 
 // DsView is what the page's main area shows. The body carries it as data-ds-view, and the page's
-// CSS shows the matching hole. landing is the opening page, and document the workbench over one
-// datasheet.
-export type DsView = "landing" | "document";
+// CSS shows the matching hole. landing is the opening page, document the workbench over one
+// mounted datasheet, and pushed a pushed datasheet's page.
+export type DsView = "landing" | "document" | "pushed";
 
 function showView(v: DsView): void {
   document.body.dataset.dsView = v;
@@ -58,6 +60,7 @@ class DatasheetsRoot extends BaseComponent {
   // whatever open adds, such as recording the datasheet as recent (#318).
   open: ((mount: string, path: string) => void) | null = null;
   resolveBar: ResolveView | null = null;
+  pushed: PushedViewHandle | null = null;
 
   override performLocalInit(): LCMComponent[] {
     const children: LCMComponent[] = [];
@@ -100,6 +103,13 @@ class DatasheetsRoot extends BaseComponent {
       const bar = resolveBarIsland(resolveEl, this._eventBus, open);
       this.resolveBar = bar.view;
       children.push(bar.island);
+    }
+    // A pushed datasheet's page, at /datasheets/<sha256> (agni issue 2578).
+    const pushedEl = document.getElementById("ds-pushed");
+    if (pushedEl) {
+      const pv = pushedViewIsland(pushedEl, this._eventBus, { store: datasheetStoreClient(), fetchPart: partFetcher(), pdf: realPdfSource });
+      this.pushed = pv.view;
+      children.push(pv.island);
     }
     // The landing page is optional too, so an older page shell still opens datasheets.
     const landingEl = document.getElementById("ds-landing");
@@ -152,6 +162,13 @@ void controller.initializeFromRoot(root).then(() => {
     }
     resolving = null;
     root.resolveBar?.setState(null);
+    const id = parsePushedUrl(window.location.pathname);
+    if (id && root.pushed) {
+      showView("pushed");
+      document.title = "Datasheet — Agni datasheets";
+      root.pushed.open(id);
+      return;
+    }
     const loc = currentDs();
     if (!hasDatasheet(loc)) {
       // Bare /datasheets/, the landing page.

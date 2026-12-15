@@ -176,7 +176,7 @@ func TestWorkbenchHeadingLinksTheViewerOnlyWhenConfigured(t *testing.T) {
 	if with := page("http://viewer:8080"); !strings.Contains(with, `<a class="ld-home" href="http://viewer:8080/">Agni</a>`) {
 		t.Error("with --viewer-url, the heading does not link to the viewer")
 	}
-	if without := page(""); strings.Contains(without, `class="ld-home"`) || !strings.Contains(without, "Agni / Datasheets") {
+	if without := page(""); strings.Contains(without, `class="ld-home"`) || !strings.Contains(without, `Agni / <a class="ds-landing-link" href="/datasheets/">Datasheets</a>`) {
 		t.Error("without --viewer-url, the heading should be plain text, since / on agnids is the workbench")
 	}
 }
