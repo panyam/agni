@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `2c83c6f37`.
+Last pruned 2026-12-15, at `a9d3e7439`.
 
 ## At a glance
 
@@ -93,15 +93,17 @@ Last pruned 2026-12-15, at `2c83c6f37`.
   PR 2583 (fd23e6fca) closed #2581 and #2582: an EDIF Cell caption that isn't its part's MPN draws
   with an amber ≠ and names the MPN on hover, and Highlight › Caption parts by MPN swaps the text.
   Not yet released.
-- This run (viewer, rules, Windows CI): PR 2590 (6515634e5) closed #2586: an agent names a stored
-  design `designs/<id>` or `designs/<id>@<rev>` and reaches its tab's room; the empty `list_pages`
-  message is panyam/mcpkit#1777. PR 2593 (e85e4c9c3) closed #2587: locating an entity opens a sheet
-  that draws it and frames it; Datalog sheet relations are #2591. PR 2597 (1e1fa4196) marks captions
-  in the SVG drawing and sheet views. PR 2601 (db106127c) closed #2584: `component.cell_mpn`, the
-  `symbol-part-mismatch` rule, and an EDIF fix linking parts to cells when the export draws the cell
-  name. Whether `Parts` on a cell's view states a part number is asked on #2584. None released yet.
-  PR 2605 (open, replaces 2588) fixes Windows CI for #2585: drive-letter file URLs, the corpus cache
-  shared with Linux, remote-boards skipped on Windows. 11 Windows tests left are #2604.
+- This run (libraries, viewer, Windows CI): PR 2611 (a9d3e7439) closed #2607: a project names
+  default libraries (`agni projects libraries`, the project page), its designs read under them
+  before their own, and a project naming none reads under `agni serve --default-library`. A frozen
+  design reads its pins alone. An upload whose `extends:` it left out says so. PR 2609 (ca81c9cd2)
+  closed #2608: the canvas bar is one row with the sheet steps at its right, the readout and
+  agreement chip sit in a status bar, and the back-annotation and hierarchy notes are toasts that
+  close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. None of the
+  three is in v0.19.5. Next, waiting on the user's go: a PR giving the Library page its four parts as
+  sections, New and Link behind one New button on the Libraries and Rule sets lists, the projects
+  using each, and a new output-only field recording the `project.yaml` a push or upload read it from.
+  Whether `Parts` on a cell's view states a part number is still asked on #2584.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
@@ -114,7 +116,7 @@ Last pruned 2026-12-15, at `2c83c6f37`.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
 - **agni is on goapplib v0.8.36, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.19.4 is the latest release.
+  ci-actions v0.1.6.** v0.19.5 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
