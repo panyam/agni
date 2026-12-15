@@ -29,7 +29,7 @@ export interface SnapshotCalls {
 
 // A Definition is what a page ingests. It names a design, the config for its rule-running
 // questions, and whether its hierarchical netlist is read whole.
-interface Definition {
+export interface Definition {
   uri?: string;
   design?: string;
   ruleSets?: string[];
@@ -137,6 +137,12 @@ export class SnapshotRegistry implements SnapshotSource {
   async readBoard(uri: string, overlay?: OverlayConfig): Promise<Snapshot> {
     const name = await this.of(uri, overlay);
     return this.calls.ingest({ snapshot: this.def(uri, overlay), snapshotId: idOf(name), readBoard: true });
+  }
+
+  // definitionOf returns what the page ingested snapshot name as, if it did, so the definition can be
+  // sent again, as PrepareSnapshot takes it (agni issue 2628).
+  definitionOf(name: string): Definition | undefined {
+    return this.defs.get(name);
   }
 
   // uriOf returns the design that snapshot name names, if this page ingested it, and undefined
