@@ -5,7 +5,7 @@
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
-import { launch, withPage } from "./browser.js";
+import { launch } from "./browser.js";
 import { LAYER_POP, openLayers } from "./picks.js";
 
 const base = (): string => inject("baseUrl");
@@ -58,10 +58,23 @@ const overlapping = (page: Page): Promise<{ pairs: number; shown: number }> =>
 
 const settled = (page: Page) => page.waitForTimeout(400);
 
+// tallPage runs body on a page 24 px taller than withPage's. The canvas's status bar takes 24 px from
+// the stage (agni issue 2608), and on the Jetson cut at withPage's size that leaves its designators
+// at 5.84 px at the fit zoom, under MIN_TEXT_PX. The taller page gives the stage the height it had
+// before, so the spec measures Smart on the same canvas.
+async function tallPage(body: (page: Page) => Promise<void>): Promise<void> {
+  const page = await browser.newPage({ viewport: { width: 1400, height: 1024 } });
+  try {
+    await body(page);
+  } finally {
+    await page.close();
+  }
+}
+
 describe("board text by kind", () => {
   for (const mode of ["svg", "webgl"] as const) {
     it(`hides the footprint notes and thins designators and values in ${mode}`, async () => {
-      await withPage(browser, async (page) => {
+      await tallPage(async (page) => {
         await page.goto(`${base()}/mounts/probe/boards/jetson-cut/jetson-cut.kicad_pcb/view?mode=${mode}&sheet=board`, { waitUntil: "networkidle" });
         await page.waitForFunction((w) => document.querySelectorAll(`${w} text[data-text-kind]`).length > 0, WRAP, { timeout: 60_000 });
         await showFab(page);
