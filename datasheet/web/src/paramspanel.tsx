@@ -11,7 +11,7 @@ export interface ParamsView {
 }
 
 // fmtVal renders a parameter's min/typ/max plus unit for the list row.
-function fmtVal(p: Parameter): string {
+export function fmtVal(p: Parameter): string {
   const v = p.value;
   if (!v) return "";
   const parts: string[] = [];

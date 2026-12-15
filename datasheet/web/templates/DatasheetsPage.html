@@ -51,6 +51,23 @@
   .pv-region { position: absolute; box-sizing: border-box; border: 1.5px solid var(--ds-accent); background: var(--ds-accent-wash); opacity: 0.85; cursor: pointer; }
   .pv-region.kind-figure { border-color: var(--ds-ok); background: var(--ds-ok-wash); }
   .pv-region.selected { outline: 2px solid var(--ds-warn); z-index: 2; }
+  .pv-nopdf { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin: 6px 0; padding: 6px 8px; border: 1px solid var(--ds-warn); background: var(--ds-warn-wash); border-radius: 4px; font-size: 12px; }
+  .pv-nopdf-label { font-weight: 600; color: var(--ds-warn); }
+  .pv-source { color: var(--ds-accent); }
+  .pv-attach { border: 1px solid var(--ds-accent); background: var(--ds-accent); color: var(--ds-accent-fg); border-radius: 4px; padding: 2px 10px; cursor: pointer; }
+  .pv-attach input { display: none; }
+  .pv-attach-ok { margin: 6px 0; font-size: 12px; color: var(--ds-ok); }
+  .pv-text { position: absolute; font-size: 11px; line-height: 1.25; color: var(--ds-fg); overflow: hidden; }
+  .pv-text.selected { outline: 2px solid var(--ds-warn); background: var(--ds-warn-wash); }
+  .pv-facts { flex: 0 0 300px; overflow: auto; border-left: 1px solid var(--ds-border); padding: 10px; background: var(--ds-panel); }
+  .pv-facts h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--ds-muted); margin: 0 0 6px; }
+  .pv-fact-list { list-style: none; margin: 0; padding: 0; }
+  .pv-fact { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; width: 100%; text-align: left; border: 1px solid transparent; border-bottom-color: var(--ds-rule); background: none; font: inherit; font-size: 12px; color: inherit; padding: 5px 4px; cursor: pointer; }
+  .pv-fact:hover { background: var(--ds-accent-wash); }
+  .pv-fact-name { font-weight: 600; }
+  .pv-fact-val { color: var(--ds-muted); }
+  .pv-fact-part, .pv-cite { font-size: 11px; color: var(--ds-faint); }
+  .pv-quote { grid-column: 1 / -1; font-size: 11px; background: var(--ds-code); padding: 2px 4px; border-radius: 3px; }
   .pv-region-tag { position: absolute; top: -15px; left: -1px; font-size: 10px; background: var(--ds-panel); color: var(--ds-fg); padding: 0 3px; white-space: nowrap; pointer-events: none; }
   #ds-landing { height: 100%; overflow: auto; background: var(--ds-panel); }
   .ld-page { max-width: 980px; margin: 0 auto; padding: 24px 28px 48px; color: var(--ds-fg); }

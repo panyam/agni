@@ -6,6 +6,10 @@ import { Code, ConnectError } from "@connectrpc/connect";
 import { PageSchema } from "./gen/agni/v1/doc/doc_pb.js";
 import { pushedViewIsland, type PushedDeps, type PushedRecord } from "./pushedview.jsx";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
+import { create as createMsg } from "@bufbuild/protobuf";
+import { PartSpecSchema, type PartSpec } from "./gen/agni/v1/param/param_pb.js";
+import { makePdf } from "./testpdf.js";
+import { createHash } from "node:crypto";
 
 // A pushed datasheet's page at /datasheets/<sha256> (agni issue 2578). Two pushes read pages 1-20 and
 // 30-50 of a 50-page PDF. The page says which, walks every page number, draws an extracted page's
@@ -38,10 +42,13 @@ interface Fake {
   fetched: string[];
   renders: number[];
   loaded: string[];
+  uploads: { pdf: Uint8Array; contentHash: string }[];
+  specs: PartSpec[];
+  drafts: { mpn: string; spec?: PartSpec }[];
 }
 
 function fake(rec: PushedRecord = record()): Fake {
-  const f: Fake = { fetched: [], renders: [], loaded: [], deps: undefined as never };
+  const f: Fake = { fetched: [], renders: [], loaded: [], uploads: [], specs: [], drafts: [], deps: undefined as never };
   const parts = new Map<string, ArrayBuffer>();
   for (const n of READ) {
     const page = create(PageSchema, {
@@ -70,6 +77,14 @@ function fake(rec: PushedRecord = record()): Fake {
       getDatasheet: async () => rec,
       // The server lists them in page order, and the page must not depend on it, so they come shuffled.
       listDatasheetPages: async () => ({ pages: [...READ].reverse().map((n) => ({ number: n, part: { hash: `page-${n}` } as never })) }),
+      uploadDatasheetBlobs: async (req) => {
+        f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash });
+        return {};
+      },
+    },
+    facts: {
+      batchGetPartSpecs: async () => ({ specs: f.specs }),
+      listDrafts: async () => ({ drafts: f.drafts }),
     },
     fetchPart: async (ref) => {
       f.fetched.push(ref.hash);
@@ -156,5 +171,129 @@ describe("a pushed datasheet's page", () => {
     };
     const el = open(f);
     await vi.waitFor(() => expect(el.querySelector(".pv-error")?.textContent).toBe(`This server has no datasheet ${ID}.`));
+  });
+});
+
+// A datasheet pushed with --no-pdf, or whose PDF blob went. The page still shows each extracted page's
+// words and regions, and the facts citing it, with a link to the source and Attach PDF.
+describe("a pushed datasheet whose PDF is not stored", () => {
+  const notStored = () => record({ pdfStored: false, pdfUri: "" });
+
+  it("says so, links the source, and shows an extracted page's words and regions", async () => {
+    const f = fake(notStored());
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-nopdf")).toBeTruthy());
+    expect(el.querySelector(".pv-nopdf-label")?.textContent).toBe("PDF not stored here.");
+    expect(el.querySelector(".pv-source")?.getAttribute("href")).toBe("https://example.com/txb0104.pdf");
+    expect(el.querySelector(".pv-attach")?.textContent).toContain("Attach PDF");
+    await vi.waitFor(() => expect(regions(el)).toEqual(["p1.t1"]));
+    expect([...el.querySelectorAll(".pv-text")].map((t) => t.textContent)).toEqual(["SYNTH0104 page 1"]);
+    expect(sheet(el)?.style.aspectRatio).toBe(`${W} / ${H}`);
+    expect(f.loaded).toEqual([]);
+    expect(f.renders).toEqual([]);
+  });
+
+  it("says a gap page has nothing to show without the PDF", async () => {
+    const el = open(fake(notStored()));
+    await vi.waitFor(() => expect(el.querySelector(".pv-span-gap")).toBeTruthy());
+    (el.querySelector(".pv-span-gap") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector(".pv-nopage")?.textContent).toBe("Page 21 is not extracted yet, and this server does not keep the PDF."));
+    expect(sheet(el)).toBeNull();
+  });
+
+  it("lists the facts citing it, each opening its page and region with the cited words", async () => {
+    const f = fake(notStored());
+    const spec = (mpn: string, rows: { symbol: string; page: number; region: string; doc: string; max?: number }[]) =>
+      createMsg(PartSpecSchema, {
+        mpn,
+        docs: [
+          { id: "ds1", contentHash: `sha256:${ID}`, title: "SCES520" },
+          { id: "other", contentHash: "sha256:someotherpdf", title: "app note" },
+        ],
+        parameters: rows.map((r) => ({ symbol: r.symbol, unit: "V", value: { max: r.max ?? 3.6 }, prov: { docRef: r.doc, page: r.page }, attributes: { region: r.region } })),
+      });
+    f.specs = [
+      spec("TXB0104PWR", [
+        { symbol: "VCCA", page: 5, region: "p5.t1", doc: "ds1" },
+        { symbol: "VIH", page: 2, region: "p2.x1", doc: "ds1", max: 5.5 },
+        // An app note's row cites another PDF, so it is not this datasheet's fact.
+        { symbol: "VOH", page: 1, region: "", doc: "other" },
+      ]),
+    ];
+    f.drafts = [
+      { mpn: "TXB0104RUTR", spec: spec("TXB0104RUTR", [{ symbol: "VCCB", page: 31, region: "p31.t1", doc: "ds1" }]) },
+      // A draft for a part this datasheet does not name is left out.
+      { mpn: "LM1117", spec: spec("LM1117", [{ symbol: "VIN", page: 3, region: "", doc: "ds1" }]) },
+    ];
+    const el = open(f);
+    const facts = () =>
+      [...el.querySelectorAll(".pv-fact")].map((b) => [".pv-fact-name", ".pv-fact-val", ".pv-fact-part", ".pv-cite"].map((c) => b.querySelector(c)?.textContent).join(" | "));
+    await vi.waitFor(() => expect(facts().length).toBe(3));
+    expect(facts()).toEqual([
+      "VIH | max 5.5 V | TXB0104PWR, published | page 2, p2.x1",
+      "VCCA | max 3.6 V | TXB0104PWR, published | page 5, p5.t1",
+      "VCCB | max 3.6 V | TXB0104RUTR, draft | page 31, p31.t1",
+    ]);
+    // A fact opens its page with its region selected, and quotes the region's words once the page is read.
+    (el.querySelectorAll(".pv-fact")[0] as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(sheet(el)?.dataset.page).toBe("2"));
+    await vi.waitFor(() => expect(el.querySelector(".pv-text.selected")?.textContent).toBe("SYNTH0104 page 2"));
+    expect(el.querySelectorAll(".pv-fact")[0].querySelector(".pv-quote")?.textContent).toBe("SYNTH0104 page 2");
+    (el.querySelectorAll(".pv-fact")[2] as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector('.pv-region.selected')?.getAttribute("data-region")).toBe("p31.t1"));
+  });
+
+  it("refuses to attach a PDF whose SHA-256 is not the datasheet's, and sends nothing", async () => {
+    const f = fake(notStored());
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-attach input")).toBeTruthy());
+    const wrong = makePdf(50, "OTHER");
+    const sha = createHash("sha256").update(wrong).digest("hex");
+    const input = el.querySelector(".pv-attach input") as HTMLInputElement;
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([wrong as BlobPart], "other.pdf")] });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(el.querySelector(".pv-attach-error")).toBeTruthy());
+    expect(el.querySelector(".pv-attach-error")?.textContent).toBe(`other.pdf is not this datasheet's PDF. Its SHA-256 is ${sha}, and the datasheet's is ${ID}.`);
+    expect(f.uploads).toEqual([]);
+  });
+
+  it("attaches the datasheet's own PDF, then shows it", async () => {
+    const pdf = makePdf(50);
+    const id = createHash("sha256").update(pdf).digest("hex");
+    let rec = record({ name: `datasheets/${id}`, contentHash: `sha256:${id}`, pdfStored: false, pdfUri: "" });
+    const f = fake(rec);
+    f.deps.store.getDatasheet = async () => rec;
+    f.deps.store.uploadDatasheetBlobs = async (req) => {
+      f.uploads.push({ pdf: req.pdf, contentHash: req.contentHash });
+      rec = { ...rec, pdfStored: true, pdfUri: `/datasheets/pushed/${id}/pdf` };
+      return {};
+    };
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-attach input")).toBeTruthy());
+    const input = el.querySelector(".pv-attach input") as HTMLInputElement;
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([pdf as BlobPart], "txb0104.pdf")] });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(f.uploads.length).toBe(1));
+    expect(f.uploads[0].contentHash).toBe(`sha256:${id}`);
+    expect(f.uploads[0].pdf.byteLength).toBe(pdf.byteLength);
+    await vi.waitFor(() => expect(f.loaded).toEqual([`/datasheets/pushed/${id}/pdf`]));
+    await vi.waitFor(() => expect(f.renders).toContain(1));
+    expect(el.querySelector(".pv-nopdf")).toBeNull();
+    expect(el.querySelector(".pv-attach-ok")?.textContent).toBe("Attached txb0104.pdf.");
+  });
+
+  it("shows the server's refusal of the PDF", async () => {
+    const pdf = makePdf(4);
+    const id = createHash("sha256").update(pdf).digest("hex");
+    const f = fake(record({ name: `datasheets/${id}`, contentHash: `sha256:${id}`, pdfStored: false, pdfUri: "" }));
+    f.deps.store.uploadDatasheetBlobs = async () => {
+      throw new ConnectError("the PDF has 4 pages, not 50", Code.InvalidArgument);
+    };
+    const el = open(f);
+    await vi.waitFor(() => expect(el.querySelector(".pv-attach input")).toBeTruthy());
+    const input = el.querySelector(".pv-attach input") as HTMLInputElement;
+    Object.defineProperty(input, "files", { configurable: true, value: [new File([pdf as BlobPart], "x.pdf")] });
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    await vi.waitFor(() => expect(el.querySelector(".pv-attach-error")?.textContent).toBe("The server refused the PDF: the PDF has 4 pages, not 50"));
   });
 });

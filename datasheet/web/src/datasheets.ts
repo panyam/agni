@@ -13,7 +13,7 @@ import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
 import { findDocument } from "./resolve.js";
-import { catalogClients, datasheetStoreClient, listingClient, needsCall, partFetcher } from "./api.js";
+import { catalogClients, datasheetClient, datasheetStoreClient, listingClient, needsCall, partFetcher, partSpecClient } from "./api.js";
 import { baseName, noteOpen } from "@agni/web-shared/recents.js";
 import { landingIsland } from "./landing.js";
 import { pushedViewIsland, type PushedViewHandle } from "./pushedview.js";
@@ -107,7 +107,12 @@ class DatasheetsRoot extends BaseComponent {
     // A pushed datasheet's page, at /datasheets/<sha256> (agni issue 2578).
     const pushedEl = document.getElementById("ds-pushed");
     if (pushedEl) {
-      const pv = pushedViewIsland(pushedEl, this._eventBus, { store: datasheetStoreClient(), fetchPart: partFetcher(), pdf: realPdfSource });
+      const pv = pushedViewIsland(pushedEl, this._eventBus, {
+        store: datasheetStoreClient(),
+        fetchPart: partFetcher(),
+        pdf: realPdfSource,
+        facts: { batchGetPartSpecs: (r) => partSpecClient().batchGetPartSpecs(r), listDrafts: (r) => datasheetClient().listDrafts(r) },
+      });
       this.pushed = pv.view;
       children.push(pv.island);
     }
