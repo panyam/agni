@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/netip"
+	"strings"
 
 	skmw "github.com/panyam/servicekit/middleware"
 
@@ -90,4 +91,13 @@ func inNetworks(ip string, nets []netip.Prefix) bool {
 		}
 	}
 	return false
+}
+
+// mcpLinkBase is where an MCP answer's viewer links point: the server's public URL when it has one,
+// since behind an ingress the address it listens on is the pod's own, else that address.
+func mcpLinkBase(publicURL, listening string) string {
+	if publicURL != "" {
+		return strings.TrimSuffix(publicURL, "/")
+	}
+	return strings.TrimSuffix(listening, "/")
 }

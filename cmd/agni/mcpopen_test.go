@@ -75,3 +75,13 @@ func TestServeRefusesAnOpenMCPOnEveryAddress(t *testing.T) {
 		t.Fatalf("serve --mcp on 0.0.0.0 with no sign-in = %v; want a refusal naming --trusted-network", err)
 	}
 }
+
+// An MCP answer behind an ingress links to the public URL, not the pod's address.
+func TestMCPLinksPointAtThePublicURL(t *testing.T) {
+	if got := mcpLinkBase("https://agni.example.com/", "http://localhost:8080"); got != "https://agni.example.com" {
+		t.Errorf("with a public URL, links go to %q; want https://agni.example.com", got)
+	}
+	if got := mcpLinkBase("", "http://localhost:8080/"); got != "http://localhost:8080" {
+		t.Errorf("with none, links go to %q; want http://localhost:8080", got)
+	}
+}

@@ -1473,7 +1473,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		case o.mcp == mcpStdio:
 			mcpOpts.NoLinks = "agni mcp was started without --server naming a running agni serve to link to"
 		case assets.viewer:
-			mcpOpts.URLBase = strings.TrimSuffix(urls[0], "/")
+			mcpOpts.URLBase = mcpLinkBase(o.publicURL, urls[0])
 		default:
 			mcpOpts.NoLinks = "this server serves the API without the viewer"
 		}
