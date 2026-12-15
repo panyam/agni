@@ -560,12 +560,12 @@ class AppRoot extends BaseComponent {
       onMode: (mode) => void presenter.setMode(mode),
       onClearHighlights: () => void presenter.clearHighlights(),
     });
-    // Find and the keys button sit in one row under the canvas's bar, outside the bar's grid, so the
-    // step controls keep their places (agni issue 2001). Measure and Nets are the keys M and N, and
-    // the keys button lists every key (agni issue 2184).
+    // Find, the colour-by lens and the keys button share the bar's middle slot, which wraps inside
+    // itself, so the step controls keep their places (agni issues 2001, 2608). Measure and Nets are the
+    // keys M and N, and the keys button lists every key (agni issue 2184).
     const tools = document.createElement("div");
     tools.className = "canvas-tools";
-    (controlsEl.closest(".canvas-bar") ?? controlsEl).after(tools);
+    controlsEl.after(tools);
     // The page says when the canvas draws a board Measure can read, for the board keys and the walks.
     surface.measure.onSheet = (available) => {
       document.body.dataset.boardOnCanvas = String(available);

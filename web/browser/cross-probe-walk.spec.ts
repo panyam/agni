@@ -377,7 +377,7 @@ for (const name of chosen) {
         // bar covered its readout.
         await step("every control in reach", { needs: ["two views"] }, async () => {
           const bad = [
-            ...(await inReach(page, '[data-dock-panel="canvas"]', '#readout, .canvas-toolbar button, .canvas-toolbar select')),
+            ...(await inReach(page, '[data-dock-panel="canvas"]', '#readout, .canvas-toolbar button, .canvas-toolbar select, .canvas-status button')),
             ...(await inReach(page, PANE, `${PANE} .sheetview-bar > *`)),
           ];
           if (bad.length > 0) throw new Error(bad.join("; "));

@@ -1,11 +1,14 @@
 // The canvas toolbar keeps Back, Forward, the sheet pager and the agreement chip in one place while
 // the readout changes (agni issue 2001). The readout names the sheet, so its width changes from one
 // sheet to the next. Before the fix the bar was a wrapping flex row, and a long readout pushed the
-// controls onto a second row or into the middle. jsdom has no layout, so only a browser shows it.
+// controls onto a second row or into the middle. The bar is one row now, with the sheet steps at its
+// right end, and the readout and the agreement chip sit in a status bar below the drawing (agni issue
+// 2608). jsdom has no layout, so only a browser shows it.
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
 import { launch } from "./browser.js";
+import { showPanel } from "./panels.js";
 
 const base = (): string => inject("baseUrl");
 const SHEET = "#svg-view";
@@ -39,6 +42,25 @@ async function boxes(page: Page): Promise<string> {
   }, [...CONTROLS, "#agreement"]);
 }
 
+// belowStage says whether sel's box lies wholly below the stage the sheet draws on, so it covers no
+// part of the drawing.
+async function belowStage(page: Page, sel: string): Promise<boolean> {
+  return page.evaluate((sel) => {
+    const el = document.querySelector(sel)!.getBoundingClientRect();
+    const stage = document.querySelector(".canvas-stage")!.getBoundingClientRect();
+    return el.height > 0 && el.top >= stage.bottom - 0.5;
+  }, sel);
+}
+
+// stepsInStage reads where the sheet steps sit against the stage's top right corner.
+async function stepsInStage(page: Page): Promise<string> {
+  return page.evaluate(() => {
+    const steps = document.querySelector("#steps")!.getBoundingClientRect();
+    const stage = document.querySelector(".canvas-stage")!.getBoundingClientRect();
+    return `right ${Math.round(stage.right - steps.right)} top ${Math.round(steps.top - stage.top)} ${Math.round(steps.width)}x${Math.round(steps.height)}`;
+  });
+}
+
 async function setReadout(page: Page, text: string): Promise<void> {
   await page.evaluate((t) => {
     document.getElementById("readout")!.textContent = t;
@@ -54,10 +76,9 @@ describe("the canvas toolbar", () => {
         await setReadout(page, "sheet a — 1 primitives");
         const short = await boxes(page);
         const shortHeight = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().height);
-        // The readout takes pointer events for its tooltip, so its box must stay as wide as its text.
-        // A row-wide box blocked clicks on the sheet under it.
-        const shortWidth = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().width);
-        expect(shortWidth, "a short readout spans the bar").toBeLessThan(300);
+        // The readout takes pointer events for its tooltip. It once sat over the sheet, and a row-wide
+        // box blocked clicks on the drawing under it. It sits below the drawing now.
+        expect(await belowStage(page, "#readout"), "the readout sits over the drawing").toBe(true);
         await setReadout(page, `sheet ${"a_long_hierarchical_sheet_identifier/".repeat(6)} — 12345 primitives, 67890 vertices`);
         expect(await boxes(page)).toBe(short);
         const longHeight = await page.locator("#readout").evaluate((el) => el.getBoundingClientRect().height);
@@ -118,4 +139,36 @@ describe("the canvas toolbar", () => {
       await page.close();
     }
   }, 120_000);
+
+  // agni issue 2608: with the board beside the schematic at 1600 px, the canvas is about 640 px wide.
+  // The bar took four rows there and covered the top of the sheet. It is one row now, and the sheet
+  // steps sit at the stage's top right on every design.
+  it("keeps the bar to one row with the board beside the schematic at 1600 px", async () => {
+    const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
+    try {
+      await openCut(page);
+      await showPanel(page, "overview");
+      await page.locator(".sheet-tile-row", { has: page.locator(".sheet-tile-name", { hasText: /^Board$/ }) }).first().locator(".sheet-tile-beside").click();
+      await page.locator("[data-sheetview]").first().waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(500);
+      const measured = await page.evaluate(() => {
+        const h = (s: string) => document.querySelector(s)!.getBoundingClientRect().height;
+        return { stage: document.querySelector(".canvas-stage")!.getBoundingClientRect().width, bar: h(".canvas-bar"), steps: h("#steps"), controls: h("#controls") };
+      });
+      expect(measured.stage, "the board beside the schematic narrows the canvas").toBeLessThan(800);
+      expect(measured.bar, "the bar wraps onto a second row").toBeLessThanOrEqual(Math.max(measured.steps, measured.controls) + 1);
+      expect(await belowStage(page, "#readout"), "the readout sits over the drawing").toBe(true);
+      expect(await belowStage(page, "#agreement"), "the agreement chip sits over the drawing").toBe(true);
+      const onCut = await stepsInStage(page);
+      expect(onCut).toMatch(/^right 8 top 8 /);
+      await page.locator('#agreement [data-action="agreement"]').click();
+      await page.locator("[data-agreement]").waitFor({ state: "visible", timeout: 30_000 });
+
+      await page.goto(`${base()}/mounts/probe/boards/jetson-cut-r2/view?mode=svg`, { waitUntil: "networkidle" });
+      await page.waitForSelector(`${SHEET} svg`, { timeout: 60_000 });
+      expect(await stepsInStage(page), "the steps moved on another design").toBe(onCut);
+    } finally {
+      await page.close();
+    }
+  }, 180_000);
 });

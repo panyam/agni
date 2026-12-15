@@ -600,35 +600,24 @@
     .find-kind { flex: none; width: 3em; color: var(--fg-64748b); font: 11px system-ui, sans-serif; }
     .find-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .text-overlay { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-    .canvas-wrap { width: 100%; height: 100%; position: relative; }
+    /* agni issue 2608: the canvas panel is a stage over a one-line status bar. The stage keeps the
+       positioning every overlay measures against, and the status bar sits below the drawing. */
+    .canvas-wrap { width: 100%; height: 100%; display: flex; flex-direction: column; }
+    .canvas-stage { flex: 1 1 auto; min-height: 0; position: relative; }
     #view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: grab; }
     #view:active { cursor: grabbing; }
-    /* The readout, the render controls and the notes flow down from the canvas's top edge as one
-       column (agni issue 1397). Each used to be placed on its own, with the controls centred and the
-       notes at a measured 48px, so a canvas narrowed by a view beside it drew the controls over the
-       readout. The column takes no pointer events, so a drag anywhere else still pans. */
+    /* The controls and the notes flow down from the stage's top edge as one column (agni issue 1397).
+       The column takes no pointer events, so a drag anywhere else still pans. */
     .canvas-top { position: absolute; left: 8px; right: 8px; top: 8px; z-index: 10; display: flex; flex-direction: column; gap: 4px; pointer-events: none; }
-    /* agni issue 2001: the readout takes what width is left and truncates, and the controls sit in
-       fixed slots with the step bar at the right edge, so a sheet whose name is long moves nothing. On
-       a narrow canvas the readout takes a row of its own, and the controls wrap below it. Their widths
-       do not depend on the readout, so they wrap the same way on every sheet. */
-    .canvas-top { container-type: inline-size; }
-    .canvas-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; grid-template-areas: "readout controls agreement steps"; align-items: start; gap: 4px 8px; }
-    .canvas-bar > #readout { grid-area: readout; justify-self: start; max-width: 100%; }
+    /* agni issues 2001 and 2608: the sheet steps hold the bar's right end. The controls and the tools
+       each wrap inside their own slot, so nothing they hold moves the steps, on any sheet or design. */
+    .canvas-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "controls tools steps"; align-items: start; gap: 4px; }
     .canvas-bar > #controls { grid-area: controls; }
-    .canvas-bar > #agreement { grid-area: agreement; }
+    .canvas-bar > .canvas-tools { grid-area: tools; }
     .canvas-bar > #steps { grid-area: steps; }
-    @container (max-width: 760px) {
-      /* The ::before is an empty full-width item that breaks the row after the readout. The readout
-         stays as wide as its text, since it takes pointer events for its tooltip and a full-width box
-         would block clicks on the sheet under the whole row. */
-      .canvas-bar { display: flex; flex-wrap: wrap; align-items: flex-start; }
-      .canvas-bar::before { content: ""; order: 1; flex-basis: 100%; height: 0; }
-      .canvas-bar > #readout { order: 0; flex: 0 1 auto; }
-      .canvas-bar > #controls, .canvas-bar > #agreement, .canvas-bar > #steps { order: 2; }
-      .canvas-bar > #steps { margin-left: auto; }
-    }
-    #readout { padding: 4px 8px; background: rgba(var(--glass), 0.85); border: 1px solid var(--line-ccc); border-radius: 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: auto; }
+    .canvas-status { flex: none; display: flex; align-items: center; gap: 8px; height: 24px; padding: 0 8px; border-top: 1px solid var(--line-ccc); background: var(--bg-fafafa); font-size: 12px; color: var(--fg-444); overflow: hidden; }
+    #readout { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .canvas-status .agreement-btn { padding: 0 6px; font-size: 12px; line-height: 18px; }
     .expect-caption { position: absolute; left: 8px; bottom: 8px; z-index: 10; padding: 4px 10px; border-radius: 4px; font-size: 12px; font-weight: 600; letter-spacing: 0.02em; pointer-events: none; display: none; }
     .expect-caption.on { display: block; }
     /* The canvas notes, which say what this open cannot be trusted for. They stack in one column
@@ -1051,10 +1040,14 @@
     .diff-ph { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; color: var(--fg-999); background: var(--bg-fafafa); z-index: 4; }
     .diff-ph.on { display: flex; }
     /* WS7-034 render controls float inside the canvas panel (they configure only the render) */
-    .canvas-toolbar { background: rgba(var(--glass), 0.92); border: 1px solid var(--line-ccc); border-radius: 6px; padding: 2px 8px; pointer-events: auto; }
-    .step-bar { display: flex; align-items: center; gap: 4px; }
+    .canvas-toolbar { background: rgba(var(--glass), 0.92); border: 1px solid var(--line-ccc); border-radius: 6px; padding: 2px 6px; pointer-events: auto; }
+    .step-bar { display: flex; align-items: center; gap: 2px; }
+    /* agni issue 2608: the step controls keep fixed widths, so a longer count such as "12 of 40" moves
+       none of them. */
+    .step-bar .step-place { width: 5em; overflow: hidden; text-overflow: ellipsis; }
+    .step-bar .mode-btn { width: 26px; padding-left: 0; padding-right: 0; text-align: center; }
     /* agni issue 1590: the schematic and board agreement, and its panel of what did not match */
-    .canvas-agreement { position: relative; }
+    .canvas-agreement { position: relative; flex: none; }
     .agreement-off { color: var(--fg-8a5a00); }
     /* The panel opens in the top layer (agni issue 1989), placed against the window by
        placePopover, so no drawer covers it and the window's edge does not clip it. */
