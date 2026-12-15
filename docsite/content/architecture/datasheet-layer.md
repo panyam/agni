@@ -907,6 +907,35 @@ fetches the part of the page the person reaches and the pages either side, and d
 read yet with no regions. A doc-IR in a corpus's `derived/<sha>/` folder still comes first
 and whole.
 
+A PDF uploaded alone, as the browser's Attach PDF sends it, is read on the server (agni issue
+2577). The upload sets `prepare`, and the workbench queues an operation of kind
+`prepare-datasheet` where agni keeps its own operations, so `agni operations list` shows it. A
+process started with `agnids serve --role prepare` sweeps every `--prepare-every` for datasheets
+whose PDF is stored and whose pages are missing. Preparers take turns under one lease in `--store`.
+The preparer runs the same `upload.Uploader` that `agnids push` runs, with `upload.Remote`'s sinks
+over the `DatasheetStore` in its own process, and reads only the runs of pages the datasheet lacks.
+It takes over an operation a stopped preparer left running. It leaves a datasheet whose last
+operation failed until something queues it again, and one with no operation for ten minutes after
+its record changed, since `agnids push` from a laptop is the usual reason. The default role,
+`serve`, never runs pdf2doc for an upload, so a heavy PDF can't take the workbench down. The chart
+runs that role alone.
+
+A pushed datasheet no folder mounts is transcribed by its name (agni issue 2595). `GetDocument`,
+`ProposeCandidates`, `GetAnnotations` and `SaveAnnotations` take `datasheet`,
+`datasheets/{sha256}`, in place of a mounted URI. The doc-IR comes from `derived/<sha>/` first, then
+from the pushed pages. Overlays live under `derived/<sha>/annotations/`, the folder a mounted copy
+of the same PDF uses, so the two views share them. `ListDrafts` by `content_hash` finds every draft
+whose SourceDoc names the PDF's hash, from a mount or from the pushed page. The workbench opens at
+`/datasheets/<sha256>/transcribe`. With no PDF kept, each page draws as a blank sheet of its size
+with its text blocks written where they sit.
+
+The workbench keeps each parsed doc-IR in memory, so every editor of one datasheet reads one parse
+(agni issue 2617). The key names the content: the digest of a doc-IR's bytes, or a pushed
+datasheet's id with its pages' parts. A new extract or a pushed page makes a new key, so nothing
+is invalidated. `--cache-doc-bytes` sets the budget, 256 MiB by default. The chart runs one
+workbench pod, so that process holds every datasheet's doc-IR. A workbench with replicas would
+route a datasheet's requests by its sha, as agni's ingress routes a design.
+
 ### Which document covers a part
 
 A corpus lists its documents, one `Datasheet` row per document (agni issue 2516). The contract is

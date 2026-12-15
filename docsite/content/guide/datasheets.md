@@ -284,6 +284,37 @@ yet), 30–50". An extracted page shows its regions, and Upload pages prints one
 missing run. The side panel lists the facts citing the datasheet. A request whose `Accept` does not
 name `text/html` gets the record as JSON, as does `?format=json`.
 
+### Reading a PDF on the server
+
+Say someone attaches the TXB0104's PDF on its datasheet's page and has no pdf2doc on their machine.
+The page asks the server to read the pages, and shows "Queued to be read on the server", then
+"Reading pages on the server: 40 of 212" (agni issue 2577). A process run with
+`--role prepare` reads them:
+
+```
+agnids serve --role prepare --pdf2doc "python3 datasheet/tools/pdf2doc/pdf2doc.py" \
+  --store postgres://agni@db/agni --uploads s3://agni/files --answers-store s3://agni/answers
+```
+
+- It answers only `/healthz`, and looks for work every `--prepare-every`, 10 seconds by default.
+- `--role both` serves the workbench and reads pages in one process, for one machine.
+- The default role, `serve`, never reads a PDF, and the chart runs that role alone.
+- `agni operations list` shows each reading as a `prepare-datasheet` operation.
+
+### Transcribing a pushed datasheet
+
+A pushed datasheet's page offers **Transcribe values** once it has a PDF or a page read (agni issue
+2595). It opens the workbench at `/datasheets/<sha256>/transcribe`, with propose, accept and drafts
+as on a mounted PDF. A draft started on a mounted copy of the same PDF shows here too, since both
+cite the PDF's hash. With no PDF kept, each page shows its text on a blank sheet.
+
+A resolve link such as `/datasheets/resolve/FUSB302BMPX/VBUS` opens the pushed datasheet that names
+the part when the listing opens nothing. With none, it links **Add a datasheet** with the part
+filled in, and drops "Pick its PDF in the tree" when no folder is mounted.
+
+A checklist item in the viewer's Review panel lists the parts its rules lacked a datasheet value
+for, whatever its outcome, each linked to its resolve page (agni issue 2507).
+
 ## Where to go next
 
 - [Checks and reports](../checks-and-reports/) walks through reading a report, and these findings
