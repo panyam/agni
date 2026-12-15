@@ -52,7 +52,7 @@ func Doc(pdf []byte, title string, n int) *docpb.Document {
 		SourceFormat: "pdf",
 		Title:        title,
 		Producer:     "docpartstest/1",
-		PageCount:    int32(n),
+		PageCount:    int32(n), // #nosec G115 -- a test asks for a few pages
 	}
 	for i := range n {
 		p := int32(i + 1)
