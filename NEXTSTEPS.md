@@ -72,6 +72,10 @@ Last pruned 2026-12-14, at `b3d49225f`.
   published the Helm chart and agnids manifest, which v0.19.0 and v0.19.1 skipped.
   PR 2576 (cec876299): tsappkit 0.8.36 (goapplib PR 360, v0.8.36), whose dock ⋯ menu is three
   rows: Dock, Float, Pop out and Close; an edge picker; and that edge's drawers. Released in v0.19.4.
+  PR 2583 (fd23e6fca) closed #2581 and #2582: an EDIF Cell caption that isn't its part's MPN draws
+  with an amber ≠ and names the MPN on hover, and Highlight › Caption parts by MPN swaps the text.
+  The Windows fixes (agnids.exe, `stable_mtimes.py` symlinks) are unproven until the next main
+  `windows` run. The SVG drawing, sheet views and the part-swap rule are #2584. Not yet released.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
@@ -83,8 +87,8 @@ Last pruned 2026-12-14, at `b3d49225f`.
 - **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. Two PRs can each pass CI and still break main together: #2445 merged after it with one old-style call, and #2447's merge fixed it.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.35, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.18.3 is the latest release.
+- **agni is on goapplib v0.8.36, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
+  ci-actions v0.1.6.** v0.19.4 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
