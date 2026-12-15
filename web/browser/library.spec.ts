@@ -238,7 +238,8 @@ describe("the designs page", () => {
       await moveSeries("series/jetson", bench.slice(1));
       await page.reload();
       for (const d of [`designs/${old}`, `designs/${neu}`]) {
-        await page.locator(`.lb-row[data-design="${d}"]`).waitFor();
+        // The older revision waits folded under its series (agni issue 2568).
+        await page.locator(`.lb-row[data-design="${d}"]`).waitFor({ state: "attached" });
       }
       await page.getByTestId("add-ruleset").locator("select").selectOption("rulesets/jetson");
       await page.getByTestId("add-ruleset").locator("button").click();
@@ -273,7 +274,7 @@ describe("the designs page", () => {
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator(`[data-design="designs/${neu}"] .lb-revision`).textContent()).toBe("@2");
       await page.goto(`${server.base}${bench}`);
-      await page.locator(`.lb-row[data-design="designs/${old}"]`).waitFor({ timeout: 30_000 });
+      await page.locator(`.lb-row[data-design="designs/${old}"]`).waitFor({ state: "attached", timeout: 30_000 });
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator("[data-testid=project-rulesets] li").count()).toBe(1);
       await page.goto(`${server.base}/designs/${neu}`);

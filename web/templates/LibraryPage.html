@@ -33,6 +33,11 @@
   .lb-add > summary { cursor: pointer; font-weight: 600; color: var(--fg-222); padding: 4px 0; }
   .lb-add[open] > summary { margin-bottom: 8px; }
   .lb-row-actions { white-space: nowrap; }
+  /* A project's series row folds its earlier revisions (agni issue 2568). */
+  .lb-series-row { flex-wrap: wrap; }
+  .lb-older { flex-basis: 100%; margin: 0 0 0 16px; }
+  .lb-older > summary { cursor: pointer; color: var(--fg-888); font-size: 12px; }
+  .lb-older .lb-row { border-bottom: 0; padding: 2px 0; }
   .lb-replace { display: inline-block; vertical-align: top; }
   .lb-replace > summary { display: inline-block; cursor: pointer; color: var(--fg-2563eb); font-size: 12px; list-style: none; }
   .lb-replace > summary::-webkit-details-marker { display: none; }

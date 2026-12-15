@@ -10,10 +10,11 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { projectClient, uploadsClient, workspaceClient } from "./api.js";
-import { DesignList, explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
-import { type Picked } from "./libraryupload.js";
+import { explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
+import { designId, libraryUrl, type Picked } from "./libraryupload.js";
+import { byRevision } from "./seriespanels.jsx";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
-import { importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
+import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
 
 
 // Projects lists the projects a server holds, with the form to make one. The form asks for a title
@@ -79,8 +80,9 @@ function Projects() {
 }
 
 // ProjectSeries lists the series a project holds, each with its title and latest revision, and makes
-// one (agni issue 2442).
-function ProjectSeries(props: { project: string }) {
+// one (agni issue 2442). designs are the project's designs. Each series opens its latest one in the
+// viewer, and folds the earlier ones under it, each with its own button (agni issue 2568).
+function ProjectSeries(props: { project: string; designs: Design[] }) {
   const [series, setSeries] = createSignal<Series[]>([]);
   const [title, setTitle] = createSignal("");
   const [status, setStatus] = createSignal("");
@@ -100,19 +102,17 @@ function ProjectSeries(props: { project: string }) {
   return (
     <>
       <h2>Series</h2>
+      <p class="lb-note">A project's designs are the revisions in its series. A design moves with its series.</p>
+      <Show when={props.designs.length === 0}>
+        <p class="lb-note" data-testid="project-no-designs">
+          No designs in this project yet.
+        </p>
+      </Show>
       <Show when={series().length > 0} fallback={<p class="lb-note">No series in this project yet.</p>}>
         <ul class="lb-list" data-testid="project-series">
           <For each={series()}>
             {(s) => (
-              <li class="lb-row" data-series={s.name}>
-                <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
-                  <span class="lb-label">{s.title || lastSegment(s.name)}</span>
-                  <span class="lb-id">{lastSegment(s.name)}</span>
-                </a>
-                <Show when={s.latestRevision > 0}>
-                  <span class="lb-revision">@{s.latestRevision}</span>
-                </Show>
-              </li>
+              <SeriesRow series={s} designs={byRevision(props.designs.filter((d) => d.series === s.name)).reverse()} />
             )}
           </For>
         </ul>
@@ -135,8 +135,54 @@ function ProjectSeries(props: { project: string }) {
   );
 }
 
-// ProjectPage shows one project: its series, its designs, in the design list's form, and its
-// default rule sets.
+// SeriesRow is one series on its project's page, with designs newest first. Its latest design opens
+// in the viewer from the row, and the earlier ones wait under a closed disclosure.
+function SeriesRow(props: { series: Series; designs: Design[] }) {
+  const s = props.series;
+  const latest = () => props.designs[0];
+  const open = (d: Design | undefined) => (
+    <Show when={d?.entryUri ? d : undefined}>
+      {(x) => (
+        <a class="lb-open" href={designViewUrl(x().name, [])}>
+          Open in viewer
+        </a>
+      )}
+    </Show>
+  );
+  return (
+    <li class="lb-row lb-series-row" data-series={s.name} data-design={latest()?.name}>
+      <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
+        <span class="lb-label">{s.title || lastSegment(s.name)}</span>
+        <span class="lb-id">{lastSegment(s.name)}</span>
+      </a>
+      <Show when={s.latestRevision > 0}>
+        <span class="lb-revision">@{s.latestRevision}</span>
+      </Show>
+      {open(latest())}
+      <Show when={props.designs.length > 1}>
+        <details class="lb-older">
+          <summary>{`${props.designs.length - 1} earlier revision${props.designs.length > 2 ? "s" : ""}`}</summary>
+          <ul class="lb-list">
+            <For each={props.designs.slice(1)}>
+              {(d) => (
+                <li class="lb-row" data-design={d.name}>
+                  <span class="lb-revision">@{d.revision}</span>
+                  <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                    <span class="lb-label">{d.title || designId(d.name)}</span>
+                  </a>
+                  <span class="lb-when">{when(d)}</span>
+                  {open(d)}
+                </li>
+              )}
+            </For>
+          </ul>
+        </details>
+      </Show>
+    </li>
+  );
+}
+
+// ProjectPage shows one project: its series, each with its designs, and its default rule sets.
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
@@ -170,7 +216,7 @@ function ProjectPage(props: { id: string }) {
           <>
             <h2 class="lb-title">{p().title || props.id}</h2>
             <p class="lb-meta">{name}</p>
-            <ProjectSeries project={name} />
+            <ProjectSeries project={name} designs={designs()} />
             <h2>Default rule sets</h2>
             <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
             <ol class="lb-packs" data-testid="project-rulesets">
@@ -192,11 +238,6 @@ function ProjectPage(props: { id: string }) {
             </ol>
             <Show when={unused().length > 0}>
               <AddOne label="Add a rule set" testid="add-ruleset" options={unused().map((k) => ({ value: k.name, label: k.title || lastSegment(k.name) }))} onAdd={(k) => setPackList([...p().defaultRuleSets, k])} />
-            </Show>
-            <h2>Designs</h2>
-            <p class="lb-note">The designs in this project's series. A design moves with its series.</p>
-            <Show when={designs().length > 0} fallback={<p class="lb-note">No designs in this project yet.</p>}>
-              <DesignList designs={designs()} />
             </Show>
           </>
         )}
