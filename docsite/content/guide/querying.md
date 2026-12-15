@@ -27,6 +27,8 @@ Each fact is a named relation with a few fields. You query them by name:
 | `board.track_width(net, mm)` | a net's thinnest copper track | the PCB |
 | `board.via_drill(net, mm)` | a net's smallest {{ explainable "via" }} drill | the PCB |
 | `board.layer(net, layer)` | a layer the net is routed on | the PCB |
+| `component.sheet(ref, sheet)` | a schematic sheet that draws the part | the drawing |
+| `net.sheet(net, sheet)` | a schematic sheet that draws the net | the drawing |
 
 The datasheet facts need a parameter set (`--datasheets`), and the board facts need a `.kicad_pcb` or an
 IPC-2581 board. Ask for a fact your design doesn't carry and you simply get no rows. The tool never
@@ -753,6 +755,33 @@ routed thin that carries a high-current part":
 ```
 board.track_width(?net,?w), component.net(?ref,?net), component.mpn(?ref,?mpn), param.max(?mpn,"IOUT",?i), ?w < 0.25mm => ?net, ?ref, ?i
 ```
+
+### Where something is drawn (sheets)
+
+A schematic sheet is a fact like any other. `component.sheet(ref, sheet)`, `net.sheet(net, sheet)`
+and `pin.sheet(ref, pin, sheet)` name the sheets that draw a part, a net or a pin, by the id the
+viewer opens the sheet with, such as `/Power`. They answer the sheets a finding about the same
+part badges (agni issue 2591). A part split into units answers each unit's sheet, and a pin answers
+its own unit's. A power net answers every sheet with its symbol on it, so "which sheets does GND
+cross" is one clause:
+
+```
+net.sheet("GND", ?s) => ?s
+```
+
+On the cross-probe cut that is `/Power` and `/USB Debug, PD`. A sheet joins to every other relation.
+"ICs drawn on `/Power` with a rail that no capacitor on `/Power` sits on" reads:
+
+```
+cap_on(?n, ?s) :- component.class(?c, "capacitor"), component.net(?c, ?n), component.sheet(?c, ?s).
+component.sheet(?u, "/Power"), component.class(?u, "ic"), component.net(?u, ?n), net.rail(?n), not cap_on(?n, "/Power") => ?u, ?n
+```
+
+The board is not a sheet here. A design with no drawn schematic, such as a netlist or a board read
+alone, answers no rows, and the `board.*` relations say where a part sits on the board. The engine
+reads the drawing only for a query that names one of these relations, so any other query costs
+what it did. `examples/cross-probe-project/queries/where-drawn.yaml` is a query set of these
+questions.
 
 ### Follow a rail through passives (reaches)
 

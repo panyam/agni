@@ -93,3 +93,16 @@ func TestSheetRelationsAnswerWhatLocateSubjectsAnswersOnJetson(t *testing.T) {
 		}
 	}
 }
+
+// The cross-probe project's where-drawn set answers every query it holds.
+func TestTheWhereDrawnSetAnswers(t *testing.T) {
+	out, err := runAgni(t, "query", "../../examples/cross-probe-project/boards/jetson-cut", "--set", "../../examples/cross-probe-project/queries/where-drawn.yaml", "--format", "markdown")
+	if err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	for _, want := range []string{"Sheets GND crosses", "/USB Debug, PD", "C261"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("the set printed\n%s\nwithout %q", out, want)
+		}
+	}
+}
