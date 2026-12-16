@@ -16,10 +16,12 @@ import (
 
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/internal/fileurl"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/wasmengine"
 	"github.com/panyam/agni/service"
 	goal "github.com/panyam/goapplib"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/spf13/cobra"
 	"google.golang.org/protobuf/proto"
 )
@@ -132,6 +134,9 @@ func writeSite(out, webDir, base, socialImage string, seeds []string, notes inte
 		}
 		if err := os.WriteFile(filepath.Join(out, "files", name+".json"), []byte(b), 0o644); err != nil { // #nosec G306 -- a static site a web server serves to anyone
 			return err
+		}
+		if err := writeSiteSpecs(context.Background(), out, root, name); err != nil {
+			return fmt.Errorf("--seed %s: %w", name, err)
 		}
 		mount, tree, err := siteDir(root, name)
 		if err != nil {
@@ -437,5 +442,54 @@ func copyTree(src, dst string) error {
 			return os.MkdirAll(target, 0o755) // #nosec G301 -- a static site a web server serves to anyone
 		}
 		return copyFile(p, target)
+	})
+}
+
+// writeSiteSpecs writes, for each datasheet folder a project in the seed names, the snapshot its
+// service lists, at the path the server answers it on (agni issue 2542). A static site has no server
+// to ask, so the browser engine reads these instead. root is the seed's copy under raw/, so each
+// snapshot lists exactly the files the page can fetch. A project naming a service URL is left as it
+// is, and the page leaves that service out and says so.
+func writeSiteSpecs(ctx context.Context, out, root, mount string) error {
+	fsys := os.DirFS(root)
+	return fs.WalkDir(fsys, ".", func(p string, d fs.DirEntry, err error) error {
+		if err != nil || d.IsDir() || path.Base(p) != projects.ProjectDescriptor {
+			return err
+		}
+		f, err := fsys.Open(p)
+		if err != nil {
+			return err
+		}
+		_, _, src, err := projects.ParseProject(f)
+		f.Close()
+		if err != nil {
+			return fmt.Errorf("%s: %w", p, err)
+		}
+		for _, ref := range src.Datasheets {
+			rel, ok := projects.DatasheetFolder(ref)
+			if !ok {
+				continue
+			}
+			folder := path.Join(path.Dir(p), rel)
+			if folder == ".." || strings.HasPrefix(folder, "../") {
+				return fmt.Errorf("%s names datasheets %s, outside the seed", p, ref)
+			}
+			abs := filepath.Join(root, filepath.FromSlash(folder))
+			if !holdsSpecs(abs) {
+				continue
+			}
+			snap, err := datasheetPool().Snapshot(ctx, fileurl.FromPath(abs))
+			if err != nil {
+				return fmt.Errorf("%s datasheets %s: %w", p, ref, err)
+			}
+			u, err := mounts.NewURI(mount, folder)
+			if err != nil {
+				return err
+			}
+			if err := writeProto(filepath.Join(out, filepath.FromSlash(specsPath(u))), snap); err != nil {
+				return err
+			}
+		}
+		return nil
 	})
 }

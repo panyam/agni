@@ -13,6 +13,7 @@ import (
 	"strings"
 	"testing"
 
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -301,5 +302,31 @@ func writeJobArchive(t *testing.T, job, dst string) {
 	gz.Close()
 	if err := os.WriteFile(dst, buf.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// TestSiteWritesEachProjectsDatasheetSnapshot seeds the tutorial, whose project names
+// file://./params. A static site has no server to list that folder's service, so the site writes the
+// snapshot at the path the server answers it on, and the browser engine reads it (agni issue 2542).
+func TestSiteWritesEachProjectsDatasheetSnapshot(t *testing.T) {
+	out := t.TempDir()
+	if err := writeSite(out, fakeWebDir(t), "/", "", []string{"tut=" + filepath.Join("..", "..", "examples", "tutorial-project")}, io.Discard); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(filepath.Join(out, "specs", "tut", "params.json"))
+	if err != nil {
+		t.Fatalf("no snapshot of the tutorial's params folder: %v", err)
+	}
+	var snap parampb.ListPartSpecsResponse
+	if err := protojson.Unmarshal(b, &snap); err != nil {
+		t.Fatalf("the snapshot is not a ListPartSpecsResponse: %v", err)
+	}
+	var mpns []string
+	for _, s := range snap.GetSpecs() {
+		mpns = append(mpns, s.GetMpn())
+	}
+	sort.Strings(mpns)
+	if strings.Join(mpns, " ") != "ACME-BUCK-3V3 ACME-LDO-1V8" {
+		t.Errorf("the snapshot lists %v, want the tutorial's two parts", mpns)
 	}
 }
