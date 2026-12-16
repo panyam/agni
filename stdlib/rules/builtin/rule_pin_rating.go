@@ -75,7 +75,7 @@ type pinEvent struct {
 	// 2614).
 	low  float64
 	spec *parampb.PartSpec
-	rows  []*parampb.Parameter // comparable rows of the requested kind bound to this terminal
+	rows []*parampb.Parameter // comparable rows of the requested kind bound to this terminal
 }
 
 // eachSupplyPin walks every supply-input terminal of every pin-bound part and yields one event per
