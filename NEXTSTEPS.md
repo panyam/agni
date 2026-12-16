@@ -22,10 +22,10 @@ Last pruned 2026-12-16, at `d993ed469`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (18 of 24, active). PR 2686 (03f718d0b) closed #290 (a citation names
-  the listing's literature number and revision, or the file's hash) and #2614 (a declared range is
-  judged at both ends). `make -C exercises datasheets` passes whole at 03f718d0b. All six open tickets
-  are P3. Next ready: #762. #2640 keeps three deploy items, labelled waiting.
+- **#1711, datasheets** (19 of 24, active). PR 2686 (03f718d0b) closed #290 and #2614, and PR 2694
+  (d7a9378c9) closed #762 and made the HTML verdict report print each verdict's citations.
+  `make -C exercises datasheets` passes whole at d7a9378c9, and `KEEP=1` leaves its servers up for a
+  demo. Next ready: #1212 (P3). #2640 keeps three deploy items, labelled waiting.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
