@@ -320,7 +320,8 @@ VALUES
     no "no port-forward to SeaweedFS to drop the answers store's entries"
   else
     for _ in $(seq 1 60); do
-      AGNI_TOKEN=$token "$agni" operations list --design "$rid" --state done --remote "$url" 2>/dev/null | grep -q . && { found=1; break; }
+      done_ops=$(AGNI_TOKEN=$token "$agni" operations list --design "$rid" --state done --remote "$url" 2>/dev/null || true)
+      [ -n "$done_ops" ] && { found=1; break; }
       sleep 1
     done
     if [ "$found" != 1 ]; then
