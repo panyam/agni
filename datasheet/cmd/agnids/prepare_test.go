@@ -5,7 +5,9 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 	"time"
@@ -48,7 +50,7 @@ func TestAnAttachedPDFIsQueuedAndAPreparerReadsIt(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { _ = closeParts() })
-	ops, err := openOperations(st)
+	ops, err := openOperations(st, true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -140,5 +142,28 @@ func TestCheckRole(t *testing.T) {
 		if (c.want == "") != (err == nil) || (err != nil && !strings.Contains(err.Error(), c.want)) {
 			t.Errorf("checkRole(%q, %q, store %v) = %v; want %q", c.role, c.pdf2doc, c.store, err, c.want)
 		}
+	}
+}
+
+// A serve role given a file store it cannot write, as the image's /var/lib/agni with nothing mounted,
+// starts with no operations to read rather than failing to make their folder. A preparing role, which
+// writes them, still needs the folder (agni issue 2701).
+func TestAServeRoleReadsOperationsFromAStoreItCannotWrite(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Chmod(root, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chmod(root, 0o755) })
+	recs, err := records.NewDir(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	st := &storeurl.Store{Dir: filepath.Join(root, "meta"), Records: recs}
+	ops, err := openOperations(st, false)
+	if err != nil || ops == nil {
+		t.Fatalf("a serve role's operations = %v, %v; want an empty store", ops, err)
+	}
+	if _, err := openOperations(st, true); err == nil && runtime.GOOS != "windows" {
+		t.Error("a preparing role opened operations it cannot write, want an error")
 	}
 }

@@ -2,9 +2,12 @@ package main
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"net/http"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -70,10 +73,18 @@ func storeRecords(st *storeurl.Store, name string) (records.Store, error) {
 }
 
 // openOperations is where agnids keeps operations: agni serve's, under --store, or in memory with no
-// store.
-func openOperations(st *storeurl.Store) (service.OperationStore, error) {
+// store. writes says whether this process records operations, as a preparing role does. A serve role
+// only reads them, and a file:// store whose operations folder does not exist holds none to read. It
+// is not made, so a serve pod given a store it cannot write, such as the image's /var/lib/agni with
+// nothing mounted, still starts (agni issue 2701).
+func openOperations(st *storeurl.Store, writes bool) (service.OperationStore, error) {
 	if st == nil || st.Records == nil {
 		return service.NewMemoryOperations(), nil
+	}
+	if !writes && st.Dir != "" {
+		if _, err := os.Stat(filepath.Join(st.Dir, operationsDir)); errors.Is(err, fs.ErrNotExist) {
+			return service.NewMemoryOperations(), nil
+		}
 	}
 	recs, err := storeRecords(st, operationsDir)
 	if err != nil {
