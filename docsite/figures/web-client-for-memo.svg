@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 234" role="img" aria-labelledby="web-client-for-memo-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-client-for-memo-title">Two paths for a state push that changes only the selection. Without a memo, the derivation re-runs, mints fresh row objects, and Solid's For component, which keys by reference, matches none of them, so it rebuilds the table and the scroll resets. With createMemo over the findings, the input is unchanged, the memo returns the old rows, and For keeps every row, while each row reads selected itself and restyles.</title>
+  <defs>
+    <marker id="web-client-for-memo-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">A PLAIN FUNCTION</text>
+    <text x="14" y="112">A MEMO</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="30" width="142" height="44" rx="4"/>
+    <rect x="170" y="30" width="142" height="44" rx="4"/>
+    <rect x="328" y="30" width="142" height="44" rx="4"/>
+    <rect x="486" y="30" width="142" height="44" rx="4"/>
+    <rect x="12" y="122" width="142" height="44" rx="4"/>
+    <rect x="170" y="122" width="142" height="44" rx="4"/>
+    <rect x="328" y="122" width="142" height="44" rx="4"/>
+  </g>
+  <rect x="486" y="122" width="142" height="44" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.6" marker-end="url(#web-client-for-memo-arrow)">
+    <path d="M 154 52 L 168 52"/>
+    <path d="M 312 52 L 326 52"/>
+    <path d="M 470 52 L 484 52"/>
+    <path d="M 154 144 L 168 144"/>
+    <path d="M 312 144 L 326 144"/>
+    <path d="M 470 144 L 484 144"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.85">
+    <text x="22" y="48">state push</text>
+    <text x="180" y="48">derivation re-runs</text>
+    <text x="338" y="48">fresh row objects</text>
+    <text x="496" y="48">&lt;For&gt; keys by reference</text>
+    <text x="22" y="140">state push</text>
+    <text x="180" y="140">createMemo over</text>
+    <text x="338" y="140">input unchanged</text>
+  </g>
+  <text x="496" y="140" fill="var(--accent-color)" font-size="10.5">&lt;For&gt; keeps every row</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="22" y="64">only the selection moved</text>
+    <text x="180" y="64">on any push at all</text>
+    <text x="338" y="64">every call mints new</text>
+    <text x="496" y="64">rebuilds, scroll resets</text>
+    <text x="22" y="156">only the selection moved</text>
+    <text x="180" y="156">state().findings</text>
+    <text x="338" y="156">memo returns old rows</text>
+    <text x="496" y="156">a row reads selected</text>
+  </g>
+  <text x="320" y="206" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">A derivation that feeds &lt;For&gt; is a memo over the one input that should rebuild rows.</text>
+  <text x="320" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">Without one, clicking a finding halfway down threw the reader to the top (agni issue 367).</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="rules-and-checks-dnp-credit-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="rules-and-checks-dnp-credit-title">An assembly option on one signal line. A fitted resistor pulls the signal up to a 1.8 volt rail and is drawn solid in the accent colour, marked credited. Beside it a resistor marked DNP would pull the same signal to 3.3 volts. It is drawn dashed and marked not credited, because Model.IsFitted says it is not placed. Counting both would read as a line pulled to two rails. On the right, a test-point pad marked DNP keeps its credit, because the probe touches copper that exists on the bare board.</title>
+  <g stroke="currentColor" stroke-width="1.4" opacity="0.7">
+    <line x1="50" y1="40" x2="150" y2="40"/>
+    <line x1="230" y1="40" x2="330" y2="40"/>
+    <line x1="40" y1="140" x2="340" y2="140"/>
+    <line x1="280" y1="40" x2="280" y2="64"/>
+    <line x1="280" y1="104" x2="280" y2="140"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="50" y="32">1.8 V</text>
+    <text x="230" y="32">3.3 V</text>
+    <text x="40" y="158">signal</text>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.6" fill="none">
+    <line x1="100" y1="40" x2="100" y2="64"/>
+    <rect x="93" y="64" width="14" height="40"/>
+    <line x1="100" y1="104" x2="100" y2="140"/>
+  </g>
+  <circle cx="100" cy="140" r="2.5" fill="var(--accent-color)"/>
+  <circle cx="280" cy="140" r="2.5" fill="currentColor" opacity="0.7"/>
+  <rect x="273" y="64" width="14" height="40" fill="none" stroke="currentColor" stroke-width="1.4" stroke-dasharray="3 3" opacity="0.6"/>
+  <text x="116" y="80" fill="var(--accent-color)" font-size="10.5" font-weight="600">fitted</text>
+  <text x="116" y="94" fill="var(--accent-color)" font-size="10.5">credited</text>
+  <text x="296" y="80" fill="currentColor" font-size="10.5" font-weight="600" opacity="0.75">DNP</text>
+  <text x="296" y="94" fill="currentColor" font-size="10.5" opacity="0.65">not credited</text>
+  <text x="40" y="186" fill="currentColor" font-size="10.5" opacity="0.7">a crediting rule asks Model.IsFitted before it counts a part</text>
+  <line x1="390" y1="20" x2="390" y2="200" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+  <circle cx="436" cy="90" r="12" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+  <line x1="436" y1="102" x2="436" y2="140" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+  <text x="414" y="158" fill="currentColor" font-size="10.5" opacity="0.75">net</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="462" y="80" font-weight="600">test point, DNP</text>
+    <text x="462" y="94">keeps its credit</text>
+    <text x="462" y="116" opacity="0.8">the probe touches a pad</text>
+    <text x="462" y="130" opacity="0.8">on the bare board</text>
+  </g>
+  <text x="320" y="226" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">counting both resistors would read as a line pulled to two rails</text>
+  <text x="320" y="242" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a test point is the one part that keeps its credit when unfitted</text>
+</svg>

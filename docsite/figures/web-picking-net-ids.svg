@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="web-picking-net-ids-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-picking-net-ids-title">How every drawing comes to carry the design's net id. A board net name goes through render.NetIDFunc into PackBoard and BoardSVG. An EDIF sheet's wire name goes through withWireNetIDs into GetSheet and HighlightSheet. A KiCad wire carries its id already. The first two resolve to the design's one net of that name, and the key then carries its netId, so a finding's highlight that names the net by id alone lights the copper and the wire. Below, a name two nets share. On the board it gets no id and is keyed and lit by name. On a schematic wire it takes the id of the one net that joins a pin at the wire's ends, per agni issue 1208, and otherwise gets no id. A wire with no id lights through the net names the highlight spec carries.</title>
+  <defs>
+    <marker id="web-picking-net-ids-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="24">A NAME ON A DRAWING</text>
+    <text x="250" y="24">RESOLVED BY THE SERVICE</text>
+    <text x="440" y="24">ON THE KEY</text>
+    <text x="20" y="196">A NAME TWO NETS SHARE</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="20" y="36" width="196" height="40" rx="4"/>
+    <rect x="20" y="84" width="196" height="40" rx="4"/>
+    <rect x="20" y="132" width="196" height="40" rx="4" stroke-dasharray="4 3"/>
+    <rect x="440" y="74" width="180" height="60" rx="4"/>
+    <rect x="20" y="206" width="290" height="40" rx="4"/>
+    <rect x="330" y="206" width="290" height="40" rx="4"/>
+  </g>
+  <rect x="250" y="74" width="160" height="60" rx="5" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g fill="currentColor" font-size="11" opacity="0.85">
+    <text x="30" y="53">board net name</text>
+    <text x="30" y="101">EDIF sheet wire name</text>
+    <text x="30" y="149">KiCad wire</text>
+    <text x="450" y="96">data-net-id, netId</text>
+    <text x="30" y="223">on the board</text>
+    <text x="340" y="223">on a schematic wire</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="30" y="68">render.NetIDFunc (1440)</text>
+    <text x="30" y="116">withWireNetIDs (1443)</text>
+    <text x="30" y="164">carries its id already</text>
+    <text x="450" y="112">an id-only highlight</text>
+    <text x="450" y="125">lights it</text>
+    <text x="30" y="238">no id, keyed and lit by name</text>
+    <text x="340" y="238">id of the net with a pin at its ends</text>
+  </g>
+  <text x="330" y="100" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">the design's one net</text>
+  <text x="330" y="116" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">of that name</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.55" marker-end="url(#web-picking-net-ids-arrow)">
+    <path d="M216,56 L248,94"/>
+    <path d="M216,104 L248,110"/>
+    <path d="M216,152 C340,160 420,150 440,128"/>
+    <path d="M410,104 L438,104"/>
+  </g>
+  <text x="320" y="270" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a wire left with no id lights through the names in HighlightSpec.netIdNames</text>
+</svg>

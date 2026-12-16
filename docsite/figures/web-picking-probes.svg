@@ -1,0 +1,57 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="web-picking-probes-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-picking-probes-title">A click near the end of a symbol's pin. Nine probes are sampled, the click point and a ring of eight points 5 CSS pixels out. The centre probe lands on the pin's invisible pick circle, a probe on the left lands inside the symbol body, and a probe on the right lands on the wire's wide companion stroke. So the candidates are a pin, a component and a net. On the right, bestOf walks its priority list, pin, component, bus, net, and returns the first kind any probe hit, so the pin wins. Topmost-wins would have answered the symbol body, which is drawn over its own pins.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="20">NINE PROBES ON THE DRAWING</text>
+    <text x="360" y="20">BESTOF RANKS THE HITS</text>
+  </g>
+  <rect x="75" y="64" width="110" height="120" rx="2" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6"/>
+  <text x="130" y="200" text-anchor="middle" fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">U7 body</text>
+  <path d="M185,124 L215,124" stroke="currentColor" stroke-width="1.4" opacity="0.7"/>
+  <path d="M215,124 L300,124" stroke="currentColor" stroke-width="1" opacity="0.7"/>
+  <path d="M215,124 L300,124" stroke="currentColor" stroke-width="10" opacity="0.1"/>
+  <circle cx="215" cy="124" r="12" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2" opacity="0.5"/>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="236" y="92">pin pick circle</text>
+    <text x="250" y="148">wire companion</text>
+  </g>
+  <g fill="currentColor" opacity="0.55">
+    <circle cx="183" cy="102" r="2.6"/>
+    <circle cx="205" cy="102" r="2.6"/>
+    <circle cx="227" cy="102" r="2.6"/>
+    <circle cx="183" cy="124" r="2.6"/>
+    <circle cx="227" cy="124" r="2.6"/>
+    <circle cx="183" cy="146" r="2.6"/>
+    <circle cx="205" cy="146" r="2.6"/>
+    <circle cx="227" cy="146" r="2.6"/>
+  </g>
+  <circle cx="205" cy="124" r="3.4" fill="var(--accent-color)"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="20" y="222">a press and release that moved a few px</text>
+    <text x="20" y="236">is a pan, not a click</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="360" y="36" width="250" height="30" rx="3"/>
+    <rect x="360" y="72" width="250" height="30" rx="3"/>
+    <rect x="360" y="108" width="250" height="30" rx="3"/>
+    <rect x="360" y="144" width="250" height="30" rx="3"/>
+  </g>
+  <rect x="360" y="36" width="250" height="30" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g font-size="11" fill="currentColor" opacity="0.85">
+    <text x="372" y="55">1  pin</text>
+    <text x="372" y="91">2  component</text>
+    <text x="372" y="127">3  bus</text>
+    <text x="372" y="163">4  net</text>
+  </g>
+  <g font-size="10" font-family="monospace" fill="currentColor" opacity="0.6" text-anchor="end">
+    <text x="600" y="91">hit, loses</text>
+    <text x="600" y="127">no hit</text>
+    <text x="600" y="163">hit, loses</text>
+  </g>
+  <text x="600" y="55" text-anchor="end" font-size="10" font-family="monospace" fill="var(--accent-color)">hit, wins</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="360" y="196">the first kind any probe hit wins</text>
+    <text x="360" y="212">topmost-wins would answer the body,</text>
+    <text x="360" y="226">since it is drawn over its own pins</text>
+  </g>
+  <text x="320" y="252" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the SVG view probes with elementFromPoint, and the WebGL canvas probes its PickIndex at the same points</text>
+</svg>

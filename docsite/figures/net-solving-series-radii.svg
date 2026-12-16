@@ -1,0 +1,54 @@
+<svg viewBox="0 0 640 268" role="img" aria-labelledby="net-solving-series-radii-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="net-solving-series-radii-title">A chain of nets joined by series parts, starting at a connector pin. The walk crosses a resistor, a ferrite bead, a fuse and two more resistors, and each crossing is one hop. Brackets under the chain mark the radius each question asks at. One hop is supply compatibility, two hops is a protection guard, and three hops is the power-entry walk and the pull-up default. At the right end the chain meets a rail with dozens of pins, and the walk does not enter it, as it does not enter a ground, a global net or any net with more than 16 connections.</title>
+  <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
+    <line x1="48" y1="80" x2="512" y2="80"/>
+  </g>
+  <g fill="var(--bg-color, none)" stroke="currentColor" stroke-width="1.2" opacity="0.85">
+    <rect x="74" y="71" width="36" height="18" rx="2"/>
+    <rect x="162" y="71" width="36" height="18" rx="2"/>
+    <rect x="250" y="71" width="36" height="18" rx="2"/>
+    <rect x="338" y="71" width="36" height="18" rx="2"/>
+    <rect x="426" y="71" width="36" height="18" rx="2"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity="0.85">
+    <text x="92" y="84">R</text>
+    <text x="180" y="84">FB</text>
+    <text x="268" y="84">F</text>
+    <text x="356" y="84">R</text>
+    <text x="444" y="84">R</text>
+  </g>
+  <g fill="currentColor" font-size="10" text-anchor="middle" opacity="0.55">
+    <text x="92" y="62">hop 1</text>
+    <text x="180" y="62">hop 2</text>
+    <text x="268" y="62">hop 3</text>
+    <text x="356" y="62">hop 4</text>
+    <text x="444" y="62">hop 5</text>
+  </g>
+  <g fill="currentColor" opacity="0.8">
+    <circle cx="48" cy="80" r="3.2"/>
+    <circle cx="136" cy="80" r="3.2"/>
+    <circle cx="224" cy="80" r="3.2"/>
+    <circle cx="312" cy="80" r="3.2"/>
+    <circle cx="400" cy="80" r="3.2"/>
+    <circle cx="488" cy="80" r="3.2"/>
+  </g>
+  <text x="48" y="104" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.7">J1.1</text>
+  <rect x="512" y="44" width="10" height="72" fill="currentColor" opacity="0.45"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="530" y="74">+5V rail,</text>
+    <text x="530" y="88">40 pins</text>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
+    <path d="M48,120 L48,128 L136,128 L136,120"/>
+    <path d="M48,144 L48,152 L224,152 L224,144"/>
+    <path d="M48,168 L48,176 L312,176 L312,168"/>
+  </g>
+  <g fill="var(--accent-color)" font-size="11" font-weight="600">
+    <text x="146" y="132">1, supply compatibility</text>
+    <text x="234" y="156">2, protection guards</text>
+    <text x="322" y="180">3, power entry and the pull-up default</text>
+  </g>
+  <text x="624" y="208" text-anchor="end" fill="currentColor" font-size="10.5" opacity="0.7">a ground, a global net or a net with over 16 connections is not entered</text>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">only a series pass element is crossed, and a capacitor, a diode or an active part never is</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">trace searches 6 hops by default, and net.reaches searches 100</text>
+</svg>

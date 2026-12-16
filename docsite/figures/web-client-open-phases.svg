@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 238" role="img" aria-labelledby="web-client-open-phases-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-client-open-phases-title">The phases of opening a design with a board, left to right. Reading design, preparing board while GetBoardCatalog runs, downloading board while countingFetch counts the bytes, decoding, and drawing. A full-screen overlay blocks input through all five, and the loader names each phase. A highlighted line marks the first sheet drawn. After it a soft pill shows while the rule catalog, layout report, part parameters, pickers and stored reviews arrive, and the page takes input. The loader element carries data-busy from the first busy call to the last.</title>
+  <path d="M 12 46 L 12 38 L 430 38 L 430 46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="221" y="30" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">full-screen overlay, input blocked</text>
+  <path d="M 438 46 L 438 38 L 628 38 L 628 46" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="533" y="30" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">soft pill, page usable</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="12" y="56" width="80" height="30" rx="3"/>
+    <rect x="96" y="56" width="90" height="30" rx="3"/>
+    <rect x="190" y="56" width="110" height="30" rx="3"/>
+    <rect x="304" y="56" width="60" height="30" rx="3"/>
+    <rect x="368" y="56" width="62" height="30" rx="3"/>
+    <rect x="438" y="56" width="190" height="30" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.8" text-anchor="middle">
+    <text x="52" y="75">reading design</text>
+    <text x="141" y="75">preparing board</text>
+    <text x="245" y="75">downloading board</text>
+    <text x="334" y="75">decoding</text>
+    <text x="399" y="75">drawing</text>
+    <text x="533" y="75">catalog, report, pickers</text>
+  </g>
+  <g font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.6" text-anchor="middle">
+    <text x="141" y="102">GetBoardCatalog</text>
+    <text x="245" y="102">countingFetch</text>
+    <text x="245" y="116">1.2 of 4.0 MB</text>
+    <text x="533" y="102">delayedBusy "soft"</text>
+  </g>
+  <path d="M 434 22 L 434 128" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="434" y="144" text-anchor="middle" fill="var(--accent-color)" font-size="10.5">first sheet drawn</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="12" y="172">The loader names each phase. openphases.ts logs one line per open with each phase's milliseconds.</text>
+    <text x="12" y="188">The loader element carries data-busy from the first busy call to the last, overlay or pill.</text>
+  </g>
+  <text x="320" y="214" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">The page blocks only until the sheet draws. A panel that needs the rest says so itself.</text>
+  <text x="320" y="230" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">On the browser engine, starting the engine and restoring the parsed board come first.</text>
+</svg>
