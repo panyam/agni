@@ -147,3 +147,23 @@ func Err(err error) error {
 	}
 	return service.FromMounts(err)
 }
+
+// Within returns abs's path within the longest of roots that holds it, with forward slashes, and
+// false when none does.
+func Within(roots []string, abs string) (string, bool) {
+	best := ""
+	bestRel := ""
+	for _, root := range roots {
+		rel, err := filepath.Rel(root, abs)
+		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			continue
+		}
+		if best == "" || len(root) > len(best) {
+			best, bestRel = root, rel
+		}
+	}
+	if best == "" {
+		return "", false
+	}
+	return filepath.ToSlash(bestRel), true
+}

@@ -49,7 +49,7 @@ func servedLoader(table *mountset.Table) *formats.Loader {
 					roots = append(roots, m.Source)
 				}
 			}
-			if rel, ok := relIn(roots, path); ok {
+			if rel, ok := mountset.Within(roots, path); ok {
 				return rel
 			}
 		}

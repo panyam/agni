@@ -492,28 +492,8 @@ func (w *cliWorkspace) relName(abs string) string {
 	for _, m := range w.Mounts() {
 		roots = append(roots, m.Source)
 	}
-	if rel, ok := relIn(roots, abs); ok {
+	if rel, ok := mountset.Within(roots, abs); ok {
 		return rel
 	}
 	return filepath.Base(abs)
-}
-
-// relIn returns abs's path within the longest of roots that holds it, with forward slashes, and
-// false when none does.
-func relIn(roots []string, abs string) (string, bool) {
-	best := ""
-	bestRel := ""
-	for _, root := range roots {
-		rel, err := filepath.Rel(root, abs)
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			continue
-		}
-		if best == "" || len(root) > len(best) {
-			best, bestRel = root, rel
-		}
-	}
-	if best == "" {
-		return "", false
-	}
-	return filepath.ToSlash(bestRel), true
 }
