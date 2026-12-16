@@ -1,0 +1,145 @@
+---
+title: "What a design reads under"
+description: "A proposed model in which a design names each artifact it reads under by kind, and a read resolves each one from the design, its project or the server."
+---
+
+This page is a proposal for mission #2637, and none of it is built yet. It replaces the library as a
+stored container with typed references, one per kind of artifact. "What exists today" says what it
+changes.
+
+## Two libraries, one BOM
+
+Picture a board that reads under two libraries, `lab` and `erp-bom`, and both map a BOM. The board
+reads its BOM under `erp-bom`'s mapping, because that library comes later in the list. Nothing on
+the design says so. When `erp-bom` names a column the BOM lacks, the check fails, and until agni
+issue 2646 the error named neither library.
+
+A library holds every model-changing kind in one record, and a design lists several libraries. Two
+libraries can then each hold a BOM mapping, and the list's order decides which one applies.
+
+## Two kinds of artifact
+
+An artifact either changes the model a read builds, or calculates over the finished model.
+
+| Kind | Artifacts | Applies |
+|---|---|---|
+| Changes the model | symbol packs, lexicon, BOM mapping, approved parts | during the read |
+| Calculates over it | rule sets, Datalog modules | at check or query time |
+
+A symbol pack changes the model for xschem and gEDA. Their schematics name a `.sym` file, and the
+reader takes each pin's position and number from it before it can join pins to wires
+(`readers/xschem/netlist.go`). KiCad copies its symbols into the schematic, and a netlist carries its
+pins, so for those formats a symbol pack changes only the drawing.
+
+The lexicon stamps net roles and properties into the model once per read (C20). The BOM mapping
+attaches the BOM tier, and approved parts stamp each placement's alternates. A rule set and a module
+change nothing in the model. They only ask questions of it.
+
+## One step per kind, in a fixed order
+
+A read runs the model-changing kinds as steps in a fixed order:
+
+1. Parse the design, opening symbols through its symbol packs.
+2. Derive roles and properties under its lexicon.
+3. Attach its BOM under its BOM mapping.
+4. Stamp its approved parts.
+
+Steps 3 and 4 do not depend on each other. Steps 1 and 2 must come first. So nobody orders the
+kinds. Order matters only inside a kind that holds several values. Two symbol packs can both answer
+one key, and the first one listed wins. Two module files can both define one relation. A lexicon,
+a BOM mapping and an approved-parts list are one value each, so no order arises.
+
+## Each artifact is a resource
+
+| Resource | Holds | Kind |
+|---|---|---|
+| `symbolPacks/{pack}` | symbols by the key a schematic writes, from its own files or a mount folder | changes |
+| `lexicons/{lexicon}` | vocabulary patterns, keys and assignments | changes |
+| `bomMappings/{mapping}` | which BOM column holds what | changes |
+| `approvedParts/{list}` | each team part number with the maker parts it may be built with | changes |
+| `rulesets/{rule_set}` | asserts, edge classes, group kinds, rules, profiles, params, checklists | calculates |
+| `modules/{module}` | Datalog files of derived relations | calculates |
+
+Each resource has a hash per version, and drafts of its own, `lexicons/{lexicon}/drafts/{draft}`.
+The part services #2638 and #2647 built keep their shapes and change parent. For example,
+`LibraryAssignmentService` serves `lexicons/{lexicon}/assignments/{assignment}`. Try on a draft reads
+every design whose resolved config names that resource.
+
+A lexicon's assignments set only keys it declares, and both sit in one resource. Approved parts look
+up a BOM line by the mapping's `part_number_column`, which crosses two resources. A read with an
+approved-parts list and a mapping that names no team part number column fails, naming both.
+
+## A design names them by kind
+
+A project, a design and a request each carry the same record:
+
+```proto
+message ReadConfig {
+  string lexicon = 1;                // "lexicons/{lexicon}", or "lexicons/{lexicon}@{version}"
+  string bom_mapping = 2;
+  string approved_parts = 3;
+  repeated string symbol_packs = 4;  // the first to answer a key wins
+}
+
+message CheckConfig {
+  repeated string rule_sets = 1;
+  repeated string modules = 2;
+}
+```
+
+None of the fields is required. A design is created with an empty record, and it reads, draws and
+diffs with none of them. An activity that needs a missing one skips it and says why, as a design
+with no BOM skips the `bom-*` rules today.
+
+## A read resolves each field
+
+Each read resolves each field from the nearest place that sets it:
+
+1. the request, for one run
+2. the design
+3. the design's project
+4. the server's defaults, `agni serve --default-lexicon` and alike
+
+A repeated field resolves the same way, as a whole list. A design that lists symbol packs replaces
+its project's list rather than adding to it.
+
+The read records each resolved reference at its version. A snapshot's identity is the design's
+content and those versions. A check's results are keyed by the snapshot and the versions of its
+rule sets and modules. A report records both, so a later read can say what changed since. Freezing a
+design pins every resolved reference at its version, as freezing pins libraries today.
+
+A change to a project's lexicon reaches every design that does not set its own. Nothing is copied
+into the design on first use.
+
+## What exists today
+
+| Today | Proposed |
+|---|---|
+| `libraries/{library}` holds symbols, modules, BOM mapping, lexicon and approved parts | each is a resource of its own |
+| `Design.libraries` and `Project.default_libraries`, in order | `ReadConfig` on each, one field per kind |
+| a later library's single-valued section silently replaces an earlier one's | one reference per single-valued kind, so no conflict can arise |
+| `rulesets/{rule_set}`, named by `Project.default_rule_sets` and a request | the same resource, named by `CheckConfig` |
+| `lib:` modules live in a library | `modules/{module}`, named by `CheckConfig` |
+| a library's draft spans its sections | a draft belongs to one resource |
+
+agni has no public clients, so the change takes no deprecation release.
+- Each library becomes one resource per section it holds, named after the library: `lab`'s
+  lexicon becomes `lexicons/lab`.
+- A design's `libraries` become its `ReadConfig`. Where two libraries held one single-valued
+  section, the later one's reference is kept, which is what the read uses today, and the migration
+  lists each such design.
+- A `project.yaml` keeps its sections. A push or an import writes each section into its resource.
+
+The library page's sections become one page per resource, on the same `packpage.tsx` frame. The
+design page's "Reads under" section shows the resolved `ReadConfig`, with where each field came
+from.
+
+## Open questions
+
+- **Resource names.** `approvedParts/{list}` reads oddly next to `approvedParts/{part_number}` inside
+  a list. `partLists/{list}` is one alternative.
+- **One list replacing another.** A design that wants its project's symbol packs plus one of its own
+  must repeat the project's. An `inherit` marker in the list would avoid that, at the cost of a
+  second rule.
+- **The built-in lexicon.** Today a design with no lexicon reads under the default pack. Under this
+  proposal the server's default `ReadConfig` names it, so a team can replace it.

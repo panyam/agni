@@ -81,6 +81,7 @@
     "icon": "book-open",
     "children": [
       { "name": "Projects and designs", "url": "architecture/projects-and-designs/" },
+      { "name": "What a design reads under", "url": "architecture/read-config/" },
       { "name": "Series and revisions", "url": "architecture/series-and-revisions/" },
       { "name": "Marks and acknowledgements", "url": "architecture/design-marks/" },
       { "name": "Names, intent and properties", "url": "architecture/names-intent-and-properties/" },
