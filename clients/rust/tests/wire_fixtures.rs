@@ -90,6 +90,29 @@ fn agni_binary(bin_dir: &Path) -> PathBuf {
 }
 
 fn serve(agni: &Path, work: &Path) -> Server {
+    serve_with(agni, work, &[])
+}
+
+/// A second `agni serve` run with `--role serve` over a store and an answers store of its own, so
+/// it prepares nothing. A fixture whose role is `serve` goes to it (agni issue 2631).
+fn serve_role(agni: &Path, work: &Path) -> Server {
+    let store = format!("file://{}", work.join("store").display());
+    let answers = format!("file://{}", work.join("answers").display());
+    serve_with(
+        agni,
+        work,
+        &[
+            "--role",
+            "serve",
+            "--store",
+            &store,
+            "--answers-store",
+            &answers,
+        ],
+    )
+}
+
+fn serve_with(agni: &Path, work: &Path, extra: &[&str]) -> Server {
     let port = TcpListener::bind("127.0.0.1:0")
         .unwrap()
         .local_addr()
@@ -113,6 +136,7 @@ fn serve(agni: &Path, work: &Path) -> Server {
             "--slow-request",
             "1ns",
         ])
+        .args(extra)
         .current_dir(work)
         .stdin(Stdio::null())
         .stdout(out.try_clone().unwrap())
@@ -158,6 +182,9 @@ struct Fixture {
     error: Option<FixtureError>,
     #[serde(default)]
     ignore: Vec<String>,
+    /// `serve` sends the call to the `--role serve` server. Empty sends it to the plain one.
+    #[serde(default)]
+    role: String,
 }
 
 #[derive(serde::Deserialize)]
@@ -212,10 +239,31 @@ async fn wire_fixtures() {
     let work = TempDir::new("agni-rust-wire");
     let server = serve(&agni, &work.0);
     let client = connect(&server).await;
+    let role_work = TempDir::new("agni-rust-serve-role");
+    let role_server = file
+        .fixtures
+        .iter()
+        .any(|f| f.role == "serve")
+        .then(|| serve_role(&agni, &role_work.0));
+    let role_client = match &role_server {
+        Some(s) => Some(connect(s).await),
+        None => None,
+    };
 
     let mut tally = Tally::default();
     let mut failures = Vec::new();
     for f in &file.fixtures {
+        let client = match (f.role.as_str(), &role_client) {
+            ("", _) => &client,
+            ("serve", Some(c)) => c,
+            (role, _) => {
+                failures.push(format!(
+                    "{}: names the role {role:?}, which no server here runs",
+                    f.name
+                ));
+                continue;
+            }
+        };
         let res = replay!(f, client, &mut tally,
             "agni.v1.webapi.ServerService" "GetServerInfo" => ServerServiceClient::get_server_info(GetServerInfoRequest) -> ServerInfo,
             "agni.v1.webapi.SnapshotService" "Ingest" => SnapshotServiceClient::ingest(IngestRequest) -> Snapshot,
@@ -234,6 +282,8 @@ async fn wire_fixtures() {
     }
     drop(client);
     drop(server);
+    drop(role_client);
+    drop(role_server);
 
     assert!(
         failures.is_empty(),
