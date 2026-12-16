@@ -78,7 +78,7 @@ func TestRuleSetPartWritesMustLoad(t *testing.T) {
 		return err
 	}
 	for what, err := range map[string]error{
-		"an assert over a kind nobody declares": assert("can-term", &configpb.Assert{Template: "terminated", Params: &configpb.AssertParams{Kind: "can", High: "h", Low: "l"}}),
+		"an assert over a kind nobody declares":  assert("can-term", &configpb.Assert{Template: "terminated", Params: &configpb.AssertParams{Kind: "can", High: "h", Low: "l"}}),
 		"a parameter its template does not read": assert("usb-roles", &configpb.Assert{Template: "not-dangling", Params: &configpb.AssertParams{Kind: "usb", Roles: []string{"dp"}}}),
 		"removing a kind an assert names": func() error {
 			_, err := kinds.DeleteRuleSetGroupKind(ctx, &webapi.DeleteRuleSetPartRequest{Name: "rulesets/team/group-kinds/usb", Draft: teamDraft})
