@@ -79,6 +79,22 @@ func nameVolts(m check.Model, net string) (float64, string, bool) {
 	return v, "the name", ok
 }
 
+// minVolts is the volts.min reading: the lowest value across the rail's counting claims and their
+// ranges. A recommended range is breached at the bottom too (agni issue 2614).
+func minVolts(m check.Model, net string) (float64, string, bool) {
+	for _, n := range m.Nets() {
+		if n.GetName() != net {
+			continue
+		}
+		r, ok := classify.ReadProperty(m.NetClaims(n), classify.PropVolts, classify.ReadMin)
+		if !ok {
+			return 0, "", false
+		}
+		return r.Value, classify.DescribeReading(r.Claim), true
+	}
+	return 0, "", false
+}
+
 // maxVolts is the volts.max reading: the highest value across the rail's counting claims and their
 // ranges (agni 2418). An absolute maximum is breached at the top of the range, so a regulator's
 // datasheet range above the name's point is the one that counts.

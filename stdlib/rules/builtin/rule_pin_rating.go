@@ -71,7 +71,10 @@ type pinEvent struct {
 
 	net   string
 	volts float64
-	spec  *parampb.PartSpec
+	// low is the bottom of the rail's claims when the rule reads a range, else volts (agni issue
+	// 2614).
+	low  float64
+	spec *parampb.PartSpec
 	rows  []*parampb.Parameter // comparable rows of the requested kind bound to this terminal
 }
 
@@ -117,7 +120,7 @@ func eachSupplyPin(m check.Model, kind parampb.LimitKind, kindName string, volts
 				yield(ev)
 				continue
 			}
-			ev.net, ev.volts, ev.spec = net, volts, spec
+			ev.net, ev.volts, ev.low, ev.spec = net, volts, volts, spec
 			for _, row := range param.PinParameters(spec, specPin.GetId()) {
 				q, ok := param.InBaseUnit(row)
 				if !ok || q.LimitKind != kind || q.Unit != "V" ||
@@ -201,6 +204,7 @@ func pinLimitVerdicts(
 	kindName string, // names the kind in a drop reason: "absolute-maximum"
 	limitName string, // names the bound in a witness: "absolute maximum"
 	voltsOf railReading, // how the rule reads the rail's voltage
+	lowOf railReading, // the bottom of the rail's range, for a rule that judges both ends; nil reads voltsOf alone
 	boundOf func(*parampb.Parameter) check.Bound,
 	findingFor func(pinEvent, *parampb.Parameter, check.Bound) *check.Finding,
 ) []check.Verdict {
@@ -212,7 +216,22 @@ func pinLimitVerdicts(
 			out = append(out, v)
 			return
 		}
+		if lowOf != nil {
+			if lo, _, ok := lowOf(m, ev.net); ok {
+				ev.low = lo
+			}
+		}
+		// The end of the rail's range with the least margin decides, and the finding names that
+		// end's voltage (agni issue 2614). A point rail's two ends are one value.
 		row, b := bindingRow(ev.rows, ev.volts, boundOf)
+		at := ev.volts
+		if ev.low != ev.volts {
+			lowRow, lowB := bindingRow(ev.rows, ev.low, boundOf)
+			if lowB.Margin(ev.low) < b.Margin(ev.volts) {
+				row, b, at = lowRow, lowB, ev.low
+			}
+		}
+		ev.volts = at
 		outcome, w := check.CompareToBound(ev.volts, "V", b, "nominal", limitName)
 		v := pinVerdict(rule, ev, outcome, w, row)
 		if outcome == check.Fail {
@@ -239,7 +258,7 @@ func pinAbsMaxVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 		parampb.LimitKind_LIMIT_KIND_ABSOLUTE_MAX, "absolute-maximum", "absolute maximum",
 		// The top of the rail's claims, as supply-exceeds-abs-max reads it, so a voltage the design's
 		// intent declares for a rail whose name states none is judged too.
-		maxVolts,
+		maxVolts, nil,
 		func(r *parampb.Parameter) check.Bound { return check.Bound{Max: r.Value.Max} },
 		func(ev pinEvent, row *parampb.Parameter, _ check.Bound) *check.Finding {
 			return &check.Finding{Subject: check.Entity{Kind: check.KindComponent, Ref: ev.component.RefDes}, Message: fmt.Sprintf("pin %s (%s) on rail %q: nominal %gV exceeds that pin's absolute-maximum %s %gV, per %s",
@@ -252,7 +271,10 @@ func pinAbsMaxVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 func pinRecommendedVerdicts(ctx context.Context, m check.Model) []check.Verdict {
 	return pinLimitVerdicts(m, "pin-out-of-recommended",
 		parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING, "recommended-operating", "recommended range",
-		nameVolts,
+		// Both ends of the rail's claims, so a voltage or range the design's intent declares is
+		// judged, and a range whose bottom falls under the recommended minimum fails (agni issue
+		// 2614).
+		maxVolts, minVolts,
 		func(r *parampb.Parameter) check.Bound { return check.Bound{Min: r.Value.Min, Max: r.Value.Max} },
 		func(ev pinEvent, row *parampb.Parameter, b check.Bound) *check.Finding {
 			// Which side was crossed, for the message only. The OUTCOME came from the comparison in
