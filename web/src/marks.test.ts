@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { MarkReading, MarkSchema, MarkStatus } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
-import { anchorOf, markRow } from "./marks.js";
+import { anchorOf, markRow, sortMarks } from "./marks.js";
 
 const here = "mount://probe/boards/jetson-cut-r2";
 
@@ -17,7 +17,13 @@ describe("a mark as the Marks panel shows it (agni issue 1594)", () => {
 
   it("reads a resolved mark as resolved whatever became of its anchor", () => {
     const m = create(MarkSchema, { anchor: { kind: { case: "net", value: "GND" } }, status: MarkStatus.RESOLVED, reading: MarkReading.CHANGED });
-    expect(markRow(m, here)?.state).toBe("resolved");
+    expect(markRow(m, here)).toMatchObject({ state: "resolved", reading: "changed", resolved: true });
+  });
+
+  it("lists the marks still to check ahead of the resolved ones, in the server's order (agni issue 1615)", () => {
+    const mk = (ref: string, status: MarkStatus) => markRow(create(MarkSchema, { name: `marks/${ref}`, anchor: { kind: { case: "component", value: ref } }, status }), here)!;
+    const rows = [mk("C1", MarkStatus.RESOLVED), mk("C2", MarkStatus.OPEN), mk("C3", MarkStatus.RESOLVED), mk("C4", MarkStatus.OPEN)];
+    expect(sortMarks(rows).map((r) => r.title)).toEqual(["C2", "C4", "C1", "C3"]);
   });
 
   it("says which design a mark from another revision was made on", () => {

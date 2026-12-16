@@ -21,7 +21,7 @@ function MarksPanel(props: { state: () => MarksState; onSelect: (row: MarkRow) =
           <ul class="marks-list">
             <For each={s().marks}>
               {(m) => (
-                <li class={`marks-row marks-${m.state}`} data-mark data-mark-key={m.key} data-mark-state={m.state} onClick={() => m.state !== "missing" && props.onSelect(m)} title={m.state === "missing" ? "nothing in this revision has its name" : `select ${m.title}`}>
+                <li class={`marks-row marks-${m.state}`} data-mark data-mark-key={m.key} data-mark-state={m.state} onClick={() => m.reading !== "missing" && props.onSelect(m)} title={m.reading === "missing" ? "nothing in this revision has its name" : `select ${m.title}`}>
                   <span class="marks-title">{m.title}</span>
                   <span class="marks-state">{m.state}</span>
                   <span class="marks-note">{m.note}</span>

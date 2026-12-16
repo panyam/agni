@@ -8,9 +8,13 @@ import { MarkReading, MarkStatus, type Mark, type MarkAnchorSchema } from "@pany
 import type { Selection } from "./selection.js";
 
 // MarkState is a mark's row state. A resolved mark reads resolved whatever became of its anchor.
-// Otherwise it reads open while its anchor is unchanged, changed when a recorded field differs, and
-// missing when nothing in the revision has its key.
+// Otherwise it reads its AnchorReading.
 export type MarkState = "open" | "resolved" | "changed" | "missing";
+
+// AnchorReading is what became of a mark's anchor on the open revision, whatever its status. It reads
+// open while the anchor is unchanged, changed when a recorded field differs, and missing when nothing
+// in the revision has its key.
+export type AnchorReading = "open" | "changed" | "missing";
 
 // MarkRow is one mark in the panel.
 export interface MarkRow {
@@ -22,6 +26,10 @@ export interface MarkRow {
   sel: Selection;
   note: string;
   state: MarkState;
+  // reading is what became of the anchor, kept apart from the status, so a resolved mark on a part
+  // the revision removed still selects nothing (agni issue 1615).
+  reading: AnchorReading;
+  resolved: boolean;
   // reason names what changed, or why the anchor is missing. Empty for an open mark.
   reason: string;
   // from names the design the mark was made on when it is another revision, else "".
@@ -75,8 +83,15 @@ export function markRow(m: Mark, design: string): MarkRow | undefined {
     default:
       return undefined;
   }
-  const state: MarkState =
-    m.status === MarkStatus.RESOLVED ? "resolved" : m.reading === MarkReading.MISSING ? "missing" : m.reading === MarkReading.CHANGED ? "changed" : "open";
+  const reading: AnchorReading = m.reading === MarkReading.MISSING ? "missing" : m.reading === MarkReading.CHANGED ? "changed" : "open";
+  const resolved = m.status === MarkStatus.RESOLVED;
+  const state: MarkState = resolved ? "resolved" : reading;
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { name: m.name, key, title, sel, note: m.note, state, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when };
+  return { name: m.name, key, title, sel, note: m.note, state, reading, resolved, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when };
+}
+
+// sortMarks lists the marks still to check ahead of the resolved ones, so the list shrinks from the
+// bottom as a review goes on (agni issue 1615). Within each group it keeps the server's order.
+export function sortMarks(rows: MarkRow[]): MarkRow[] {
+  return [...rows.filter((r) => !r.resolved), ...rows.filter((r) => r.resolved)];
 }

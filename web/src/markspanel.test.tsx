@@ -4,7 +4,7 @@ import { marksPanelIsland } from "./markspanel.jsx";
 import type { MarkRow, MarksState } from "./marks.js";
 
 function row(over: Partial<MarkRow>): MarkRow {
-  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reason: "", from: "", author: "", when: "", ...over };
+  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", ...over };
 }
 
 function mount(st: MarksState) {
@@ -31,10 +31,12 @@ describe("the Marks panel (agni issue 1594)", () => {
 
   it("selects a mark's entity on a click, and a missing one selects nothing", () => {
     const open = row({});
-    const gone = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "missing" });
-    const { el, onSelect } = mount({ available: true, error: "", marks: [open, gone] });
+    const gone = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "missing", reading: "missing" });
+    const goneResolved = row({ name: "marks/k.m3", key: "component:C35", title: "C35", state: "resolved", reading: "missing", resolved: true });
+    const { el, onSelect } = mount({ available: true, error: "", marks: [open, gone, goneResolved] });
     el.querySelector<HTMLElement>('[data-mark-key="component:C38"]')!.click();
     el.querySelector<HTMLElement>('[data-mark-key="component:C34"]')!.click();
+    el.querySelector<HTMLElement>('[data-mark-key="component:C35"]')!.click();
     expect(onSelect.mock.calls.map((c) => c[0].key)).toEqual(["component:C38"]);
   });
 

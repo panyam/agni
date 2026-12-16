@@ -16,7 +16,7 @@ import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
 import { MarkService, MarkReading, MarkScope, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
-import { anchorOf, markRow, type MarkRow, type MarksView } from "./marks.js";
+import { anchorOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
@@ -482,7 +482,7 @@ export class ViewerPresenter {
       }
       this.acks = acks;
       this.canAcknowledge = true;
-      this.markRows = rows;
+      this.markRows = sortMarks(rows);
       this.marksAvailable = true;
     } catch {
       this.acks = new Map();
