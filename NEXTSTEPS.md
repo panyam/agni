@@ -41,17 +41,19 @@ Last pruned 2026-12-16, at `3213fb1e0`.
   relays a datasheet service URL its project names to the browser engine. A URL a design names
   outside its project is #2696 (P3, waiting). Datasheets in `ReadConfig` and the browser side of
   #2637 are raised on #2637.
-- **#2637, libraries** (8 of 13, active). The agni-workbench session merged #2645, #2644, #2646,
-  #2660 and #2665 (PRs 2662, 2680, 2674, 2672, 2671). The proposal `architecture/read-config.md`
-  (PR 2676) names each artifact a design reads under by kind. Next ready: #2677, lexicons, BOM
-  mappings and part lists as resources. On #2637 this session asked for a datasheets field in
-  `ReadConfig` and a browser-engine ticket for store-only resources.
-  #2683 (the symbol pack and module pages) waits on #2677's widened page kit. The library session
-  builds #2677 and #2678 as one PR, PR 2687. #2648 (TryPackDraft for a BOM mapping change) waits
-  for 2687 to merge, since 2687 moves BOM mappings to `bomMappings/{m}` and adds ReadConfig.
+- **#2637, libraries** (10 of 14, active). PR 2687 (046ca7d2) closed #2677 and #2678: a lexicon, a
+  BOM mapping and a part list are each a resource with drafts. A project, a design and a request
+  name what a read uses in a `ReadConfig` and a `CheckConfig`, and reports record each at its
+  version. `agni config push`, `agni projects config` and `agni designs config` write and set them,
+  and each kind has a page. `make -C exercises libraries` passes 38 of 38 at 046ca7d2. Libraries
+  still work beside them, and a read layers read config refs after them. Next ready: #2683
+  (agni-workbench, the symbol pack and module pages), then #2692 (convert stored libraries and
+  remove `libraries/`, a linked library becomes an unlinked copy), then #2648 (another session) and
+  #2679. `buf.yaml` ignores the library section protos' move until a tag no longer ships
+  `library_sections.proto`; v0.19.9 still does.
 - PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
   unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
-  `web-services.md` to the webapi protos. PR 2687 adds its new services' rows.
+  `web-services.md` to the webapi protos.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
