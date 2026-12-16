@@ -113,7 +113,9 @@ func docCommands(t *testing.T) []docCommand {
 		if err != nil {
 			return err
 		}
+		// Slashed on every OS, so the reference/cli filter and the subtest names match on Windows too.
 		rel, _ := filepath.Rel(docContentDir, path)
+		rel = filepath.ToSlash(rel)
 		for _, fence := range fencedBlocks(string(b)) {
 			for _, line := range shellCommands(fence) {
 				argv := shellSplit(line)
