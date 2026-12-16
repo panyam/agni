@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# The libraries mission's exercise (agni issues 2637, 2638). It drives agni serve's API with curl, as
-# Connect JSON, the way a web or API customer would. A team keeps library "lab" on the server and
-# edits it there. It quantity-checks its BOM, declares a bus key, adds an i2c assignment and approves
-# an alternate part, each over its own service into one draft. It tries the draft against the board
-# that reads under the library, commits, and checks the board again. Then it exports the library as
-# yaml, imports that yaml as a second library, and compares the two. Step 6 edits rule set team the
-# same way: a group kind and an assert over it go into one draft, one the draft can't load is refused,
-# and the commit reads back (agni issue 2647).
-#
-# The board, BOM and library are written here, and every name and part number is invented.
+# The libraries mission's exercise (agni issues 2637, 2638, 2677, 2678). It drives agni serve's API
+# with curl, as Connect JSON, the way a web or API customer would. A team pushes its project.yaml with
+# agni config push, which keeps lexicon, BOM mapping and rule set "lab", and points its board at them
+# with agni designs config. It quantity-checks the BOM, declares a bus key, adds an i2c assignment
+# and approves an alternate part, each over its resource's service into that resource's draft. It
+# tries the lexicon's draft against the board, commits each draft, and checks the board again. The
+# report then names each resource at the version it read. Step 6 edits rule set team the same way: a
+# group kind and an assert over it go into one draft, one the draft can't load is refused, and the
+# commit reads back (agni issue 2647).
+# The board, BOM and project.yaml are written here, and every name and part number is invented.
 #
 # A check a mission ticket still has to make pass prints WAIT #N and doesn't fail the run. Once
 # GitHub reports #N closed, the same check has to pass, and a failure prints FAIL. Without gh every
@@ -34,7 +34,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2638 2645 2647 2644; do
+    for n in 2638 2645 2647 2644 2677 2678; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -148,7 +148,7 @@ try_draft() {
   return 1
 }
 
-# The board's BOM orders R1 and R2 on one line that says 3, and the library reads no quantity column,
+# The board's BOM orders R1 and R2 on one line that says 3, and the mapping reads no quantity column,
 # so nothing compares the count yet. C1's line carries the team's number, CAP-100N, in the PN column,
 # which the approved part keys on (agni issue 2645).
 mkdir -p "$out/board" "$out/lib"
@@ -167,7 +167,7 @@ EOF
 printf 'Ref,MPN,PN,Qty\n"R1,R2",RC0603FR-0710KL,,3\nC1,GRM155R61H104KE14D,CAP-100N,1\nU1,STM32G0B1,,1\n' >"$out/board/bom.csv"
 printf 'name: lab-board\nbom: bom.csv\n' >"$out/board/design.yaml"
 # Each 100 nF cap's rated voltage, from its maker's reference sheet, so a check judges C1 against
-# whichever makers lab approves (agni issue 2645).
+# whichever makers part list lab approves (agni issue 2645).
 mkdir -p "$out/params"
 for row in "GRM155R61H104KE14D|Murata|GRM155R61H104KE14-01A Reference Sheet|2" \
   "CL05B104KB5NNNC|Samsung Electro-Mechanics|CL05B104KB5NNNC Reference Sheet, APR.11.2024|1"; do
@@ -186,78 +186,88 @@ SPEC
 done
 cat >"$out/lib/project.yaml" <<'EOF'
 name: lab
-title: Lab libraries
+title: Lab
 bom_mapping:
   ref_des_column: Ref
   mpn_column: MPN
   part_number_column: PN
 conventions:
   name: lab
+  lexicon:
+    net:
+      rail:
+        patterns: ["^\\+3V3$"]
 EOF
 
 serve
-lib=libraries/lab
-draft=$lib/drafts/cap-alt
+lex=lexicons/lab
+bom=bomMappings/lab
+parts=partLists/lab
+lexdraft=$lex/drafts/i2c
+bomdraft=$bom/drafts/qty
+partsdraft=$parts/drafts/cap-alt
 
-step "1. keep library lab on the server, and a board that reads under it"
-llist=$(files "$out/lib" || true)
+step "1. push lab's project.yaml into its resources, and point a board at them"
 blist=$(files "$out/board" || true)
-check - "ImportLibraryFiles keeps library lab from its project.yaml" \
-  eval 'rpc LibraryService/ImportLibraryFiles "{\"libraryId\":\"lab\",\"files\":$llist}"'
-check - "the board is stored, with its BOM, and reads under lab" \
-  eval 'rpc DesignService/CreateDesign "{\"designId\":\"lab-board\",\"design\":{\"libraries\":[\"$lib\"]}}" &&
+check 2678 "agni config push keeps lexicon, BOM mapping and rule set lab" \
+  eval '"$agni" config push "$out/lib" --remote "$url" >"$out/push.txt" &&
+        grep -q "lexicon	$lex	created" "$out/push.txt" && grep -q "BOM mapping	$bom	created" "$out/push.txt" && grep -q "rule set	rulesets/lab	kept" "$out/push.txt"'
+check 2677 "CreatePartList keeps part list lab, approving nothing yet" \
+  eval 'rpc PartListService/CreatePartList "{\"partListId\":\"lab\",\"partList\":{\"title\":\"Lab\"}}"'
+check - "the board is stored, with its BOM" \
+  eval 'rpc DesignService/CreateDesign "{\"designId\":\"lab-board\",\"design\":{}}" &&
         rpc DesignService/ImportDesignFiles "{\"parent\":\"designs/lab-board\",\"files\":$blist,\"waitPrepared\":true}"'
+check 2678 "agni designs config points the board at lab's lexicon, BOM mapping and part list" \
+  eval '"$agni" designs config lab-board --lexicon lab --bom-mapping lab --part-list lab --remote "$url" >"$out/config.txt" &&
+        grep -q "lexicon	$lex" "$out/config.txt" && grep -q "bom mapping	$bom" "$out/config.txt" && grep -q "part list	$parts" "$out/config.txt"'
 # The sanity rows: before any edit, the check compares no quantity and SDA carries no bus claim.
 check - "before the edits, a check of the board finds no BOM quantity to compare" eval 'report && ! found bom-quantity-mismatch'
 check - "before the edits, SDA carries no bus claim" eval 'claims "key = \"bus\"" && ! has "\"SDA\""'
 check - "before the edits, the check judges C1 on Murata's entry alone" eval 'report && has GRM155R61H104KE14-01A && ! has CL05B104KB5NNNC'
 
-step "2. edit the library's sections over their services, into one draft"
-check 2638 "BomMappingService reads lab's BOM mapping" \
-  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\"}" && is "$(get mapping.mpnColumn)" MPN'
-check 2638 "UpdateBomMapping sets the quantity column to Qty in the draft" \
-  eval 'rpc BomMappingService/UpdateBomMapping "{\"bomMapping\":{\"name\":\"$lib/bomMapping\",\"mapping\":{\"quantityColumn\":\"Qty\"}},\"updateMask\":\"mapping.quantityColumn\",\"draft\":\"$draft\"}" &&
+step "2. edit each resource over its service, into its own draft"
+check 2677 "BomMappingService reads lab's BOM mapping" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$bom\"}" && is "$(get mapping.mpnColumn)" MPN'
+check 2677 "UpdateBomMapping sets the quantity column to Qty in the mapping's draft" \
+  eval 'rpc BomMappingService/UpdateBomMapping "{\"bomMapping\":{\"name\":\"$bom\",\"mapping\":{\"quantityColumn\":\"Qty\"}},\"updateMask\":\"mapping.quantityColumn\",\"draft\":\"$bomdraft\"}" &&
         is "$(get mapping.quantityColumn)" Qty && is "$(get mapping.mpnColumn)" MPN'
-check 2638 "CreateLibraryKey declares key bus in the draft" \
-  eval 'rpc LibraryKeyService/CreateLibraryKey "{\"parent\":\"$lib\",\"keyId\":\"bus\",\"key\":{\"spec\":{\"type\":\"string\"}},\"draft\":\"$draft\"}"'
-check 2638 "CreateLibraryAssignment adds assignment i2c, which sets bus=i2c on SDA" \
-  eval 'rpc LibraryAssignmentService/CreateLibraryAssignment "{\"parent\":\"$lib\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SDA\",\"sets\":{\"bus\":\"i2c\"}}},\"draft\":\"$draft\"}" &&
-        is "$(get name)" "$lib/assignments/i2c"'
-check 2638 "a second CreateLibraryAssignment of i2c is refused as already_exists" \
-  eval '! rpc LibraryAssignmentService/CreateLibraryAssignment "{\"parent\":\"$lib\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SCL\"}},\"draft\":\"$draft\"}" && is "$(get code)" already_exists'
-check 2645 "CreateApprovedPart approves Samsung CL05B104KB5NNNC as an alternate for the 100 nF cap" \
-  eval 'rpc ApprovedPartService/CreateApprovedPart "{\"parent\":\"$lib\",\"approvedPart\":{\"part\":{\"partNumber\":\"CAP-100N\",\"sources\":[{\"manufacturer\":\"Murata\",\"mpn\":\"GRM155R61H104KE14D\"},{\"manufacturer\":\"Samsung\",\"mpn\":\"CL05B104KB5NNNC\"}]}},\"draft\":\"$draft\"}"'
-check 2638 "the library itself is unchanged until the draft commits" \
-  eval 'rpc PackDraftService/GetPackDraft "{\"name\":\"$draft\"}" && rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && [ -z "$(get config.bom.quantityColumn)" ] && ! has "\"i2c\""'
-check 2638 "reading through the draft shows every edit" \
-  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\",\"draft\":\"$draft\"}" && is "$(get mapping.quantityColumn)" Qty &&
-        rpc LibraryAssignmentService/ListLibraryAssignments "{\"parent\":\"$lib\",\"draft\":\"$draft\"}" && is "$(get assignments.0.name)" "$lib/assignments/i2c"'
+check 2677 "CreateLexiconKey declares key bus in the lexicon's draft" \
+  eval 'rpc LexiconService/CreateLexiconKey "{\"parent\":\"$lex\",\"keyId\":\"bus\",\"key\":{\"spec\":{\"type\":\"string\"}},\"draft\":\"$lexdraft\"}"'
+check 2677 "CreateLexiconAssignment adds assignment i2c, which sets bus=i2c on SDA" \
+  eval 'rpc LexiconService/CreateLexiconAssignment "{\"parent\":\"$lex\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SDA\",\"sets\":{\"bus\":\"i2c\"}}},\"draft\":\"$lexdraft\"}" &&
+        is "$(get name)" "$lex/assignments/i2c"'
+check 2677 "a second CreateLexiconAssignment of i2c is refused as already_exists" \
+  eval '! rpc LexiconService/CreateLexiconAssignment "{\"parent\":\"$lex\",\"assignmentId\":\"i2c\",\"assignment\":{\"assignment\":{\"nameIs\":\"SCL\"}},\"draft\":\"$lexdraft\"}" && is "$(get code)" already_exists'
+check 2677 "CreateApprovedPart approves Samsung CL05B104KB5NNNC as an alternate for the 100 nF cap" \
+  eval 'rpc PartListService/CreateApprovedPart "{\"parent\":\"$parts\",\"approvedPart\":{\"part\":{\"partNumber\":\"CAP-100N\",\"sources\":[{\"manufacturer\":\"Murata\",\"mpn\":\"GRM155R61H104KE14D\"},{\"manufacturer\":\"Samsung\",\"mpn\":\"CL05B104KB5NNNC\"}]}},\"draft\":\"$partsdraft\"}"'
+check 2677 "the resources themselves are unchanged until their drafts commit" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$bom\"}" && [ -z "$(get mapping.quantityColumn)" ] &&
+        rpc LexiconService/GetLexicon "{\"name\":\"$lex\"}" && ! has "\"i2c\""'
+check 2677 "reading through the drafts shows every edit" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$bom\",\"draft\":\"$bomdraft\"}" && is "$(get mapping.quantityColumn)" Qty &&
+        rpc LexiconService/ListLexiconAssignments "{\"parent\":\"$lex\",\"draft\":\"$lexdraft\"}" && is "$(get assignments.0.name)" "$lex/assignments/i2c"'
 
-step "3. try the draft against the board, then commit it"
-check 2638 "TryPackDraft reads the board under the draft, and SDA gains its bus claim" \
-  eval 'try_draft && rpc PackDraftService/GetPackDraft "{\"name\":\"$draft\"}" && is "$(get lastTry.designs.0)" designs/lab-board && has "\"i2c\""'
-check 2638 "CommitPackDraft writes lab's next version" \
-  eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"$draft\"}" && [[ $(get hash) == sha256:* ]]'
-check 2638 "after the commit, lab's BOM mapping reads Qty" \
-  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$lib/bomMapping\"}" && is "$(get mapping.quantityColumn)" Qty'
+step "3. try the lexicon's draft against the board, then commit each draft"
+check 2678 "TryPackDraft reads the board under the lexicon's draft, and SDA gains its bus claim" \
+  eval 'draft=$lexdraft try_draft && rpc PackDraftService/GetPackDraft "{\"name\":\"$lexdraft\"}" && is "$(get lastTry.designs.0)" designs/lab-board && has "\"i2c\""'
+for d in lexdraft bomdraft partsdraft; do
+  check 2677 "CommitPackDraft writes the next version from ${d%draft}'s draft" \
+    eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"${!d}\"}" && [[ $(get hash) == sha256:* ]]'
+done
+check 2677 "after the commit, lab's BOM mapping reads Qty" \
+  eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$bom\"}" && is "$(get mapping.quantityColumn)" Qty'
 
-step "4. check the board under the new version"
-check 2638 "the check compares the BOM's quantity and finds R1 and R2 ordered as 3" eval 'report && found bom-quantity-mismatch'
-check 2638 "SDA carries bus=i2c from assignment i2c" eval 'claims "key = \"bus\"" && has "\"SDA\"" && has "i2c"'
-check 2645 "the check judges the 100 nF cap's Samsung alternate too" eval 'report && has CL05B104KB5NNNC'
+step "4. check the board under the new versions"
+check 2678 "the check compares the BOM's quantity and finds R1 and R2 ordered as 3" eval 'report && found bom-quantity-mismatch'
+check 2678 "SDA carries bus=i2c from assignment i2c" eval 'claims "key = \"bus\"" && has "\"SDA\"" && has "i2c"'
+check 2678 "the check judges the 100 nF cap's Samsung alternate too" eval 'report && has CL05B104KB5NNNC'
 
-step "5. export lab as yaml, import it as lab-copy, and compare"
-check 2638 "BatchGetLibraryAssignments reads assignment i2c by name" \
-  eval 'rpc LibraryAssignmentService/BatchGetLibraryAssignments "{\"parent\":\"$lib\",\"names\":[\"$lib/assignments/i2c\"]}" && is "$(get assignments.0.assignment.nameIs)" SDA'
-check 2638 "agni libraries export writes yaml carrying the quantity column, key bus and assignment i2c" \
-  eval '"$agni" libraries export lab "$out/export" --remote "$url" && grep -q "quantity_column: Qty" "$out/export/project.yaml" &&
-        grep -q "bus:" "$out/export/project.yaml" && grep -q "name: i2c" "$out/export/project.yaml"'
-check 2645 "the exported yaml carries the approved alternate" eval 'grep -q CL05B104KB5NNNC "$out/export/project.yaml"'
-check 2638 "agni libraries import keeps lab-copy from the exported yaml, with lab's config" \
-  eval '"$agni" libraries import lab-copy "$out/export" --remote "$url" --commit &&
-        rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && cp "$out/last.json" "$out/lab.json" &&
-        rpc LibraryService/GetLibrary "{\"name\":\"libraries/lab-copy\"}" &&
-        python3 -c "import json,sys; a,b=(json.load(open(f))[\"config\"] for f in sys.argv[1:]); sys.exit(a!=b)" "$out/lab.json" "$out/last.json"'
+step "5. the report names what the board read, each at its version"
+check 2678 "the report's read_config names lab's lexicon, BOM mapping and part list at their versions" \
+  eval 'report && [[ $(get readConfig.lexicon) == $lex@* ]] && [[ $(get readConfig.bomMapping) == $bom@* ]] && [[ $(get readConfig.partList) == $parts@* ]]'
+check 2678 "and lists none of them among its rule sets" eval 'report && ! get ruleSets | grep -q -e lexicons/ -e bomMappings/ -e partLists/'
+check 2677 "BatchGetLexiconAssignments reads assignment i2c by name" \
+  eval 'rpc LexiconService/BatchGetLexiconAssignments "{\"parent\":\"$lex\",\"names\":[\"$lex/assignments/i2c\"]}" && is "$(get assignments.0.assignment.nameIs)" SDA'
 
 step "6. edit rule set team's parts over their services, into one draft"
 mkdir -p "$out/rules"

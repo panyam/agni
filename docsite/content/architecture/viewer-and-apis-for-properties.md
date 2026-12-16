@@ -57,7 +57,7 @@ for the role slice.
 |---|---|
 | `ExplainNet` | `ExplainEntity`, limited to a net's `role` claims and matched patterns |
 | `CompareLexicons` | `CompareAssignments`, once it takes vocabulary and rule changes |
-| `GetLexicon` | the stack bar's effective-config call |
+| `GetEffectiveLexicon` | the stack bar's effective-config call |
 | `RenderConvention` | `LibraryService.RenderLibrary` |
 
 A deprecated rpc says so in its proto comment, with a removal trigger. `LexiconService`'s trigger is
@@ -67,23 +67,23 @@ policy.
 
 ## Packs are one document, read part by part
 
-A pack is one of two kinds (agni 2451). Assignments and keys say how to read a design, so they live
-in a library, `libraries/{library}`. Edge classes, group kinds and asserts say what to check, so
+A pack is one of two kinds (agni 2451, 2677). Assignments and keys say how to read a design, so they
+live in a lexicon, `lexicons/{lexicon}`. Edge classes, group kinds and asserts say what to check, so
 they live in a rule set, `rulesets/{rule_set}`. On this page "pack" means either kind.
 
 A pack is one versioned document with one hash per version. A linked pack mirrors its git repo, so a
 server-side edit to one part would fight the next sync, so a linked pack's page edits nothing. Child
 resources address each part by its name.
 
-- `libraries/{library}/assignments/{assignment}`
-- `libraries/{library}/keys/{key}`
+- `lexicons/{lexicon}/assignments/{assignment}`
+- `lexicons/{lexicon}/keys/{key}`
 - `rulesets/{rule_set}/edge-classes/{class}`
 - `rulesets/{rule_set}/group-kinds/{kind}`
 - `rulesets/{rule_set}/asserts/{assert}`
 
-Each has its own service (agni 2421, 2491, 2638, 2647): `LibraryAssignmentService`,
-`LibraryKeyService`, `RuleSetEdgeClassService`, `RuleSetGroupKindService` and
-`RuleSetAssertService`, plus `BomMappingService` for a library's one mapping.
+Each has its own service (agni 2421, 2491, 2638, 2647, 2677): `LexiconService` serves a stored
+lexicon's assignments and keys, and `RuleSetEdgeClassService`, `RuleSetGroupKindService` and
+`RuleSetAssertService` a rule set's parts.
 
 - Each has Get, List, BatchGet, Create, Update, Delete and BatchUpdate.
 - A write names a draft of the pack and adds an operation to it, so five single edits still make one
