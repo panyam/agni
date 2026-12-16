@@ -88,36 +88,45 @@ describe("byRevision", () => {
 describe("a series' page", () => {
   it("lists its revisions in order, each after its predecessor, and shows archived ones on request", async () => {
     const el = mount((e) => seriesIsland(e, null, "sdv0"));
-    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] li").length).toBe(2));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] tbody tr").length).toBe(2));
     expect(fake.lists[0]).toEqual({ filter: 'series = "series/sdv0"', showArchived: false });
-    const rows = [...el.querySelectorAll("[data-testid=revisions] li")] as HTMLElement[];
+    const rows = [...el.querySelectorAll("[data-testid=revisions] tbody tr")] as HTMLElement[];
     expect(rows.map((r) => r.dataset.revision)).toEqual(["1", "2"]);
     expect(rows[1].querySelector(".lb-after a")?.getAttribute("href")).toBe("/designs/d1");
-    expect(el.querySelector(".lb-meta a")?.getAttribute("href")).toBe("/projects/pmb");
+    // agni issue 2660: a revision after another opens the viewer comparing the two.
+    expect(rows[0].querySelector("[data-action=compare]")).toBeNull();
+    expect([...el.querySelectorAll(".lb-meta a")].map((a) => a.getAttribute("href"))).toContain("/projects/pmb");
     (el.querySelector("[data-testid=show-archived]") as HTMLInputElement).click();
-    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] li").length).toBe(3));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] tbody tr").length).toBe(3));
     expect(el.querySelector('[data-design="designs/d3"] .lb-archived')?.textContent).toBe("archived");
   });
 
   it("renames and archives the series through UpdateSeries", async () => {
     const el = mount((e) => seriesIsland(e, null, "sdv0"));
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=series-info]")).not.toBeNull());
+    // agni issue 2660: Rename opens a modal, and the page holds no form until then.
+    await vi.waitFor(() => expect(el.querySelector("[data-action=rename]")).not.toBeNull());
+    expect(el.querySelector("[data-testid=series-info]")).toBeNull();
+    (el.querySelector("[data-action=rename]") as HTMLButtonElement).click();
     const input = el.querySelector("[data-testid=series-info] input[name=title]") as HTMLInputElement;
     input.value = "DV0 EVT";
     input.dispatchEvent(new Event("input", { bubbles: true }));
-    (el.querySelector("[data-testid=series-info] button[type=submit]") as HTMLButtonElement).click();
+    (el.querySelector("[data-testid=series-info]") as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.seriesUpdates.length).toBe(1));
     expect(fake.seriesUpdates[0]).toEqual({ series: { name: "series/sdv0", title: "DV0 EVT" }, updateMask: { paths: ["title"] } });
     (el.querySelector("[data-testid=series-archive]") as HTMLButtonElement).click();
     await vi.waitFor(() => expect(fake.seriesUpdates.length).toBe(2));
     expect(fake.seriesUpdates[1]).toEqual({ series: { name: "series/sdv0", archived: true }, updateMask: { paths: ["archived"] } });
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=next-revision]")).toBeNull());
+    await vi.waitFor(() => expect(el.querySelector("[data-action=new-revision]")).toBeNull());
   });
 
   it("uploads a folder as the next revision, after a predecessor named by its series revision", async () => {
     fake.resolved = { "series/sdv1@1": "designs/e1" };
     const el = mount((e) => seriesIsland(e, null, "sdv0"));
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=next-revision]")).not.toBeNull());
+    // agni issue 2660: New revision opens a modal holding the upload.
+    await vi.waitFor(() => expect(el.querySelector("[data-action=new-revision]")).not.toBeNull());
+    expect(el.querySelector("[data-testid=next-revision]")).toBeNull();
+    (el.querySelector("[data-action=new-revision]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=new-revision] [data-testid=next-revision]")).not.toBeNull());
     const after = el.querySelector("[data-testid=next-revision] input[name=predecessor]") as HTMLInputElement;
     after.value = "series/sdv1@1";
     after.dispatchEvent(new Event("input", { bubbles: true }));
@@ -130,12 +139,25 @@ describe("a series' page", () => {
     expect(fake.created[0]).toEqual({ designId: "", design: { title: "", series: "series/sdv0", predecessor: "designs/e1" } });
   });
 
+  // agni issue 2660: Compare with previous opens the viewer on a revision against the one it follows,
+  // and a new series' Upload files choice lands here with New revision open.
+  it("compares a revision with its predecessor, and opens New revision from ?new=revision", async () => {
+    fake.designs = (fake.designs as { name: string }[]).map((d) => create(DesignSchema, { ...(d as object), entryUri: `mount://uploads/${d.name}/a.kicad_sch` }));
+    vi.stubGlobal("location", { ...window.location, search: "?new=revision" });
+    const el = mount((e) => seriesIsland(e, null, "sdv0"));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] tbody tr").length).toBe(2));
+    const compare = el.querySelector('tr[data-design="designs/d2"] [data-action=compare]') as HTMLAnchorElement;
+    expect(compare.getAttribute("href")).toBe("/designs/d2/view?against=designs%2Fd1");
+    expect(el.querySelector("[data-testid=new-revision] [data-testid=next-revision]")).not.toBeNull();
+    vi.unstubAllGlobals();
+  });
+
   it("marks a shipped revision, and shows what changed since it shipped when asked (agni issue 2434)", async () => {
     const el = mount((e) => seriesIsland(e, null, "sdv0"));
-    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] li").length).toBe(2));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=revisions] tbody tr").length).toBe(2));
     expect(el.querySelector('[data-design="designs/d1"] .lb-shipped')).toBeNull();
     expect(el.querySelector('[data-design="designs/d1"] [data-testid=ship-panel]')).toBeNull();
-    const shipped = el.querySelector('li[data-design="designs/d2"]') as HTMLElement;
+    const shipped = el.querySelector('tr[data-design="designs/d2"]') as HTMLElement;
     expect(shipped.querySelector(".lb-shipped")?.textContent).toBe("shipped");
     const panel = shipped.querySelector("[data-testid=ship-panel]") as HTMLElement;
     expect(panel.textContent).toContain("ship report r1");

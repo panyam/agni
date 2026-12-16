@@ -13,7 +13,7 @@ import { projectClient, uploadsClient, workspaceClient } from "./api.js";
 import { EntityModal, SectionHead } from "./entity.jsx";
 import { explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl, type Picked } from "./libraryupload.js";
-import { byRevision } from "./seriespanels.jsx";
+import { byRevision, RenameSeries } from "./seriespanels.jsx";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
 import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, PROJECTS_PREFIX, projectUrl, seriesUrl } from "./storepages.js";
 
@@ -255,31 +255,6 @@ function NewSeries(props: { project: string; onClose: () => void; onMade: (s: Se
           </label>
           <p class="lb-note">The series' name, series/{"{id}"}. Change it only to pick a different one.</p>
         </details>
-      </div>
-    </EntityModal>
-  );
-}
-
-// RenameSeries changes a series' title. Its id stays.
-export function RenameSeries(props: { series: Series; onClose: () => void; onSave: (title: string) => Promise<unknown> }) {
-  const [title, setTitle] = createSignal(props.series.title);
-  return (
-    <EntityModal
-      title={`Rename ${props.series.title || lastSegment(props.series.name)}`}
-      testid="series-info"
-      saveLabel="Rename"
-      saveOff={title().trim() ? undefined : "A series needs a title."}
-      onClose={props.onClose}
-      onSave={async () => {
-        await props.onSave(title().trim());
-        return undefined;
-      }}
-    >
-      <div class="lb-new">
-        <label>
-          Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-        </label>
-        <p class="lb-note">The series keeps its name, {props.series.name}, and its revisions keep theirs.</p>
       </div>
     </EntityModal>
   );
