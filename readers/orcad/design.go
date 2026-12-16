@@ -8,6 +8,7 @@ import (
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/internal/netgraph"
+	"github.com/panyam/agni/internal/refdes"
 )
 
 // sets is a union-find over node keys.
@@ -517,11 +518,12 @@ func (f *flattener) design(top *dsn) *ir.Design {
 	// A designator placed twice as the same unit of the same package is two parts claiming one
 	// name. Units of one part sharing a designator are sections, not a collision. The list is
 	// declared even when empty, so duplicate-ref-des knows this reader looked (agni issue 309).
-	diag := &ir.InputDiagnostics{Supplied: []string{"ref_des_collisions"}}
+	// A placeholder such as R? is not a claimed name, so its parts go in unannotated_components
+	// and never in a collision (agni issue 2657).
+	diag := &ir.InputDiagnostics{Supplied: []string{"ref_des_collisions"}, UnannotatedComponents: refdes.Unannotated(d.Components)}
 	collided := map[string]int{}
 	for k, c := range counts {
-		if c > 1 {
-			ref := k[:strings.IndexByte(k, '|')]
+		if ref := k[:strings.IndexByte(k, '|')]; c > 1 && !refdes.IsPlaceholder(ref) {
 			collided[ref] += c
 		}
 	}

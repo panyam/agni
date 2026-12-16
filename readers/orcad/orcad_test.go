@@ -274,3 +274,28 @@ func TestAPowerSymbolStampsItsNetAPowerPort(t *testing.T) {
 		t.Errorf("power_port by net = %v, want %v", seen, want)
 	}
 }
+
+// Capture names a part R? until the design is annotated. Two of them are one unfinished name, so
+// the read lists them as unannotated and not as a ref-des collision (agni issue 2657).
+func TestAPlaceholderDesignatorIsUnannotatedNotACollision(t *testing.T) {
+	pg := &page{parts: []placedPart{
+		resistor(1, "R?", point{0, 0}, point{0, 50}),
+		resistor(2, "R?", point{40, 0}, point{40, 50}),
+		resistor(3, "R1", point{80, 0}, point{80, 50}),
+	}}
+	d, err := flatten(testDesign("t.dsn", pg), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	diag := d.GetInputDiagnostics()
+	un := diag.GetUnannotatedComponents()
+	if len(un) != 1 || un[0].GetRefDes() != "R?" {
+		t.Fatalf("unannotated = %v, want one entry for R?", un)
+	}
+	if n := len(un[0].GetInstances()); n != 2 {
+		t.Errorf("R? lists %d placements, want 2", n)
+	}
+	if cols := diag.GetRefDesCollisions(); len(cols) != 0 {
+		t.Errorf("ref_des_collisions = %v, want none", cols)
+	}
+}

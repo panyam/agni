@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 262" role="img" aria-labelledby="ingestion-and-ir-placeholders-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="ingestion-and-ir-placeholders-title">One predicate at the top, internal/refdes.IsPlaceholder, recognizes placeholder designators such as R?, C?, REF** and C?1845. It splits the readers into two halves. Board readers, kicad board, ipc2581, odb, allegro and altium, skip a placeholder footprint as a part, because a REF** on a board is usually a fiducial or a logo, and its artwork still draws. Schematic readers, edif, kicad schematic, geda and xschem, keep the part and list it in unannotated_components through refdes.Unannotated. A reader is on one half, never both.</title>
+  <title id="ingestion-and-ir-placeholders-title">One predicate at the top, internal/refdes.IsPlaceholder, recognizes placeholder designators such as R?, C?, REF** and C?1845. It splits the readers into two halves. Board readers, kicad board, ipc2581, odb, allegro and altium, skip a placeholder footprint as a part, because a REF** on a board is usually a fiducial or a logo, and its artwork still draws. Schematic and netlist readers, edif, kicad schematic, geda, xschem, orcad and telesis, keep the part and list it in unannotated_components through refdes.Unannotated. A reader is on one half, never both.</title>
   <defs>
     <marker id="ingestion-and-ir-placeholders-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
@@ -26,7 +26,7 @@
   <text x="350" y="132" fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">schematic readers keep and report</text>
   <g fill="currentColor" font-size="10.5" opacity="0.75">
     <text x="350" y="154">edif, kicad (schematic), geda,</text>
-    <text x="350" y="170">xschem</text>
+    <text x="350" y="170">xschem, orcad, telesis</text>
   </g>
   <g fill="currentColor" font-size="9.5" opacity="0.55">
     <text x="350" y="190">real circuitry nobody has named yet, listed</text>

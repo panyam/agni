@@ -142,6 +142,7 @@ The stable key for cross-revision diff and for the geometry join is always the s
 - Consumers **decline** rather than merge. The check model does not assert pin uniqueness over `(R?, 1)`. On one export 176 resistors shared that key.
 - Two symbols reading `R?` are not a `reader.ref_des_collision`, whose remedy of renaming is wrong before annotation.
 - A reader that keeps unannotated parts must report them through `internal/refdes.Unannotated`. By the time the IR reaches a rule they look like ordinary parts.
+- `orcad` and `telesis` keep and list too. A Telesis netlist names a pin as `R?.1`, so it cannot tell two `R?` parts apart. The reader keeps them on one component with a section each, and `refdes.Unannotated` counts both (agni issue 2657).
 - **Do not assume a reader groups by designator.** `refdes.Unannotated` groups by designator *before* it walks sections, so its count means the same thing for every format.
 
 <details>
