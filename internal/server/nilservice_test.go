@@ -30,6 +30,7 @@ func TestANilServiceAnswersUnimplemented(t *testing.T) {
 			return err
 		},
 		"lexicon": func() error {
+			//lint:ignore SA1019 the deprecated rpc answers until its removal trigger (agni issue 2420)
 			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{})
 			return err
 		},

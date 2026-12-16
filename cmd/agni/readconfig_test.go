@@ -34,6 +34,7 @@ func TestADesignReadsUnderTheLexiconItsReadConfigNames(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+		//lint:ignore SA1019 the deprecated rpc answers until its removal trigger (agni issue 2420)
 		got, err := lexicons.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snap.GetName()})
 		if err != nil {
 			t.Fatal(err)

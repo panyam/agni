@@ -140,7 +140,7 @@ func (c *configPusher) say(kind, name, what string) {
 
 // hasRuleSetPart reports whether cfg holds any section a rule set keeps.
 func hasRuleSetPart(cfg *webapi.AnalysisConfig) bool {
-	return len(cfg.GetRuleUris()) > 0 || len(cfg.GetQuerySetUris()) > 0 || len(cfg.GetProfileUris()) > 0 || len(cfg.GetParamUris()) > 0 ||
+	return len(cfg.GetRuleUris()) > 0 || len(cfg.GetQuerySetUris()) > 0 || len(cfg.GetProfileUris()) > 0 ||
 		len(cfg.GetDatasheetUris()) > 0 || len(cfg.GetChecklists()) > 0 || cfg.GetConventions().GetName() != "" || len(cfg.GetConventions().GetRules()) > 0 ||
 		len(cfg.GetEdgeClasses()) > 0 || len(cfg.GetGroupKinds()) > 0 || len(cfg.GetAsserts()) > 0
 }
