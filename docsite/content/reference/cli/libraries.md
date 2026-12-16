@@ -50,9 +50,9 @@ Print a library, its sections and its files
 
 ## agni libraries import
 
-import reads a project.yaml and writes its BOM mapping, keys and assignments into a draft of the library, so the library ends up as the yaml says once the draft commits. It updates each entry the yaml names, adds the ones the library lacks, and removes the ones the yaml leaves out. An existing assignment keeps its place, and a new one goes at the end. The library is created, empty, when the server lacks it. Try the draft with the viewer's Pack panel or TryPackDraft, and commit it there, or pass `--commit`.
+import reads a project.yaml and writes its BOM mapping, keys, assignments and approved parts into a draft of the library, so the library ends up as the yaml says once the draft commits. It updates each entry the yaml names, adds the ones the library lacks, and removes the ones the yaml leaves out. An existing assignment keeps its place, and a new one goes at the end. The library is created, empty, when the server lacks it. Try the draft with the viewer's Pack panel or TryPackDraft, and commit it there, or pass `--commit`.
 
-Symbol and library folders and approved parts have no section service yet (agni issues 2644, 2645). A yaml whose symbols, lib or approved\_parts differ from the library's is refused; agni libraries push replaces a library whole.
+Symbol and library folders have no section service yet (agni issue 2644). A yaml whose symbols or lib differ from the library's is refused; agni libraries push replaces a library whole.
 
 `agni libraries import <id> <project.yaml or its folder> [flags]`
 
