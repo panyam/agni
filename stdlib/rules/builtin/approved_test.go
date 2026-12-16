@@ -42,11 +42,22 @@ func TestAnApprovedCapIsJudgedAgainstEachAlternate(t *testing.T) {
 	murata := capSpecBy("GRM155R61H104KE14D", "Murata", 50)
 
 	// Both rated above the rail: a pass.
-	if v := verdict(param.ParamSet{"GRM155R61H104KE14D": murata, "CL05B104KB5NNNC": capSpecBy("CL05B104KB5NNNC", "Samsung", 50)}); v.Outcome != check.Pass {
+	// The pass cites each maker's rated-voltage row, so a reader sees both were read (agni issue 2639).
+	v := verdict(param.ParamSet{"GRM155R61H104KE14D": murata, "CL05B104KB5NNNC": capSpecBy("CL05B104KB5NNNC", "Samsung", 50)})
+	if v.Outcome != check.Pass {
 		t.Errorf("both alternates rated 50 V: %v (%s), want pass", v.Outcome, v.Reason)
 	}
+	var makers []string
+	if v.Witness != nil {
+		for _, c := range v.Witness.Datasheet {
+			makers = append(makers, c.Manufacturer)
+		}
+	}
+	if strings.Join(makers, ",") != "Murata,Samsung" {
+		t.Errorf("the pass cites %v, want Murata's and Samsung's rows", makers)
+	}
 	// The alternate rated below the rail fails the part, and the finding names it.
-	v := verdict(param.ParamSet{"GRM155R61H104KE14D": murata, "CL05B104KB5NNNC": capSpecBy("CL05B104KB5NNNC", "Samsung", 6.3)})
+	v = verdict(param.ParamSet{"GRM155R61H104KE14D": murata, "CL05B104KB5NNNC": capSpecBy("CL05B104KB5NNNC", "Samsung", 6.3)})
 	if v.Outcome != check.Fail || v.Finding == nil {
 		t.Fatalf("Samsung rated 6.3 V on a 10 V rail: %v, want a fail", v.Outcome)
 	}
