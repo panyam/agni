@@ -46,6 +46,14 @@ func SpecsRelayPath(project, serviceURL string) string {
 	return SpecsRelayRoute + "?" + q.Encode()
 }
 
+// SpecsRelayDesignPath is SpecsRelayPath for the design whose folder is designURI, a mount URI. The
+// server relays serviceURL only when that design's config, merged with its project's, names it under
+// datasheets, so a URL the design names itself reaches the page too (agni issue 2696).
+func SpecsRelayDesignPath(designURI, serviceURL string) string {
+	q := url.Values{"design": {designURI}, "url": {serviceURL}}
+	return SpecsRelayRoute + "?" + q.Encode()
+}
+
 // AppBase is the app's base URL, read from the address the worker script was served at. Both agni
 // serve and agni site serve the script from the base's static/ folder, so the base is everything
 // before it. It returns "" for an address with no static/ folder, and the engine then reads no
