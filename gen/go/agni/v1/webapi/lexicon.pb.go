@@ -11,6 +11,9 @@ import (
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
+	fieldmaskpb "google.golang.org/protobuf/types/known/fieldmaskpb"
+	timestamppb "google.golang.org/protobuf/types/known/timestamppb"
 	reflect "reflect"
 	sync "sync"
 	unsafe "unsafe"
@@ -185,7 +188,7 @@ func (x *LexiconEntry) GetReplaced() bool {
 	return false
 }
 
-type GetLexiconRequest struct {
+type GetEffectiveLexiconRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// snapshot names the design and the config it was read with, "snapshots/{snapshot}".
 	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
@@ -199,20 +202,20 @@ type GetLexiconRequest struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetLexiconRequest) Reset() {
-	*x = GetLexiconRequest{}
+func (x *GetEffectiveLexiconRequest) Reset() {
+	*x = GetEffectiveLexiconRequest{}
 	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[1]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetLexiconRequest) String() string {
+func (x *GetEffectiveLexiconRequest) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetLexiconRequest) ProtoMessage() {}
+func (*GetEffectiveLexiconRequest) ProtoMessage() {}
 
-func (x *GetLexiconRequest) ProtoReflect() protoreflect.Message {
+func (x *GetEffectiveLexiconRequest) ProtoReflect() protoreflect.Message {
 	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[1]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -224,26 +227,26 @@ func (x *GetLexiconRequest) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetLexiconRequest.ProtoReflect.Descriptor instead.
-func (*GetLexiconRequest) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetEffectiveLexiconRequest.ProtoReflect.Descriptor instead.
+func (*GetEffectiveLexiconRequest) Descriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{1}
 }
 
-func (x *GetLexiconRequest) GetSnapshot() string {
+func (x *GetEffectiveLexiconRequest) GetSnapshot() string {
 	if x != nil {
 		return x.Snapshot
 	}
 	return ""
 }
 
-func (x *GetLexiconRequest) GetCandidate() *config.NamingConvention {
+func (x *GetEffectiveLexiconRequest) GetCandidate() *config.NamingConvention {
 	if x != nil {
 		return x.Candidate
 	}
 	return nil
 }
 
-func (x *GetLexiconRequest) GetMakerMisses() bool {
+func (x *GetEffectiveLexiconRequest) GetMakerMisses() bool {
 	if x != nil {
 		return x.MakerMisses
 	}
@@ -324,7 +327,7 @@ func (x *MakerMiss) GetRefDes() []string {
 	return nil
 }
 
-type GetLexiconResponse struct {
+type GetEffectiveLexiconResponse struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// entries are in vocabulary order (net, then pin, then class). Each list has its built-in entries
 	// first.
@@ -344,20 +347,20 @@ type GetLexiconResponse struct {
 	sizeCache     protoimpl.SizeCache
 }
 
-func (x *GetLexiconResponse) Reset() {
-	*x = GetLexiconResponse{}
+func (x *GetEffectiveLexiconResponse) Reset() {
+	*x = GetEffectiveLexiconResponse{}
 	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
 
-func (x *GetLexiconResponse) String() string {
+func (x *GetEffectiveLexiconResponse) String() string {
 	return protoimpl.X.MessageStringOf(x)
 }
 
-func (*GetLexiconResponse) ProtoMessage() {}
+func (*GetEffectiveLexiconResponse) ProtoMessage() {}
 
-func (x *GetLexiconResponse) ProtoReflect() protoreflect.Message {
+func (x *GetEffectiveLexiconResponse) ProtoReflect() protoreflect.Message {
 	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[3]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
@@ -369,33 +372,33 @@ func (x *GetLexiconResponse) ProtoReflect() protoreflect.Message {
 	return mi.MessageOf(x)
 }
 
-// Deprecated: Use GetLexiconResponse.ProtoReflect.Descriptor instead.
-func (*GetLexiconResponse) Descriptor() ([]byte, []int) {
+// Deprecated: Use GetEffectiveLexiconResponse.ProtoReflect.Descriptor instead.
+func (*GetEffectiveLexiconResponse) Descriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{3}
 }
 
-func (x *GetLexiconResponse) GetEntries() []*LexiconEntry {
+func (x *GetEffectiveLexiconResponse) GetEntries() []*LexiconEntry {
 	if x != nil {
 		return x.Entries
 	}
 	return nil
 }
 
-func (x *GetLexiconResponse) GetEffective() *config.NamingLexicon {
+func (x *GetEffectiveLexiconResponse) GetEffective() *config.NamingLexicon {
 	if x != nil {
 		return x.Effective
 	}
 	return nil
 }
 
-func (x *GetLexiconResponse) GetConvention() *config.NamingConvention {
+func (x *GetEffectiveLexiconResponse) GetConvention() *config.NamingConvention {
 	if x != nil {
 		return x.Convention
 	}
 	return nil
 }
 
-func (x *GetLexiconResponse) GetMakerMisses() []*MakerMiss {
+func (x *GetEffectiveLexiconResponse) GetMakerMisses() []*MakerMiss {
 	if x != nil {
 		return x.MakerMisses
 	}
@@ -741,11 +744,1747 @@ func (x *RenderConventionResponse) GetFilename() string {
 	return ""
 }
 
+// Lexicon is a stored lexicon, "lexicons/{lexicon}".
+type Lexicon struct {
+	state   protoimpl.MessageState `protogen:"open.v1"`
+	Name    string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}"
+	Title   string                 `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
+	Lexicon *config.NamingLexicon  `protobuf:"bytes,3,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
+	// hash names this version, "sha256:<hex>". Output only.
+	Hash          string                 `protobuf:"bytes,4,opt,name=hash,proto3" json:"hash,omitempty"`
+	UpdateTime    *timestamppb.Timestamp `protobuf:"bytes,5,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *Lexicon) Reset() {
+	*x = Lexicon{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[10]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *Lexicon) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*Lexicon) ProtoMessage() {}
+
+func (x *Lexicon) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[10]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use Lexicon.ProtoReflect.Descriptor instead.
+func (*Lexicon) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{10}
+}
+
+func (x *Lexicon) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *Lexicon) GetTitle() string {
+	if x != nil {
+		return x.Title
+	}
+	return ""
+}
+
+func (x *Lexicon) GetLexicon() *config.NamingLexicon {
+	if x != nil {
+		return x.Lexicon
+	}
+	return nil
+}
+
+func (x *Lexicon) GetHash() string {
+	if x != nil {
+		return x.Hash
+	}
+	return ""
+}
+
+func (x *Lexicon) GetUpdateTime() *timestamppb.Timestamp {
+	if x != nil {
+		return x.UpdateTime
+	}
+	return nil
+}
+
+type CreateLexiconRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// lexicon_id names the lexicon, lowercase letters, digits, '.', '_' or '-'.
+	LexiconId     string   `protobuf:"bytes,1,opt,name=lexicon_id,json=lexiconId,proto3" json:"lexicon_id,omitempty"`
+	Lexicon       *Lexicon `protobuf:"bytes,2,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateLexiconRequest) Reset() {
+	*x = CreateLexiconRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLexiconRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLexiconRequest) ProtoMessage() {}
+
+func (x *CreateLexiconRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLexiconRequest.ProtoReflect.Descriptor instead.
+func (*CreateLexiconRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *CreateLexiconRequest) GetLexiconId() string {
+	if x != nil {
+		return x.LexiconId
+	}
+	return ""
+}
+
+func (x *CreateLexiconRequest) GetLexicon() *Lexicon {
+	if x != nil {
+		return x.Lexicon
+	}
+	return nil
+}
+
+type GetLexiconRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}"
+	// draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLexiconRequest) Reset() {
+	*x = GetLexiconRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLexiconRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLexiconRequest) ProtoMessage() {}
+
+func (x *GetLexiconRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLexiconRequest.ProtoReflect.Descriptor instead.
+func (*GetLexiconRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *GetLexiconRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetLexiconRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListLexiconsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	PageSize      int32                  `protobuf:"varint,1,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken     string                 `protobuf:"bytes,2,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconsRequest) Reset() {
+	*x = ListLexiconsRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconsRequest) ProtoMessage() {}
+
+func (x *ListLexiconsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconsRequest.ProtoReflect.Descriptor instead.
+func (*ListLexiconsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *ListLexiconsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListLexiconsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+type ListLexiconsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Lexicons      []*Lexicon             `protobuf:"bytes,1,rep,name=lexicons,proto3" json:"lexicons,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconsResponse) Reset() {
+	*x = ListLexiconsResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconsResponse) ProtoMessage() {}
+
+func (x *ListLexiconsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconsResponse.ProtoReflect.Descriptor instead.
+func (*ListLexiconsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *ListLexiconsResponse) GetLexicons() []*Lexicon {
+	if x != nil {
+		return x.Lexicons
+	}
+	return nil
+}
+
+func (x *ListLexiconsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type BatchGetLexiconsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Names         []string               `protobuf:"bytes,1,rep,name=names,proto3" json:"names,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconsRequest) Reset() {
+	*x = BatchGetLexiconsRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconsRequest) ProtoMessage() {}
+
+func (x *BatchGetLexiconsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconsRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *BatchGetLexiconsRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+type BatchGetLexiconsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Lexicons      []*Lexicon             `protobuf:"bytes,1,rep,name=lexicons,proto3" json:"lexicons,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconsResponse) Reset() {
+	*x = BatchGetLexiconsResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconsResponse) ProtoMessage() {}
+
+func (x *BatchGetLexiconsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconsResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *BatchGetLexiconsResponse) GetLexicons() []*Lexicon {
+	if x != nil {
+		return x.Lexicons
+	}
+	return nil
+}
+
+type UpdateLexiconRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// lexicon.name names it.
+	Lexicon       *Lexicon               `protobuf:"bytes,1,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"` // "lexicons/{lexicon}/drafts/{draft}"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateLexiconRequest) Reset() {
+	*x = UpdateLexiconRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[17]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateLexiconRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateLexiconRequest) ProtoMessage() {}
+
+func (x *UpdateLexiconRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[17]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateLexiconRequest.ProtoReflect.Descriptor instead.
+func (*UpdateLexiconRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{17}
+}
+
+func (x *UpdateLexiconRequest) GetLexicon() *Lexicon {
+	if x != nil {
+		return x.Lexicon
+	}
+	return nil
+}
+
+func (x *UpdateLexiconRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateLexiconRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type DeleteLexiconRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteLexiconRequest) Reset() {
+	*x = DeleteLexiconRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[18]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteLexiconRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteLexiconRequest) ProtoMessage() {}
+
+func (x *DeleteLexiconRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[18]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteLexiconRequest.ProtoReflect.Descriptor instead.
+func (*DeleteLexiconRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{18}
+}
+
+func (x *DeleteLexiconRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+// LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.
+type LexiconAssignment struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/assignments/{assignment}"
+	Assignment    *config.Assignment     `protobuf:"bytes,2,opt,name=assignment,proto3" json:"assignment,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LexiconAssignment) Reset() {
+	*x = LexiconAssignment{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LexiconAssignment) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LexiconAssignment) ProtoMessage() {}
+
+func (x *LexiconAssignment) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LexiconAssignment.ProtoReflect.Descriptor instead.
+func (*LexiconAssignment) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *LexiconAssignment) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LexiconAssignment) GetAssignment() *config.Assignment {
+	if x != nil {
+		return x.Assignment
+	}
+	return nil
+}
+
+// LexiconKey is one key a lexicon declares. LexiconService reads and edits them.
+type LexiconKey struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/keys/{key}"
+	Spec          *config.KeySpec        `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LexiconKey) Reset() {
+	*x = LexiconKey{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LexiconKey) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LexiconKey) ProtoMessage() {}
+
+func (x *LexiconKey) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LexiconKey.ProtoReflect.Descriptor instead.
+func (*LexiconKey) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *LexiconKey) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LexiconKey) GetSpec() *config.KeySpec {
+	if x != nil {
+		return x.Spec
+	}
+	return nil
+}
+
+type ListLexiconAssignmentsRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconAssignmentsRequest) Reset() {
+	*x = ListLexiconAssignmentsRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconAssignmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconAssignmentsRequest) ProtoMessage() {}
+
+func (x *ListLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
+func (*ListLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListLexiconAssignmentsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListLexiconAssignmentsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListLexiconAssignmentsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLexiconAssignmentsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListLexiconAssignmentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Assignments   []*LexiconAssignment   `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconAssignmentsResponse) Reset() {
+	*x = ListLexiconAssignmentsResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconAssignmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconAssignmentsResponse) ProtoMessage() {}
+
+func (x *ListLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
+func (*ListLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ListLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
+	if x != nil {
+		return x.Assignments
+	}
+	return nil
+}
+
+func (x *ListLexiconAssignmentsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type GetLexiconAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/assignments/{assignment}"
+	// draft reads it as this draft of the lexicon leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLexiconAssignmentRequest) Reset() {
+	*x = GetLexiconAssignmentRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLexiconAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLexiconAssignmentRequest) ProtoMessage() {}
+
+func (x *GetLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*GetLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *GetLexiconAssignmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetLexiconAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListLexiconKeysRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconKeysRequest) Reset() {
+	*x = ListLexiconKeysRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconKeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconKeysRequest) ProtoMessage() {}
+
+func (x *ListLexiconKeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconKeysRequest.ProtoReflect.Descriptor instead.
+func (*ListLexiconKeysRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *ListLexiconKeysRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListLexiconKeysRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListLexiconKeysRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLexiconKeysRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListLexiconKeysResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Keys          []*LexiconKey          `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListLexiconKeysResponse) Reset() {
+	*x = ListLexiconKeysResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListLexiconKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListLexiconKeysResponse) ProtoMessage() {}
+
+func (x *ListLexiconKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListLexiconKeysResponse.ProtoReflect.Descriptor instead.
+func (*ListLexiconKeysResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *ListLexiconKeysResponse) GetKeys() []*LexiconKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+func (x *ListLexiconKeysResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type GetLexiconKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/keys/{key}"
+	// draft reads it as this draft of the lexicon leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetLexiconKeyRequest) Reset() {
+	*x = GetLexiconKeyRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetLexiconKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetLexiconKeyRequest) ProtoMessage() {}
+
+func (x *GetLexiconKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetLexiconKeyRequest.ProtoReflect.Descriptor instead.
+func (*GetLexiconKeyRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *GetLexiconKeyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetLexiconKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchGetLexiconAssignmentsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	Names         []string               `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconAssignmentsRequest) Reset() {
+	*x = BatchGetLexiconAssignmentsRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconAssignmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconAssignmentsRequest) ProtoMessage() {}
+
+func (x *BatchGetLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *BatchGetLexiconAssignmentsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchGetLexiconAssignmentsRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+func (x *BatchGetLexiconAssignmentsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchGetLexiconAssignmentsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Assignments   []*LexiconAssignment   `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconAssignmentsResponse) Reset() {
+	*x = BatchGetLexiconAssignmentsResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconAssignmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconAssignmentsResponse) ProtoMessage() {}
+
+func (x *BatchGetLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *BatchGetLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
+	if x != nil {
+		return x.Assignments
+	}
+	return nil
+}
+
+type CreateLexiconAssignmentRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Parent string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	// assignment_id is the assignment's name in the lexicon. assignment.assignment.name may be empty, or
+	// must equal it.
+	AssignmentId  string             `protobuf:"bytes,2,opt,name=assignment_id,json=assignmentId,proto3" json:"assignment_id,omitempty"`
+	Assignment    *LexiconAssignment `protobuf:"bytes,3,opt,name=assignment,proto3" json:"assignment,omitempty"`
+	Draft         string             `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateLexiconAssignmentRequest) Reset() {
+	*x = CreateLexiconAssignmentRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLexiconAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLexiconAssignmentRequest) ProtoMessage() {}
+
+func (x *CreateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*CreateLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *CreateLexiconAssignmentRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateLexiconAssignmentRequest) GetAssignmentId() string {
+	if x != nil {
+		return x.AssignmentId
+	}
+	return ""
+}
+
+func (x *CreateLexiconAssignmentRequest) GetAssignment() *LexiconAssignment {
+	if x != nil {
+		return x.Assignment
+	}
+	return nil
+}
+
+func (x *CreateLexiconAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type UpdateLexiconAssignmentRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// assignment.name names it, "lexicons/{lexicon}/assignments/{assignment}".
+	Assignment *LexiconAssignment `protobuf:"bytes,1,opt,name=assignment,proto3" json:"assignment,omitempty"`
+	// update_mask names fields of assignment, each "assignment" or "assignment.<field>".
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	AllowMissing  bool                   `protobuf:"varint,4,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateLexiconAssignmentRequest) Reset() {
+	*x = UpdateLexiconAssignmentRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateLexiconAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateLexiconAssignmentRequest) ProtoMessage() {}
+
+func (x *UpdateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*UpdateLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{30}
+}
+
+func (x *UpdateLexiconAssignmentRequest) GetAssignment() *LexiconAssignment {
+	if x != nil {
+		return x.Assignment
+	}
+	return nil
+}
+
+func (x *UpdateLexiconAssignmentRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateLexiconAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *UpdateLexiconAssignmentRequest) GetAllowMissing() bool {
+	if x != nil {
+		return x.AllowMissing
+	}
+	return false
+}
+
+type DeleteLexiconAssignmentRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/assignments/{assignment}"
+	Draft         string                 `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteLexiconAssignmentRequest) Reset() {
+	*x = DeleteLexiconAssignmentRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteLexiconAssignmentRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteLexiconAssignmentRequest) ProtoMessage() {}
+
+func (x *DeleteLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
+func (*DeleteLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{31}
+}
+
+func (x *DeleteLexiconAssignmentRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteLexiconAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchUpdateLexiconAssignmentsRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Parent string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	// draft is the one draft every request writes into. A request's own draft may be empty, or must
+	// equal it.
+	Draft         string                            `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	Requests      []*UpdateLexiconAssignmentRequest `protobuf:"bytes,3,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) Reset() {
+	*x = BatchUpdateLexiconAssignmentsRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateLexiconAssignmentsRequest) ProtoMessage() {}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
+func (*BatchUpdateLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{32}
+}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *BatchUpdateLexiconAssignmentsRequest) GetRequests() []*UpdateLexiconAssignmentRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+type BatchUpdateLexiconAssignmentsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// assignments are the written assignments, in the order of the requests.
+	Assignments   []*LexiconAssignment `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateLexiconAssignmentsResponse) Reset() {
+	*x = BatchUpdateLexiconAssignmentsResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateLexiconAssignmentsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateLexiconAssignmentsResponse) ProtoMessage() {}
+
+func (x *BatchUpdateLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
+func (*BatchUpdateLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{33}
+}
+
+func (x *BatchUpdateLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
+	if x != nil {
+		return x.Assignments
+	}
+	return nil
+}
+
+type BatchGetLexiconKeysRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	Names         []string               `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconKeysRequest) Reset() {
+	*x = BatchGetLexiconKeysRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconKeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconKeysRequest) ProtoMessage() {}
+
+func (x *BatchGetLexiconKeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconKeysRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconKeysRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{34}
+}
+
+func (x *BatchGetLexiconKeysRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchGetLexiconKeysRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+func (x *BatchGetLexiconKeysRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchGetLexiconKeysResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Keys          []*LexiconKey          `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetLexiconKeysResponse) Reset() {
+	*x = BatchGetLexiconKeysResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetLexiconKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetLexiconKeysResponse) ProtoMessage() {}
+
+func (x *BatchGetLexiconKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetLexiconKeysResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetLexiconKeysResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{35}
+}
+
+func (x *BatchGetLexiconKeysResponse) GetKeys() []*LexiconKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
+type CreateLexiconKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	KeyId         string                 `protobuf:"bytes,2,opt,name=key_id,json=keyId,proto3" json:"key_id,omitempty"`
+	Key           *LexiconKey            `protobuf:"bytes,3,opt,name=key,proto3" json:"key,omitempty"`
+	Draft         string                 `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *CreateLexiconKeyRequest) Reset() {
+	*x = CreateLexiconKeyRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateLexiconKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateLexiconKeyRequest) ProtoMessage() {}
+
+func (x *CreateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateLexiconKeyRequest.ProtoReflect.Descriptor instead.
+func (*CreateLexiconKeyRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{36}
+}
+
+func (x *CreateLexiconKeyRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateLexiconKeyRequest) GetKeyId() string {
+	if x != nil {
+		return x.KeyId
+	}
+	return ""
+}
+
+func (x *CreateLexiconKeyRequest) GetKey() *LexiconKey {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *CreateLexiconKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type UpdateLexiconKeyRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// key.name names it, "lexicons/{lexicon}/keys/{key}".
+	Key *LexiconKey `protobuf:"bytes,1,opt,name=key,proto3" json:"key,omitempty"`
+	// update_mask names fields of key, each "spec" or "spec.<field>".
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	AllowMissing  bool                   `protobuf:"varint,4,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateLexiconKeyRequest) Reset() {
+	*x = UpdateLexiconKeyRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateLexiconKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateLexiconKeyRequest) ProtoMessage() {}
+
+func (x *UpdateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateLexiconKeyRequest.ProtoReflect.Descriptor instead.
+func (*UpdateLexiconKeyRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{37}
+}
+
+func (x *UpdateLexiconKeyRequest) GetKey() *LexiconKey {
+	if x != nil {
+		return x.Key
+	}
+	return nil
+}
+
+func (x *UpdateLexiconKeyRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateLexiconKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *UpdateLexiconKeyRequest) GetAllowMissing() bool {
+	if x != nil {
+		return x.AllowMissing
+	}
+	return false
+}
+
+type DeleteLexiconKeyRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "lexicons/{lexicon}/keys/{key}"
+	Draft         string                 `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteLexiconKeyRequest) Reset() {
+	*x = DeleteLexiconKeyRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteLexiconKeyRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteLexiconKeyRequest) ProtoMessage() {}
+
+func (x *DeleteLexiconKeyRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteLexiconKeyRequest.ProtoReflect.Descriptor instead.
+func (*DeleteLexiconKeyRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{38}
+}
+
+func (x *DeleteLexiconKeyRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteLexiconKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchUpdateLexiconKeysRequest struct {
+	state         protoimpl.MessageState     `protogen:"open.v1"`
+	Parent        string                     `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "lexicons/{lexicon}"
+	Draft         string                     `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	Requests      []*UpdateLexiconKeyRequest `protobuf:"bytes,3,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateLexiconKeysRequest) Reset() {
+	*x = BatchUpdateLexiconKeysRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateLexiconKeysRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateLexiconKeysRequest) ProtoMessage() {}
+
+func (x *BatchUpdateLexiconKeysRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateLexiconKeysRequest.ProtoReflect.Descriptor instead.
+func (*BatchUpdateLexiconKeysRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{39}
+}
+
+func (x *BatchUpdateLexiconKeysRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchUpdateLexiconKeysRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *BatchUpdateLexiconKeysRequest) GetRequests() []*UpdateLexiconKeyRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+type BatchUpdateLexiconKeysResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Keys          []*LexiconKey          `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateLexiconKeysResponse) Reset() {
+	*x = BatchUpdateLexiconKeysResponse{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateLexiconKeysResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateLexiconKeysResponse) ProtoMessage() {}
+
+func (x *BatchUpdateLexiconKeysResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateLexiconKeysResponse.ProtoReflect.Descriptor instead.
+func (*BatchUpdateLexiconKeysResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{40}
+}
+
+func (x *BatchUpdateLexiconKeysResponse) GetKeys() []*LexiconKey {
+	if x != nil {
+		return x.Keys
+	}
+	return nil
+}
+
 var File_agni_v1_webapi_lexicon_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\n" +
-	"\x1cagni/v1/webapi/lexicon.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/tables.proto\"\xcb\x01\n" +
+	"\x1cagni/v1/webapi/lexicon.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/config/naming.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/tables.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x01\n" +
 	"\fLexiconEntry\x12\x1e\n" +
 	"\n" +
 	"vocabulary\x18\x01 \x01(\tR\n" +
@@ -756,8 +2495,8 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\n" +
 	"convention\x18\x05 \x01(\tR\n" +
 	"convention\x12\x1a\n" +
-	"\breplaced\x18\x06 \x01(\bR\breplaced\"\x92\x01\n" +
-	"\x11GetLexiconRequest\x12\x1a\n" +
+	"\breplaced\x18\x06 \x01(\bR\breplaced\"\x9b\x01\n" +
+	"\x1aGetEffectiveLexiconRequest\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12>\n" +
 	"\tcandidate\x18\x02 \x01(\v2 .agni.v1.config.NamingConventionR\tcandidate\x12!\n" +
 	"\fmaker_misses\x18\x03 \x01(\bR\vmakerMisses\"\x80\x01\n" +
@@ -766,8 +2505,8 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\n" +
 	"part_maker\x18\x02 \x01(\tR\tpartMaker\x12)\n" +
 	"\x10datasheet_makers\x18\x03 \x03(\tR\x0fdatasheetMakers\x12\x17\n" +
-	"\aref_des\x18\x04 \x03(\tR\x06refDes\"\x89\x02\n" +
-	"\x12GetLexiconResponse\x126\n" +
+	"\aref_des\x18\x04 \x03(\tR\x06refDes\"\x92\x02\n" +
+	"\x1bGetEffectiveLexiconResponse\x126\n" +
 	"\aentries\x18\x01 \x03(\v2\x1c.agni.v1.webapi.LexiconEntryR\aentries\x12;\n" +
 	"\teffective\x18\x02 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\teffective\x12@\n" +
 	"\n" +
@@ -792,7 +2531,128 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\x18RenderConventionResponse\x12\x18\n" +
 	"\acontent\x18\x01 \x01(\fR\acontent\x12!\n" +
 	"\fcontent_type\x18\x02 \x01(\tR\vcontentType\x12\x1a\n" +
-	"\bfilename\x18\x03 \x01(\tR\bfilename*\xd5\x01\n" +
+	"\bfilename\x18\x03 \x01(\tR\bfilename\"\xbd\x01\n" +
+	"\aLexicon\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05title\x18\x02 \x01(\tR\x05title\x127\n" +
+	"\alexicon\x18\x03 \x01(\v2\x1d.agni.v1.config.NamingLexiconR\alexicon\x12\x12\n" +
+	"\x04hash\x18\x04 \x01(\tR\x04hash\x12;\n" +
+	"\vupdate_time\x18\x05 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
+	"updateTime\"h\n" +
+	"\x14CreateLexiconRequest\x12\x1d\n" +
+	"\n" +
+	"lexicon_id\x18\x01 \x01(\tR\tlexiconId\x121\n" +
+	"\alexicon\x18\x02 \x01(\v2\x17.agni.v1.webapi.LexiconR\alexicon\"=\n" +
+	"\x11GetLexiconRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"Q\n" +
+	"\x13ListLexiconsRequest\x12\x1b\n" +
+	"\tpage_size\x18\x01 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x02 \x01(\tR\tpageToken\"s\n" +
+	"\x14ListLexiconsResponse\x123\n" +
+	"\blexicons\x18\x01 \x03(\v2\x17.agni.v1.webapi.LexiconR\blexicons\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"/\n" +
+	"\x17BatchGetLexiconsRequest\x12\x14\n" +
+	"\x05names\x18\x01 \x03(\tR\x05names\"O\n" +
+	"\x18BatchGetLexiconsResponse\x123\n" +
+	"\blexicons\x18\x01 \x03(\v2\x17.agni.v1.webapi.LexiconR\blexicons\"\x9c\x01\n" +
+	"\x14UpdateLexiconRequest\x121\n" +
+	"\alexicon\x18\x01 \x01(\v2\x17.agni.v1.webapi.LexiconR\alexicon\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\"*\n" +
+	"\x14DeleteLexiconRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"c\n" +
+	"\x11LexiconAssignment\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
+	"\n" +
+	"assignment\x18\x02 \x01(\v2\x1a.agni.v1.config.AssignmentR\n" +
+	"assignment\"M\n" +
+	"\n" +
+	"LexiconKey\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
+	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"\x89\x01\n" +
+	"\x1dListLexiconAssignmentsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\x8d\x01\n" +
+	"\x1eListLexiconAssignmentsResponse\x12C\n" +
+	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LexiconAssignmentR\vassignments\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"G\n" +
+	"\x1bGetLexiconAssignmentRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x82\x01\n" +
+	"\x16ListLexiconKeysRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"q\n" +
+	"\x17ListLexiconKeysResponse\x12.\n" +
+	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LexiconKeyR\x04keys\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"@\n" +
+	"\x14GetLexiconKeyRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"g\n" +
+	"!BatchGetLexiconAssignmentsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05names\x18\x02 \x03(\tR\x05names\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\"i\n" +
+	"\"BatchGetLexiconAssignmentsResponse\x12C\n" +
+	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LexiconAssignmentR\vassignments\"\xb6\x01\n" +
+	"\x1eCreateLexiconAssignmentRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12#\n" +
+	"\rassignment_id\x18\x02 \x01(\tR\fassignmentId\x12A\n" +
+	"\n" +
+	"assignment\x18\x03 \x01(\v2!.agni.v1.webapi.LexiconAssignmentR\n" +
+	"assignment\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\xdb\x01\n" +
+	"\x1eUpdateLexiconAssignmentRequest\x12A\n" +
+	"\n" +
+	"assignment\x18\x01 \x01(\v2!.agni.v1.webapi.LexiconAssignmentR\n" +
+	"assignment\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\x12#\n" +
+	"\rallow_missing\x18\x04 \x01(\bR\fallowMissing\"J\n" +
+	"\x1eDeleteLexiconAssignmentRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\xa0\x01\n" +
+	"$BatchUpdateLexiconAssignmentsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\x12J\n" +
+	"\brequests\x18\x03 \x03(\v2..agni.v1.webapi.UpdateLexiconAssignmentRequestR\brequests\"l\n" +
+	"%BatchUpdateLexiconAssignmentsResponse\x12C\n" +
+	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LexiconAssignmentR\vassignments\"`\n" +
+	"\x1aBatchGetLexiconKeysRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05names\x18\x02 \x03(\tR\x05names\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\"M\n" +
+	"\x1bBatchGetLexiconKeysResponse\x12.\n" +
+	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LexiconKeyR\x04keys\"\x8c\x01\n" +
+	"\x17CreateLexiconKeyRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x15\n" +
+	"\x06key_id\x18\x02 \x01(\tR\x05keyId\x12,\n" +
+	"\x03key\x18\x03 \x01(\v2\x1a.agni.v1.webapi.LexiconKeyR\x03key\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\xbf\x01\n" +
+	"\x17UpdateLexiconKeyRequest\x12,\n" +
+	"\x03key\x18\x01 \x01(\v2\x1a.agni.v1.webapi.LexiconKeyR\x03key\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\x12#\n" +
+	"\rallow_missing\x18\x04 \x01(\bR\fallowMissing\"C\n" +
+	"\x17DeleteLexiconKeyRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x92\x01\n" +
+	"\x1dBatchUpdateLexiconKeysRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\x12C\n" +
+	"\brequests\x18\x03 \x03(\v2'.agni.v1.webapi.UpdateLexiconKeyRequestR\brequests\"P\n" +
+	"\x1eBatchUpdateLexiconKeysResponse\x12.\n" +
+	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LexiconKeyR\x04keys*\xd5\x01\n" +
 	"\rLexiconSource\x12\x1e\n" +
 	"\x1aLEXICON_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_BUILTIN\x10\x01\x12\x19\n" +
@@ -800,10 +2660,30 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n" +
 	"\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n" +
-	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\x85\x03\n" +
-	"\x0eLexiconService\x12S\n" +
+	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\xf7\x12\n" +
+	"\x0eLexiconService\x12N\n" +
+	"\rCreateLexicon\x12$.agni.v1.webapi.CreateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12H\n" +
 	"\n" +
-	"GetLexicon\x12!.agni.v1.webapi.GetLexiconRequest\x1a\".agni.v1.webapi.GetLexiconResponse\x12S\n" +
+	"GetLexicon\x12!.agni.v1.webapi.GetLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12Y\n" +
+	"\fListLexicons\x12#.agni.v1.webapi.ListLexiconsRequest\x1a$.agni.v1.webapi.ListLexiconsResponse\x12e\n" +
+	"\x10BatchGetLexicons\x12'.agni.v1.webapi.BatchGetLexiconsRequest\x1a(.agni.v1.webapi.BatchGetLexiconsResponse\x12N\n" +
+	"\rUpdateLexicon\x12$.agni.v1.webapi.UpdateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12M\n" +
+	"\rDeleteLexicon\x12$.agni.v1.webapi.DeleteLexiconRequest\x1a\x16.google.protobuf.Empty\x12f\n" +
+	"\x14GetLexiconAssignment\x12+.agni.v1.webapi.GetLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12w\n" +
+	"\x16ListLexiconAssignments\x12-.agni.v1.webapi.ListLexiconAssignmentsRequest\x1a..agni.v1.webapi.ListLexiconAssignmentsResponse\x12\x83\x01\n" +
+	"\x1aBatchGetLexiconAssignments\x121.agni.v1.webapi.BatchGetLexiconAssignmentsRequest\x1a2.agni.v1.webapi.BatchGetLexiconAssignmentsResponse\x12l\n" +
+	"\x17CreateLexiconAssignment\x12..agni.v1.webapi.CreateLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12l\n" +
+	"\x17UpdateLexiconAssignment\x12..agni.v1.webapi.UpdateLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12a\n" +
+	"\x17DeleteLexiconAssignment\x12..agni.v1.webapi.DeleteLexiconAssignmentRequest\x1a\x16.google.protobuf.Empty\x12\x8c\x01\n" +
+	"\x1dBatchUpdateLexiconAssignments\x124.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest\x1a5.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse\x12Q\n" +
+	"\rGetLexiconKey\x12$.agni.v1.webapi.GetLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12b\n" +
+	"\x0fListLexiconKeys\x12&.agni.v1.webapi.ListLexiconKeysRequest\x1a'.agni.v1.webapi.ListLexiconKeysResponse\x12n\n" +
+	"\x13BatchGetLexiconKeys\x12*.agni.v1.webapi.BatchGetLexiconKeysRequest\x1a+.agni.v1.webapi.BatchGetLexiconKeysResponse\x12W\n" +
+	"\x10CreateLexiconKey\x12'.agni.v1.webapi.CreateLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12W\n" +
+	"\x10UpdateLexiconKey\x12'.agni.v1.webapi.UpdateLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12S\n" +
+	"\x10DeleteLexiconKey\x12'.agni.v1.webapi.DeleteLexiconKeyRequest\x1a\x16.google.protobuf.Empty\x12w\n" +
+	"\x16BatchUpdateLexiconKeys\x12-.agni.v1.webapi.BatchUpdateLexiconKeysRequest\x1a..agni.v1.webapi.BatchUpdateLexiconKeysResponse\x12n\n" +
+	"\x13GetEffectiveLexicon\x12*.agni.v1.webapi.GetEffectiveLexiconRequest\x1a+.agni.v1.webapi.GetEffectiveLexiconResponse\x12S\n" +
 	"\n" +
 	"ExplainNet\x12!.agni.v1.webapi.ExplainNetRequest\x1a\".agni.v1.webapi.ExplainNetResponse\x12b\n" +
 	"\x0fCompareLexicons\x12&.agni.v1.webapi.CompareLexiconsRequest\x1a'.agni.v1.webapi.CompareLexiconsResponse\x12e\n" +
@@ -822,51 +2702,150 @@ func file_agni_v1_webapi_lexicon_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_lexicon_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 10)
+var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
 var file_agni_v1_webapi_lexicon_proto_goTypes = []any{
-	(LexiconSource)(0),               // 0: agni.v1.webapi.LexiconSource
-	(*LexiconEntry)(nil),             // 1: agni.v1.webapi.LexiconEntry
-	(*GetLexiconRequest)(nil),        // 2: agni.v1.webapi.GetLexiconRequest
-	(*MakerMiss)(nil),                // 3: agni.v1.webapi.MakerMiss
-	(*GetLexiconResponse)(nil),       // 4: agni.v1.webapi.GetLexiconResponse
-	(*ExplainNetRequest)(nil),        // 5: agni.v1.webapi.ExplainNetRequest
-	(*ExplainNetResponse)(nil),       // 6: agni.v1.webapi.ExplainNetResponse
-	(*CompareLexiconsRequest)(nil),   // 7: agni.v1.webapi.CompareLexiconsRequest
-	(*CompareLexiconsResponse)(nil),  // 8: agni.v1.webapi.CompareLexiconsResponse
-	(*RenderConventionRequest)(nil),  // 9: agni.v1.webapi.RenderConventionRequest
-	(*RenderConventionResponse)(nil), // 10: agni.v1.webapi.RenderConventionResponse
-	(*config.NamingConvention)(nil),  // 11: agni.v1.config.NamingConvention
-	(*config.NamingLexicon)(nil),     // 12: agni.v1.config.NamingLexicon
-	(*ir.NetRole)(nil),               // 13: agni.v1.ir.NetRole
-	(*ir.Property)(nil),              // 14: agni.v1.ir.Property
-	(*Table)(nil),                    // 15: agni.v1.webapi.Table
+	(LexiconSource)(0),                            // 0: agni.v1.webapi.LexiconSource
+	(*LexiconEntry)(nil),                          // 1: agni.v1.webapi.LexiconEntry
+	(*GetEffectiveLexiconRequest)(nil),            // 2: agni.v1.webapi.GetEffectiveLexiconRequest
+	(*MakerMiss)(nil),                             // 3: agni.v1.webapi.MakerMiss
+	(*GetEffectiveLexiconResponse)(nil),           // 4: agni.v1.webapi.GetEffectiveLexiconResponse
+	(*ExplainNetRequest)(nil),                     // 5: agni.v1.webapi.ExplainNetRequest
+	(*ExplainNetResponse)(nil),                    // 6: agni.v1.webapi.ExplainNetResponse
+	(*CompareLexiconsRequest)(nil),                // 7: agni.v1.webapi.CompareLexiconsRequest
+	(*CompareLexiconsResponse)(nil),               // 8: agni.v1.webapi.CompareLexiconsResponse
+	(*RenderConventionRequest)(nil),               // 9: agni.v1.webapi.RenderConventionRequest
+	(*RenderConventionResponse)(nil),              // 10: agni.v1.webapi.RenderConventionResponse
+	(*Lexicon)(nil),                               // 11: agni.v1.webapi.Lexicon
+	(*CreateLexiconRequest)(nil),                  // 12: agni.v1.webapi.CreateLexiconRequest
+	(*GetLexiconRequest)(nil),                     // 13: agni.v1.webapi.GetLexiconRequest
+	(*ListLexiconsRequest)(nil),                   // 14: agni.v1.webapi.ListLexiconsRequest
+	(*ListLexiconsResponse)(nil),                  // 15: agni.v1.webapi.ListLexiconsResponse
+	(*BatchGetLexiconsRequest)(nil),               // 16: agni.v1.webapi.BatchGetLexiconsRequest
+	(*BatchGetLexiconsResponse)(nil),              // 17: agni.v1.webapi.BatchGetLexiconsResponse
+	(*UpdateLexiconRequest)(nil),                  // 18: agni.v1.webapi.UpdateLexiconRequest
+	(*DeleteLexiconRequest)(nil),                  // 19: agni.v1.webapi.DeleteLexiconRequest
+	(*LexiconAssignment)(nil),                     // 20: agni.v1.webapi.LexiconAssignment
+	(*LexiconKey)(nil),                            // 21: agni.v1.webapi.LexiconKey
+	(*ListLexiconAssignmentsRequest)(nil),         // 22: agni.v1.webapi.ListLexiconAssignmentsRequest
+	(*ListLexiconAssignmentsResponse)(nil),        // 23: agni.v1.webapi.ListLexiconAssignmentsResponse
+	(*GetLexiconAssignmentRequest)(nil),           // 24: agni.v1.webapi.GetLexiconAssignmentRequest
+	(*ListLexiconKeysRequest)(nil),                // 25: agni.v1.webapi.ListLexiconKeysRequest
+	(*ListLexiconKeysResponse)(nil),               // 26: agni.v1.webapi.ListLexiconKeysResponse
+	(*GetLexiconKeyRequest)(nil),                  // 27: agni.v1.webapi.GetLexiconKeyRequest
+	(*BatchGetLexiconAssignmentsRequest)(nil),     // 28: agni.v1.webapi.BatchGetLexiconAssignmentsRequest
+	(*BatchGetLexiconAssignmentsResponse)(nil),    // 29: agni.v1.webapi.BatchGetLexiconAssignmentsResponse
+	(*CreateLexiconAssignmentRequest)(nil),        // 30: agni.v1.webapi.CreateLexiconAssignmentRequest
+	(*UpdateLexiconAssignmentRequest)(nil),        // 31: agni.v1.webapi.UpdateLexiconAssignmentRequest
+	(*DeleteLexiconAssignmentRequest)(nil),        // 32: agni.v1.webapi.DeleteLexiconAssignmentRequest
+	(*BatchUpdateLexiconAssignmentsRequest)(nil),  // 33: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
+	(*BatchUpdateLexiconAssignmentsResponse)(nil), // 34: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
+	(*BatchGetLexiconKeysRequest)(nil),            // 35: agni.v1.webapi.BatchGetLexiconKeysRequest
+	(*BatchGetLexiconKeysResponse)(nil),           // 36: agni.v1.webapi.BatchGetLexiconKeysResponse
+	(*CreateLexiconKeyRequest)(nil),               // 37: agni.v1.webapi.CreateLexiconKeyRequest
+	(*UpdateLexiconKeyRequest)(nil),               // 38: agni.v1.webapi.UpdateLexiconKeyRequest
+	(*DeleteLexiconKeyRequest)(nil),               // 39: agni.v1.webapi.DeleteLexiconKeyRequest
+	(*BatchUpdateLexiconKeysRequest)(nil),         // 40: agni.v1.webapi.BatchUpdateLexiconKeysRequest
+	(*BatchUpdateLexiconKeysResponse)(nil),        // 41: agni.v1.webapi.BatchUpdateLexiconKeysResponse
+	(*config.NamingConvention)(nil),               // 42: agni.v1.config.NamingConvention
+	(*config.NamingLexicon)(nil),                  // 43: agni.v1.config.NamingLexicon
+	(*ir.NetRole)(nil),                            // 44: agni.v1.ir.NetRole
+	(*ir.Property)(nil),                           // 45: agni.v1.ir.Property
+	(*Table)(nil),                                 // 46: agni.v1.webapi.Table
+	(*timestamppb.Timestamp)(nil),                 // 47: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                 // 48: google.protobuf.FieldMask
+	(*config.Assignment)(nil),                     // 49: agni.v1.config.Assignment
+	(*config.KeySpec)(nil),                        // 50: agni.v1.config.KeySpec
+	(*emptypb.Empty)(nil),                         // 51: google.protobuf.Empty
 }
 var file_agni_v1_webapi_lexicon_proto_depIdxs = []int32{
 	0,  // 0: agni.v1.webapi.LexiconEntry.source:type_name -> agni.v1.webapi.LexiconSource
-	11, // 1: agni.v1.webapi.GetLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
-	1,  // 2: agni.v1.webapi.GetLexiconResponse.entries:type_name -> agni.v1.webapi.LexiconEntry
-	12, // 3: agni.v1.webapi.GetLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
-	11, // 4: agni.v1.webapi.GetLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
-	3,  // 5: agni.v1.webapi.GetLexiconResponse.maker_misses:type_name -> agni.v1.webapi.MakerMiss
-	13, // 6: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
+	42, // 1: agni.v1.webapi.GetEffectiveLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
+	1,  // 2: agni.v1.webapi.GetEffectiveLexiconResponse.entries:type_name -> agni.v1.webapi.LexiconEntry
+	43, // 3: agni.v1.webapi.GetEffectiveLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
+	42, // 4: agni.v1.webapi.GetEffectiveLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
+	3,  // 5: agni.v1.webapi.GetEffectiveLexiconResponse.maker_misses:type_name -> agni.v1.webapi.MakerMiss
+	44, // 6: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
 	1,  // 7: agni.v1.webapi.ExplainNetResponse.matches:type_name -> agni.v1.webapi.LexiconEntry
-	14, // 8: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
-	11, // 9: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	15, // 10: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
-	11, // 11: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	2,  // 12: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
-	5,  // 13: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
-	7,  // 14: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
-	9,  // 15: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
-	4,  // 16: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.GetLexiconResponse
-	6,  // 17: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
-	8,  // 18: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
-	10, // 19: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
-	16, // [16:20] is the sub-list for method output_type
-	12, // [12:16] is the sub-list for method input_type
-	12, // [12:12] is the sub-list for extension type_name
-	12, // [12:12] is the sub-list for extension extendee
-	0,  // [0:12] is the sub-list for field type_name
+	45, // 8: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
+	42, // 9: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	46, // 10: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
+	42, // 11: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	43, // 12: agni.v1.webapi.Lexicon.lexicon:type_name -> agni.v1.config.NamingLexicon
+	47, // 13: agni.v1.webapi.Lexicon.update_time:type_name -> google.protobuf.Timestamp
+	11, // 14: agni.v1.webapi.CreateLexiconRequest.lexicon:type_name -> agni.v1.webapi.Lexicon
+	11, // 15: agni.v1.webapi.ListLexiconsResponse.lexicons:type_name -> agni.v1.webapi.Lexicon
+	11, // 16: agni.v1.webapi.BatchGetLexiconsResponse.lexicons:type_name -> agni.v1.webapi.Lexicon
+	11, // 17: agni.v1.webapi.UpdateLexiconRequest.lexicon:type_name -> agni.v1.webapi.Lexicon
+	48, // 18: agni.v1.webapi.UpdateLexiconRequest.update_mask:type_name -> google.protobuf.FieldMask
+	49, // 19: agni.v1.webapi.LexiconAssignment.assignment:type_name -> agni.v1.config.Assignment
+	50, // 20: agni.v1.webapi.LexiconKey.spec:type_name -> agni.v1.config.KeySpec
+	20, // 21: agni.v1.webapi.ListLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	21, // 22: agni.v1.webapi.ListLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	20, // 23: agni.v1.webapi.BatchGetLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	20, // 24: agni.v1.webapi.CreateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
+	20, // 25: agni.v1.webapi.UpdateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
+	48, // 26: agni.v1.webapi.UpdateLexiconAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	31, // 27: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconAssignmentRequest
+	20, // 28: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	21, // 29: agni.v1.webapi.BatchGetLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	21, // 30: agni.v1.webapi.CreateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
+	21, // 31: agni.v1.webapi.UpdateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
+	48, // 32: agni.v1.webapi.UpdateLexiconKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	38, // 33: agni.v1.webapi.BatchUpdateLexiconKeysRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconKeyRequest
+	21, // 34: agni.v1.webapi.BatchUpdateLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	12, // 35: agni.v1.webapi.LexiconService.CreateLexicon:input_type -> agni.v1.webapi.CreateLexiconRequest
+	13, // 36: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
+	14, // 37: agni.v1.webapi.LexiconService.ListLexicons:input_type -> agni.v1.webapi.ListLexiconsRequest
+	16, // 38: agni.v1.webapi.LexiconService.BatchGetLexicons:input_type -> agni.v1.webapi.BatchGetLexiconsRequest
+	18, // 39: agni.v1.webapi.LexiconService.UpdateLexicon:input_type -> agni.v1.webapi.UpdateLexiconRequest
+	19, // 40: agni.v1.webapi.LexiconService.DeleteLexicon:input_type -> agni.v1.webapi.DeleteLexiconRequest
+	24, // 41: agni.v1.webapi.LexiconService.GetLexiconAssignment:input_type -> agni.v1.webapi.GetLexiconAssignmentRequest
+	22, // 42: agni.v1.webapi.LexiconService.ListLexiconAssignments:input_type -> agni.v1.webapi.ListLexiconAssignmentsRequest
+	28, // 43: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:input_type -> agni.v1.webapi.BatchGetLexiconAssignmentsRequest
+	30, // 44: agni.v1.webapi.LexiconService.CreateLexiconAssignment:input_type -> agni.v1.webapi.CreateLexiconAssignmentRequest
+	31, // 45: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:input_type -> agni.v1.webapi.UpdateLexiconAssignmentRequest
+	32, // 46: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:input_type -> agni.v1.webapi.DeleteLexiconAssignmentRequest
+	33, // 47: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:input_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
+	27, // 48: agni.v1.webapi.LexiconService.GetLexiconKey:input_type -> agni.v1.webapi.GetLexiconKeyRequest
+	25, // 49: agni.v1.webapi.LexiconService.ListLexiconKeys:input_type -> agni.v1.webapi.ListLexiconKeysRequest
+	35, // 50: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:input_type -> agni.v1.webapi.BatchGetLexiconKeysRequest
+	37, // 51: agni.v1.webapi.LexiconService.CreateLexiconKey:input_type -> agni.v1.webapi.CreateLexiconKeyRequest
+	38, // 52: agni.v1.webapi.LexiconService.UpdateLexiconKey:input_type -> agni.v1.webapi.UpdateLexiconKeyRequest
+	39, // 53: agni.v1.webapi.LexiconService.DeleteLexiconKey:input_type -> agni.v1.webapi.DeleteLexiconKeyRequest
+	40, // 54: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:input_type -> agni.v1.webapi.BatchUpdateLexiconKeysRequest
+	2,  // 55: agni.v1.webapi.LexiconService.GetEffectiveLexicon:input_type -> agni.v1.webapi.GetEffectiveLexiconRequest
+	5,  // 56: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
+	7,  // 57: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
+	9,  // 58: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
+	11, // 59: agni.v1.webapi.LexiconService.CreateLexicon:output_type -> agni.v1.webapi.Lexicon
+	11, // 60: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.Lexicon
+	15, // 61: agni.v1.webapi.LexiconService.ListLexicons:output_type -> agni.v1.webapi.ListLexiconsResponse
+	17, // 62: agni.v1.webapi.LexiconService.BatchGetLexicons:output_type -> agni.v1.webapi.BatchGetLexiconsResponse
+	11, // 63: agni.v1.webapi.LexiconService.UpdateLexicon:output_type -> agni.v1.webapi.Lexicon
+	51, // 64: agni.v1.webapi.LexiconService.DeleteLexicon:output_type -> google.protobuf.Empty
+	20, // 65: agni.v1.webapi.LexiconService.GetLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	23, // 66: agni.v1.webapi.LexiconService.ListLexiconAssignments:output_type -> agni.v1.webapi.ListLexiconAssignmentsResponse
+	29, // 67: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:output_type -> agni.v1.webapi.BatchGetLexiconAssignmentsResponse
+	20, // 68: agni.v1.webapi.LexiconService.CreateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	20, // 69: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	51, // 70: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:output_type -> google.protobuf.Empty
+	34, // 71: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:output_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
+	21, // 72: agni.v1.webapi.LexiconService.GetLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	26, // 73: agni.v1.webapi.LexiconService.ListLexiconKeys:output_type -> agni.v1.webapi.ListLexiconKeysResponse
+	36, // 74: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:output_type -> agni.v1.webapi.BatchGetLexiconKeysResponse
+	21, // 75: agni.v1.webapi.LexiconService.CreateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	21, // 76: agni.v1.webapi.LexiconService.UpdateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	51, // 77: agni.v1.webapi.LexiconService.DeleteLexiconKey:output_type -> google.protobuf.Empty
+	41, // 78: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:output_type -> agni.v1.webapi.BatchUpdateLexiconKeysResponse
+	4,  // 79: agni.v1.webapi.LexiconService.GetEffectiveLexicon:output_type -> agni.v1.webapi.GetEffectiveLexiconResponse
+	6,  // 80: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
+	8,  // 81: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
+	10, // 82: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
+	59, // [59:83] is the sub-list for method output_type
+	35, // [35:59] is the sub-list for method input_type
+	35, // [35:35] is the sub-list for extension type_name
+	35, // [35:35] is the sub-list for extension extendee
+	0,  // [0:35] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_lexicon_proto_init() }
@@ -881,7 +2860,7 @@ func file_agni_v1_webapi_lexicon_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_lexicon_proto_rawDesc), len(file_agni_v1_webapi_lexicon_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   10,
+			NumMessages:   41,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

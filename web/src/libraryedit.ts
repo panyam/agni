@@ -16,14 +16,9 @@ export { commaList, lines, marked, type RowMark } from "./packedit.js";
 // Section is one page of a library. overview leads, and draft lists the draft's operations.
 export type Section = "overview" | "bom-mapping" | "assignments" | "keys" | "approved-parts" | "draft";
 
-export const SECTIONS: { id: Section; label: string }[] = [
-  { id: "overview", label: "Overview" },
-  { id: "bom-mapping", label: "BOM mapping" },
-  { id: "assignments", label: "Assignments" },
-  { id: "keys", label: "Keys" },
-  { id: "approved-parts", label: "Approved parts" },
-  { id: "draft", label: "Draft" },
-];
+// A library's lexicon, BOM mapping and approved parts are resources of their own since agni issue
+// 2677, each with its own page, so a library's page is its overview alone.
+export const SECTIONS: { id: Section; label: string }[] = [{ id: "overview", label: "Overview" }];
 
 // sectionOf reads a library page's section from the path after its id, "" or "keys", and answers
 // overview for one it does not know.

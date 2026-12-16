@@ -4,10 +4,9 @@ import io.github.panyam.agni.v1.webapi.CheckServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DesignServiceGrpc;
 import io.github.panyam.agni.v1.webapi.ConnectionServiceGrpc;
 import io.github.panyam.agni.v1.webapi.BomMappingServiceGrpc;
-import io.github.panyam.agni.v1.webapi.LibraryAssignmentServiceGrpc;
-import io.github.panyam.agni.v1.webapi.LibraryKeyServiceGrpc;
 import io.github.panyam.agni.v1.webapi.LibraryServiceGrpc;
 import io.github.panyam.agni.v1.webapi.PackDraftServiceGrpc;
+import io.github.panyam.agni.v1.webapi.PartListServiceGrpc;
 import io.github.panyam.agni.v1.webapi.RuleSetAssertServiceGrpc;
 import io.github.panyam.agni.v1.webapi.RuleSetEdgeClassServiceGrpc;
 import io.github.panyam.agni.v1.webapi.RuleSetGroupKindServiceGrpc;
@@ -200,19 +199,14 @@ public final class AgniClient implements AutoCloseable {
     return LibraryServiceGrpc.newBlockingStub(channel);
   }
 
-  /** A library's BOM mapping, edited through its drafts (agni issue 2638). */
+  /** BOM mappings, "bomMappings/{mapping}", edited through their drafts (agni issue 2677). */
   public BomMappingServiceGrpc.BomMappingServiceBlockingStub bomMappings() {
     return BomMappingServiceGrpc.newBlockingStub(channel);
   }
 
-  /** A library's assignments, edited through its drafts (agni issue 2638). */
-  public LibraryAssignmentServiceGrpc.LibraryAssignmentServiceBlockingStub libraryAssignments() {
-    return LibraryAssignmentServiceGrpc.newBlockingStub(channel);
-  }
-
-  /** The keys a library declares, edited through its drafts (agni issue 2638). */
-  public LibraryKeyServiceGrpc.LibraryKeyServiceBlockingStub libraryKeys() {
-    return LibraryKeyServiceGrpc.newBlockingStub(channel);
+  /** A part list and its parts, "partLists/{list}", edited through its drafts (agni issue 2677). */
+  public PartListServiceGrpc.PartListServiceBlockingStub partLists() {
+    return PartListServiceGrpc.newBlockingStub(channel);
   }
 
   /** The rule sets a server keeps, what to check a design for, by name (agni issue 2451). */

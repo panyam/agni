@@ -17,7 +17,8 @@ import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { ApprovedPartService, BomMappingService, LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
+import { BomMappingService } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
+import { PartListService } from "@panyam/agni-client/gen/agni/v1/webapi/part_lists_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "@panyam/agni-client/gen/agni/v1/webapi/rule_set_sections_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
@@ -225,28 +226,16 @@ export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
   return createClient(LibraryService, newTransport(baseUrl));
 }
 
-// libraryAssignmentClient returns a typed client for LibraryAssignmentService, a library's
-// assignments, "libraries/{library}/assignments/{assignment}" (agni issue 2638).
-export function libraryAssignmentClient(baseUrl?: string): Client<typeof LibraryAssignmentService> {
-  return createClient(LibraryAssignmentService, newTransport(baseUrl));
-}
-
-// bomMappingClient returns a typed client for BomMappingService, a library's BOM mapping,
-// "libraries/{library}/bomMapping" (agni issue 2638).
+// bomMappingClient returns a typed client for BomMappingService, "bomMappings/{mapping}" (agni issue
+// 2677).
 export function bomMappingClient(baseUrl?: string): Client<typeof BomMappingService> {
   return createClient(BomMappingService, newTransport(baseUrl));
 }
 
-// libraryKeyClient returns a typed client for LibraryKeyService, the keys a library declares,
-// "libraries/{library}/keys/{key}" (agni issue 2638).
-export function libraryKeyClient(baseUrl?: string): Client<typeof LibraryKeyService> {
-  return createClient(LibraryKeyService, newTransport(baseUrl));
-}
-
-// approvedPartClient returns a typed client for ApprovedPartService, the parts a library approves,
-// "libraries/{library}/approvedParts/{approved_part}" (agni issue 2645).
-export function approvedPartClient(baseUrl?: string): Client<typeof ApprovedPartService> {
-  return createClient(ApprovedPartService, newTransport(baseUrl));
+// partListClient returns a typed client for PartListService, "partLists/{list}" and its parts (agni
+// issue 2677).
+export function partListClient(baseUrl?: string): Client<typeof PartListService> {
+  return createClient(PartListService, newTransport(baseUrl));
 }
 
 // propertyClient returns a typed client for PropertyService, every claim on an entity with its

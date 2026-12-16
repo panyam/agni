@@ -351,10 +351,10 @@ func askParity(t *testing.T, served, wasm parityClients, design, query string, r
 	}
 	// How the design's names were read is the same question on either host (agni issue 1266).
 	lx := ask("GetLexicon", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snapOn(c)})
+		r, err := c.lex.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	})
-	if len(lx.(*webapi.GetLexiconResponse).GetEntries()) == 0 {
+	if len(lx.(*webapi.GetEffectiveLexiconResponse).GetEntries()) == 0 {
 		t.Fatal("GetLexicon: no entries, so two empty lexicons would compare equal")
 	}
 	for _, v := range whole.GetVerdicts() {
@@ -391,7 +391,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query string, r
 		return msgOf(r, err)
 	})
 	ask("GetLexicon candidate", func(c parityClients) (proto.Message, error) {
-		r, err := c.lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snapOn(c),
+		r, err := c.lex.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snapOn(c),
 			Candidate: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)
 	})

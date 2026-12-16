@@ -25,9 +25,12 @@ _sym_db = _symbol_database.Default()
 from agni.v1.config import naming_pb2 as agni_dot_v1_dot_config_dot_naming__pb2
 from agni.v1.ir import ir_pb2 as agni_dot_v1_dot_ir_dot_ir__pb2
 from agni.v1.webapi import tables_pb2 as agni_dot_v1_dot_webapi_dot_tables__pb2
+from google.protobuf import empty_pb2 as google_dot_protobuf_dot_empty__pb2
+from google.protobuf import field_mask_pb2 as google_dot_protobuf_dot_field__mask__pb2
+from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1c\x61gni/v1/webapi/lexicon.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x13\x61gni/v1/ir/ir.proto\x1a\x1b\x61gni/v1/webapi/tables.proto\"\xcb\x01\n\x0cLexiconEntry\x12\x1e\n\nvocabulary\x18\x01 \x01(\tR\nvocabulary\x12\x12\n\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n\x05value\x18\x03 \x01(\tR\x05value\x12\x35\n\x06source\x18\x04 \x01(\x0e\x32\x1d.agni.v1.webapi.LexiconSourceR\x06source\x12\x1e\n\nconvention\x18\x05 \x01(\tR\nconvention\x12\x1a\n\x08replaced\x18\x06 \x01(\x08R\x08replaced\"\x92\x01\n\x11GetLexiconRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12>\n\tcandidate\x18\x02 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\tcandidate\x12!\n\x0cmaker_misses\x18\x03 \x01(\x08R\x0bmakerMisses\"\x80\x01\n\tMakerMiss\x12\x10\n\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x1d\n\npart_maker\x18\x02 \x01(\tR\tpartMaker\x12)\n\x10\x64\x61tasheet_makers\x18\x03 \x03(\tR\x0f\x64\x61tasheetMakers\x12\x17\n\x07ref_des\x18\x04 \x03(\tR\x06refDes\"\x89\x02\n\x12GetLexiconResponse\x12\x36\n\x07\x65ntries\x18\x01 \x03(\x0b\x32\x1c.agni.v1.webapi.LexiconEntryR\x07\x65ntries\x12;\n\teffective\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\teffective\x12@\n\nconvention\x18\x03 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\nconvention\x12<\n\x0cmaker_misses\x18\x04 \x03(\x0b\x32\x19.agni.v1.webapi.MakerMissR\x0bmakerMisses\"A\n\x11\x45xplainNetRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12\x10\n\x03net\x18\x02 \x01(\tR\x03net\"\xb7\x01\n\x12\x45xplainNetResponse\x12\x10\n\x03net\x18\x01 \x01(\tR\x03net\x12)\n\x05roles\x18\x02 \x03(\x0b\x32\x13.agni.v1.ir.NetRoleR\x05roles\x12\x36\n\x07matches\x18\x03 \x03(\x0b\x32\x1c.agni.v1.webapi.LexiconEntryR\x07matches\x12,\n\x06\x63laims\x18\x04 \x03(\x0b\x32\x14.agni.v1.ir.PropertyR\x06\x63laims\"x\n\x16\x43ompareLexiconsRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12\x42\n\x0b\x63onventions\x18\x02 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\x0b\x63onventions\"H\n\x17\x43ompareLexiconsResponse\x12-\n\x06tables\x18\x01 \x03(\x0b\x32\x15.agni.v1.webapi.TableR\x06tables\"]\n\x17RenderConventionRequest\x12\x42\n\x0b\x63onventions\x18\x01 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\x0b\x63onventions\"s\n\x18RenderConventionResponse\x12\x18\n\x07\x63ontent\x18\x01 \x01(\x0cR\x07\x63ontent\x12!\n\x0c\x63ontent_type\x18\x02 \x01(\tR\x0b\x63ontentType\x12\x1a\n\x08\x66ilename\x18\x03 \x01(\tR\x08\x66ilename*\xd5\x01\n\rLexiconSource\x12\x1e\n\x1aLEXICON_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n\x16LEXICON_SOURCE_BUILTIN\x10\x01\x12\x19\n\x15LEXICON_SOURCE_SERVER\x10\x02\x12\x1a\n\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n\x16LEXICON_SOURCE_LIBRARY\x10\x06\x32\x85\x03\n\x0eLexiconService\x12S\n\nGetLexicon\x12!.agni.v1.webapi.GetLexiconRequest\x1a\".agni.v1.webapi.GetLexiconResponse\x12S\n\nExplainNet\x12!.agni.v1.webapi.ExplainNetRequest\x1a\".agni.v1.webapi.ExplainNetResponse\x12\x62\n\x0f\x43ompareLexicons\x12&.agni.v1.webapi.CompareLexiconsRequest\x1a\'.agni.v1.webapi.CompareLexiconsResponse\x12\x65\n\x10RenderConvention\x12\'.agni.v1.webapi.RenderConventionRequest\x1a(.agni.v1.webapi.RenderConventionResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1c\x61gni/v1/webapi/lexicon.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/config/naming.proto\x1a\x13\x61gni/v1/ir/ir.proto\x1a\x1b\x61gni/v1/webapi/tables.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xcb\x01\n\x0cLexiconEntry\x12\x1e\n\nvocabulary\x18\x01 \x01(\tR\nvocabulary\x12\x12\n\x04kind\x18\x02 \x01(\tR\x04kind\x12\x14\n\x05value\x18\x03 \x01(\tR\x05value\x12\x35\n\x06source\x18\x04 \x01(\x0e\x32\x1d.agni.v1.webapi.LexiconSourceR\x06source\x12\x1e\n\nconvention\x18\x05 \x01(\tR\nconvention\x12\x1a\n\x08replaced\x18\x06 \x01(\x08R\x08replaced\"\x9b\x01\n\x1aGetEffectiveLexiconRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12>\n\tcandidate\x18\x02 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\tcandidate\x12!\n\x0cmaker_misses\x18\x03 \x01(\x08R\x0bmakerMisses\"\x80\x01\n\tMakerMiss\x12\x10\n\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\x1d\n\npart_maker\x18\x02 \x01(\tR\tpartMaker\x12)\n\x10\x64\x61tasheet_makers\x18\x03 \x03(\tR\x0f\x64\x61tasheetMakers\x12\x17\n\x07ref_des\x18\x04 \x03(\tR\x06refDes\"\x92\x02\n\x1bGetEffectiveLexiconResponse\x12\x36\n\x07\x65ntries\x18\x01 \x03(\x0b\x32\x1c.agni.v1.webapi.LexiconEntryR\x07\x65ntries\x12;\n\teffective\x18\x02 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\teffective\x12@\n\nconvention\x18\x03 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\nconvention\x12<\n\x0cmaker_misses\x18\x04 \x03(\x0b\x32\x19.agni.v1.webapi.MakerMissR\x0bmakerMisses\"A\n\x11\x45xplainNetRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12\x10\n\x03net\x18\x02 \x01(\tR\x03net\"\xb7\x01\n\x12\x45xplainNetResponse\x12\x10\n\x03net\x18\x01 \x01(\tR\x03net\x12)\n\x05roles\x18\x02 \x03(\x0b\x32\x13.agni.v1.ir.NetRoleR\x05roles\x12\x36\n\x07matches\x18\x03 \x03(\x0b\x32\x1c.agni.v1.webapi.LexiconEntryR\x07matches\x12,\n\x06\x63laims\x18\x04 \x03(\x0b\x32\x14.agni.v1.ir.PropertyR\x06\x63laims\"x\n\x16\x43ompareLexiconsRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12\x42\n\x0b\x63onventions\x18\x02 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\x0b\x63onventions\"H\n\x17\x43ompareLexiconsResponse\x12-\n\x06tables\x18\x01 \x03(\x0b\x32\x15.agni.v1.webapi.TableR\x06tables\"]\n\x17RenderConventionRequest\x12\x42\n\x0b\x63onventions\x18\x01 \x01(\x0b\x32 .agni.v1.config.NamingConventionR\x0b\x63onventions\"s\n\x18RenderConventionResponse\x12\x18\n\x07\x63ontent\x18\x01 \x01(\x0cR\x07\x63ontent\x12!\n\x0c\x63ontent_type\x18\x02 \x01(\tR\x0b\x63ontentType\x12\x1a\n\x08\x66ilename\x18\x03 \x01(\tR\x08\x66ilename\"\xbd\x01\n\x07Lexicon\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05title\x18\x02 \x01(\tR\x05title\x12\x37\n\x07lexicon\x18\x03 \x01(\x0b\x32\x1d.agni.v1.config.NamingLexiconR\x07lexicon\x12\x12\n\x04hash\x18\x04 \x01(\tR\x04hash\x12;\n\x0bupdate_time\x18\x05 \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\"h\n\x14\x43reateLexiconRequest\x12\x1d\n\nlexicon_id\x18\x01 \x01(\tR\tlexiconId\x12\x31\n\x07lexicon\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.LexiconR\x07lexicon\"=\n\x11GetLexiconRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\"Q\n\x13ListLexiconsRequest\x12\x1b\n\tpage_size\x18\x01 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x02 \x01(\tR\tpageToken\"s\n\x14ListLexiconsResponse\x12\x33\n\x08lexicons\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.LexiconR\x08lexicons\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"/\n\x17\x42\x61tchGetLexiconsRequest\x12\x14\n\x05names\x18\x01 \x03(\tR\x05names\"O\n\x18\x42\x61tchGetLexiconsResponse\x12\x33\n\x08lexicons\x18\x01 \x03(\x0b\x32\x17.agni.v1.webapi.LexiconR\x08lexicons\"\x9c\x01\n\x14UpdateLexiconRequest\x12\x31\n\x07lexicon\x18\x01 \x01(\x0b\x32\x17.agni.v1.webapi.LexiconR\x07lexicon\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\x12\x14\n\x05\x64raft\x18\x03 \x01(\tR\x05\x64raft\"*\n\x14\x44\x65leteLexiconRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"c\n\x11LexiconAssignment\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12:\n\nassignment\x18\x02 \x01(\x0b\x32\x1a.agni.v1.config.AssignmentR\nassignment\"M\n\nLexiconKey\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12+\n\x04spec\x18\x02 \x01(\x0b\x32\x17.agni.v1.config.KeySpecR\x04spec\"\x89\x01\n\x1dListLexiconAssignmentsRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n\x05\x64raft\x18\x04 \x01(\tR\x05\x64raft\"\x8d\x01\n\x1eListLexiconAssignmentsResponse\x12\x43\n\x0b\x61ssignments\x18\x01 \x03(\x0b\x32!.agni.v1.webapi.LexiconAssignmentR\x0b\x61ssignments\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"G\n\x1bGetLexiconAssignmentRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\"\x82\x01\n\x16ListLexiconKeysRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n\tpage_size\x18\x02 \x01(\x05R\x08pageSize\x12\x1d\n\npage_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n\x05\x64raft\x18\x04 \x01(\tR\x05\x64raft\"q\n\x17ListLexiconKeysResponse\x12.\n\x04keys\x18\x01 \x03(\x0b\x32\x1a.agni.v1.webapi.LexiconKeyR\x04keys\x12&\n\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"@\n\x14GetLexiconKeyRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\"g\n!BatchGetLexiconAssignmentsRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n\x05names\x18\x02 \x03(\tR\x05names\x12\x14\n\x05\x64raft\x18\x03 \x01(\tR\x05\x64raft\"i\n\"BatchGetLexiconAssignmentsResponse\x12\x43\n\x0b\x61ssignments\x18\x01 \x03(\x0b\x32!.agni.v1.webapi.LexiconAssignmentR\x0b\x61ssignments\"\xb6\x01\n\x1e\x43reateLexiconAssignmentRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12#\n\rassignment_id\x18\x02 \x01(\tR\x0c\x61ssignmentId\x12\x41\n\nassignment\x18\x03 \x01(\x0b\x32!.agni.v1.webapi.LexiconAssignmentR\nassignment\x12\x14\n\x05\x64raft\x18\x04 \x01(\tR\x05\x64raft\"\xdb\x01\n\x1eUpdateLexiconAssignmentRequest\x12\x41\n\nassignment\x18\x01 \x01(\x0b\x32!.agni.v1.webapi.LexiconAssignmentR\nassignment\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\x12\x14\n\x05\x64raft\x18\x03 \x01(\tR\x05\x64raft\x12#\n\rallow_missing\x18\x04 \x01(\x08R\x0c\x61llowMissing\"J\n\x1e\x44\x65leteLexiconAssignmentRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\"\xa0\x01\n$BatchUpdateLexiconAssignmentsRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\x12J\n\x08requests\x18\x03 \x03(\x0b\x32..agni.v1.webapi.UpdateLexiconAssignmentRequestR\x08requests\"l\n%BatchUpdateLexiconAssignmentsResponse\x12\x43\n\x0b\x61ssignments\x18\x01 \x03(\x0b\x32!.agni.v1.webapi.LexiconAssignmentR\x0b\x61ssignments\"`\n\x1a\x42\x61tchGetLexiconKeysRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n\x05names\x18\x02 \x03(\tR\x05names\x12\x14\n\x05\x64raft\x18\x03 \x01(\tR\x05\x64raft\"M\n\x1b\x42\x61tchGetLexiconKeysResponse\x12.\n\x04keys\x18\x01 \x03(\x0b\x32\x1a.agni.v1.webapi.LexiconKeyR\x04keys\"\x8c\x01\n\x17\x43reateLexiconKeyRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x15\n\x06key_id\x18\x02 \x01(\tR\x05keyId\x12,\n\x03key\x18\x03 \x01(\x0b\x32\x1a.agni.v1.webapi.LexiconKeyR\x03key\x12\x14\n\x05\x64raft\x18\x04 \x01(\tR\x05\x64raft\"\xbf\x01\n\x17UpdateLexiconKeyRequest\x12,\n\x03key\x18\x01 \x01(\x0b\x32\x1a.agni.v1.webapi.LexiconKeyR\x03key\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\x12\x14\n\x05\x64raft\x18\x03 \x01(\tR\x05\x64raft\x12#\n\rallow_missing\x18\x04 \x01(\x08R\x0c\x61llowMissing\"C\n\x17\x44\x65leteLexiconKeyRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\"\x92\x01\n\x1d\x42\x61tchUpdateLexiconKeysRequest\x12\x16\n\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n\x05\x64raft\x18\x02 \x01(\tR\x05\x64raft\x12\x43\n\x08requests\x18\x03 \x03(\x0b\x32\'.agni.v1.webapi.UpdateLexiconKeyRequestR\x08requests\"P\n\x1e\x42\x61tchUpdateLexiconKeysResponse\x12.\n\x04keys\x18\x01 \x03(\x0b\x32\x1a.agni.v1.webapi.LexiconKeyR\x04keys*\xd5\x01\n\rLexiconSource\x12\x1e\n\x1aLEXICON_SOURCE_UNSPECIFIED\x10\x00\x12\x1a\n\x16LEXICON_SOURCE_BUILTIN\x10\x01\x12\x19\n\x15LEXICON_SOURCE_SERVER\x10\x02\x12\x1a\n\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n\x16LEXICON_SOURCE_LIBRARY\x10\x06\x32\xf7\x12\n\x0eLexiconService\x12N\n\rCreateLexicon\x12$.agni.v1.webapi.CreateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12H\n\nGetLexicon\x12!.agni.v1.webapi.GetLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12Y\n\x0cListLexicons\x12#.agni.v1.webapi.ListLexiconsRequest\x1a$.agni.v1.webapi.ListLexiconsResponse\x12\x65\n\x10\x42\x61tchGetLexicons\x12\'.agni.v1.webapi.BatchGetLexiconsRequest\x1a(.agni.v1.webapi.BatchGetLexiconsResponse\x12N\n\rUpdateLexicon\x12$.agni.v1.webapi.UpdateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12M\n\rDeleteLexicon\x12$.agni.v1.webapi.DeleteLexiconRequest\x1a\x16.google.protobuf.Empty\x12\x66\n\x14GetLexiconAssignment\x12+.agni.v1.webapi.GetLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12w\n\x16ListLexiconAssignments\x12-.agni.v1.webapi.ListLexiconAssignmentsRequest\x1a..agni.v1.webapi.ListLexiconAssignmentsResponse\x12\x83\x01\n\x1a\x42\x61tchGetLexiconAssignments\x12\x31.agni.v1.webapi.BatchGetLexiconAssignmentsRequest\x1a\x32.agni.v1.webapi.BatchGetLexiconAssignmentsResponse\x12l\n\x17\x43reateLexiconAssignment\x12..agni.v1.webapi.CreateLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12l\n\x17UpdateLexiconAssignment\x12..agni.v1.webapi.UpdateLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12\x61\n\x17\x44\x65leteLexiconAssignment\x12..agni.v1.webapi.DeleteLexiconAssignmentRequest\x1a\x16.google.protobuf.Empty\x12\x8c\x01\n\x1d\x42\x61tchUpdateLexiconAssignments\x12\x34.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest\x1a\x35.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse\x12Q\n\rGetLexiconKey\x12$.agni.v1.webapi.GetLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12\x62\n\x0fListLexiconKeys\x12&.agni.v1.webapi.ListLexiconKeysRequest\x1a\'.agni.v1.webapi.ListLexiconKeysResponse\x12n\n\x13\x42\x61tchGetLexiconKeys\x12*.agni.v1.webapi.BatchGetLexiconKeysRequest\x1a+.agni.v1.webapi.BatchGetLexiconKeysResponse\x12W\n\x10\x43reateLexiconKey\x12\'.agni.v1.webapi.CreateLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12W\n\x10UpdateLexiconKey\x12\'.agni.v1.webapi.UpdateLexiconKeyRequest\x1a\x1a.agni.v1.webapi.LexiconKey\x12S\n\x10\x44\x65leteLexiconKey\x12\'.agni.v1.webapi.DeleteLexiconKeyRequest\x1a\x16.google.protobuf.Empty\x12w\n\x16\x42\x61tchUpdateLexiconKeys\x12-.agni.v1.webapi.BatchUpdateLexiconKeysRequest\x1a..agni.v1.webapi.BatchUpdateLexiconKeysResponse\x12n\n\x13GetEffectiveLexicon\x12*.agni.v1.webapi.GetEffectiveLexiconRequest\x1a+.agni.v1.webapi.GetEffectiveLexiconResponse\x12S\n\nExplainNet\x12!.agni.v1.webapi.ExplainNetRequest\x1a\".agni.v1.webapi.ExplainNetResponse\x12\x62\n\x0f\x43ompareLexicons\x12&.agni.v1.webapi.CompareLexiconsRequest\x1a\'.agni.v1.webapi.CompareLexiconsResponse\x12\x65\n\x10RenderConvention\x12\'.agni.v1.webapi.RenderConventionRequest\x1a(.agni.v1.webapi.RenderConventionResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -35,28 +38,90 @@ _builder.BuildTopDescriptorsAndMessages(DESCRIPTOR, 'agni.v1.webapi.lexicon_pb2'
 if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._loaded_options = None
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
-  _globals['_LEXICONSOURCE']._serialized_start=1543
-  _globals['_LEXICONSOURCE']._serialized_end=1756
-  _globals['_LEXICONENTRY']._serialized_start=128
-  _globals['_LEXICONENTRY']._serialized_end=331
-  _globals['_GETLEXICONREQUEST']._serialized_start=334
-  _globals['_GETLEXICONREQUEST']._serialized_end=480
-  _globals['_MAKERMISS']._serialized_start=483
-  _globals['_MAKERMISS']._serialized_end=611
-  _globals['_GETLEXICONRESPONSE']._serialized_start=614
-  _globals['_GETLEXICONRESPONSE']._serialized_end=879
-  _globals['_EXPLAINNETREQUEST']._serialized_start=881
-  _globals['_EXPLAINNETREQUEST']._serialized_end=946
-  _globals['_EXPLAINNETRESPONSE']._serialized_start=949
-  _globals['_EXPLAINNETRESPONSE']._serialized_end=1132
-  _globals['_COMPARELEXICONSREQUEST']._serialized_start=1134
-  _globals['_COMPARELEXICONSREQUEST']._serialized_end=1254
-  _globals['_COMPARELEXICONSRESPONSE']._serialized_start=1256
-  _globals['_COMPARELEXICONSRESPONSE']._serialized_end=1328
-  _globals['_RENDERCONVENTIONREQUEST']._serialized_start=1330
-  _globals['_RENDERCONVENTIONREQUEST']._serialized_end=1423
-  _globals['_RENDERCONVENTIONRESPONSE']._serialized_start=1425
-  _globals['_RENDERCONVENTIONRESPONSE']._serialized_end=1540
-  _globals['_LEXICONSERVICE']._serialized_start=1759
-  _globals['_LEXICONSERVICE']._serialized_end=2148
+  _globals['_LEXICONSOURCE']._serialized_start=5184
+  _globals['_LEXICONSOURCE']._serialized_end=5397
+  _globals['_LEXICONENTRY']._serialized_start=224
+  _globals['_LEXICONENTRY']._serialized_end=427
+  _globals['_GETEFFECTIVELEXICONREQUEST']._serialized_start=430
+  _globals['_GETEFFECTIVELEXICONREQUEST']._serialized_end=585
+  _globals['_MAKERMISS']._serialized_start=588
+  _globals['_MAKERMISS']._serialized_end=716
+  _globals['_GETEFFECTIVELEXICONRESPONSE']._serialized_start=719
+  _globals['_GETEFFECTIVELEXICONRESPONSE']._serialized_end=993
+  _globals['_EXPLAINNETREQUEST']._serialized_start=995
+  _globals['_EXPLAINNETREQUEST']._serialized_end=1060
+  _globals['_EXPLAINNETRESPONSE']._serialized_start=1063
+  _globals['_EXPLAINNETRESPONSE']._serialized_end=1246
+  _globals['_COMPARELEXICONSREQUEST']._serialized_start=1248
+  _globals['_COMPARELEXICONSREQUEST']._serialized_end=1368
+  _globals['_COMPARELEXICONSRESPONSE']._serialized_start=1370
+  _globals['_COMPARELEXICONSRESPONSE']._serialized_end=1442
+  _globals['_RENDERCONVENTIONREQUEST']._serialized_start=1444
+  _globals['_RENDERCONVENTIONREQUEST']._serialized_end=1537
+  _globals['_RENDERCONVENTIONRESPONSE']._serialized_start=1539
+  _globals['_RENDERCONVENTIONRESPONSE']._serialized_end=1654
+  _globals['_LEXICON']._serialized_start=1657
+  _globals['_LEXICON']._serialized_end=1846
+  _globals['_CREATELEXICONREQUEST']._serialized_start=1848
+  _globals['_CREATELEXICONREQUEST']._serialized_end=1952
+  _globals['_GETLEXICONREQUEST']._serialized_start=1954
+  _globals['_GETLEXICONREQUEST']._serialized_end=2015
+  _globals['_LISTLEXICONSREQUEST']._serialized_start=2017
+  _globals['_LISTLEXICONSREQUEST']._serialized_end=2098
+  _globals['_LISTLEXICONSRESPONSE']._serialized_start=2100
+  _globals['_LISTLEXICONSRESPONSE']._serialized_end=2215
+  _globals['_BATCHGETLEXICONSREQUEST']._serialized_start=2217
+  _globals['_BATCHGETLEXICONSREQUEST']._serialized_end=2264
+  _globals['_BATCHGETLEXICONSRESPONSE']._serialized_start=2266
+  _globals['_BATCHGETLEXICONSRESPONSE']._serialized_end=2345
+  _globals['_UPDATELEXICONREQUEST']._serialized_start=2348
+  _globals['_UPDATELEXICONREQUEST']._serialized_end=2504
+  _globals['_DELETELEXICONREQUEST']._serialized_start=2506
+  _globals['_DELETELEXICONREQUEST']._serialized_end=2548
+  _globals['_LEXICONASSIGNMENT']._serialized_start=2550
+  _globals['_LEXICONASSIGNMENT']._serialized_end=2649
+  _globals['_LEXICONKEY']._serialized_start=2651
+  _globals['_LEXICONKEY']._serialized_end=2728
+  _globals['_LISTLEXICONASSIGNMENTSREQUEST']._serialized_start=2731
+  _globals['_LISTLEXICONASSIGNMENTSREQUEST']._serialized_end=2868
+  _globals['_LISTLEXICONASSIGNMENTSRESPONSE']._serialized_start=2871
+  _globals['_LISTLEXICONASSIGNMENTSRESPONSE']._serialized_end=3012
+  _globals['_GETLEXICONASSIGNMENTREQUEST']._serialized_start=3014
+  _globals['_GETLEXICONASSIGNMENTREQUEST']._serialized_end=3085
+  _globals['_LISTLEXICONKEYSREQUEST']._serialized_start=3088
+  _globals['_LISTLEXICONKEYSREQUEST']._serialized_end=3218
+  _globals['_LISTLEXICONKEYSRESPONSE']._serialized_start=3220
+  _globals['_LISTLEXICONKEYSRESPONSE']._serialized_end=3333
+  _globals['_GETLEXICONKEYREQUEST']._serialized_start=3335
+  _globals['_GETLEXICONKEYREQUEST']._serialized_end=3399
+  _globals['_BATCHGETLEXICONASSIGNMENTSREQUEST']._serialized_start=3401
+  _globals['_BATCHGETLEXICONASSIGNMENTSREQUEST']._serialized_end=3504
+  _globals['_BATCHGETLEXICONASSIGNMENTSRESPONSE']._serialized_start=3506
+  _globals['_BATCHGETLEXICONASSIGNMENTSRESPONSE']._serialized_end=3611
+  _globals['_CREATELEXICONASSIGNMENTREQUEST']._serialized_start=3614
+  _globals['_CREATELEXICONASSIGNMENTREQUEST']._serialized_end=3796
+  _globals['_UPDATELEXICONASSIGNMENTREQUEST']._serialized_start=3799
+  _globals['_UPDATELEXICONASSIGNMENTREQUEST']._serialized_end=4018
+  _globals['_DELETELEXICONASSIGNMENTREQUEST']._serialized_start=4020
+  _globals['_DELETELEXICONASSIGNMENTREQUEST']._serialized_end=4094
+  _globals['_BATCHUPDATELEXICONASSIGNMENTSREQUEST']._serialized_start=4097
+  _globals['_BATCHUPDATELEXICONASSIGNMENTSREQUEST']._serialized_end=4257
+  _globals['_BATCHUPDATELEXICONASSIGNMENTSRESPONSE']._serialized_start=4259
+  _globals['_BATCHUPDATELEXICONASSIGNMENTSRESPONSE']._serialized_end=4367
+  _globals['_BATCHGETLEXICONKEYSREQUEST']._serialized_start=4369
+  _globals['_BATCHGETLEXICONKEYSREQUEST']._serialized_end=4465
+  _globals['_BATCHGETLEXICONKEYSRESPONSE']._serialized_start=4467
+  _globals['_BATCHGETLEXICONKEYSRESPONSE']._serialized_end=4544
+  _globals['_CREATELEXICONKEYREQUEST']._serialized_start=4547
+  _globals['_CREATELEXICONKEYREQUEST']._serialized_end=4687
+  _globals['_UPDATELEXICONKEYREQUEST']._serialized_start=4690
+  _globals['_UPDATELEXICONKEYREQUEST']._serialized_end=4881
+  _globals['_DELETELEXICONKEYREQUEST']._serialized_start=4883
+  _globals['_DELETELEXICONKEYREQUEST']._serialized_end=4950
+  _globals['_BATCHUPDATELEXICONKEYSREQUEST']._serialized_start=4953
+  _globals['_BATCHUPDATELEXICONKEYSREQUEST']._serialized_end=5099
+  _globals['_BATCHUPDATELEXICONKEYSRESPONSE']._serialized_start=5101
+  _globals['_BATCHUPDATELEXICONKEYSRESPONSE']._serialized_end=5181
+  _globals['_LEXICONSERVICE']._serialized_start=5400
+  _globals['_LEXICONSERVICE']._serialized_end=7823
 # @@protoc_insertion_point(module_scope)

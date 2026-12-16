@@ -1,0 +1,85 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/bom.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// A BOM mapping says which column of a BOM file holds the designators, part numbers, maker and
+// quantity (agni issues 373, 2677, docsite architecture/read-config.md). A design names one in its
+// ReadConfig, and reads its BOM under it.
+//
+// A mapping is versioned. Create and Delete act at once. Update writes into one of its drafts,
+// "bomMappings/{mapping}/drafts/{draft}", which PackDraftService commits.
+
+// BomMappingService keeps "bomMappings/{mapping}".
+service BomMappingService {
+  // CreateBomMapping keeps a new mapping. An id the server holds is ALREADY_EXISTS.
+  rpc CreateBomMapping(CreateBomMappingRequest) returns (BomMapping);
+  // GetBomMapping returns one mapping, as a draft leaves it when one is named.
+  rpc GetBomMapping(GetBomMappingRequest) returns (BomMapping);
+  // ListBomMappings lists the server's mappings by name.
+  rpc ListBomMappings(ListBomMappingsRequest) returns (ListBomMappingsResponse);
+  // BatchGetBomMappings returns the mappings names lists, in that order. One the server lacks fails
+  // the batch with NOT_FOUND.
+  rpc BatchGetBomMappings(BatchGetBomMappingsRequest) returns (BatchGetBomMappingsResponse);
+  // UpdateBomMapping writes the fields update_mask names into the draft, each "mapping" or
+  // "mapping.<field>". An empty mask replaces the whole mapping.
+  rpc UpdateBomMapping(UpdateBomMappingRequest) returns (BomMapping);
+  // DeleteBomMapping removes a mapping and its drafts.
+  rpc DeleteBomMapping(DeleteBomMappingRequest) returns (google.protobuf.Empty);
+}
+
+// BomMapping is one mapping, "bomMappings/{mapping}".
+message BomMapping {
+  string name = 1; // "bomMappings/{mapping}"
+  string title = 2;
+  agni.v1.config.BomMapping mapping = 3;
+  // hash names this version, "sha256:<hex>". Output only.
+  string hash = 4;
+  google.protobuf.Timestamp update_time = 5;
+}
+
+message CreateBomMappingRequest {
+  string bom_mapping_id = 1;
+  BomMapping bom_mapping = 2;
+}
+
+message GetBomMappingRequest {
+  string name = 1; // "bomMappings/{mapping}"
+  // draft reads the mapping as this draft leaves it, "bomMappings/{mapping}/drafts/{draft}".
+  string draft = 2;
+}
+
+message ListBomMappingsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListBomMappingsResponse {
+  repeated BomMapping bom_mappings = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetBomMappingsRequest {
+  repeated string names = 1;
+}
+
+message BatchGetBomMappingsResponse {
+  repeated BomMapping bom_mappings = 1;
+}
+
+message UpdateBomMappingRequest {
+  // bom_mapping.name names it.
+  BomMapping bom_mapping = 1;
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3; // "bomMappings/{mapping}/drafts/{draft}"
+}
+
+message DeleteBomMappingRequest {
+  string name = 1; // "bomMappings/{mapping}"
+}

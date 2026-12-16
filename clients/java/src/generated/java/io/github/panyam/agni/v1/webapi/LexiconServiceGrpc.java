@@ -4,12 +4,8 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
 
 /**
  * <pre>
- * LexiconService answers questions about the naming lexicon a snapshot was read with.
- * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
- * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
- * skill read PropertyService and every rpc's successor exists, and not before, since generated
- * clients in other languages call it from outside the repo. architecture/web-services.md has the
- * policy.
+ * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+ * with.
  * </pre>
  */
 @io.grpc.stub.annotations.GrpcGenerated
@@ -20,35 +16,655 @@ public final class LexiconServiceGrpc {
   public static final java.lang.String SERVICE_NAME = "agni.v1.webapi.LexiconService";
 
   // Static method descriptors that strictly reflect the proto.
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getCreateLexiconMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateLexicon",
+      requestType = io.github.panyam.agni.v1.webapi.CreateLexiconRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Lexicon.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getCreateLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon> getCreateLexiconMethod;
+    if ((getCreateLexiconMethod = LexiconServiceGrpc.getCreateLexiconMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getCreateLexiconMethod = LexiconServiceGrpc.getCreateLexiconMethod) == null) {
+          LexiconServiceGrpc.getCreateLexiconMethod = getCreateLexiconMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.CreateLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateLexicon"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.CreateLexiconRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Lexicon.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("CreateLexicon"))
+              .build();
+        }
+      }
+    }
+    return getCreateLexiconMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconRequest,
-      io.github.panyam.agni.v1.webapi.GetLexiconResponse> getGetLexiconMethod;
+      io.github.panyam.agni.v1.webapi.Lexicon> getGetLexiconMethod;
 
   @io.grpc.stub.annotations.RpcMethod(
       fullMethodName = SERVICE_NAME + '/' + "GetLexicon",
       requestType = io.github.panyam.agni.v1.webapi.GetLexiconRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.GetLexiconResponse.class,
+      responseType = io.github.panyam.agni.v1.webapi.Lexicon.class,
       methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
   public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconRequest,
-      io.github.panyam.agni.v1.webapi.GetLexiconResponse> getGetLexiconMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconRequest, io.github.panyam.agni.v1.webapi.GetLexiconResponse> getGetLexiconMethod;
+      io.github.panyam.agni.v1.webapi.Lexicon> getGetLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon> getGetLexiconMethod;
     if ((getGetLexiconMethod = LexiconServiceGrpc.getGetLexiconMethod) == null) {
       synchronized (LexiconServiceGrpc.class) {
         if ((getGetLexiconMethod = LexiconServiceGrpc.getGetLexiconMethod) == null) {
           LexiconServiceGrpc.getGetLexiconMethod = getGetLexiconMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLexiconRequest, io.github.panyam.agni.v1.webapi.GetLexiconResponse>newBuilder()
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon>newBuilder()
               .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
               .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetLexicon"))
               .setSampledToLocalTracing(true)
               .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
                   io.github.panyam.agni.v1.webapi.GetLexiconRequest.getDefaultInstance()))
               .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.GetLexiconResponse.getDefaultInstance()))
+                  io.github.panyam.agni.v1.webapi.Lexicon.getDefaultInstance()))
               .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("GetLexicon"))
               .build();
         }
       }
     }
     return getGetLexiconMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconsRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconsResponse> getListLexiconsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListLexicons",
+      requestType = io.github.panyam.agni.v1.webapi.ListLexiconsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListLexiconsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconsRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconsResponse> getListLexiconsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconsRequest, io.github.panyam.agni.v1.webapi.ListLexiconsResponse> getListLexiconsMethod;
+    if ((getListLexiconsMethod = LexiconServiceGrpc.getListLexiconsMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getListLexiconsMethod = LexiconServiceGrpc.getListLexiconsMethod) == null) {
+          LexiconServiceGrpc.getListLexiconsMethod = getListLexiconsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLexiconsRequest, io.github.panyam.agni.v1.webapi.ListLexiconsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLexicons"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("ListLexicons"))
+              .build();
+        }
+      }
+    }
+    return getListLexiconsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> getBatchGetLexiconsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchGetLexicons",
+      requestType = io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> getBatchGetLexiconsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> getBatchGetLexiconsMethod;
+    if ((getBatchGetLexiconsMethod = LexiconServiceGrpc.getBatchGetLexiconsMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getBatchGetLexiconsMethod = LexiconServiceGrpc.getBatchGetLexiconsMethod) == null) {
+          LexiconServiceGrpc.getBatchGetLexiconsMethod = getBatchGetLexiconsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchGetLexicons"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("BatchGetLexicons"))
+              .build();
+        }
+      }
+    }
+    return getBatchGetLexiconsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getUpdateLexiconMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "UpdateLexicon",
+      requestType = io.github.panyam.agni.v1.webapi.UpdateLexiconRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Lexicon.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getUpdateLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon> getUpdateLexiconMethod;
+    if ((getUpdateLexiconMethod = LexiconServiceGrpc.getUpdateLexiconMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getUpdateLexiconMethod = LexiconServiceGrpc.getUpdateLexiconMethod) == null) {
+          LexiconServiceGrpc.getUpdateLexiconMethod = getUpdateLexiconMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.UpdateLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "UpdateLexicon"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.UpdateLexiconRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Lexicon.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("UpdateLexicon"))
+              .build();
+        }
+      }
+    }
+    return getUpdateLexiconMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconRequest,
+      com.google.protobuf.Empty> getDeleteLexiconMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteLexicon",
+      requestType = io.github.panyam.agni.v1.webapi.DeleteLexiconRequest.class,
+      responseType = com.google.protobuf.Empty.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconRequest,
+      com.google.protobuf.Empty> getDeleteLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconRequest, com.google.protobuf.Empty> getDeleteLexiconMethod;
+    if ((getDeleteLexiconMethod = LexiconServiceGrpc.getDeleteLexiconMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getDeleteLexiconMethod = LexiconServiceGrpc.getDeleteLexiconMethod) == null) {
+          LexiconServiceGrpc.getDeleteLexiconMethod = getDeleteLexiconMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.DeleteLexiconRequest, com.google.protobuf.Empty>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteLexicon"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteLexiconRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.google.protobuf.Empty.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("DeleteLexicon"))
+              .build();
+        }
+      }
+    }
+    return getDeleteLexiconMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getGetLexiconAssignmentMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetLexiconAssignment",
+      requestType = io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconAssignment.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getGetLexiconAssignmentMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment> getGetLexiconAssignmentMethod;
+    if ((getGetLexiconAssignmentMethod = LexiconServiceGrpc.getGetLexiconAssignmentMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getGetLexiconAssignmentMethod = LexiconServiceGrpc.getGetLexiconAssignmentMethod) == null) {
+          LexiconServiceGrpc.getGetLexiconAssignmentMethod = getGetLexiconAssignmentMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetLexiconAssignment"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconAssignment.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("GetLexiconAssignment"))
+              .build();
+        }
+      }
+    }
+    return getGetLexiconAssignmentMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> getListLexiconAssignmentsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListLexiconAssignments",
+      requestType = io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> getListLexiconAssignmentsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> getListLexiconAssignmentsMethod;
+    if ((getListLexiconAssignmentsMethod = LexiconServiceGrpc.getListLexiconAssignmentsMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getListLexiconAssignmentsMethod = LexiconServiceGrpc.getListLexiconAssignmentsMethod) == null) {
+          LexiconServiceGrpc.getListLexiconAssignmentsMethod = getListLexiconAssignmentsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLexiconAssignments"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("ListLexiconAssignments"))
+              .build();
+        }
+      }
+    }
+    return getListLexiconAssignmentsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> getBatchGetLexiconAssignmentsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchGetLexiconAssignments",
+      requestType = io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> getBatchGetLexiconAssignmentsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> getBatchGetLexiconAssignmentsMethod;
+    if ((getBatchGetLexiconAssignmentsMethod = LexiconServiceGrpc.getBatchGetLexiconAssignmentsMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getBatchGetLexiconAssignmentsMethod = LexiconServiceGrpc.getBatchGetLexiconAssignmentsMethod) == null) {
+          LexiconServiceGrpc.getBatchGetLexiconAssignmentsMethod = getBatchGetLexiconAssignmentsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchGetLexiconAssignments"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("BatchGetLexiconAssignments"))
+              .build();
+        }
+      }
+    }
+    return getBatchGetLexiconAssignmentsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getCreateLexiconAssignmentMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateLexiconAssignment",
+      requestType = io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconAssignment.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getCreateLexiconAssignmentMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment> getCreateLexiconAssignmentMethod;
+    if ((getCreateLexiconAssignmentMethod = LexiconServiceGrpc.getCreateLexiconAssignmentMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getCreateLexiconAssignmentMethod = LexiconServiceGrpc.getCreateLexiconAssignmentMethod) == null) {
+          LexiconServiceGrpc.getCreateLexiconAssignmentMethod = getCreateLexiconAssignmentMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateLexiconAssignment"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconAssignment.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("CreateLexiconAssignment"))
+              .build();
+        }
+      }
+    }
+    return getCreateLexiconAssignmentMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getUpdateLexiconAssignmentMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "UpdateLexiconAssignment",
+      requestType = io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconAssignment.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest,
+      io.github.panyam.agni.v1.webapi.LexiconAssignment> getUpdateLexiconAssignmentMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment> getUpdateLexiconAssignmentMethod;
+    if ((getUpdateLexiconAssignmentMethod = LexiconServiceGrpc.getUpdateLexiconAssignmentMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getUpdateLexiconAssignmentMethod = LexiconServiceGrpc.getUpdateLexiconAssignmentMethod) == null) {
+          LexiconServiceGrpc.getUpdateLexiconAssignmentMethod = getUpdateLexiconAssignmentMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest, io.github.panyam.agni.v1.webapi.LexiconAssignment>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "UpdateLexiconAssignment"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconAssignment.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("UpdateLexiconAssignment"))
+              .build();
+        }
+      }
+    }
+    return getUpdateLexiconAssignmentMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest,
+      com.google.protobuf.Empty> getDeleteLexiconAssignmentMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteLexiconAssignment",
+      requestType = io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest.class,
+      responseType = com.google.protobuf.Empty.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest,
+      com.google.protobuf.Empty> getDeleteLexiconAssignmentMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest, com.google.protobuf.Empty> getDeleteLexiconAssignmentMethod;
+    if ((getDeleteLexiconAssignmentMethod = LexiconServiceGrpc.getDeleteLexiconAssignmentMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getDeleteLexiconAssignmentMethod = LexiconServiceGrpc.getDeleteLexiconAssignmentMethod) == null) {
+          LexiconServiceGrpc.getDeleteLexiconAssignmentMethod = getDeleteLexiconAssignmentMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest, com.google.protobuf.Empty>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteLexiconAssignment"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.google.protobuf.Empty.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("DeleteLexiconAssignment"))
+              .build();
+        }
+      }
+    }
+    return getDeleteLexiconAssignmentMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> getBatchUpdateLexiconAssignmentsMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchUpdateLexiconAssignments",
+      requestType = io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest,
+      io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> getBatchUpdateLexiconAssignmentsMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> getBatchUpdateLexiconAssignmentsMethod;
+    if ((getBatchUpdateLexiconAssignmentsMethod = LexiconServiceGrpc.getBatchUpdateLexiconAssignmentsMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getBatchUpdateLexiconAssignmentsMethod = LexiconServiceGrpc.getBatchUpdateLexiconAssignmentsMethod) == null) {
+          LexiconServiceGrpc.getBatchUpdateLexiconAssignmentsMethod = getBatchUpdateLexiconAssignmentsMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest, io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchUpdateLexiconAssignments"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("BatchUpdateLexiconAssignments"))
+              .build();
+        }
+      }
+    }
+    return getBatchUpdateLexiconAssignmentsMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getGetLexiconKeyMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetLexiconKey",
+      requestType = io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconKey.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getGetLexiconKeyMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey> getGetLexiconKeyMethod;
+    if ((getGetLexiconKeyMethod = LexiconServiceGrpc.getGetLexiconKeyMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getGetLexiconKeyMethod = LexiconServiceGrpc.getGetLexiconKeyMethod) == null) {
+          LexiconServiceGrpc.getGetLexiconKeyMethod = getGetLexiconKeyMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetLexiconKey"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconKey.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("GetLexiconKey"))
+              .build();
+        }
+      }
+    }
+    return getGetLexiconKeyMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> getListLexiconKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ListLexiconKeys",
+      requestType = io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> getListLexiconKeysMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest, io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> getListLexiconKeysMethod;
+    if ((getListLexiconKeysMethod = LexiconServiceGrpc.getListLexiconKeysMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getListLexiconKeysMethod = LexiconServiceGrpc.getListLexiconKeysMethod) == null) {
+          LexiconServiceGrpc.getListLexiconKeysMethod = getListLexiconKeysMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest, io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLexiconKeys"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("ListLexiconKeys"))
+              .build();
+        }
+      }
+    }
+    return getListLexiconKeysMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> getBatchGetLexiconKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchGetLexiconKeys",
+      requestType = io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> getBatchGetLexiconKeysMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> getBatchGetLexiconKeysMethod;
+    if ((getBatchGetLexiconKeysMethod = LexiconServiceGrpc.getBatchGetLexiconKeysMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getBatchGetLexiconKeysMethod = LexiconServiceGrpc.getBatchGetLexiconKeysMethod) == null) {
+          LexiconServiceGrpc.getBatchGetLexiconKeysMethod = getBatchGetLexiconKeysMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest, io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchGetLexiconKeys"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("BatchGetLexiconKeys"))
+              .build();
+        }
+      }
+    }
+    return getBatchGetLexiconKeysMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getCreateLexiconKeyMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "CreateLexiconKey",
+      requestType = io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconKey.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getCreateLexiconKeyMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey> getCreateLexiconKeyMethod;
+    if ((getCreateLexiconKeyMethod = LexiconServiceGrpc.getCreateLexiconKeyMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getCreateLexiconKeyMethod = LexiconServiceGrpc.getCreateLexiconKeyMethod) == null) {
+          LexiconServiceGrpc.getCreateLexiconKeyMethod = getCreateLexiconKeyMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "CreateLexiconKey"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconKey.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("CreateLexiconKey"))
+              .build();
+        }
+      }
+    }
+    return getCreateLexiconKeyMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getUpdateLexiconKeyMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "UpdateLexiconKey",
+      requestType = io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.LexiconKey.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest,
+      io.github.panyam.agni.v1.webapi.LexiconKey> getUpdateLexiconKeyMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey> getUpdateLexiconKeyMethod;
+    if ((getUpdateLexiconKeyMethod = LexiconServiceGrpc.getUpdateLexiconKeyMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getUpdateLexiconKeyMethod = LexiconServiceGrpc.getUpdateLexiconKeyMethod) == null) {
+          LexiconServiceGrpc.getUpdateLexiconKeyMethod = getUpdateLexiconKeyMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest, io.github.panyam.agni.v1.webapi.LexiconKey>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "UpdateLexiconKey"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.LexiconKey.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("UpdateLexiconKey"))
+              .build();
+        }
+      }
+    }
+    return getUpdateLexiconKeyMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest,
+      com.google.protobuf.Empty> getDeleteLexiconKeyMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteLexiconKey",
+      requestType = io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest.class,
+      responseType = com.google.protobuf.Empty.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest,
+      com.google.protobuf.Empty> getDeleteLexiconKeyMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest, com.google.protobuf.Empty> getDeleteLexiconKeyMethod;
+    if ((getDeleteLexiconKeyMethod = LexiconServiceGrpc.getDeleteLexiconKeyMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getDeleteLexiconKeyMethod = LexiconServiceGrpc.getDeleteLexiconKeyMethod) == null) {
+          LexiconServiceGrpc.getDeleteLexiconKeyMethod = getDeleteLexiconKeyMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest, com.google.protobuf.Empty>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteLexiconKey"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  com.google.protobuf.Empty.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("DeleteLexiconKey"))
+              .build();
+        }
+      }
+    }
+    return getDeleteLexiconKeyMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> getBatchUpdateLexiconKeysMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchUpdateLexiconKeys",
+      requestType = io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest,
+      io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> getBatchUpdateLexiconKeysMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest, io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> getBatchUpdateLexiconKeysMethod;
+    if ((getBatchUpdateLexiconKeysMethod = LexiconServiceGrpc.getBatchUpdateLexiconKeysMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getBatchUpdateLexiconKeysMethod = LexiconServiceGrpc.getBatchUpdateLexiconKeysMethod) == null) {
+          LexiconServiceGrpc.getBatchUpdateLexiconKeysMethod = getBatchUpdateLexiconKeysMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest, io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchUpdateLexiconKeys"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("BatchUpdateLexiconKeys"))
+              .build();
+        }
+      }
+    }
+    return getBatchUpdateLexiconKeysMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest,
+      io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> getGetEffectiveLexiconMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "GetEffectiveLexicon",
+      requestType = io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest,
+      io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> getGetEffectiveLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest, io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> getGetEffectiveLexiconMethod;
+    if ((getGetEffectiveLexiconMethod = LexiconServiceGrpc.getGetEffectiveLexiconMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getGetEffectiveLexiconMethod = LexiconServiceGrpc.getGetEffectiveLexiconMethod) == null) {
+          LexiconServiceGrpc.getGetEffectiveLexiconMethod = getGetEffectiveLexiconMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest, io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetEffectiveLexicon"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("GetEffectiveLexicon"))
+              .build();
+        }
+      }
+    }
+    return getGetEffectiveLexiconMethod;
   }
 
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ExplainNetRequest,
@@ -205,27 +821,197 @@ public final class LexiconServiceGrpc {
 
   /**
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public interface AsyncService {
 
     /**
      * <pre>
-     * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
-     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
-     * convention lists what a read would use, and never merges a convention itself. A pattern that
-     * will not compile is INVALID_ARGUMENT.
+     * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+     * does not load is INVALID_ARGUMENT.
+     * </pre>
+     */
+    default void createLexicon(io.github.panyam.agni.v1.webapi.CreateLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateLexiconMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetLexicon returns one lexicon, as a draft leaves it when one is named.
      * </pre>
      */
     default void getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetLexiconResponse> responseObserver) {
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetLexiconMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListLexicons lists the server's lexicons by name.
+     * </pre>
+     */
+    default void listLexicons(io.github.panyam.agni.v1.webapi.ListLexiconsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLexiconsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+     * batch with NOT_FOUND.
+     * </pre>
+     */
+    default void batchGetLexicons(io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchGetLexiconsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+     * "lexicon.&lt;field&gt;". An empty mask replaces the whole lexicon.
+     * </pre>
+     */
+    default void updateLexicon(io.github.panyam.agni.v1.webapi.UpdateLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUpdateLexiconMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+     * naming the lexicon.
+     * </pre>
+     */
+    default void deleteLexicon(io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteLexiconMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+     * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+     * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+     * not at all.
+     * </pre>
+     */
+    default void getLexiconAssignment(io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetLexiconAssignmentMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void listLexiconAssignments(io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLexiconAssignmentsMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void batchGetLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchGetLexiconAssignmentsMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void createLexiconAssignment(io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateLexiconAssignmentMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void updateLexiconAssignment(io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUpdateLexiconAssignmentMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void deleteLexiconAssignment(io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteLexiconAssignmentMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void batchUpdateLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchUpdateLexiconAssignmentsMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+     * unless the engine declares it too.
+     * </pre>
+     */
+    default void getLexiconKey(io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetLexiconKeyMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void listLexiconKeys(io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLexiconKeysMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void batchGetLexiconKeys(io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchGetLexiconKeysMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void createLexiconKey(io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateLexiconKeyMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void updateLexiconKey(io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getUpdateLexiconKeyMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void deleteLexiconKey(io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteLexiconKeyMethod(), responseObserver);
+    }
+
+    /**
+     */
+    default void batchUpdateLexiconKeys(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchUpdateLexiconKeysMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+     * from.
+     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
+     * convention lists what a read would use, and never merges a convention itself. A pattern that
+     * will not compile is INVALID_ARGUMENT.
+     * Deprecated: PropertyService answers for every claim (agni issue 2420).
+     * </pre>
+     */
+    default void getEffectiveLexicon(io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetEffectiveLexiconMethod(), responseObserver);
     }
 
     /**
@@ -260,8 +1046,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
-     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+     * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+     * until the viewer's Lexicon panel is gone.
      * </pre>
      */
     default void renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request,
@@ -273,12 +1059,8 @@ public final class LexiconServiceGrpc {
   /**
    * Base class for the server implementation of the service LexiconService.
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public static abstract class LexiconServiceImplBase
@@ -292,12 +1074,8 @@ public final class LexiconServiceGrpc {
   /**
    * A stub to allow clients to do asynchronous rpc calls to service LexiconService.
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public static final class LexiconServiceStub
@@ -315,16 +1093,210 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
-     * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
-     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
-     * convention lists what a read would use, and never merges a convention itself. A pattern that
-     * will not compile is INVALID_ARGUMENT.
+     * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+     * does not load is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public void createLexicon(io.github.panyam.agni.v1.webapi.CreateLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateLexiconMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetLexicon returns one lexicon, as a draft leaves it when one is named.
      * </pre>
      */
     public void getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetLexiconResponse> responseObserver) {
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getGetLexiconMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ListLexicons lists the server's lexicons by name.
+     * </pre>
+     */
+    public void listLexicons(io.github.panyam.agni.v1.webapi.ListLexiconsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListLexiconsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+     * batch with NOT_FOUND.
+     * </pre>
+     */
+    public void batchGetLexicons(io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchGetLexiconsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+     * "lexicon.&lt;field&gt;". An empty mask replaces the whole lexicon.
+     * </pre>
+     */
+    public void updateLexicon(io.github.panyam.agni.v1.webapi.UpdateLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getUpdateLexiconMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+     * naming the lexicon.
+     * </pre>
+     */
+    public void deleteLexicon(io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteLexiconMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+     * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+     * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+     * not at all.
+     * </pre>
+     */
+    public void getLexiconAssignment(io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetLexiconAssignmentMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void listLexiconAssignments(io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListLexiconAssignmentsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void batchGetLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchGetLexiconAssignmentsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void createLexiconAssignment(io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateLexiconAssignmentMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void updateLexiconAssignment(io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getUpdateLexiconAssignmentMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void deleteLexiconAssignment(io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteLexiconAssignmentMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void batchUpdateLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchUpdateLexiconAssignmentsMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+     * unless the engine declares it too.
+     * </pre>
+     */
+    public void getLexiconKey(io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetLexiconKeyMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void listLexiconKeys(io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getListLexiconKeysMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void batchGetLexiconKeys(io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchGetLexiconKeysMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void createLexiconKey(io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getCreateLexiconKeyMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void updateLexiconKey(io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getUpdateLexiconKeyMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void deleteLexiconKey(io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest request,
+        io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteLexiconKeyMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     */
+    public void batchUpdateLexiconKeys(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchUpdateLexiconKeysMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+     * from.
+     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
+     * convention lists what a read would use, and never merges a convention itself. A pattern that
+     * will not compile is INVALID_ARGUMENT.
+     * Deprecated: PropertyService answers for every claim (agni issue 2420).
+     * </pre>
+     */
+    public void getEffectiveLexicon(io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getGetEffectiveLexiconMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -361,8 +1333,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
-     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+     * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+     * until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public void renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request,
@@ -375,12 +1347,8 @@ public final class LexiconServiceGrpc {
   /**
    * A stub to allow clients to do synchronous rpc calls to service LexiconService.
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public static final class LexiconServiceBlockingV2Stub
@@ -398,15 +1366,189 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
-     * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
+     * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+     * does not load is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon createLexicon(io.github.panyam.agni.v1.webapi.CreateLexiconRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCreateLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetLexicon returns one lexicon, as a draft leaves it when one is named.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListLexicons lists the server's lexicons by name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconsResponse listLexicons(io.github.panyam.agni.v1.webapi.ListLexiconsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListLexiconsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+     * batch with NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse batchGetLexicons(io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchGetLexiconsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+     * "lexicon.&lt;field&gt;". An empty mask replaces the whole lexicon.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon updateLexicon(io.github.panyam.agni.v1.webapi.UpdateLexiconRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getUpdateLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+     * naming the lexicon.
+     * </pre>
+     */
+    public com.google.protobuf.Empty deleteLexicon(io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDeleteLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+     * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+     * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+     * not at all.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment getLexiconAssignment(io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse listLexiconAssignments(io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse batchGetLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchGetLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment createLexiconAssignment(io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCreateLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment updateLexiconAssignment(io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getUpdateLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.google.protobuf.Empty deleteLexiconAssignment(io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDeleteLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse batchUpdateLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchUpdateLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+     * unless the engine declares it too.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey getLexiconKey(io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getGetLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse listLexiconKeys(io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getListLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse batchGetLexiconKeys(io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchGetLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey createLexiconKey(io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getCreateLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey updateLexiconKey(io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getUpdateLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.google.protobuf.Empty deleteLexiconKey(io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDeleteLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse batchUpdateLexiconKeys(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchUpdateLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+     * from.
      * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
      * convention lists what a read would use, and never merges a convention itself. A pattern that
      * will not compile is INVALID_ARGUMENT.
+     * Deprecated: PropertyService answers for every claim (agni issue 2420).
      * </pre>
      */
-    public io.github.panyam.agni.v1.webapi.GetLexiconResponse getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request) throws io.grpc.StatusException {
+    public io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse getEffectiveLexicon(io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getGetLexiconMethod(), getCallOptions(), request);
+          getChannel(), getGetEffectiveLexiconMethod(), getCallOptions(), request);
     }
 
     /**
@@ -441,8 +1583,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
-     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+     * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+     * until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RenderConventionResponse renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request) throws io.grpc.StatusException {
@@ -454,12 +1596,8 @@ public final class LexiconServiceGrpc {
   /**
    * A stub to allow clients to do limited synchronous rpc calls to service LexiconService.
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public static final class LexiconServiceBlockingStub
@@ -477,15 +1615,189 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
-     * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
+     * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+     * does not load is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon createLexicon(io.github.panyam.agni.v1.webapi.CreateLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetLexicon returns one lexicon, as a draft leaves it when one is named.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ListLexicons lists the server's lexicons by name.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconsResponse listLexicons(io.github.panyam.agni.v1.webapi.ListLexiconsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListLexiconsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+     * batch with NOT_FOUND.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse batchGetLexicons(io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchGetLexiconsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+     * "lexicon.&lt;field&gt;". An empty mask replaces the whole lexicon.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon updateLexicon(io.github.panyam.agni.v1.webapi.UpdateLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getUpdateLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+     * naming the lexicon.
+     * </pre>
+     */
+    public com.google.protobuf.Empty deleteLexicon(io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+     * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+     * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+     * not at all.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment getLexiconAssignment(io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse listLexiconAssignments(io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse batchGetLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchGetLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment createLexiconAssignment(io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconAssignment updateLexiconAssignment(io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getUpdateLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.google.protobuf.Empty deleteLexiconAssignment(io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteLexiconAssignmentMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse batchUpdateLexiconAssignments(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchUpdateLexiconAssignmentsMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+     * unless the engine declares it too.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey getLexiconKey(io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getGetLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse listLexiconKeys(io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getListLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse batchGetLexiconKeys(io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchGetLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey createLexiconKey(io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getCreateLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.LexiconKey updateLexiconKey(io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getUpdateLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public com.google.protobuf.Empty deleteLexiconKey(io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteLexiconKeyMethod(), getCallOptions(), request);
+    }
+
+    /**
+     */
+    public io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse batchUpdateLexiconKeys(io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchUpdateLexiconKeysMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+     * from.
      * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
      * convention lists what a read would use, and never merges a convention itself. A pattern that
      * will not compile is INVALID_ARGUMENT.
+     * Deprecated: PropertyService answers for every claim (agni issue 2420).
      * </pre>
      */
-    public io.github.panyam.agni.v1.webapi.GetLexiconResponse getLexicon(io.github.panyam.agni.v1.webapi.GetLexiconRequest request) {
+    public io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse getEffectiveLexicon(io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getGetLexiconMethod(), getCallOptions(), request);
+          getChannel(), getGetEffectiveLexiconMethod(), getCallOptions(), request);
     }
 
     /**
@@ -520,8 +1832,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
-     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+     * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+     * until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RenderConventionResponse renderConvention(io.github.panyam.agni.v1.webapi.RenderConventionRequest request) {
@@ -533,12 +1845,8 @@ public final class LexiconServiceGrpc {
   /**
    * A stub to allow clients to do ListenableFuture-style rpc calls to service LexiconService.
    * <pre>
-   * LexiconService answers questions about the naming lexicon a snapshot was read with.
-   * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-   * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-   * skill read PropertyService and every rpc's successor exists, and not before, since generated
-   * clients in other languages call it from outside the repo. architecture/web-services.md has the
-   * policy.
+   * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+   * with.
    * </pre>
    */
   public static final class LexiconServiceFutureStub
@@ -556,16 +1864,210 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
-     * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
-     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
-     * convention lists what a read would use, and never merges a convention itself. A pattern that
-     * will not compile is INVALID_ARGUMENT.
+     * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+     * does not load is INVALID_ARGUMENT.
      * </pre>
      */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetLexiconResponse> getLexicon(
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Lexicon> createLexicon(
+        io.github.panyam.agni.v1.webapi.CreateLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateLexiconMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetLexicon returns one lexicon, as a draft leaves it when one is named.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Lexicon> getLexicon(
         io.github.panyam.agni.v1.webapi.GetLexiconRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getGetLexiconMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * ListLexicons lists the server's lexicons by name.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLexiconsResponse> listLexicons(
+        io.github.panyam.agni.v1.webapi.ListLexiconsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListLexiconsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+     * batch with NOT_FOUND.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse> batchGetLexicons(
+        io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchGetLexiconsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+     * "lexicon.&lt;field&gt;". An empty mask replaces the whole lexicon.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Lexicon> updateLexicon(
+        io.github.panyam.agni.v1.webapi.UpdateLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getUpdateLexiconMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+     * naming the lexicon.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteLexicon(
+        io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteLexiconMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+     * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+     * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+     * not at all.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconAssignment> getLexiconAssignment(
+        io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetLexiconAssignmentMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse> listLexiconAssignments(
+        io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListLexiconAssignmentsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse> batchGetLexiconAssignments(
+        io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchGetLexiconAssignmentsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconAssignment> createLexiconAssignment(
+        io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateLexiconAssignmentMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconAssignment> updateLexiconAssignment(
+        io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getUpdateLexiconAssignmentMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteLexiconAssignment(
+        io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteLexiconAssignmentMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse> batchUpdateLexiconAssignments(
+        io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchUpdateLexiconAssignmentsMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+     * unless the engine declares it too.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconKey> getLexiconKey(
+        io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetLexiconKeyMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse> listLexiconKeys(
+        io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getListLexiconKeysMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse> batchGetLexiconKeys(
+        io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchGetLexiconKeysMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconKey> createLexiconKey(
+        io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getCreateLexiconKeyMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LexiconKey> updateLexiconKey(
+        io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getUpdateLexiconKeyMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<com.google.protobuf.Empty> deleteLexiconKey(
+        io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteLexiconKeyMethod(), getCallOptions()), request);
+    }
+
+    /**
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse> batchUpdateLexiconKeys(
+        io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchUpdateLexiconKeysMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+     * from.
+     * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
+     * convention lists what a read would use, and never merges a convention itself. A pattern that
+     * will not compile is INVALID_ARGUMENT.
+     * Deprecated: PropertyService answers for every claim (agni issue 2420).
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse> getEffectiveLexicon(
+        io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getGetEffectiveLexiconMethod(), getCallOptions()), request);
     }
 
     /**
@@ -602,8 +2104,8 @@ public final class LexiconServiceGrpc {
      * <pre>
      * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
      * to the same message. It asks nothing about a design, so it names no snapshot.
-     * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-     * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+     * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+     * until the viewer's Lexicon panel is gone.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RenderConventionResponse> renderConvention(
@@ -613,10 +2115,30 @@ public final class LexiconServiceGrpc {
     }
   }
 
-  private static final int METHODID_GET_LEXICON = 0;
-  private static final int METHODID_EXPLAIN_NET = 1;
-  private static final int METHODID_COMPARE_LEXICONS = 2;
-  private static final int METHODID_RENDER_CONVENTION = 3;
+  private static final int METHODID_CREATE_LEXICON = 0;
+  private static final int METHODID_GET_LEXICON = 1;
+  private static final int METHODID_LIST_LEXICONS = 2;
+  private static final int METHODID_BATCH_GET_LEXICONS = 3;
+  private static final int METHODID_UPDATE_LEXICON = 4;
+  private static final int METHODID_DELETE_LEXICON = 5;
+  private static final int METHODID_GET_LEXICON_ASSIGNMENT = 6;
+  private static final int METHODID_LIST_LEXICON_ASSIGNMENTS = 7;
+  private static final int METHODID_BATCH_GET_LEXICON_ASSIGNMENTS = 8;
+  private static final int METHODID_CREATE_LEXICON_ASSIGNMENT = 9;
+  private static final int METHODID_UPDATE_LEXICON_ASSIGNMENT = 10;
+  private static final int METHODID_DELETE_LEXICON_ASSIGNMENT = 11;
+  private static final int METHODID_BATCH_UPDATE_LEXICON_ASSIGNMENTS = 12;
+  private static final int METHODID_GET_LEXICON_KEY = 13;
+  private static final int METHODID_LIST_LEXICON_KEYS = 14;
+  private static final int METHODID_BATCH_GET_LEXICON_KEYS = 15;
+  private static final int METHODID_CREATE_LEXICON_KEY = 16;
+  private static final int METHODID_UPDATE_LEXICON_KEY = 17;
+  private static final int METHODID_DELETE_LEXICON_KEY = 18;
+  private static final int METHODID_BATCH_UPDATE_LEXICON_KEYS = 19;
+  private static final int METHODID_GET_EFFECTIVE_LEXICON = 20;
+  private static final int METHODID_EXPLAIN_NET = 21;
+  private static final int METHODID_COMPARE_LEXICONS = 22;
+  private static final int METHODID_RENDER_CONVENTION = 23;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -635,9 +2157,89 @@ public final class LexiconServiceGrpc {
     @java.lang.SuppressWarnings("unchecked")
     public void invoke(Req request, io.grpc.stub.StreamObserver<Resp> responseObserver) {
       switch (methodId) {
+        case METHODID_CREATE_LEXICON:
+          serviceImpl.createLexicon((io.github.panyam.agni.v1.webapi.CreateLexiconRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon>) responseObserver);
+          break;
         case METHODID_GET_LEXICON:
           serviceImpl.getLexicon((io.github.panyam.agni.v1.webapi.GetLexiconRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetLexiconResponse>) responseObserver);
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon>) responseObserver);
+          break;
+        case METHODID_LIST_LEXICONS:
+          serviceImpl.listLexicons((io.github.panyam.agni.v1.webapi.ListLexiconsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconsResponse>) responseObserver);
+          break;
+        case METHODID_BATCH_GET_LEXICONS:
+          serviceImpl.batchGetLexicons((io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse>) responseObserver);
+          break;
+        case METHODID_UPDATE_LEXICON:
+          serviceImpl.updateLexicon((io.github.panyam.agni.v1.webapi.UpdateLexiconRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon>) responseObserver);
+          break;
+        case METHODID_DELETE_LEXICON:
+          serviceImpl.deleteLexicon((io.github.panyam.agni.v1.webapi.DeleteLexiconRequest) request,
+              (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_GET_LEXICON_ASSIGNMENT:
+          serviceImpl.getLexiconAssignment((io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment>) responseObserver);
+          break;
+        case METHODID_LIST_LEXICON_ASSIGNMENTS:
+          serviceImpl.listLexiconAssignments((io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse>) responseObserver);
+          break;
+        case METHODID_BATCH_GET_LEXICON_ASSIGNMENTS:
+          serviceImpl.batchGetLexiconAssignments((io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse>) responseObserver);
+          break;
+        case METHODID_CREATE_LEXICON_ASSIGNMENT:
+          serviceImpl.createLexiconAssignment((io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment>) responseObserver);
+          break;
+        case METHODID_UPDATE_LEXICON_ASSIGNMENT:
+          serviceImpl.updateLexiconAssignment((io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconAssignment>) responseObserver);
+          break;
+        case METHODID_DELETE_LEXICON_ASSIGNMENT:
+          serviceImpl.deleteLexiconAssignment((io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest) request,
+              (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_BATCH_UPDATE_LEXICON_ASSIGNMENTS:
+          serviceImpl.batchUpdateLexiconAssignments((io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse>) responseObserver);
+          break;
+        case METHODID_GET_LEXICON_KEY:
+          serviceImpl.getLexiconKey((io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey>) responseObserver);
+          break;
+        case METHODID_LIST_LEXICON_KEYS:
+          serviceImpl.listLexiconKeys((io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse>) responseObserver);
+          break;
+        case METHODID_BATCH_GET_LEXICON_KEYS:
+          serviceImpl.batchGetLexiconKeys((io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse>) responseObserver);
+          break;
+        case METHODID_CREATE_LEXICON_KEY:
+          serviceImpl.createLexiconKey((io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey>) responseObserver);
+          break;
+        case METHODID_UPDATE_LEXICON_KEY:
+          serviceImpl.updateLexiconKey((io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LexiconKey>) responseObserver);
+          break;
+        case METHODID_DELETE_LEXICON_KEY:
+          serviceImpl.deleteLexiconKey((io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest) request,
+              (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_BATCH_UPDATE_LEXICON_KEYS:
+          serviceImpl.batchUpdateLexiconKeys((io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse>) responseObserver);
+          break;
+        case METHODID_GET_EFFECTIVE_LEXICON:
+          serviceImpl.getEffectiveLexicon((io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse>) responseObserver);
           break;
         case METHODID_EXPLAIN_NET:
           serviceImpl.explainNet((io.github.panyam.agni.v1.webapi.ExplainNetRequest) request,
@@ -670,12 +2272,152 @@ public final class LexiconServiceGrpc {
   public static final io.grpc.ServerServiceDefinition bindService(AsyncService service) {
     return io.grpc.ServerServiceDefinition.builder(getServiceDescriptor())
         .addMethod(
+          getCreateLexiconMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.CreateLexiconRequest,
+              io.github.panyam.agni.v1.webapi.Lexicon>(
+                service, METHODID_CREATE_LEXICON)))
+        .addMethod(
           getGetLexiconMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
               io.github.panyam.agni.v1.webapi.GetLexiconRequest,
-              io.github.panyam.agni.v1.webapi.GetLexiconResponse>(
+              io.github.panyam.agni.v1.webapi.Lexicon>(
                 service, METHODID_GET_LEXICON)))
+        .addMethod(
+          getListLexiconsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListLexiconsRequest,
+              io.github.panyam.agni.v1.webapi.ListLexiconsResponse>(
+                service, METHODID_LIST_LEXICONS)))
+        .addMethod(
+          getBatchGetLexiconsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconsRequest,
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconsResponse>(
+                service, METHODID_BATCH_GET_LEXICONS)))
+        .addMethod(
+          getUpdateLexiconMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.UpdateLexiconRequest,
+              io.github.panyam.agni.v1.webapi.Lexicon>(
+                service, METHODID_UPDATE_LEXICON)))
+        .addMethod(
+          getDeleteLexiconMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.DeleteLexiconRequest,
+              com.google.protobuf.Empty>(
+                service, METHODID_DELETE_LEXICON)))
+        .addMethod(
+          getGetLexiconAssignmentMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest,
+              io.github.panyam.agni.v1.webapi.LexiconAssignment>(
+                service, METHODID_GET_LEXICON_ASSIGNMENT)))
+        .addMethod(
+          getListLexiconAssignmentsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsRequest,
+              io.github.panyam.agni.v1.webapi.ListLexiconAssignmentsResponse>(
+                service, METHODID_LIST_LEXICON_ASSIGNMENTS)))
+        .addMethod(
+          getBatchGetLexiconAssignmentsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsRequest,
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconAssignmentsResponse>(
+                service, METHODID_BATCH_GET_LEXICON_ASSIGNMENTS)))
+        .addMethod(
+          getCreateLexiconAssignmentMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.CreateLexiconAssignmentRequest,
+              io.github.panyam.agni.v1.webapi.LexiconAssignment>(
+                service, METHODID_CREATE_LEXICON_ASSIGNMENT)))
+        .addMethod(
+          getUpdateLexiconAssignmentMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.UpdateLexiconAssignmentRequest,
+              io.github.panyam.agni.v1.webapi.LexiconAssignment>(
+                service, METHODID_UPDATE_LEXICON_ASSIGNMENT)))
+        .addMethod(
+          getDeleteLexiconAssignmentMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.DeleteLexiconAssignmentRequest,
+              com.google.protobuf.Empty>(
+                service, METHODID_DELETE_LEXICON_ASSIGNMENT)))
+        .addMethod(
+          getBatchUpdateLexiconAssignmentsMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest,
+              io.github.panyam.agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse>(
+                service, METHODID_BATCH_UPDATE_LEXICON_ASSIGNMENTS)))
+        .addMethod(
+          getGetLexiconKeyMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetLexiconKeyRequest,
+              io.github.panyam.agni.v1.webapi.LexiconKey>(
+                service, METHODID_GET_LEXICON_KEY)))
+        .addMethod(
+          getListLexiconKeysMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ListLexiconKeysRequest,
+              io.github.panyam.agni.v1.webapi.ListLexiconKeysResponse>(
+                service, METHODID_LIST_LEXICON_KEYS)))
+        .addMethod(
+          getBatchGetLexiconKeysMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysRequest,
+              io.github.panyam.agni.v1.webapi.BatchGetLexiconKeysResponse>(
+                service, METHODID_BATCH_GET_LEXICON_KEYS)))
+        .addMethod(
+          getCreateLexiconKeyMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.CreateLexiconKeyRequest,
+              io.github.panyam.agni.v1.webapi.LexiconKey>(
+                service, METHODID_CREATE_LEXICON_KEY)))
+        .addMethod(
+          getUpdateLexiconKeyMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.UpdateLexiconKeyRequest,
+              io.github.panyam.agni.v1.webapi.LexiconKey>(
+                service, METHODID_UPDATE_LEXICON_KEY)))
+        .addMethod(
+          getDeleteLexiconKeyMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.DeleteLexiconKeyRequest,
+              com.google.protobuf.Empty>(
+                service, METHODID_DELETE_LEXICON_KEY)))
+        .addMethod(
+          getBatchUpdateLexiconKeysMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysRequest,
+              io.github.panyam.agni.v1.webapi.BatchUpdateLexiconKeysResponse>(
+                service, METHODID_BATCH_UPDATE_LEXICON_KEYS)))
+        .addMethod(
+          getGetEffectiveLexiconMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.GetEffectiveLexiconRequest,
+              io.github.panyam.agni.v1.webapi.GetEffectiveLexiconResponse>(
+                service, METHODID_GET_EFFECTIVE_LEXICON)))
         .addMethod(
           getExplainNetMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -745,7 +2487,27 @@ public final class LexiconServiceGrpc {
         if (result == null) {
           serviceDescriptor = result = io.grpc.ServiceDescriptor.newBuilder(SERVICE_NAME)
               .setSchemaDescriptor(new LexiconServiceFileDescriptorSupplier())
+              .addMethod(getCreateLexiconMethod())
               .addMethod(getGetLexiconMethod())
+              .addMethod(getListLexiconsMethod())
+              .addMethod(getBatchGetLexiconsMethod())
+              .addMethod(getUpdateLexiconMethod())
+              .addMethod(getDeleteLexiconMethod())
+              .addMethod(getGetLexiconAssignmentMethod())
+              .addMethod(getListLexiconAssignmentsMethod())
+              .addMethod(getBatchGetLexiconAssignmentsMethod())
+              .addMethod(getCreateLexiconAssignmentMethod())
+              .addMethod(getUpdateLexiconAssignmentMethod())
+              .addMethod(getDeleteLexiconAssignmentMethod())
+              .addMethod(getBatchUpdateLexiconAssignmentsMethod())
+              .addMethod(getGetLexiconKeyMethod())
+              .addMethod(getListLexiconKeysMethod())
+              .addMethod(getBatchGetLexiconKeysMethod())
+              .addMethod(getCreateLexiconKeyMethod())
+              .addMethod(getUpdateLexiconKeyMethod())
+              .addMethod(getDeleteLexiconKeyMethod())
+              .addMethod(getBatchUpdateLexiconKeysMethod())
+              .addMethod(getGetEffectiveLexiconMethod())
               .addMethod(getExplainNetMethod())
               .addMethod(getCompareLexiconsMethod())
               .addMethod(getRenderConventionMethod())

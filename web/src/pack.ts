@@ -25,7 +25,7 @@ import { messageOf } from "./document.js";
 export interface PackRef {
   name: string;
   label: string;
-  kind: "conventions" | "library" | "ruleset";
+  kind: "conventions" | "lexicon" | "ruleset";
 }
 
 export const CONVENTIONS = "conventions";
@@ -81,11 +81,11 @@ export interface PackClients {
     listLibraries(req: { pageSize?: number }): Promise<{ libraries: { name: string; title: string }[] }>;
     renderLibrary(req: { name?: string; config?: { lexicon?: NamingConvention["lexicon"] }; title?: string }): Promise<RenderedPack>;
   };
-  libraryAssignment?: {
-    listLibraryAssignments(req: { parent: string; pageSize?: number }): Promise<{ assignments: { name: string; assignment?: Assignment }[] }>;
-  };
-  libraryKey?: {
-    listLibraryKeys(req: { parent: string; pageSize?: number }): Promise<{ keys: { name: string; spec?: KeySpec }[] }>;
+  lexicon?: {
+    listLexicons(req: { pageSize?: number }): Promise<{ lexicons: { name: string; title: string; lexicon?: NamingConvention["lexicon"] }[] }>;
+    listLexiconAssignments(req: { parent: string; pageSize?: number }): Promise<{ assignments: { name: string; assignment?: Assignment }[] }>;
+    listLexiconKeys(req: { parent: string; pageSize?: number }): Promise<{ keys: { name: string; spec?: KeySpec }[] }>;
+    getLexicon(req: { name: string }): Promise<{ title: string; lexicon?: NamingConvention["lexicon"] }>;
   };
   ruleSet?: {
     listRuleSets(req: { pageSize?: number }): Promise<{ ruleSets: { name: string; title: string }[] }>;
@@ -165,8 +165,8 @@ export class PackPresenter {
   async reload(): Promise<void> {
     const packs: PackRef[] = [emptyPack().pack];
     try {
-      for (const l of (await this.clients.library?.listLibraries({ pageSize: 200 }))?.libraries ?? []) {
-        packs.push({ name: l.name, label: `library ${l.title || l.name}`, kind: "library" });
+      for (const l of (await this.clients.lexicon?.listLexicons({ pageSize: 200 }))?.lexicons ?? []) {
+        packs.push({ name: l.name, label: `lexicon ${l.title || l.name}`, kind: "lexicon" });
       }
       for (const r of (await this.clients.ruleSet?.listRuleSets({ pageSize: 200 }))?.ruleSets ?? []) {
         packs.push({ name: r.name, label: `rule set ${r.title || r.name}`, kind: "ruleset" });
@@ -215,11 +215,10 @@ export class PackPresenter {
           });
         });
       }
-      case "library": {
-        const assigns = this.clients.libraryAssignment;
-        const keys = this.clients.libraryKey;
-        if (!assigns || !keys) return [];
-        const [as, ks] = await Promise.all([assigns.listLibraryAssignments({ parent: pack.name, pageSize: 1000 }), keys.listLibraryKeys({ parent: pack.name, pageSize: 1000 })]);
+      case "lexicon": {
+        const lex = this.clients.lexicon;
+        if (!lex) return [];
+        const [as, ks] = await Promise.all([lex.listLexiconAssignments({ parent: pack.name, pageSize: 1000 }), lex.listLexiconKeys({ parent: pack.name, pageSize: 1000 })]);
         const rows = as.assignments.map((x) => {
           const a = x.assignment;
           if (a) this.assignments.set(a.name, a);
@@ -417,8 +416,9 @@ export class PackPresenter {
         conv.lexicon ??= create(NamingLexiconSchema);
         for (const op of this.ops) applyToLexicon(conv, op);
         file = await this.clients.library?.renderLibrary({ config: { lexicon: conv.lexicon }, title: conv.name });
-      } else if (pack.kind === "library") {
-        file = await this.clients.library?.renderLibrary({ name: pack.name });
+      } else if (pack.kind === "lexicon") {
+        const l = await this.clients.lexicon?.getLexicon({ name: pack.name });
+        file = await this.clients.library?.renderLibrary({ config: { lexicon: l?.lexicon }, title: l?.title });
       } else {
         file = await this.clients.ruleSet?.renderRuleSet({ name: pack.name });
       }

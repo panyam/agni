@@ -46,11 +46,11 @@ function clients(): PackClients & { calls: Record<string, unknown[]> } {
         return { filename: "project.yaml", contentType: "application/yaml", content: new Uint8Array([1]) } as never;
       },
     },
-    libraryAssignment: {
-      listLibraryAssignments: async () => ({ assignments: [{ name: "libraries/house/assignments/zone", assignment: create(AssignmentSchema, { name: "zone", match: ["^Z"], sets: { role: "rail" } }) }] }),
-    },
-    libraryKey: {
-      listLibraryKeys: async () => ({ keys: [{ name: "libraries/house/keys/zone", spec: { type: "enum", values: ["a", "b"] } as never }] }),
+    lexicon: {
+      listLexicons: async () => ({ lexicons: [{ name: "lexicons/house", title: "House" }] }),
+      listLexiconAssignments: async () => ({ assignments: [{ name: "lexicons/house/assignments/zone", assignment: create(AssignmentSchema, { name: "zone", match: ["^Z"], sets: { role: "rail" } }) }] }),
+      listLexiconKeys: async () => ({ keys: [{ name: "lexicons/house/keys/zone", spec: { type: "enum", values: ["a", "b"] } as never }] }),
+      getLexicon: async () => ({ title: "House" }),
     },
     drafts: {
       createPackDraft: async (req) => {
@@ -88,7 +88,7 @@ describe("PackPresenter", () => {
   it("lists the design's assignments, the default pack's as not editable", async () => {
     const { p, last } = harness();
     await p.reload();
-    expect(last().packs.map((x) => x.name)).toEqual(["conventions", "libraries/house"]);
+    expect(last().packs.map((x) => x.name)).toEqual(["conventions", "lexicons/house"]);
     expect(last().rows.map((r) => [r.name, r.layer, r.editable])).toEqual([
       ["feedback", "builtin", false],
       ["rail-prefix", "project (properties)", true],
@@ -121,10 +121,10 @@ describe("PackPresenter", () => {
     expect(last().error).toContain("every design");
   });
 
-  it("tries a library's draft on every design and commits it", async () => {
+  it("tries a stored lexicon's draft on every design and commits it", async () => {
     const h = harness();
     await h.p.reload();
-    await h.p.open("libraries/house");
+    await h.p.open("lexicons/house");
     expect(h.last().rows.map((r) => `${r.kind}:${r.name}`)).toEqual(["assignment:zone", "key:zone"]);
     expect(h.last().canTryAll).toBe(true);
     h.p.remove("assignment", "zone");

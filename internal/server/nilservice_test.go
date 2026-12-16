@@ -30,7 +30,7 @@ func TestANilServiceAnswersUnimplemented(t *testing.T) {
 			return err
 		},
 		"lexicon": func() error {
-			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetLexicon(ctx, &webapi.GetLexiconRequest{})
+			_, err := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL).GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{})
 			return err
 		},
 		"property": func() error {

@@ -52,7 +52,7 @@ import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
 import { designViewClient, checksClient, marksClient, lexiconClient, propertyClient, diffClient, queryClient, reviewClient, workspaceClient,
-  projectClient, tableClient, snapshots, libraryClient, libraryAssignmentClient, libraryKeyClient, ruleSetClient, ruleSetEdgeClassClient, ruleSetGroupKindClient, ruleSetAssertClient, packDraftClient, operationsClient,
+  projectClient, tableClient, snapshots, libraryClient, ruleSetClient, ruleSetEdgeClassClient, ruleSetGroupKindClient, ruleSetAssertClient, packDraftClient, operationsClient,
 } from "./api.js";
 import { artifactUri } from "@agni/web-shared/uri.js";
 import type { WasmEngine } from "./wasm/client.js";
@@ -1474,13 +1474,13 @@ class AppRoot extends BaseComponent {
       },
     });
     const packPresenter = new PackPresenter(
-      { property: propertyClient(), library: libraryClient(), libraryAssignment: libraryAssignmentClient(), libraryKey: libraryKeyClient(), ruleSet: ruleSetClient(), ruleSetEdgeClass: ruleSetEdgeClassClient(), ruleSetGroupKind: ruleSetGroupKindClient(), ruleSetAssert: ruleSetAssertClient(), drafts: packDraftClient(), operations: operationsClient() },
+      { property: propertyClient(), library: libraryClient(), lexicon: lexiconClient(), ruleSet: ruleSetClient(), ruleSetEdgeClass: ruleSetEdgeClassClient(), ruleSetGroupKind: ruleSetGroupKindClient(), ruleSetAssert: ruleSetAssertClient(), drafts: packDraftClient(), operations: operationsClient() },
       pack.view,
       {
         snapshot: () => presenter.checkedSnapshot(),
         convention: async () => {
           const snapshot = await presenter.checkedSnapshot();
-          return snapshot ? ((await lexiconClient().getLexicon({ snapshot })).convention ?? null) : null;
+          return snapshot ? ((await lexiconClient().getEffectiveLexicon({ snapshot })).convention ?? null) : null;
         },
         download: saveFile,
         storage: () => (typeof localStorage === "undefined" ? null : localStorage),

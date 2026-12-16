@@ -24,6 +24,9 @@ type keepers struct {
 	libraries, ruleSets *service.KeptService
 	// symbolPacks and modules keep "symbolPacks/{pack}" and "modules/{module}" (agni issue 2644).
 	symbolPacks, modules *service.KeptService
+	// lexicons, bomMappings and partLists keep the three kinds a read changes the model with beside
+	// symbol packs (agni issue 2677).
+	lexicons, bomMappings, partLists *service.KeptService
 	// writes hears each write to the store's projects, series, libraries and rule sets, or is nil
 	// without a store.
 	writes *packWrites

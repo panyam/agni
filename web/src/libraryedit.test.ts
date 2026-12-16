@@ -123,9 +123,9 @@ describe("keys", () => {
 
 describe("sectionOf", () => {
   it("reads a section from the path, and the overview for one it does not know", () => {
-    expect(sectionOf("keys")).toBe("keys");
+    // A library's page has its overview alone since agni issue 2677; its parts have pages of their own.
     expect(sectionOf("")).toBe("overview");
-    expect(sectionOf("approved-parts")).toBe("approved-parts");
+    expect(sectionOf("keys")).toBe("overview");
     expect(sectionOf("symbol-paths")).toBe("overview");
   });
 });

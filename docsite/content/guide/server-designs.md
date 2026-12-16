@@ -143,30 +143,9 @@ agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
 - On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
   refused, and each repeated `--rule-set` layers over the one before.
 
-After the first push, the server keeps the library and a team edits it there (agni issue 2638).
-`export` writes its `project.yaml`, and `import` stages a changed one as a draft of the library:
-
-```bash
-agni libraries export b200 ./b200-lib --remote http://localhost:8080
-agni libraries import b200 ./b200-lib --remote http://localhost:8080
-agni libraries import b200 ./b200-lib --remote http://localhost:8080 --commit
-```
-
-- `import` updates the BOM mapping, keys and assignments the yaml names, adds the missing ones and
-  removes the ones it leaves out. Without `--commit` it prints the draft, which the Pack panel or
-  `TryPackDraft` tries against every design under the library before it commits.
-- A yaml whose `symbols:`, `lib:` or `approved_parts:` differ from the library's is refused. `push`
-  replaces the library whole.
-- `export` writes the `project.yaml` alone, and leaves the library's own files, such as a symbols
-  folder, on the server.
-
-The library's page, `/libraries/<id>`, edits the same sections in the browser (agni issue 2646).
-Its menu has a page for the BOM mapping, the assignments and the keys. Each shows a table, and New,
-Edit or Remove opens a form that saves into the library's one draft. The bar under the menu counts
-the draft's changes. Try on every design reads each design under the library with and without the
-draft, and Commit makes the draft the library's next version. The Draft page lists each change with
-Undo. A linked library's page shows its sections and edits none of them, since the next sync would
-replace an edit. Change the repo and Sync, or Unlink first.
+After the first push, a library's lexicon, BOM mapping and approved parts are each a resource of
+their own, `lexicons/<id>`, `bomMappings/<id>` and `partLists/<id>`, edited through drafts (agni
+issue 2677). `agni libraries export b200 ./b200-lib` still writes a library's `project.yaml`.
 
 A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
 (agni issue 2647). The assert form shows only the arguments its template reads, and offers the

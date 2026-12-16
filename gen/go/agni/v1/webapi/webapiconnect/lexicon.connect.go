@@ -9,6 +9,7 @@ import (
 	context "context"
 	errors "errors"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
+	emptypb "google.golang.org/protobuf/types/known/emptypb"
 	http "net/http"
 	strings "strings"
 )
@@ -33,9 +34,69 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// LexiconServiceCreateLexiconProcedure is the fully-qualified name of the LexiconService's
+	// CreateLexicon RPC.
+	LexiconServiceCreateLexiconProcedure = "/agni.v1.webapi.LexiconService/CreateLexicon"
 	// LexiconServiceGetLexiconProcedure is the fully-qualified name of the LexiconService's GetLexicon
 	// RPC.
 	LexiconServiceGetLexiconProcedure = "/agni.v1.webapi.LexiconService/GetLexicon"
+	// LexiconServiceListLexiconsProcedure is the fully-qualified name of the LexiconService's
+	// ListLexicons RPC.
+	LexiconServiceListLexiconsProcedure = "/agni.v1.webapi.LexiconService/ListLexicons"
+	// LexiconServiceBatchGetLexiconsProcedure is the fully-qualified name of the LexiconService's
+	// BatchGetLexicons RPC.
+	LexiconServiceBatchGetLexiconsProcedure = "/agni.v1.webapi.LexiconService/BatchGetLexicons"
+	// LexiconServiceUpdateLexiconProcedure is the fully-qualified name of the LexiconService's
+	// UpdateLexicon RPC.
+	LexiconServiceUpdateLexiconProcedure = "/agni.v1.webapi.LexiconService/UpdateLexicon"
+	// LexiconServiceDeleteLexiconProcedure is the fully-qualified name of the LexiconService's
+	// DeleteLexicon RPC.
+	LexiconServiceDeleteLexiconProcedure = "/agni.v1.webapi.LexiconService/DeleteLexicon"
+	// LexiconServiceGetLexiconAssignmentProcedure is the fully-qualified name of the LexiconService's
+	// GetLexiconAssignment RPC.
+	LexiconServiceGetLexiconAssignmentProcedure = "/agni.v1.webapi.LexiconService/GetLexiconAssignment"
+	// LexiconServiceListLexiconAssignmentsProcedure is the fully-qualified name of the LexiconService's
+	// ListLexiconAssignments RPC.
+	LexiconServiceListLexiconAssignmentsProcedure = "/agni.v1.webapi.LexiconService/ListLexiconAssignments"
+	// LexiconServiceBatchGetLexiconAssignmentsProcedure is the fully-qualified name of the
+	// LexiconService's BatchGetLexiconAssignments RPC.
+	LexiconServiceBatchGetLexiconAssignmentsProcedure = "/agni.v1.webapi.LexiconService/BatchGetLexiconAssignments"
+	// LexiconServiceCreateLexiconAssignmentProcedure is the fully-qualified name of the
+	// LexiconService's CreateLexiconAssignment RPC.
+	LexiconServiceCreateLexiconAssignmentProcedure = "/agni.v1.webapi.LexiconService/CreateLexiconAssignment"
+	// LexiconServiceUpdateLexiconAssignmentProcedure is the fully-qualified name of the
+	// LexiconService's UpdateLexiconAssignment RPC.
+	LexiconServiceUpdateLexiconAssignmentProcedure = "/agni.v1.webapi.LexiconService/UpdateLexiconAssignment"
+	// LexiconServiceDeleteLexiconAssignmentProcedure is the fully-qualified name of the
+	// LexiconService's DeleteLexiconAssignment RPC.
+	LexiconServiceDeleteLexiconAssignmentProcedure = "/agni.v1.webapi.LexiconService/DeleteLexiconAssignment"
+	// LexiconServiceBatchUpdateLexiconAssignmentsProcedure is the fully-qualified name of the
+	// LexiconService's BatchUpdateLexiconAssignments RPC.
+	LexiconServiceBatchUpdateLexiconAssignmentsProcedure = "/agni.v1.webapi.LexiconService/BatchUpdateLexiconAssignments"
+	// LexiconServiceGetLexiconKeyProcedure is the fully-qualified name of the LexiconService's
+	// GetLexiconKey RPC.
+	LexiconServiceGetLexiconKeyProcedure = "/agni.v1.webapi.LexiconService/GetLexiconKey"
+	// LexiconServiceListLexiconKeysProcedure is the fully-qualified name of the LexiconService's
+	// ListLexiconKeys RPC.
+	LexiconServiceListLexiconKeysProcedure = "/agni.v1.webapi.LexiconService/ListLexiconKeys"
+	// LexiconServiceBatchGetLexiconKeysProcedure is the fully-qualified name of the LexiconService's
+	// BatchGetLexiconKeys RPC.
+	LexiconServiceBatchGetLexiconKeysProcedure = "/agni.v1.webapi.LexiconService/BatchGetLexiconKeys"
+	// LexiconServiceCreateLexiconKeyProcedure is the fully-qualified name of the LexiconService's
+	// CreateLexiconKey RPC.
+	LexiconServiceCreateLexiconKeyProcedure = "/agni.v1.webapi.LexiconService/CreateLexiconKey"
+	// LexiconServiceUpdateLexiconKeyProcedure is the fully-qualified name of the LexiconService's
+	// UpdateLexiconKey RPC.
+	LexiconServiceUpdateLexiconKeyProcedure = "/agni.v1.webapi.LexiconService/UpdateLexiconKey"
+	// LexiconServiceDeleteLexiconKeyProcedure is the fully-qualified name of the LexiconService's
+	// DeleteLexiconKey RPC.
+	LexiconServiceDeleteLexiconKeyProcedure = "/agni.v1.webapi.LexiconService/DeleteLexiconKey"
+	// LexiconServiceBatchUpdateLexiconKeysProcedure is the fully-qualified name of the LexiconService's
+	// BatchUpdateLexiconKeys RPC.
+	LexiconServiceBatchUpdateLexiconKeysProcedure = "/agni.v1.webapi.LexiconService/BatchUpdateLexiconKeys"
+	// LexiconServiceGetEffectiveLexiconProcedure is the fully-qualified name of the LexiconService's
+	// GetEffectiveLexicon RPC.
+	LexiconServiceGetEffectiveLexiconProcedure = "/agni.v1.webapi.LexiconService/GetEffectiveLexicon"
 	// LexiconServiceExplainNetProcedure is the fully-qualified name of the LexiconService's ExplainNet
 	// RPC.
 	LexiconServiceExplainNetProcedure = "/agni.v1.webapi.LexiconService/ExplainNet"
@@ -49,11 +110,50 @@ const (
 
 // LexiconServiceClient is a client for the agni.v1.webapi.LexiconService service.
 type LexiconServiceClient interface {
-	// GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
+	// CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+	// does not load is INVALID_ARGUMENT.
+	CreateLexicon(context.Context, *webapi.CreateLexiconRequest) (*webapi.Lexicon, error)
+	// GetLexicon returns one lexicon, as a draft leaves it when one is named.
+	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.Lexicon, error)
+	// ListLexicons lists the server's lexicons by name.
+	ListLexicons(context.Context, *webapi.ListLexiconsRequest) (*webapi.ListLexiconsResponse, error)
+	// BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+	// batch with NOT_FOUND.
+	BatchGetLexicons(context.Context, *webapi.BatchGetLexiconsRequest) (*webapi.BatchGetLexiconsResponse, error)
+	// UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+	// "lexicon.<field>". An empty mask replaces the whole lexicon.
+	UpdateLexicon(context.Context, *webapi.UpdateLexiconRequest) (*webapi.Lexicon, error)
+	// DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+	// naming the lexicon.
+	DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error)
+	// A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+	// ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+	// and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+	// not at all.
+	GetLexiconAssignment(context.Context, *webapi.GetLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	ListLexiconAssignments(context.Context, *webapi.ListLexiconAssignmentsRequest) (*webapi.ListLexiconAssignmentsResponse, error)
+	BatchGetLexiconAssignments(context.Context, *webapi.BatchGetLexiconAssignmentsRequest) (*webapi.BatchGetLexiconAssignmentsResponse, error)
+	CreateLexiconAssignment(context.Context, *webapi.CreateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	UpdateLexiconAssignment(context.Context, *webapi.UpdateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	DeleteLexiconAssignment(context.Context, *webapi.DeleteLexiconAssignmentRequest) (*emptypb.Empty, error)
+	BatchUpdateLexiconAssignments(context.Context, *webapi.BatchUpdateLexiconAssignmentsRequest) (*webapi.BatchUpdateLexiconAssignmentsResponse, error)
+	// A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+	// unless the engine declares it too.
+	GetLexiconKey(context.Context, *webapi.GetLexiconKeyRequest) (*webapi.LexiconKey, error)
+	ListLexiconKeys(context.Context, *webapi.ListLexiconKeysRequest) (*webapi.ListLexiconKeysResponse, error)
+	BatchGetLexiconKeys(context.Context, *webapi.BatchGetLexiconKeysRequest) (*webapi.BatchGetLexiconKeysResponse, error)
+	CreateLexiconKey(context.Context, *webapi.CreateLexiconKeyRequest) (*webapi.LexiconKey, error)
+	UpdateLexiconKey(context.Context, *webapi.UpdateLexiconKeyRequest) (*webapi.LexiconKey, error)
+	DeleteLexiconKey(context.Context, *webapi.DeleteLexiconKeyRequest) (*emptypb.Empty, error)
+	BatchUpdateLexiconKeys(context.Context, *webapi.BatchUpdateLexiconKeysRequest) (*webapi.BatchUpdateLexiconKeysResponse, error)
+	// GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+	// from.
 	// Given a candidate convention, it lays that over the built-ins instead. So a client editing a
 	// convention lists what a read would use, and never merges a convention itself. A pattern that
 	// will not compile is INVALID_ARGUMENT.
-	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error)
+	//
+	// Deprecated: PropertyService answers for every claim (agni issue 2420).
+	GetEffectiveLexicon(context.Context, *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error)
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
@@ -71,8 +171,8 @@ type LexiconServiceClient interface {
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
 	//
-	// Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-	// file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+	// Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+	// until the viewer's Lexicon panel is gone.
 	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
@@ -87,10 +187,130 @@ func NewLexiconServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 	baseURL = strings.TrimRight(baseURL, "/")
 	lexiconServiceMethods := webapi.File_agni_v1_webapi_lexicon_proto.Services().ByName("LexiconService").Methods()
 	return &lexiconServiceClient{
-		getLexicon: connect.NewClient[webapi.GetLexiconRequest, webapi.GetLexiconResponse](
+		createLexicon: connect.NewClient[webapi.CreateLexiconRequest, webapi.Lexicon](
+			httpClient,
+			baseURL+LexiconServiceCreateLexiconProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("CreateLexicon")),
+			connect.WithClientOptions(opts...),
+		),
+		getLexicon: connect.NewClient[webapi.GetLexiconRequest, webapi.Lexicon](
 			httpClient,
 			baseURL+LexiconServiceGetLexiconProcedure,
 			connect.WithSchema(lexiconServiceMethods.ByName("GetLexicon")),
+			connect.WithClientOptions(opts...),
+		),
+		listLexicons: connect.NewClient[webapi.ListLexiconsRequest, webapi.ListLexiconsResponse](
+			httpClient,
+			baseURL+LexiconServiceListLexiconsProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("ListLexicons")),
+			connect.WithClientOptions(opts...),
+		),
+		batchGetLexicons: connect.NewClient[webapi.BatchGetLexiconsRequest, webapi.BatchGetLexiconsResponse](
+			httpClient,
+			baseURL+LexiconServiceBatchGetLexiconsProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexicons")),
+			connect.WithClientOptions(opts...),
+		),
+		updateLexicon: connect.NewClient[webapi.UpdateLexiconRequest, webapi.Lexicon](
+			httpClient,
+			baseURL+LexiconServiceUpdateLexiconProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexicon")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteLexicon: connect.NewClient[webapi.DeleteLexiconRequest, emptypb.Empty](
+			httpClient,
+			baseURL+LexiconServiceDeleteLexiconProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexicon")),
+			connect.WithClientOptions(opts...),
+		),
+		getLexiconAssignment: connect.NewClient[webapi.GetLexiconAssignmentRequest, webapi.LexiconAssignment](
+			httpClient,
+			baseURL+LexiconServiceGetLexiconAssignmentProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("GetLexiconAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		listLexiconAssignments: connect.NewClient[webapi.ListLexiconAssignmentsRequest, webapi.ListLexiconAssignmentsResponse](
+			httpClient,
+			baseURL+LexiconServiceListLexiconAssignmentsProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("ListLexiconAssignments")),
+			connect.WithClientOptions(opts...),
+		),
+		batchGetLexiconAssignments: connect.NewClient[webapi.BatchGetLexiconAssignmentsRequest, webapi.BatchGetLexiconAssignmentsResponse](
+			httpClient,
+			baseURL+LexiconServiceBatchGetLexiconAssignmentsProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexiconAssignments")),
+			connect.WithClientOptions(opts...),
+		),
+		createLexiconAssignment: connect.NewClient[webapi.CreateLexiconAssignmentRequest, webapi.LexiconAssignment](
+			httpClient,
+			baseURL+LexiconServiceCreateLexiconAssignmentProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("CreateLexiconAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		updateLexiconAssignment: connect.NewClient[webapi.UpdateLexiconAssignmentRequest, webapi.LexiconAssignment](
+			httpClient,
+			baseURL+LexiconServiceUpdateLexiconAssignmentProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexiconAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteLexiconAssignment: connect.NewClient[webapi.DeleteLexiconAssignmentRequest, emptypb.Empty](
+			httpClient,
+			baseURL+LexiconServiceDeleteLexiconAssignmentProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexiconAssignment")),
+			connect.WithClientOptions(opts...),
+		),
+		batchUpdateLexiconAssignments: connect.NewClient[webapi.BatchUpdateLexiconAssignmentsRequest, webapi.BatchUpdateLexiconAssignmentsResponse](
+			httpClient,
+			baseURL+LexiconServiceBatchUpdateLexiconAssignmentsProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("BatchUpdateLexiconAssignments")),
+			connect.WithClientOptions(opts...),
+		),
+		getLexiconKey: connect.NewClient[webapi.GetLexiconKeyRequest, webapi.LexiconKey](
+			httpClient,
+			baseURL+LexiconServiceGetLexiconKeyProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("GetLexiconKey")),
+			connect.WithClientOptions(opts...),
+		),
+		listLexiconKeys: connect.NewClient[webapi.ListLexiconKeysRequest, webapi.ListLexiconKeysResponse](
+			httpClient,
+			baseURL+LexiconServiceListLexiconKeysProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("ListLexiconKeys")),
+			connect.WithClientOptions(opts...),
+		),
+		batchGetLexiconKeys: connect.NewClient[webapi.BatchGetLexiconKeysRequest, webapi.BatchGetLexiconKeysResponse](
+			httpClient,
+			baseURL+LexiconServiceBatchGetLexiconKeysProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexiconKeys")),
+			connect.WithClientOptions(opts...),
+		),
+		createLexiconKey: connect.NewClient[webapi.CreateLexiconKeyRequest, webapi.LexiconKey](
+			httpClient,
+			baseURL+LexiconServiceCreateLexiconKeyProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("CreateLexiconKey")),
+			connect.WithClientOptions(opts...),
+		),
+		updateLexiconKey: connect.NewClient[webapi.UpdateLexiconKeyRequest, webapi.LexiconKey](
+			httpClient,
+			baseURL+LexiconServiceUpdateLexiconKeyProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexiconKey")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteLexiconKey: connect.NewClient[webapi.DeleteLexiconKeyRequest, emptypb.Empty](
+			httpClient,
+			baseURL+LexiconServiceDeleteLexiconKeyProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexiconKey")),
+			connect.WithClientOptions(opts...),
+		),
+		batchUpdateLexiconKeys: connect.NewClient[webapi.BatchUpdateLexiconKeysRequest, webapi.BatchUpdateLexiconKeysResponse](
+			httpClient,
+			baseURL+LexiconServiceBatchUpdateLexiconKeysProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("BatchUpdateLexiconKeys")),
+			connect.WithClientOptions(opts...),
+		),
+		getEffectiveLexicon: connect.NewClient[webapi.GetEffectiveLexiconRequest, webapi.GetEffectiveLexiconResponse](
+			httpClient,
+			baseURL+LexiconServiceGetEffectiveLexiconProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("GetEffectiveLexicon")),
 			connect.WithClientOptions(opts...),
 		),
 		explainNet: connect.NewClient[webapi.ExplainNetRequest, webapi.ExplainNetResponse](
@@ -116,15 +336,215 @@ func NewLexiconServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 
 // lexiconServiceClient implements LexiconServiceClient.
 type lexiconServiceClient struct {
-	getLexicon       *connect.Client[webapi.GetLexiconRequest, webapi.GetLexiconResponse]
-	explainNet       *connect.Client[webapi.ExplainNetRequest, webapi.ExplainNetResponse]
-	compareLexicons  *connect.Client[webapi.CompareLexiconsRequest, webapi.CompareLexiconsResponse]
-	renderConvention *connect.Client[webapi.RenderConventionRequest, webapi.RenderConventionResponse]
+	createLexicon                 *connect.Client[webapi.CreateLexiconRequest, webapi.Lexicon]
+	getLexicon                    *connect.Client[webapi.GetLexiconRequest, webapi.Lexicon]
+	listLexicons                  *connect.Client[webapi.ListLexiconsRequest, webapi.ListLexiconsResponse]
+	batchGetLexicons              *connect.Client[webapi.BatchGetLexiconsRequest, webapi.BatchGetLexiconsResponse]
+	updateLexicon                 *connect.Client[webapi.UpdateLexiconRequest, webapi.Lexicon]
+	deleteLexicon                 *connect.Client[webapi.DeleteLexiconRequest, emptypb.Empty]
+	getLexiconAssignment          *connect.Client[webapi.GetLexiconAssignmentRequest, webapi.LexiconAssignment]
+	listLexiconAssignments        *connect.Client[webapi.ListLexiconAssignmentsRequest, webapi.ListLexiconAssignmentsResponse]
+	batchGetLexiconAssignments    *connect.Client[webapi.BatchGetLexiconAssignmentsRequest, webapi.BatchGetLexiconAssignmentsResponse]
+	createLexiconAssignment       *connect.Client[webapi.CreateLexiconAssignmentRequest, webapi.LexiconAssignment]
+	updateLexiconAssignment       *connect.Client[webapi.UpdateLexiconAssignmentRequest, webapi.LexiconAssignment]
+	deleteLexiconAssignment       *connect.Client[webapi.DeleteLexiconAssignmentRequest, emptypb.Empty]
+	batchUpdateLexiconAssignments *connect.Client[webapi.BatchUpdateLexiconAssignmentsRequest, webapi.BatchUpdateLexiconAssignmentsResponse]
+	getLexiconKey                 *connect.Client[webapi.GetLexiconKeyRequest, webapi.LexiconKey]
+	listLexiconKeys               *connect.Client[webapi.ListLexiconKeysRequest, webapi.ListLexiconKeysResponse]
+	batchGetLexiconKeys           *connect.Client[webapi.BatchGetLexiconKeysRequest, webapi.BatchGetLexiconKeysResponse]
+	createLexiconKey              *connect.Client[webapi.CreateLexiconKeyRequest, webapi.LexiconKey]
+	updateLexiconKey              *connect.Client[webapi.UpdateLexiconKeyRequest, webapi.LexiconKey]
+	deleteLexiconKey              *connect.Client[webapi.DeleteLexiconKeyRequest, emptypb.Empty]
+	batchUpdateLexiconKeys        *connect.Client[webapi.BatchUpdateLexiconKeysRequest, webapi.BatchUpdateLexiconKeysResponse]
+	getEffectiveLexicon           *connect.Client[webapi.GetEffectiveLexiconRequest, webapi.GetEffectiveLexiconResponse]
+	explainNet                    *connect.Client[webapi.ExplainNetRequest, webapi.ExplainNetResponse]
+	compareLexicons               *connect.Client[webapi.CompareLexiconsRequest, webapi.CompareLexiconsResponse]
+	renderConvention              *connect.Client[webapi.RenderConventionRequest, webapi.RenderConventionResponse]
+}
+
+// CreateLexicon calls agni.v1.webapi.LexiconService.CreateLexicon.
+func (c *lexiconServiceClient) CreateLexicon(ctx context.Context, req *webapi.CreateLexiconRequest) (*webapi.Lexicon, error) {
+	response, err := c.createLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
 }
 
 // GetLexicon calls agni.v1.webapi.LexiconService.GetLexicon.
-func (c *lexiconServiceClient) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
+func (c *lexiconServiceClient) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.Lexicon, error) {
 	response, err := c.getLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListLexicons calls agni.v1.webapi.LexiconService.ListLexicons.
+func (c *lexiconServiceClient) ListLexicons(ctx context.Context, req *webapi.ListLexiconsRequest) (*webapi.ListLexiconsResponse, error) {
+	response, err := c.listLexicons.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchGetLexicons calls agni.v1.webapi.LexiconService.BatchGetLexicons.
+func (c *lexiconServiceClient) BatchGetLexicons(ctx context.Context, req *webapi.BatchGetLexiconsRequest) (*webapi.BatchGetLexiconsResponse, error) {
+	response, err := c.batchGetLexicons.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateLexicon calls agni.v1.webapi.LexiconService.UpdateLexicon.
+func (c *lexiconServiceClient) UpdateLexicon(ctx context.Context, req *webapi.UpdateLexiconRequest) (*webapi.Lexicon, error) {
+	response, err := c.updateLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteLexicon calls agni.v1.webapi.LexiconService.DeleteLexicon.
+func (c *lexiconServiceClient) DeleteLexicon(ctx context.Context, req *webapi.DeleteLexiconRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetLexiconAssignment calls agni.v1.webapi.LexiconService.GetLexiconAssignment.
+func (c *lexiconServiceClient) GetLexiconAssignment(ctx context.Context, req *webapi.GetLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	response, err := c.getLexiconAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListLexiconAssignments calls agni.v1.webapi.LexiconService.ListLexiconAssignments.
+func (c *lexiconServiceClient) ListLexiconAssignments(ctx context.Context, req *webapi.ListLexiconAssignmentsRequest) (*webapi.ListLexiconAssignmentsResponse, error) {
+	response, err := c.listLexiconAssignments.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchGetLexiconAssignments calls agni.v1.webapi.LexiconService.BatchGetLexiconAssignments.
+func (c *lexiconServiceClient) BatchGetLexiconAssignments(ctx context.Context, req *webapi.BatchGetLexiconAssignmentsRequest) (*webapi.BatchGetLexiconAssignmentsResponse, error) {
+	response, err := c.batchGetLexiconAssignments.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// CreateLexiconAssignment calls agni.v1.webapi.LexiconService.CreateLexiconAssignment.
+func (c *lexiconServiceClient) CreateLexiconAssignment(ctx context.Context, req *webapi.CreateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	response, err := c.createLexiconAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateLexiconAssignment calls agni.v1.webapi.LexiconService.UpdateLexiconAssignment.
+func (c *lexiconServiceClient) UpdateLexiconAssignment(ctx context.Context, req *webapi.UpdateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	response, err := c.updateLexiconAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteLexiconAssignment calls agni.v1.webapi.LexiconService.DeleteLexiconAssignment.
+func (c *lexiconServiceClient) DeleteLexiconAssignment(ctx context.Context, req *webapi.DeleteLexiconAssignmentRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteLexiconAssignment.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchUpdateLexiconAssignments calls agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments.
+func (c *lexiconServiceClient) BatchUpdateLexiconAssignments(ctx context.Context, req *webapi.BatchUpdateLexiconAssignmentsRequest) (*webapi.BatchUpdateLexiconAssignmentsResponse, error) {
+	response, err := c.batchUpdateLexiconAssignments.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetLexiconKey calls agni.v1.webapi.LexiconService.GetLexiconKey.
+func (c *lexiconServiceClient) GetLexiconKey(ctx context.Context, req *webapi.GetLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	response, err := c.getLexiconKey.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListLexiconKeys calls agni.v1.webapi.LexiconService.ListLexiconKeys.
+func (c *lexiconServiceClient) ListLexiconKeys(ctx context.Context, req *webapi.ListLexiconKeysRequest) (*webapi.ListLexiconKeysResponse, error) {
+	response, err := c.listLexiconKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchGetLexiconKeys calls agni.v1.webapi.LexiconService.BatchGetLexiconKeys.
+func (c *lexiconServiceClient) BatchGetLexiconKeys(ctx context.Context, req *webapi.BatchGetLexiconKeysRequest) (*webapi.BatchGetLexiconKeysResponse, error) {
+	response, err := c.batchGetLexiconKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// CreateLexiconKey calls agni.v1.webapi.LexiconService.CreateLexiconKey.
+func (c *lexiconServiceClient) CreateLexiconKey(ctx context.Context, req *webapi.CreateLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	response, err := c.createLexiconKey.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateLexiconKey calls agni.v1.webapi.LexiconService.UpdateLexiconKey.
+func (c *lexiconServiceClient) UpdateLexiconKey(ctx context.Context, req *webapi.UpdateLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	response, err := c.updateLexiconKey.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteLexiconKey calls agni.v1.webapi.LexiconService.DeleteLexiconKey.
+func (c *lexiconServiceClient) DeleteLexiconKey(ctx context.Context, req *webapi.DeleteLexiconKeyRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteLexiconKey.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchUpdateLexiconKeys calls agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys.
+func (c *lexiconServiceClient) BatchUpdateLexiconKeys(ctx context.Context, req *webapi.BatchUpdateLexiconKeysRequest) (*webapi.BatchUpdateLexiconKeysResponse, error) {
+	response, err := c.batchUpdateLexiconKeys.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetEffectiveLexicon calls agni.v1.webapi.LexiconService.GetEffectiveLexicon.
+func (c *lexiconServiceClient) GetEffectiveLexicon(ctx context.Context, req *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error) {
+	response, err := c.getEffectiveLexicon.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -160,11 +580,50 @@ func (c *lexiconServiceClient) RenderConvention(ctx context.Context, req *webapi
 
 // LexiconServiceHandler is an implementation of the agni.v1.webapi.LexiconService service.
 type LexiconServiceHandler interface {
-	// GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
+	// CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+	// does not load is INVALID_ARGUMENT.
+	CreateLexicon(context.Context, *webapi.CreateLexiconRequest) (*webapi.Lexicon, error)
+	// GetLexicon returns one lexicon, as a draft leaves it when one is named.
+	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.Lexicon, error)
+	// ListLexicons lists the server's lexicons by name.
+	ListLexicons(context.Context, *webapi.ListLexiconsRequest) (*webapi.ListLexiconsResponse, error)
+	// BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+	// batch with NOT_FOUND.
+	BatchGetLexicons(context.Context, *webapi.BatchGetLexiconsRequest) (*webapi.BatchGetLexiconsResponse, error)
+	// UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+	// "lexicon.<field>". An empty mask replaces the whole lexicon.
+	UpdateLexicon(context.Context, *webapi.UpdateLexiconRequest) (*webapi.Lexicon, error)
+	// DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+	// naming the lexicon.
+	DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error)
+	// A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+	// ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+	// and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+	// not at all.
+	GetLexiconAssignment(context.Context, *webapi.GetLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	ListLexiconAssignments(context.Context, *webapi.ListLexiconAssignmentsRequest) (*webapi.ListLexiconAssignmentsResponse, error)
+	BatchGetLexiconAssignments(context.Context, *webapi.BatchGetLexiconAssignmentsRequest) (*webapi.BatchGetLexiconAssignmentsResponse, error)
+	CreateLexiconAssignment(context.Context, *webapi.CreateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	UpdateLexiconAssignment(context.Context, *webapi.UpdateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error)
+	DeleteLexiconAssignment(context.Context, *webapi.DeleteLexiconAssignmentRequest) (*emptypb.Empty, error)
+	BatchUpdateLexiconAssignments(context.Context, *webapi.BatchUpdateLexiconAssignmentsRequest) (*webapi.BatchUpdateLexiconAssignmentsResponse, error)
+	// A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+	// unless the engine declares it too.
+	GetLexiconKey(context.Context, *webapi.GetLexiconKeyRequest) (*webapi.LexiconKey, error)
+	ListLexiconKeys(context.Context, *webapi.ListLexiconKeysRequest) (*webapi.ListLexiconKeysResponse, error)
+	BatchGetLexiconKeys(context.Context, *webapi.BatchGetLexiconKeysRequest) (*webapi.BatchGetLexiconKeysResponse, error)
+	CreateLexiconKey(context.Context, *webapi.CreateLexiconKeyRequest) (*webapi.LexiconKey, error)
+	UpdateLexiconKey(context.Context, *webapi.UpdateLexiconKeyRequest) (*webapi.LexiconKey, error)
+	DeleteLexiconKey(context.Context, *webapi.DeleteLexiconKeyRequest) (*emptypb.Empty, error)
+	BatchUpdateLexiconKeys(context.Context, *webapi.BatchUpdateLexiconKeysRequest) (*webapi.BatchUpdateLexiconKeysResponse, error)
+	// GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+	// from.
 	// Given a candidate convention, it lays that over the built-ins instead. So a client editing a
 	// convention lists what a read would use, and never merges a convention itself. A pattern that
 	// will not compile is INVALID_ARGUMENT.
-	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error)
+	//
+	// Deprecated: PropertyService answers for every claim (agni issue 2420).
+	GetEffectiveLexicon(context.Context, *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error)
 	// ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
 	// effective lexicon that the net's name matches, exclusions included. So a name that missed a
 	// vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
@@ -182,8 +641,8 @@ type LexiconServiceHandler interface {
 	// RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
 	// to the same message. It asks nothing about a design, so it names no snapshot.
 	//
-	// Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-	// file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+	// Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+	// until the viewer's Lexicon panel is gone.
 	RenderConvention(context.Context, *webapi.RenderConventionRequest) (*webapi.RenderConventionResponse, error)
 }
 
@@ -194,10 +653,130 @@ type LexiconServiceHandler interface {
 // and JSON codecs. They also support gzip compression.
 func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
 	lexiconServiceMethods := webapi.File_agni_v1_webapi_lexicon_proto.Services().ByName("LexiconService").Methods()
+	lexiconServiceCreateLexiconHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceCreateLexiconProcedure,
+		svc.CreateLexicon,
+		connect.WithSchema(lexiconServiceMethods.ByName("CreateLexicon")),
+		connect.WithHandlerOptions(opts...),
+	)
 	lexiconServiceGetLexiconHandler := connect.NewUnaryHandlerSimple(
 		LexiconServiceGetLexiconProcedure,
 		svc.GetLexicon,
 		connect.WithSchema(lexiconServiceMethods.ByName("GetLexicon")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceListLexiconsHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceListLexiconsProcedure,
+		svc.ListLexicons,
+		connect.WithSchema(lexiconServiceMethods.ByName("ListLexicons")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceBatchGetLexiconsHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceBatchGetLexiconsProcedure,
+		svc.BatchGetLexicons,
+		connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexicons")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceUpdateLexiconHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceUpdateLexiconProcedure,
+		svc.UpdateLexicon,
+		connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexicon")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceDeleteLexiconHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceDeleteLexiconProcedure,
+		svc.DeleteLexicon,
+		connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexicon")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceGetLexiconAssignmentHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceGetLexiconAssignmentProcedure,
+		svc.GetLexiconAssignment,
+		connect.WithSchema(lexiconServiceMethods.ByName("GetLexiconAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceListLexiconAssignmentsHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceListLexiconAssignmentsProcedure,
+		svc.ListLexiconAssignments,
+		connect.WithSchema(lexiconServiceMethods.ByName("ListLexiconAssignments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceBatchGetLexiconAssignmentsHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceBatchGetLexiconAssignmentsProcedure,
+		svc.BatchGetLexiconAssignments,
+		connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexiconAssignments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceCreateLexiconAssignmentHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceCreateLexiconAssignmentProcedure,
+		svc.CreateLexiconAssignment,
+		connect.WithSchema(lexiconServiceMethods.ByName("CreateLexiconAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceUpdateLexiconAssignmentHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceUpdateLexiconAssignmentProcedure,
+		svc.UpdateLexiconAssignment,
+		connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexiconAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceDeleteLexiconAssignmentHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceDeleteLexiconAssignmentProcedure,
+		svc.DeleteLexiconAssignment,
+		connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexiconAssignment")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceBatchUpdateLexiconAssignmentsHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceBatchUpdateLexiconAssignmentsProcedure,
+		svc.BatchUpdateLexiconAssignments,
+		connect.WithSchema(lexiconServiceMethods.ByName("BatchUpdateLexiconAssignments")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceGetLexiconKeyHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceGetLexiconKeyProcedure,
+		svc.GetLexiconKey,
+		connect.WithSchema(lexiconServiceMethods.ByName("GetLexiconKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceListLexiconKeysHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceListLexiconKeysProcedure,
+		svc.ListLexiconKeys,
+		connect.WithSchema(lexiconServiceMethods.ByName("ListLexiconKeys")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceBatchGetLexiconKeysHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceBatchGetLexiconKeysProcedure,
+		svc.BatchGetLexiconKeys,
+		connect.WithSchema(lexiconServiceMethods.ByName("BatchGetLexiconKeys")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceCreateLexiconKeyHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceCreateLexiconKeyProcedure,
+		svc.CreateLexiconKey,
+		connect.WithSchema(lexiconServiceMethods.ByName("CreateLexiconKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceUpdateLexiconKeyHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceUpdateLexiconKeyProcedure,
+		svc.UpdateLexiconKey,
+		connect.WithSchema(lexiconServiceMethods.ByName("UpdateLexiconKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceDeleteLexiconKeyHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceDeleteLexiconKeyProcedure,
+		svc.DeleteLexiconKey,
+		connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexiconKey")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceBatchUpdateLexiconKeysHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceBatchUpdateLexiconKeysProcedure,
+		svc.BatchUpdateLexiconKeys,
+		connect.WithSchema(lexiconServiceMethods.ByName("BatchUpdateLexiconKeys")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceGetEffectiveLexiconHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceGetEffectiveLexiconProcedure,
+		svc.GetEffectiveLexicon,
+		connect.WithSchema(lexiconServiceMethods.ByName("GetEffectiveLexicon")),
 		connect.WithHandlerOptions(opts...),
 	)
 	lexiconServiceExplainNetHandler := connect.NewUnaryHandlerSimple(
@@ -220,8 +799,48 @@ func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.Handler
 	)
 	return "/agni.v1.webapi.LexiconService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case LexiconServiceCreateLexiconProcedure:
+			lexiconServiceCreateLexiconHandler.ServeHTTP(w, r)
 		case LexiconServiceGetLexiconProcedure:
 			lexiconServiceGetLexiconHandler.ServeHTTP(w, r)
+		case LexiconServiceListLexiconsProcedure:
+			lexiconServiceListLexiconsHandler.ServeHTTP(w, r)
+		case LexiconServiceBatchGetLexiconsProcedure:
+			lexiconServiceBatchGetLexiconsHandler.ServeHTTP(w, r)
+		case LexiconServiceUpdateLexiconProcedure:
+			lexiconServiceUpdateLexiconHandler.ServeHTTP(w, r)
+		case LexiconServiceDeleteLexiconProcedure:
+			lexiconServiceDeleteLexiconHandler.ServeHTTP(w, r)
+		case LexiconServiceGetLexiconAssignmentProcedure:
+			lexiconServiceGetLexiconAssignmentHandler.ServeHTTP(w, r)
+		case LexiconServiceListLexiconAssignmentsProcedure:
+			lexiconServiceListLexiconAssignmentsHandler.ServeHTTP(w, r)
+		case LexiconServiceBatchGetLexiconAssignmentsProcedure:
+			lexiconServiceBatchGetLexiconAssignmentsHandler.ServeHTTP(w, r)
+		case LexiconServiceCreateLexiconAssignmentProcedure:
+			lexiconServiceCreateLexiconAssignmentHandler.ServeHTTP(w, r)
+		case LexiconServiceUpdateLexiconAssignmentProcedure:
+			lexiconServiceUpdateLexiconAssignmentHandler.ServeHTTP(w, r)
+		case LexiconServiceDeleteLexiconAssignmentProcedure:
+			lexiconServiceDeleteLexiconAssignmentHandler.ServeHTTP(w, r)
+		case LexiconServiceBatchUpdateLexiconAssignmentsProcedure:
+			lexiconServiceBatchUpdateLexiconAssignmentsHandler.ServeHTTP(w, r)
+		case LexiconServiceGetLexiconKeyProcedure:
+			lexiconServiceGetLexiconKeyHandler.ServeHTTP(w, r)
+		case LexiconServiceListLexiconKeysProcedure:
+			lexiconServiceListLexiconKeysHandler.ServeHTTP(w, r)
+		case LexiconServiceBatchGetLexiconKeysProcedure:
+			lexiconServiceBatchGetLexiconKeysHandler.ServeHTTP(w, r)
+		case LexiconServiceCreateLexiconKeyProcedure:
+			lexiconServiceCreateLexiconKeyHandler.ServeHTTP(w, r)
+		case LexiconServiceUpdateLexiconKeyProcedure:
+			lexiconServiceUpdateLexiconKeyHandler.ServeHTTP(w, r)
+		case LexiconServiceDeleteLexiconKeyProcedure:
+			lexiconServiceDeleteLexiconKeyHandler.ServeHTTP(w, r)
+		case LexiconServiceBatchUpdateLexiconKeysProcedure:
+			lexiconServiceBatchUpdateLexiconKeysHandler.ServeHTTP(w, r)
+		case LexiconServiceGetEffectiveLexiconProcedure:
+			lexiconServiceGetEffectiveLexiconHandler.ServeHTTP(w, r)
 		case LexiconServiceExplainNetProcedure:
 			lexiconServiceExplainNetHandler.ServeHTTP(w, r)
 		case LexiconServiceCompareLexiconsProcedure:
@@ -237,8 +856,88 @@ func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.Handler
 // UnimplementedLexiconServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedLexiconServiceHandler struct{}
 
-func (UnimplementedLexiconServiceHandler) GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
+func (UnimplementedLexiconServiceHandler) CreateLexicon(context.Context, *webapi.CreateLexiconRequest) (*webapi.Lexicon, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.CreateLexicon is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.Lexicon, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.GetLexicon is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) ListLexicons(context.Context, *webapi.ListLexiconsRequest) (*webapi.ListLexiconsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.ListLexicons is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) BatchGetLexicons(context.Context, *webapi.BatchGetLexiconsRequest) (*webapi.BatchGetLexiconsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.BatchGetLexicons is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) UpdateLexicon(context.Context, *webapi.UpdateLexiconRequest) (*webapi.Lexicon, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.UpdateLexicon is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.DeleteLexicon is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) GetLexiconAssignment(context.Context, *webapi.GetLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.GetLexiconAssignment is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) ListLexiconAssignments(context.Context, *webapi.ListLexiconAssignmentsRequest) (*webapi.ListLexiconAssignmentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.ListLexiconAssignments is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) BatchGetLexiconAssignments(context.Context, *webapi.BatchGetLexiconAssignmentsRequest) (*webapi.BatchGetLexiconAssignmentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.BatchGetLexiconAssignments is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) CreateLexiconAssignment(context.Context, *webapi.CreateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.CreateLexiconAssignment is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) UpdateLexiconAssignment(context.Context, *webapi.UpdateLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.UpdateLexiconAssignment is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) DeleteLexiconAssignment(context.Context, *webapi.DeleteLexiconAssignmentRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.DeleteLexiconAssignment is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) BatchUpdateLexiconAssignments(context.Context, *webapi.BatchUpdateLexiconAssignmentsRequest) (*webapi.BatchUpdateLexiconAssignmentsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) GetLexiconKey(context.Context, *webapi.GetLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.GetLexiconKey is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) ListLexiconKeys(context.Context, *webapi.ListLexiconKeysRequest) (*webapi.ListLexiconKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.ListLexiconKeys is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) BatchGetLexiconKeys(context.Context, *webapi.BatchGetLexiconKeysRequest) (*webapi.BatchGetLexiconKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.BatchGetLexiconKeys is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) CreateLexiconKey(context.Context, *webapi.CreateLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.CreateLexiconKey is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) UpdateLexiconKey(context.Context, *webapi.UpdateLexiconKeyRequest) (*webapi.LexiconKey, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.UpdateLexiconKey is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) DeleteLexiconKey(context.Context, *webapi.DeleteLexiconKeyRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.DeleteLexiconKey is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) BatchUpdateLexiconKeys(context.Context, *webapi.BatchUpdateLexiconKeysRequest) (*webapi.BatchUpdateLexiconKeysResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) GetEffectiveLexicon(context.Context, *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.GetEffectiveLexicon is not implemented"))
 }
 
 func (UnimplementedLexiconServiceHandler) ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error) {

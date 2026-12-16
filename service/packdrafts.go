@@ -154,6 +154,9 @@ type PackDraftService struct {
 	// symbolPacks and modules join when their services are made over this one (agni issue 2644).
 	symbolPacks *SymbolPackService
 	modules     *ModuleService
+	// lexicons, bomMappings and partLists join when their services are made over this one (agni
+	// issue 2677).
+	lexicons, bomMappings, partLists *KeptService
 	props       *PropertyService
 	designs     DraftDesigns
 	snapshots   DraftSnapshots

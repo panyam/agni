@@ -73,14 +73,14 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *keepers, error) {
 	projectSvc := service.NewProjectService(projectStore)
 	var store service.DesignStore
-	var libStore, setStore, packStore, moduleStore service.KeptStore
+	var libStore, setStore, packStore, moduleStore, lexiconStore, bomStore, partListStore service.KeptStore
 	var reportStore service.ReportStore
 	var seriesRecs service.SeriesRecords
 	var writes *packWrites
 	if st != nil {
 		writes = newPackWrites()
 		recs := map[string]records.Store{}
-		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeSymbolPacksDir, storeModulesDir, storeReportsDir, storeSnapshotsDir} {
+		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeSymbolPacksDir, storeModulesDir, storeLexiconsDir, storeBomMappingsDir, storePartListsDir, storeReportsDir, storeSnapshotsDir} {
 			r, err := storeRecords(st, name)
 			if err != nil {
 				return nil, nil, nil, err
@@ -104,6 +104,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		sets := projects.NewDirKept(recs[storeRuleSetsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "rulesets/", "@rulesets")
 		symbolPacks := projects.NewDirKept(recs[storeSymbolPacksDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "symbolPacks/", "@symbolpacks")
 		modules := projects.NewDirKept(recs[storeModulesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "modules/", "@modules")
+		// Lexicons, BOM mappings and part lists keep no files of their own (agni issue 2677).
+		lexicons := projects.NewDirKept(recs[storeLexiconsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "lexicons/", "@lexicons")
+		bomMappings := projects.NewDirKept(recs[storeBomMappingsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "bomMappings/", "@bommappings")
+		partLists := projects.NewDirKept(recs[storePartListsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "partLists/", "@partlists")
 		reports := projects.NewReports(recs[storeReportsDir])
 		// A view the uploads folder lacks, as after a bucket --uploads lost its local copy, is built
 		// again from the blobs (agni issue 1730).
@@ -134,6 +138,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		})
 		store, libStore, setStore, reportStore = dirStore, libs, sets, reports
 		packStore, moduleStore = symbolPacks, modules
+		lexiconStore, bomStore, partListStore = lexicons, bomMappings, partLists
 		// A Datastore store can strand a large record's parts when a server dies mid-write, and sweeps
 		// them as the uploads are swept (agni issue 1823).
 		if sw, ok := st.Records.(records.Sweeper); ok {
@@ -200,6 +205,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		// Symbol packs and modules are kept beside them (agni issue 2644).
 		symbolPacks: service.NewSymbolPackKeeper(packStore, resolver.Blob).WithGuard(guard),
 		modules:     service.NewModuleKeeper(moduleStore, resolver.Blob).WithGuard(guard),
+		// Lexicons, BOM mappings and part lists too (agni issue 2677).
+		lexicons:    service.NewLexiconKeeper(lexiconStore, resolver.Blob).WithGuard(guard),
+		bomMappings: service.NewBomMappingKeeper(bomStore, resolver.Blob).WithGuard(guard),
+		partLists:   service.NewPartListKeeper(partListStore, resolver.Blob).WithGuard(guard),
 		writes:      writes,
 	}
 	if resolver != nil {

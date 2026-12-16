@@ -6,7 +6,7 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { BomMapping } from "../config/bom_pb";
 import { file_agni_v1_config_bom } from "../config/bom_pb";
-import type { Assignment, KeySpec, NamingLexicon } from "../config/naming_pb";
+import type { NamingLexicon } from "../config/naming_pb";
 import { file_agni_v1_config_naming } from "../config/naming_pb";
 import type { ApprovedPart } from "../ir/ir_pb";
 import { file_agni_v1_ir_ir } from "../ir/ir_pb";
@@ -24,7 +24,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/libraries.proto.
  */
 export const file_agni_v1_webapi_libraries: GenFile = /*@__PURE__*/
-  fileDesc("Ch5hZ25pL3YxL3dlYmFwaS9saWJyYXJpZXMucHJvdG8SDmFnbmkudjEud2ViYXBpIvwCCg1MaWJyYXJ5Q29uZmlnEhgKEHN5bWJvbF9wYXRoX3VyaXMYASADKAkSFAoMbGlicmFyeV91cmlzGAIgAygJEjYKD2xpYnJhcnlfbW9kdWxlcxgDIAMoCzIdLmFnbmkudjEud2ViYXBpLkxpYnJhcnlNb2R1bGUSRAoMbGlicmFyeV9kb2NzGAQgAygLMi4uYWduaS52MS53ZWJhcGkuTGlicmFyeUNvbmZpZy5MaWJyYXJ5RG9jc0VudHJ5EicKA2JvbRgFIAEoCzIaLmFnbmkudjEuY29uZmlnLkJvbU1hcHBpbmcSLgoHbGV4aWNvbhgGIAEoCzIdLmFnbmkudjEuY29uZmlnLk5hbWluZ0xleGljb24SMAoOYXBwcm92ZWRfcGFydHMYByADKAsyGC5hZ25pLnYxLmlyLkFwcHJvdmVkUGFydBoyChBMaWJyYXJ5RG9jc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi/gEKB0xpYnJhcnkSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRItCgZjb25maWcYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Q29uZmlnEisKBWZpbGVzGAQgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEgsKA3VyaRgFIAEoCRIMCgRoYXNoGAYgASgJEi8KC3VwZGF0ZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgZzb3VyY2UYCCABKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFNvdXJjZSJUChRDcmVhdGVMaWJyYXJ5UmVxdWVzdBISCgpsaWJyYXJ5X2lkGAEgASgJEigKB2xpYnJhcnkYAiABKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5IiEKEUdldExpYnJhcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiTQoUTGlzdExpYnJhcmllc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJIlwKFUxpc3RMaWJyYXJpZXNSZXNwb25zZRIqCglsaWJyYXJpZXMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChRVcGRhdGVMaWJyYXJ5UmVxdWVzdBIoCgdsaWJyYXJ5GAEgASgLMhcuYWduaS52MS53ZWJhcGkuTGlicmFyeRIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2siJAoURGVsZXRlTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSJrChlJbXBvcnRMaWJyYXJ5RmlsZXNSZXF1ZXN0EhIKCmxpYnJhcnlfaWQYASABKAkSKwoFZmlsZXMYAiADKAsyHC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdEZpbGUSDQoFdGl0bGUYAyABKAkiZwoSTGlua0xpYnJhcnlSZXF1ZXN0EhIKCmxpYnJhcnlfaWQYASABKAkSLgoGc291cmNlGAIgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RTb3VyY2USDQoFdGl0bGUYAyABKAkiJAoUVW5saW5rTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSIiChJTeW5jTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSJ6ChNTeW5jTGlicmFyeVJlc3BvbnNlEigKB2xpYnJhcnkYASABKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EhQKDGZyb21fdmVyc2lvbhgCIAEoCRISCgp0b192ZXJzaW9uGAMgASgJEg8KB2NoYW5nZWQYBCABKAgiUQoRTGlicmFyeUFzc2lnbm1lbnQSDAoEbmFtZRgBIAEoCRIuCgphc3NpZ25tZW50GAIgASgLMhouYWduaS52MS5jb25maWcuQXNzaWdubWVudCJBCgpMaWJyYXJ5S2V5EgwKBG5hbWUYASABKAkSJQoEc3BlYxgCIAEoCzIXLmFnbmkudjEuY29uZmlnLktleVNwZWMiZQodTGlzdExpYnJhcnlBc3NpZ25tZW50c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJEg0KBWRyYWZ0GAQgASgJInEKHkxpc3RMaWJyYXJ5QXNzaWdubWVudHNSZXNwb25zZRI2Cgthc3NpZ25tZW50cxgBIAMoCzIhLmFnbmkudjEud2ViYXBpLkxpYnJhcnlBc3NpZ25tZW50EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSI6ChtHZXRMaWJyYXJ5QXNzaWdubWVudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSJeChZMaXN0TGlicmFyeUtleXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCRINCgVkcmFmdBgEIAEoCSJcChdMaXN0TGlicmFyeUtleXNSZXNwb25zZRIoCgRrZXlzGAEgAygLMhouYWduaS52MS53ZWJhcGkuTGlicmFyeUtleRIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiMwoUR2V0TGlicmFyeUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSJiChRSZW5kZXJMaWJyYXJ5UmVxdWVzdBIMCgRuYW1lGAEgASgJEi0KBmNvbmZpZxgCIAEoCzIdLmFnbmkudjEud2ViYXBpLkxpYnJhcnlDb25maWcSDQoFdGl0bGUYAyABKAkyygYKDkxpYnJhcnlTZXJ2aWNlEk4KDUNyZWF0ZUxpYnJhcnkSJC5hZ25pLnYxLndlYmFwaS5DcmVhdGVMaWJyYXJ5UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLkxpYnJhcnkSSAoKR2V0TGlicmFyeRIhLmFnbmkudjEud2ViYXBpLkdldExpYnJhcnlSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuTGlicmFyeRJcCg1MaXN0TGlicmFyaWVzEiQuYWduaS52MS53ZWJhcGkuTGlzdExpYnJhcmllc1JlcXVlc3QaJS5hZ25pLnYxLndlYmFwaS5MaXN0TGlicmFyaWVzUmVzcG9uc2USTgoNVXBkYXRlTGlicmFyeRIkLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxpYnJhcnlSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuTGlicmFyeRJNCg1EZWxldGVMaWJyYXJ5EiQuYWduaS52MS53ZWJhcGkuRGVsZXRlTGlicmFyeVJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSWAoSSW1wb3J0TGlicmFyeUZpbGVzEikuYWduaS52MS53ZWJhcGkuSW1wb3J0TGlicmFyeUZpbGVzUmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLkxpYnJhcnkSSgoLTGlua0xpYnJhcnkSIi5hZ25pLnYxLndlYmFwaS5MaW5rTGlicmFyeVJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Ek4KDVVubGlua0xpYnJhcnkSJC5hZ25pLnYxLndlYmFwaS5VbmxpbmtMaWJyYXJ5UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLkxpYnJhcnkSVgoLU3luY0xpYnJhcnkSIi5hZ25pLnYxLndlYmFwaS5TeW5jTGlicmFyeVJlcXVlc3QaIy5hZ25pLnYxLndlYmFwaS5TeW5jTGlicmFyeVJlc3BvbnNlElMKDVJlbmRlckxpYnJhcnkSJC5hZ25pLnYxLndlYmFwaS5SZW5kZXJMaWJyYXJ5UmVxdWVzdBocLmFnbmkudjEud2ViYXBpLlJlbmRlcmVkUGFja0IuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_config_bom, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_config, file_agni_v1_webapi_designs, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("Ch5hZ25pL3YxL3dlYmFwaS9saWJyYXJpZXMucHJvdG8SDmFnbmkudjEud2ViYXBpIvwCCg1MaWJyYXJ5Q29uZmlnEhgKEHN5bWJvbF9wYXRoX3VyaXMYASADKAkSFAoMbGlicmFyeV91cmlzGAIgAygJEjYKD2xpYnJhcnlfbW9kdWxlcxgDIAMoCzIdLmFnbmkudjEud2ViYXBpLkxpYnJhcnlNb2R1bGUSRAoMbGlicmFyeV9kb2NzGAQgAygLMi4uYWduaS52MS53ZWJhcGkuTGlicmFyeUNvbmZpZy5MaWJyYXJ5RG9jc0VudHJ5EicKA2JvbRgFIAEoCzIaLmFnbmkudjEuY29uZmlnLkJvbU1hcHBpbmcSLgoHbGV4aWNvbhgGIAEoCzIdLmFnbmkudjEuY29uZmlnLk5hbWluZ0xleGljb24SMAoOYXBwcm92ZWRfcGFydHMYByADKAsyGC5hZ25pLnYxLmlyLkFwcHJvdmVkUGFydBoyChBMaWJyYXJ5RG9jc0VudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEi/gEKB0xpYnJhcnkSDAoEbmFtZRgBIAEoCRINCgV0aXRsZRgCIAEoCRItCgZjb25maWcYAyABKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Q29uZmlnEisKBWZpbGVzGAQgAygLMhwuYWduaS52MS53ZWJhcGkuU25hcHNob3RGaWxlEgsKA3VyaRgFIAEoCRIMCgRoYXNoGAYgASgJEi8KC3VwZGF0ZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBIuCgZzb3VyY2UYCCABKAsyHi5hZ25pLnYxLndlYmFwaS5BcnRpZmFjdFNvdXJjZSJUChRDcmVhdGVMaWJyYXJ5UmVxdWVzdBISCgpsaWJyYXJ5X2lkGAEgASgJEigKB2xpYnJhcnkYAiABKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5IiEKEUdldExpYnJhcnlSZXF1ZXN0EgwKBG5hbWUYASABKAkiTQoUTGlzdExpYnJhcmllc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkSDgoGZmlsdGVyGAMgASgJIlwKFUxpc3RMaWJyYXJpZXNSZXNwb25zZRIqCglsaWJyYXJpZXMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSJxChRVcGRhdGVMaWJyYXJ5UmVxdWVzdBIoCgdsaWJyYXJ5GAEgASgLMhcuYWduaS52MS53ZWJhcGkuTGlicmFyeRIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2siJAoURGVsZXRlTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSJrChlJbXBvcnRMaWJyYXJ5RmlsZXNSZXF1ZXN0EhIKCmxpYnJhcnlfaWQYASABKAkSKwoFZmlsZXMYAiADKAsyHC5hZ25pLnYxLndlYmFwaS5TbmFwc2hvdEZpbGUSDQoFdGl0bGUYAyABKAkiZwoSTGlua0xpYnJhcnlSZXF1ZXN0EhIKCmxpYnJhcnlfaWQYASABKAkSLgoGc291cmNlGAIgASgLMh4uYWduaS52MS53ZWJhcGkuQXJ0aWZhY3RTb3VyY2USDQoFdGl0bGUYAyABKAkiJAoUVW5saW5rTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSIiChJTeW5jTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCSJ6ChNTeW5jTGlicmFyeVJlc3BvbnNlEigKB2xpYnJhcnkYASABKAsyFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EhQKDGZyb21fdmVyc2lvbhgCIAEoCRISCgp0b192ZXJzaW9uGAMgASgJEg8KB2NoYW5nZWQYBCABKAgiYgoUUmVuZGVyTGlicmFyeVJlcXVlc3QSDAoEbmFtZRgBIAEoCRItCgZjb25maWcYAiABKAsyHS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Q29uZmlnEg0KBXRpdGxlGAMgASgJMsoGCg5MaWJyYXJ5U2VydmljZRJOCg1DcmVhdGVMaWJyYXJ5EiQuYWduaS52MS53ZWJhcGkuQ3JlYXRlTGlicmFyeVJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EkgKCkdldExpYnJhcnkSIS5hZ25pLnYxLndlYmFwaS5HZXRMaWJyYXJ5UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLkxpYnJhcnkSXAoNTGlzdExpYnJhcmllcxIkLmFnbmkudjEud2ViYXBpLkxpc3RMaWJyYXJpZXNSZXF1ZXN0GiUuYWduaS52MS53ZWJhcGkuTGlzdExpYnJhcmllc1Jlc3BvbnNlEk4KDVVwZGF0ZUxpYnJhcnkSJC5hZ25pLnYxLndlYmFwaS5VcGRhdGVMaWJyYXJ5UmVxdWVzdBoXLmFnbmkudjEud2ViYXBpLkxpYnJhcnkSTQoNRGVsZXRlTGlicmFyeRIkLmFnbmkudjEud2ViYXBpLkRlbGV0ZUxpYnJhcnlSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5ElgKEkltcG9ydExpYnJhcnlGaWxlcxIpLmFnbmkudjEud2ViYXBpLkltcG9ydExpYnJhcnlGaWxlc1JlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5EkoKC0xpbmtMaWJyYXJ5EiIuYWduaS52MS53ZWJhcGkuTGlua0xpYnJhcnlSZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuTGlicmFyeRJOCg1VbmxpbmtMaWJyYXJ5EiQuYWduaS52MS53ZWJhcGkuVW5saW5rTGlicmFyeVJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5ElYKC1N5bmNMaWJyYXJ5EiIuYWduaS52MS53ZWJhcGkuU3luY0xpYnJhcnlSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuU3luY0xpYnJhcnlSZXNwb25zZRJTCg1SZW5kZXJMaWJyYXJ5EiQuYWduaS52MS53ZWJhcGkuUmVuZGVyTGlicmFyeVJlcXVlc3QaHC5hZ25pLnYxLndlYmFwaS5SZW5kZXJlZFBhY2tCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_config_bom, file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_config, file_agni_v1_webapi_designs, file_agni_v1_webapi_snapshot, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * LibraryConfig is how to read a design. Each file tier is a `mount://` URI or a path relative to the
@@ -457,227 +457,6 @@ export const SyncLibraryResponseSchema: GenMessage<SyncLibraryResponse> = /*@__P
   messageDesc(file_agni_v1_webapi_libraries, 12);
 
 /**
- * LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
- * (library_sections.proto) reads and edits them.
- *
- * @generated from message agni.v1.webapi.LibraryAssignment
- */
-export type LibraryAssignment = Message<"agni.v1.webapi.LibraryAssignment"> & {
-  /**
-   * "libraries/{library}/assignments/{assignment}"
-   *
-   * @generated from field: string name = 1;
-   */
-  name: string;
-
-  /**
-   * @generated from field: agni.v1.config.Assignment assignment = 2;
-   */
-  assignment?: Assignment | undefined;
-};
-
-/**
- * Describes the message agni.v1.webapi.LibraryAssignment.
- * Use `create(LibraryAssignmentSchema)` to create a new message.
- */
-export const LibraryAssignmentSchema: GenMessage<LibraryAssignment> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 13);
-
-/**
- * LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
- *
- * @generated from message agni.v1.webapi.LibraryKey
- */
-export type LibraryKey = Message<"agni.v1.webapi.LibraryKey"> & {
-  /**
-   * "libraries/{library}/keys/{key}"
-   *
-   * @generated from field: string name = 1;
-   */
-  name: string;
-
-  /**
-   * @generated from field: agni.v1.config.KeySpec spec = 2;
-   */
-  spec?: KeySpec | undefined;
-};
-
-/**
- * Describes the message agni.v1.webapi.LibraryKey.
- * Use `create(LibraryKeySchema)` to create a new message.
- */
-export const LibraryKeySchema: GenMessage<LibraryKey> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 14);
-
-/**
- * @generated from message agni.v1.webapi.ListLibraryAssignmentsRequest
- */
-export type ListLibraryAssignmentsRequest = Message<"agni.v1.webapi.ListLibraryAssignmentsRequest"> & {
-  /**
-   * "libraries/{library}"
-   *
-   * @generated from field: string parent = 1;
-   */
-  parent: string;
-
-  /**
-   * @generated from field: int32 page_size = 2;
-   */
-  pageSize: number;
-
-  /**
-   * @generated from field: string page_token = 3;
-   */
-  pageToken: string;
-
-  /**
-   * draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
-   *
-   * @generated from field: string draft = 4;
-   */
-  draft: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.ListLibraryAssignmentsRequest.
- * Use `create(ListLibraryAssignmentsRequestSchema)` to create a new message.
- */
-export const ListLibraryAssignmentsRequestSchema: GenMessage<ListLibraryAssignmentsRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 15);
-
-/**
- * @generated from message agni.v1.webapi.ListLibraryAssignmentsResponse
- */
-export type ListLibraryAssignmentsResponse = Message<"agni.v1.webapi.ListLibraryAssignmentsResponse"> & {
-  /**
-   * @generated from field: repeated agni.v1.webapi.LibraryAssignment assignments = 1;
-   */
-  assignments: LibraryAssignment[];
-
-  /**
-   * @generated from field: string next_page_token = 2;
-   */
-  nextPageToken: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.ListLibraryAssignmentsResponse.
- * Use `create(ListLibraryAssignmentsResponseSchema)` to create a new message.
- */
-export const ListLibraryAssignmentsResponseSchema: GenMessage<ListLibraryAssignmentsResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 16);
-
-/**
- * @generated from message agni.v1.webapi.GetLibraryAssignmentRequest
- */
-export type GetLibraryAssignmentRequest = Message<"agni.v1.webapi.GetLibraryAssignmentRequest"> & {
-  /**
-   * "libraries/{library}/assignments/{assignment}"
-   *
-   * @generated from field: string name = 1;
-   */
-  name: string;
-
-  /**
-   * draft reads it as this draft of the library leaves it.
-   *
-   * @generated from field: string draft = 2;
-   */
-  draft: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.GetLibraryAssignmentRequest.
- * Use `create(GetLibraryAssignmentRequestSchema)` to create a new message.
- */
-export const GetLibraryAssignmentRequestSchema: GenMessage<GetLibraryAssignmentRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 17);
-
-/**
- * @generated from message agni.v1.webapi.ListLibraryKeysRequest
- */
-export type ListLibraryKeysRequest = Message<"agni.v1.webapi.ListLibraryKeysRequest"> & {
-  /**
-   * "libraries/{library}"
-   *
-   * @generated from field: string parent = 1;
-   */
-  parent: string;
-
-  /**
-   * @generated from field: int32 page_size = 2;
-   */
-  pageSize: number;
-
-  /**
-   * @generated from field: string page_token = 3;
-   */
-  pageToken: string;
-
-  /**
-   * draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
-   *
-   * @generated from field: string draft = 4;
-   */
-  draft: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.ListLibraryKeysRequest.
- * Use `create(ListLibraryKeysRequestSchema)` to create a new message.
- */
-export const ListLibraryKeysRequestSchema: GenMessage<ListLibraryKeysRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 18);
-
-/**
- * @generated from message agni.v1.webapi.ListLibraryKeysResponse
- */
-export type ListLibraryKeysResponse = Message<"agni.v1.webapi.ListLibraryKeysResponse"> & {
-  /**
-   * @generated from field: repeated agni.v1.webapi.LibraryKey keys = 1;
-   */
-  keys: LibraryKey[];
-
-  /**
-   * @generated from field: string next_page_token = 2;
-   */
-  nextPageToken: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.ListLibraryKeysResponse.
- * Use `create(ListLibraryKeysResponseSchema)` to create a new message.
- */
-export const ListLibraryKeysResponseSchema: GenMessage<ListLibraryKeysResponse> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 19);
-
-/**
- * @generated from message agni.v1.webapi.GetLibraryKeyRequest
- */
-export type GetLibraryKeyRequest = Message<"agni.v1.webapi.GetLibraryKeyRequest"> & {
-  /**
-   * "libraries/{library}/keys/{key}"
-   *
-   * @generated from field: string name = 1;
-   */
-  name: string;
-
-  /**
-   * draft reads it as this draft of the library leaves it.
-   *
-   * @generated from field: string draft = 2;
-   */
-  draft: string;
-};
-
-/**
- * Describes the message agni.v1.webapi.GetLibraryKeyRequest.
- * Use `create(GetLibraryKeyRequestSchema)` to create a new message.
- */
-export const GetLibraryKeyRequestSchema: GenMessage<GetLibraryKeyRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 20);
-
-/**
  * @generated from message agni.v1.webapi.RenderLibraryRequest
  */
 export type RenderLibraryRequest = Message<"agni.v1.webapi.RenderLibraryRequest"> & {
@@ -708,7 +487,7 @@ export type RenderLibraryRequest = Message<"agni.v1.webapi.RenderLibraryRequest"
  * Use `create(RenderLibraryRequestSchema)` to create a new message.
  */
 export const RenderLibraryRequestSchema: GenMessage<RenderLibraryRequest> = /*@__PURE__*/
-  messageDesc(file_agni_v1_webapi_libraries, 21);
+  messageDesc(file_agni_v1_webapi_libraries, 13);
 
 /**
  * This file defines LibraryService, which keeps the libraries a server holds (agni issue 2451). A

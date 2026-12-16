@@ -28,7 +28,8 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private GetLexiconRequest() {
-    snapshot_ = "";
+    name_ = "";
+    draft_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -49,109 +50,98 @@ private static final long serialVersionUID = 0L;
             io.github.panyam.agni.v1.webapi.GetLexiconRequest.class, io.github.panyam.agni.v1.webapi.GetLexiconRequest.Builder.class);
   }
 
-  private int bitField0_;
-  public static final int SNAPSHOT_FIELD_NUMBER = 1;
+  public static final int NAME_FIELD_NUMBER = 1;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object snapshot_ = "";
+  private volatile java.lang.Object name_ = "";
   /**
    * <pre>
-   * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+   * "lexicons/{lexicon}"
    * </pre>
    *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The snapshot.
+   * <code>string name = 1 [json_name = "name"];</code>
+   * @return The name.
    */
   @java.lang.Override
-  public java.lang.String getSnapshot() {
-    java.lang.Object ref = snapshot_;
+  public java.lang.String getName() {
+    java.lang.Object ref = name_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      snapshot_ = s;
+      name_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+   * "lexicons/{lexicon}"
    * </pre>
    *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The bytes for snapshot.
+   * <code>string name = 1 [json_name = "name"];</code>
+   * @return The bytes for name.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getSnapshotBytes() {
-    java.lang.Object ref = snapshot_;
+      getNameBytes() {
+    java.lang.Object ref = name_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      snapshot_ = b;
+      name_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
     }
   }
 
-  public static final int CANDIDATE_FIELD_NUMBER = 2;
-  private io.github.panyam.agni.v1.config.NamingConvention candidate_;
+  public static final int DRAFT_FIELD_NUMBER = 2;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object draft_ = "";
   /**
    * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
+   * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
    * </pre>
    *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   * @return Whether the candidate field is set.
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The draft.
    */
   @java.lang.Override
-  public boolean hasCandidate() {
-    return ((bitField0_ & 0x00000001) != 0);
+  public java.lang.String getDraft() {
+    java.lang.Object ref = draft_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      draft_ = s;
+      return s;
+    }
   }
   /**
    * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
+   * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
    * </pre>
    *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   * @return The candidate.
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The bytes for draft.
    */
   @java.lang.Override
-  public io.github.panyam.agni.v1.config.NamingConvention getCandidate() {
-    return candidate_ == null ? io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : candidate_;
-  }
-  /**
-   * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
-   * </pre>
-   *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   */
-  @java.lang.Override
-  public io.github.panyam.agni.v1.config.NamingConventionOrBuilder getCandidateOrBuilder() {
-    return candidate_ == null ? io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : candidate_;
-  }
-
-  public static final int MAKER_MISSES_FIELD_NUMBER = 3;
-  private boolean makerMisses_ = false;
-  /**
-   * <pre>
-   * maker_misses asks for the response's maker_misses. Working them out reads the design and its
-   * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
-   * </pre>
-   *
-   * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
-   * @return The makerMisses.
-   */
-  @java.lang.Override
-  public boolean getMakerMisses() {
-    return makerMisses_;
+  public com.google.protobuf.ByteString
+      getDraftBytes() {
+    java.lang.Object ref = draft_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      draft_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
   }
 
   private byte memoizedIsInitialized = -1;
@@ -168,29 +158,21 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public void writeTo(com.google.protobuf.CodedOutputStream output)
                       throws java.io.IOException {
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 1, snapshot_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(name_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 1, name_);
     }
-    if (((bitField0_ & 0x00000001) != 0)) {
-      output.writeMessage(2, getCandidate());
-    }
-    if (makerMisses_ != false) {
-      output.writeBool(3, makerMisses_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 2, draft_);
     }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
     int size = 0;
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(snapshot_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, snapshot_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(name_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(1, name_);
     }
-    if (((bitField0_ & 0x00000001) != 0)) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(2, getCandidate());
-    }
-    if (makerMisses_ != false) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeBoolSize(3, makerMisses_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(draft_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(2, draft_);
     }
     return size;
   }
@@ -216,15 +198,10 @@ private static final long serialVersionUID = 0L;
     }
     io.github.panyam.agni.v1.webapi.GetLexiconRequest other = (io.github.panyam.agni.v1.webapi.GetLexiconRequest) obj;
 
-    if (!getSnapshot()
-        .equals(other.getSnapshot())) return false;
-    if (hasCandidate() != other.hasCandidate()) return false;
-    if (hasCandidate()) {
-      if (!getCandidate()
-          .equals(other.getCandidate())) return false;
-    }
-    if (getMakerMisses()
-        != other.getMakerMisses()) return false;
+    if (!getName()
+        .equals(other.getName())) return false;
+    if (!getDraft()
+        .equals(other.getDraft())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -236,15 +213,10 @@ private static final long serialVersionUID = 0L;
     }
     int hash = 41;
     hash = (19 * hash) + getDescriptor().hashCode();
-    hash = (37 * hash) + SNAPSHOT_FIELD_NUMBER;
-    hash = (53 * hash) + getSnapshot().hashCode();
-    if (hasCandidate()) {
-      hash = (37 * hash) + CANDIDATE_FIELD_NUMBER;
-      hash = (53 * hash) + getCandidate().hashCode();
-    }
-    hash = (37 * hash) + MAKER_MISSES_FIELD_NUMBER;
-    hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-        getMakerMisses());
+    hash = (37 * hash) + NAME_FIELD_NUMBER;
+    hash = (53 * hash) + getName().hashCode();
+    hash = (37 * hash) + DRAFT_FIELD_NUMBER;
+    hash = (53 * hash) + getDraft().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -364,31 +336,20 @@ private static final long serialVersionUID = 0L;
 
     // Construct using io.github.panyam.agni.v1.webapi.GetLexiconRequest.newBuilder()
     private Builder() {
-      maybeForceBuilderInitialization();
+
     }
 
     private Builder(
         com.google.protobuf.GeneratedMessage.BuilderParent parent) {
       super(parent);
-      maybeForceBuilderInitialization();
-    }
-    private void maybeForceBuilderInitialization() {
-      if (com.google.protobuf.GeneratedMessage
-              .alwaysUseFieldBuilders) {
-        internalGetCandidateFieldBuilder();
-      }
+
     }
     @java.lang.Override
     public Builder clear() {
       super.clear();
       bitField0_ = 0;
-      snapshot_ = "";
-      candidate_ = null;
-      if (candidateBuilder_ != null) {
-        candidateBuilder_.dispose();
-        candidateBuilder_ = null;
-      }
-      makerMisses_ = false;
+      name_ = "";
+      draft_ = "";
       return this;
     }
 
@@ -423,19 +384,11 @@ private static final long serialVersionUID = 0L;
     private void buildPartial0(io.github.panyam.agni.v1.webapi.GetLexiconRequest result) {
       int from_bitField0_ = bitField0_;
       if (((from_bitField0_ & 0x00000001) != 0)) {
-        result.snapshot_ = snapshot_;
+        result.name_ = name_;
       }
-      int to_bitField0_ = 0;
       if (((from_bitField0_ & 0x00000002) != 0)) {
-        result.candidate_ = candidateBuilder_ == null
-            ? candidate_
-            : candidateBuilder_.build();
-        to_bitField0_ |= 0x00000001;
+        result.draft_ = draft_;
       }
-      if (((from_bitField0_ & 0x00000004) != 0)) {
-        result.makerMisses_ = makerMisses_;
-      }
-      result.bitField0_ |= to_bitField0_;
     }
 
     @java.lang.Override
@@ -450,16 +403,15 @@ private static final long serialVersionUID = 0L;
 
     public Builder mergeFrom(io.github.panyam.agni.v1.webapi.GetLexiconRequest other) {
       if (other == io.github.panyam.agni.v1.webapi.GetLexiconRequest.getDefaultInstance()) return this;
-      if (!other.getSnapshot().isEmpty()) {
-        snapshot_ = other.snapshot_;
+      if (!other.getName().isEmpty()) {
+        name_ = other.name_;
         bitField0_ |= 0x00000001;
         onChanged();
       }
-      if (other.hasCandidate()) {
-        mergeCandidate(other.getCandidate());
-      }
-      if (other.getMakerMisses() != false) {
-        setMakerMisses(other.getMakerMisses());
+      if (!other.getDraft().isEmpty()) {
+        draft_ = other.draft_;
+        bitField0_ |= 0x00000002;
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -486,22 +438,15 @@ private static final long serialVersionUID = 0L;
               done = true;
               break;
             case 10: {
-              snapshot_ = input.readStringRequireUtf8();
+              name_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000001;
               break;
             } // case 10
             case 18: {
-              input.readMessage(
-                  internalGetCandidateFieldBuilder().getBuilder(),
-                  extensionRegistry);
+              draft_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000002;
               break;
             } // case 18
-            case 24: {
-              makerMisses_ = input.readBool();
-              bitField0_ |= 0x00000004;
-              break;
-            } // case 24
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -519,22 +464,22 @@ private static final long serialVersionUID = 0L;
     }
     private int bitField0_;
 
-    private java.lang.Object snapshot_ = "";
+    private java.lang.Object name_ = "";
     /**
      * <pre>
-     * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+     * "lexicons/{lexicon}"
      * </pre>
      *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @return The snapshot.
+     * <code>string name = 1 [json_name = "name"];</code>
+     * @return The name.
      */
-    public java.lang.String getSnapshot() {
-      java.lang.Object ref = snapshot_;
+    public java.lang.String getName() {
+      java.lang.Object ref = name_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        snapshot_ = s;
+        name_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -542,20 +487,20 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+     * "lexicons/{lexicon}"
      * </pre>
      *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @return The bytes for snapshot.
+     * <code>string name = 1 [json_name = "name"];</code>
+     * @return The bytes for name.
      */
     public com.google.protobuf.ByteString
-        getSnapshotBytes() {
-      java.lang.Object ref = snapshot_;
+        getNameBytes() {
+      java.lang.Object ref = name_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        snapshot_ = b;
+        name_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -563,261 +508,142 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+     * "lexicons/{lexicon}"
      * </pre>
      *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @param value The snapshot to set.
+     * <code>string name = 1 [json_name = "name"];</code>
+     * @param value The name to set.
      * @return This builder for chaining.
      */
-    public Builder setSnapshot(
+    public Builder setName(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      snapshot_ = value;
+      name_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+     * "lexicons/{lexicon}"
      * </pre>
      *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
+     * <code>string name = 1 [json_name = "name"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearSnapshot() {
-      snapshot_ = getDefaultInstance().getSnapshot();
+    public Builder clearName() {
+      name_ = getDefaultInstance().getName();
       bitField0_ = (bitField0_ & ~0x00000001);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+     * "lexicons/{lexicon}"
      * </pre>
      *
-     * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-     * @param value The bytes for snapshot to set.
+     * <code>string name = 1 [json_name = "name"];</code>
+     * @param value The bytes for name to set.
      * @return This builder for chaining.
      */
-    public Builder setSnapshotBytes(
+    public Builder setNameBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      snapshot_ = value;
+      name_ = value;
       bitField0_ |= 0x00000001;
       onChanged();
       return this;
     }
 
-    private io.github.panyam.agni.v1.config.NamingConvention candidate_;
-    private com.google.protobuf.SingleFieldBuilder<
-        io.github.panyam.agni.v1.config.NamingConvention, io.github.panyam.agni.v1.config.NamingConvention.Builder, io.github.panyam.agni.v1.config.NamingConventionOrBuilder> candidateBuilder_;
+    private java.lang.Object draft_ = "";
     /**
      * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
+     * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
      * </pre>
      *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     * @return Whether the candidate field is set.
+     * <code>string draft = 2 [json_name = "draft"];</code>
+     * @return The draft.
      */
-    public boolean hasCandidate() {
-      return ((bitField0_ & 0x00000002) != 0);
-    }
-    /**
-     * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
-     * </pre>
-     *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     * @return The candidate.
-     */
-    public io.github.panyam.agni.v1.config.NamingConvention getCandidate() {
-      if (candidateBuilder_ == null) {
-        return candidate_ == null ? io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : candidate_;
+    public java.lang.String getDraft() {
+      java.lang.Object ref = draft_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        draft_ = s;
+        return s;
       } else {
-        return candidateBuilder_.getMessage();
+        return (java.lang.String) ref;
       }
     }
     /**
      * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
+     * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
      * </pre>
      *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
+     * <code>string draft = 2 [json_name = "draft"];</code>
+     * @return The bytes for draft.
      */
-    public Builder setCandidate(io.github.panyam.agni.v1.config.NamingConvention value) {
-      if (candidateBuilder_ == null) {
-        java.util.Objects.requireNonNull(value);
-        candidate_ = value;
+    public com.google.protobuf.ByteString
+        getDraftBytes() {
+      java.lang.Object ref = draft_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        draft_ = b;
+        return b;
       } else {
-        candidateBuilder_.setMessage(value);
+        return (com.google.protobuf.ByteString) ref;
       }
+    }
+    /**
+     * <pre>
+     * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
+     * </pre>
+     *
+     * <code>string draft = 2 [json_name = "draft"];</code>
+     * @param value The draft to set.
+     * @return This builder for chaining.
+     */
+    public Builder setDraft(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      draft_ = value;
       bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
+     * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
      * </pre>
      *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
+     * <code>string draft = 2 [json_name = "draft"];</code>
+     * @return This builder for chaining.
      */
-    public Builder setCandidate(
-        io.github.panyam.agni.v1.config.NamingConvention.Builder builderForValue) {
-      if (candidateBuilder_ == null) {
-        candidate_ = builderForValue.build();
-      } else {
-        candidateBuilder_.setMessage(builderForValue.build());
-      }
-      bitField0_ |= 0x00000002;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
-     * </pre>
-     *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     */
-    public Builder mergeCandidate(io.github.panyam.agni.v1.config.NamingConvention value) {
-      if (candidateBuilder_ == null) {
-        if (((bitField0_ & 0x00000002) != 0) &&
-          candidate_ != null &&
-          candidate_ != io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance()) {
-          getCandidateBuilder().mergeFrom(value);
-        } else {
-          candidate_ = value;
-        }
-      } else {
-        candidateBuilder_.mergeFrom(value);
-      }
-      if (candidate_ != null) {
-        bitField0_ |= 0x00000002;
-        onChanged();
-      }
-      return this;
-    }
-    /**
-     * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
-     * </pre>
-     *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     */
-    public Builder clearCandidate() {
+    public Builder clearDraft() {
+      draft_ = getDefaultInstance().getDraft();
       bitField0_ = (bitField0_ & ~0x00000002);
-      candidate_ = null;
-      if (candidateBuilder_ != null) {
-        candidateBuilder_.dispose();
-        candidateBuilder_ = null;
-      }
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
+     * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
      * </pre>
      *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
+     * <code>string draft = 2 [json_name = "draft"];</code>
+     * @param value The bytes for draft to set.
+     * @return This builder for chaining.
      */
-    public io.github.panyam.agni.v1.config.NamingConvention.Builder getCandidateBuilder() {
+    public Builder setDraftBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      draft_ = value;
       bitField0_ |= 0x00000002;
-      onChanged();
-      return internalGetCandidateFieldBuilder().getBuilder();
-    }
-    /**
-     * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
-     * </pre>
-     *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     */
-    public io.github.panyam.agni.v1.config.NamingConventionOrBuilder getCandidateOrBuilder() {
-      if (candidateBuilder_ != null) {
-        return candidateBuilder_.getMessageOrBuilder();
-      } else {
-        return candidate_ == null ?
-            io.github.panyam.agni.v1.config.NamingConvention.getDefaultInstance() : candidate_;
-      }
-    }
-    /**
-     * <pre>
-     * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-     * It reads nothing of the design.
-     * </pre>
-     *
-     * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-     */
-    private com.google.protobuf.SingleFieldBuilder<
-        io.github.panyam.agni.v1.config.NamingConvention, io.github.panyam.agni.v1.config.NamingConvention.Builder, io.github.panyam.agni.v1.config.NamingConventionOrBuilder> 
-        internalGetCandidateFieldBuilder() {
-      if (candidateBuilder_ == null) {
-        candidateBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-            io.github.panyam.agni.v1.config.NamingConvention, io.github.panyam.agni.v1.config.NamingConvention.Builder, io.github.panyam.agni.v1.config.NamingConventionOrBuilder>(
-                getCandidate(),
-                getParentForChildren(),
-                isClean());
-        candidate_ = null;
-      }
-      return candidateBuilder_;
-    }
-
-    private boolean makerMisses_ ;
-    /**
-     * <pre>
-     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
-     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
-     * </pre>
-     *
-     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
-     * @return The makerMisses.
-     */
-    @java.lang.Override
-    public boolean getMakerMisses() {
-      return makerMisses_;
-    }
-    /**
-     * <pre>
-     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
-     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
-     * </pre>
-     *
-     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
-     * @param value The makerMisses to set.
-     * @return This builder for chaining.
-     */
-    public Builder setMakerMisses(boolean value) {
-
-      makerMisses_ = value;
-      bitField0_ |= 0x00000004;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * maker_misses asks for the response's maker_misses. Working them out reads the design and its
-     * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
-     * </pre>
-     *
-     * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearMakerMisses() {
-      bitField0_ = (bitField0_ & ~0x00000004);
-      makerMisses_ = false;
       onChanged();
       return this;
     }
