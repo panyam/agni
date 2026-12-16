@@ -1,0 +1,45 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="build-circuit-shapes-stepdown-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-circuit-shapes-stepdown-title">How a built-in rule steps down on a circuit shape. A net enters the rule. The rule's own judgement would fail it, for example esd-protection finds no clamp. Before failing, the rule asks the shape's helper whether the net matches. The helper, highlighted, is either a Go function reading a stdlib/lib/net.dl member through check.DerivedRows, which four shapes do, or Go over check.Model, which two do. The rule's declarative twin reads the same answer through a Spec fact or a registered function. If the net matches, most rules answer not-considered with a reason that names the parts the shape found, and a few leave the net out of scope. If it does not match, the rule fails the net. No match ever turns into a pass.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="40" width="110" height="44" rx="4"/>
+    <rect x="160" y="40" width="140" height="44" rx="4"/>
+    <rect x="470" y="20" width="150" height="56" rx="4"/>
+    <rect x="470" y="100" width="150" height="44" rx="4"/>
+    <rect x="150" y="190" width="160" height="62" rx="4"/>
+    <rect x="330" y="190" width="160" height="62" rx="4"/>
+  </g>
+  <rect x="330" y="40" width="110" height="44" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g font-size="11" fill="currentColor" opacity="0.85" text-anchor="middle">
+    <text x="75" y="66">a net</text>
+    <text x="230" y="58">the rule's own check</text>
+    <text x="230" y="74">would fail it</text>
+    <text x="545" y="117">or Go over</text>
+    <text x="545" y="133">check.Model (2)</text>
+    <text x="545" y="40">a stdlib/lib member</text>
+    <text x="545" y="56">via check.DerivedRows</text>
+    <text x="545" y="70">(4)</text>
+  </g>
+  <text x="385" y="67" text-anchor="middle" font-size="12" font-weight="600" fill="var(--accent-color)">shape helper</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
+    <path d="M130,62 L160,62"/>
+    <path d="M300,62 L330,62"/>
+    <path d="M440,56 L470,48"/>
+    <path d="M440,70 L470,118"/>
+    <path d="M370,84 L240,190"/>
+    <path d="M400,84 L410,190"/>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.75">
+    <text x="246" y="140">matches</text>
+    <text x="415" y="140">no match</text>
+  </g>
+  <g font-size="11" fill="currentColor" opacity="0.85" text-anchor="middle">
+    <text x="230" y="212">not-considered, with</text>
+    <text x="230" y="228">a reason naming parts,</text>
+    <text x="230" y="244">or out of scope</text>
+    <text x="410" y="226">fail</text>
+  </g>
+  <text x="545" y="176" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">a twin reads the same</text>
+  <text x="545" y="190" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">answer through a Spec</text>
+  <text x="545" y="204" text-anchor="middle" font-size="10.5" fill="currentColor" opacity="0.7">fact or function</text>
+  <text x="320" y="290" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a match never turns into a pass</text>
+</svg>
