@@ -179,6 +179,17 @@ func (p *Pool) Open(ctx context.Context, uri string) (Service, error) {
 // List returns every spec the service at uri publishes, opening it as Open does, for a query of the
 // corpus itself (agni issue 2523).
 func (p *Pool) List(ctx context.Context, uri string) ([]*parampb.PartSpec, error) {
+	snap, err := p.Snapshot(ctx, uri)
+	if err != nil {
+		return nil, err
+	}
+	return snap.GetSpecs(), nil
+}
+
+// Snapshot returns every spec the service at uri publishes and the generation it listed them at, as
+// one ListPartSpecsResponse, opening the service as Open does. A host hands it to a reader that
+// cannot call the service itself, such as the browser engine (agni issue 2542).
+func (p *Pool) Snapshot(ctx context.Context, uri string) (*parampb.ListPartSpecsResponse, error) {
 	if _, err := p.Open(ctx, uri); err != nil {
 		return nil, err
 	}
@@ -189,11 +200,11 @@ func (p *Pool) List(ctx context.Context, uri string) ([]*parampb.PartSpec, error
 	p.mu.Lock()
 	client := p.clients[key]
 	p.mu.Unlock()
-	specs, _, err := client.List(ctx)
+	specs, gen, err := client.List(ctx)
 	if err != nil {
 		return nil, fmt.Errorf("datasheets %s: %w", uri, err)
 	}
-	return specs, nil
+	return &parampb.ListPartSpecsResponse{Specs: specs, Generation: gen}, nil
 }
 
 // Layer opens every uri and layers them in order, so the first service that seeds a part answers for
