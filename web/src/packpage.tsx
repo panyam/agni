@@ -229,7 +229,7 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
   return (
     <>
       <h2>Source</h2>
-      <Show when={keptSourceWords(pk())} fallback={<p class="lb-meta">Kept on this server. {pk().files.length ? `${pk().files.length} files of its own.` : ""}</p>}>
+      <Show when={keptSourceWords(pk())} fallback={<p class="lb-meta">Kept on this server.</p>}>
         <p class="lb-meta" data-testid="kept-source">
           From {keptSourceWords(pk())}{" "}
           <Show when={pk().source?.follow}>
@@ -260,6 +260,12 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
           </button>
         </p>
       </Show>
+      <details>
+        <summary>{pk().files.length} files</summary>
+        <ul class="lb-files">
+          <For each={pk().files}>{(f) => <li>{f.path}</li>}</For>
+        </ul>
+      </details>
       <p class="lb-status" data-testid="kept-status">
         {note()}
       </p>

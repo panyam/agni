@@ -81,6 +81,8 @@ describe("a rule set's page", () => {
     ]);
     const parts = [...el.querySelectorAll("[data-testid=ruleset-overview] tbody tr")].map((tr) => tr.textContent);
     expect(parts).toEqual(["Asserts1 assert", "Edge classesnone", "Group kinds1 group kind"]);
+    // The rule set's own files are listed under the source, as the page before it did.
+    expect([...el.querySelectorAll(".lb-files li")].map((li) => li.textContent)).toEqual(["profiles/can.yaml", "params/a.textproto"]);
   });
 
   it("shows where a linked rule set came from, syncs it, and offers no upload over it", async () => {
