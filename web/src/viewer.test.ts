@@ -1752,6 +1752,25 @@ describe("a board's layers on demand (agni 2010, 2044)", () => {
       expect(save).not.toHaveBeenCalled();
     });
 
+    // agni issue 2533: Properties fills the board catalog on an SVG board too, and a selection's side
+    // then drew the board in WebGL over the SVG one the reader had framed.
+    it("shows a selection's side on an SVG board without drawing it in WebGL", async () => {
+      const h = sideHarness();
+      h.presenter.layerStore = { load: vi.fn(() => null), save: vi.fn() };
+      h.getBoardFeatures.mockResolvedValue({ features: [], outline: [], unitsPerMm: 1e6, parts: [] } as never);
+      await h.presenter.openFile("m", "x.kicad_pcb");
+      await h.presenter.showSheet("board");
+      expect(await h.presenter.designBoardParts()).toEqual([]);
+      const hidden = (h.render.setBoardLayers as ReturnType<typeof vi.fn>).mock.lastCall![1] as Set<string>;
+      expect(hidden.has("B.Cu")).toBe(true);
+      (h.canvas.showSheet as ReturnType<typeof vi.fn>).mockClear();
+      h.presenter.showSelectionSide("back", []);
+      expect((h.render.setBoardLayers as ReturnType<typeof vi.fn>).mock.lastCall![1]).toEqual(new Set(["F.Fab"]));
+      await new Promise((r) => setTimeout(r, 50));
+      expect(h.canvas.showSheet).not.toHaveBeenCalled();
+      expect(layerCalls(h)).toHaveLength(0);
+    });
+
     it("fetches nothing ahead with warmAhead off, as on the browser engine", async () => {
       const h = sideHarness();
       h.presenter.warmAhead = false;
