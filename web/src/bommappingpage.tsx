@@ -49,7 +49,7 @@ function sectionView(s: string, page: Page): JSX.Element {
         page={page}
         rowOf={(op) => ({ ...opRow(op, create(LibraryConfigSchema, { bom: page.pack()?.mapping })), section: "overview" })}
         labelOf={() => "Columns"}
-        tryNote="A mapping change shows in a check after commit (agni issue 2648)."
+        tryNote="It compares each design's BOM lines, read under the mapping and under the draft."
       />
     );
   }
