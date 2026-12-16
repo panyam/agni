@@ -18,6 +18,7 @@ import io.github.panyam.agni.v1.webapi.BlobsMissing;
 import io.github.panyam.agni.v1.webapi.CheckDesignRequest;
 import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
 import io.github.panyam.agni.v1.webapi.IngestRequest;
+import io.github.panyam.agni.v1.webapi.PartsUnprepared;
 import io.github.panyam.agni.v1.webapi.Snapshot;
 import io.github.panyam.agni.v1.webapi.SnapshotUnavailable;
 import io.github.panyam.agni.v1.webapi.TextPosition;
@@ -69,45 +70,79 @@ class WireFixturesTest {
   private static Process server;
   private static Path serverLog;
   private static AgniClient client;
+  // roleServer runs with --role serve over a store and an answers store of its own, so it prepares
+  // nothing. A fixture whose role is "serve" goes to it (agni issue 2631).
+  private static Process roleServer;
+  private static AgniClient roleClient;
 
   @BeforeAll
   static void startServer() throws Exception {
     repoRoot = Path.of(System.getProperty("agni.repoRoot", "../..")).toAbsolutePath().normalize();
     work = Files.createTempDirectory("agni-java-wire-");
     Path agni = agniBinary();
-    Path serveDir = Files.createDirectory(work.resolve("serve"));
     serverLog = work.resolve("serve.log");
     int port = freePort();
-    Path project = repoRoot.resolve("examples/cross-probe-project");
-    server =
-        new ProcessBuilder(
+    server = startAgni(agni, "serve", serverLog, port);
+    String url = "http://127.0.0.1:" + port;
+    awaitHealthy(url);
+    client = AgniClient.create(url, "wire-fixtures");
+
+    int rolePort = freePort();
+    Path state = Files.createDirectory(work.resolve("serve-role-state"));
+    roleServer =
+        startAgni(
+            agni,
+            "serve-role",
+            work.resolve("serve-role.log"),
+            rolePort,
+            "--role",
+            "serve",
+            "--store",
+            "file://" + state.resolve("store"),
+            "--answers-store",
+            "file://" + state.resolve("answers"));
+    String roleUrl = "http://127.0.0.1:" + rolePort;
+    awaitHealthy(roleUrl);
+    roleClient = AgniClient.create(roleUrl, "wire-fixtures");
+  }
+
+  /** Starts {@code agni serve} on the cross-probe project mounted as probe, in a folder of its own. */
+  private static Process startAgni(Path agni, String dir, Path log, int port, String... extra)
+      throws IOException {
+    Path serveDir = Files.createDirectory(work.resolve(dir));
+    List<String> args =
+        new ArrayList<>(
+            List.of(
                 agni.toString(),
                 "serve",
                 "--addr",
                 "127.0.0.1:" + port,
                 "--mount",
-                "probe=" + project,
+                "probe=" + repoRoot.resolve("examples/cross-probe-project"),
                 // Every request is logged with the routing key it carried, for the routing test.
                 "--slow-request",
-                "1ns")
-            .directory(serveDir.toFile())
-            .redirectErrorStream(true)
-            .redirectOutput(serverLog.toFile())
-            .start();
-    String url = "http://127.0.0.1:" + port;
-    awaitHealthy(url);
-    client = AgniClient.create(url, "wire-fixtures");
+                "1ns"));
+    args.addAll(List.of(extra));
+    return new ProcessBuilder(args)
+        .directory(serveDir.toFile())
+        .redirectErrorStream(true)
+        .redirectOutput(log.toFile())
+        .start();
   }
 
   @AfterAll
   static void stopServer() throws Exception {
-    if (client != null) {
-      client.close();
+    for (AgniClient c : new AgniClient[] {client, roleClient}) {
+      if (c != null) {
+        c.close();
+      }
     }
-    if (server != null) {
-      server.destroy();
-      if (!server.waitFor(10, TimeUnit.SECONDS)) {
-        server.destroyForcibly().waitFor(10, TimeUnit.SECONDS);
+    for (Process p : new Process[] {server, roleServer}) {
+      if (p != null) {
+        p.destroy();
+        if (!p.waitFor(10, TimeUnit.SECONDS)) {
+          p.destroyForcibly().waitFor(10, TimeUnit.SECONDS);
+        }
       }
     }
     if (work != null) {
@@ -193,6 +228,16 @@ class WireFixturesTest {
     assertTrue(problems.isEmpty(), String.join("\n", problems));
   }
 
+  /** The client for the server a fixture's role names: the plain one, or the --role serve one. */
+  private static AgniClient clientFor(JsonObject f) {
+    String role = f.has("role") ? f.get("role").getAsString() : "";
+    return switch (role) {
+      case "" -> client;
+      case "serve" -> roleClient;
+      default -> throw new IllegalArgumentException("no server here runs the role " + role);
+    };
+  }
+
   /** Makes one fixture's call and says how its outcome differs from the recording, or null. */
   @SuppressWarnings("unchecked")
   private static String replay(JsonObject f) throws Exception {
@@ -205,7 +250,7 @@ class WireFixturesTest {
     try {
       got =
           ClientCalls.blockingUnaryCall(
-              client.channel(), md, CallOptions.DEFAULT.withDeadlineAfter(2, TimeUnit.MINUTES), request);
+              clientFor(f).channel(), md, CallOptions.DEFAULT.withDeadlineAfter(2, TimeUnit.MINUTES), request);
     } catch (StatusRuntimeException err) {
       if (!f.has("error")) {
         return "failed with " + AgniErrors.code(err).orElse("?") + ", want an answer: " + err;
@@ -276,7 +321,8 @@ class WireFixturesTest {
       Map.of(
           TextPosition.getDescriptor().getFullName(), AgniErrors::textPosition,
           SnapshotUnavailable.getDescriptor().getFullName(), AgniErrors::snapshotUnavailable,
-          BlobsMissing.getDescriptor().getFullName(), AgniErrors::blobsMissing);
+          BlobsMissing.getDescriptor().getFullName(), AgniErrors::blobsMissing,
+          PartsUnprepared.getDescriptor().getFullName(), AgniErrors::partsUnprepared);
 
   /** Clears a field named by its proto name, dotted through singular messages. */
   private static void clearPath(Message.Builder b, String path) {

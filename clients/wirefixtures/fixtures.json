@@ -1,5 +1,5 @@
 {
-  "about": "The calls every agni client replays to prove it speaks the server's wire (agni issue 1633). Recorded by make wire-fixtures from a server on examples/cross-probe-project mounted as probe. docsite/content/build/client-contract.md says how a client replays them.",
+  "about": "The calls every agni client replays to prove it speaks the server's wire (agni issue 1633). Recorded by make wire-fixtures from a server on examples/cross-probe-project mounted as probe. A fixture with role serve goes to a second server run with --role serve over a store and an answers store of its own (agni issue 2631). docsite/content/build/client-contract.md says how a client replays them.",
   "fixtures": [
     {
       "name": "server-info",
@@ -472,6 +472,54 @@
             "value": {
               "name": "snapshots/nonesuch",
               "reason": "REASON_MISSING"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "serve-role-ingest",
+      "role": "serve",
+      "service": "agni.v1.webapi.SnapshotService",
+      "method": "Ingest",
+      "request": {
+        "snapshot": {
+          "uri": "mount://probe/boards/jetson-cut"
+        },
+        "snapshotId": "wire-serve"
+      },
+      "response": {
+        "name": "snapshots/wire-serve",
+        "revisionId": "f80df77a27ca7d90",
+        "uri": "mount://probe/boards/jetson-cut",
+        "tiers": {
+          "netlistUri": "mount://probe/boards/jetson-cut/jetson-cut.kicad_sch",
+          "boardUri": "mount://probe/boards/jetson-cut/jetson-cut.kicad_pcb",
+          "geometryUri": "mount://probe/boards/jetson-cut/jetson-cut.kicad_sch"
+        },
+        "project": "projects/cross-probe",
+        "routingKey": "225642378271774"
+      },
+      "ignore": [
+        "routing_key"
+      ]
+    },
+    {
+      "name": "serve-role-parts-unprepared",
+      "role": "serve",
+      "service": "agni.v1.webapi.DesignViewService",
+      "method": "GetSummary",
+      "request": {
+        "snapshot": "snapshots/wire-serve"
+      },
+      "error": {
+        "code": "failed_precondition",
+        "details": [
+          {
+            "type": "agni.v1.webapi.PartsUnprepared",
+            "value": {
+              "snapshot": "snapshots/wire-serve",
+              "producer": "sheets"
             }
           }
         ]

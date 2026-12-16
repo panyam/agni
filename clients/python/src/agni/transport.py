@@ -149,28 +149,34 @@ def _unknown_field_paths(msg: Message, path: str = "") -> List[str]:
 
 def _connect_error(rpc: Rpc, e: urllib.error.HTTPError) -> AgniError:
     raw = e.read().decode("utf-8", errors="replace")
-    code, message, unavailable = f"http_{e.code}", raw, None
+    code, message, unavailable, unprepared = f"http_{e.code}", raw, None, None
     try:
         doc = json.loads(raw)
         code, message = doc.get("code", code), doc.get("message", raw)
-        unavailable = _snapshot_unavailable(doc.get("details") or [])
+        details = doc.get("details") or []
+        unavailable = _detail(details, snapshot_pb2.SnapshotUnavailable)
+        unprepared = _detail(details, snapshot_pb2.PartsUnprepared)
     except ValueError:
         pass
-    return AgniError(f"{rpc.service}/{rpc.method}: {message}", code=code, detail=raw, snapshot_unavailable=unavailable)
+    return AgniError(
+        f"{rpc.service}/{rpc.method}: {message}",
+        code=code,
+        detail=raw,
+        snapshot_unavailable=unavailable,
+        parts_unprepared=unprepared,
+    )
 
 
-_SNAPSHOT_UNAVAILABLE = snapshot_pb2.SnapshotUnavailable.DESCRIPTOR.full_name
-
-
-def _snapshot_unavailable(details: List[Any]) -> Optional[snapshot_pb2.SnapshotUnavailable]:
-    """The SnapshotUnavailable among a Connect error's details, or None. Connect sends each detail
-    as its type name and its binary encoding in unpadded base64."""
+def _detail(details: List[Any], cls: Any) -> Any:
+    """The first detail of message type ``cls`` among a Connect error's details, or None. Connect
+    sends each detail as its type name and its binary encoding in unpadded base64."""
+    name = cls.DESCRIPTOR.full_name
     for d in details:
-        if not isinstance(d, dict) or d.get("type") != _SNAPSHOT_UNAVAILABLE:
+        if not isinstance(d, dict) or d.get("type") != name:
             continue
         value = str(d.get("value", ""))
         try:
-            return snapshot_pb2.SnapshotUnavailable.FromString(base64.b64decode(value + "=" * (-len(value) % 4)))
+            return cls.FromString(base64.b64decode(value + "=" * (-len(value) % 4)))
         except Exception:  # a malformed detail is the same as none: the error still raises
             return None
     return None

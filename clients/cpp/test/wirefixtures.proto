@@ -20,6 +20,9 @@ message Fixture {
   google.protobuf.Struct response = 5;
   FixtureError error = 6;
   repeated string ignore = 7;
+  // role "serve" sends the call to a second agni serve run with --role serve (agni issue 2631). An
+  // empty role sends it to the plain server.
+  string role = 8;
 }
 
 message FixtureError {

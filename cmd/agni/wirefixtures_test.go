@@ -38,9 +38,12 @@ type wireFixtures struct {
 }
 
 // wireFixture is one call. A call that fails has error rather than response. ignore names response
-// fields, top-level or dotted, that differ by build or configuration and are not compared.
+// fields, top-level or dotted, that differ by build or configuration and are not compared. role
+// "serve" sends the call to a second server run with --role serve, which builds no parts (agni
+// issue 2631). An empty role sends it to the first server.
 type wireFixture struct {
 	Name     string          `json:"name"`
+	Role     string          `json:"role,omitempty"`
 	Service  string          `json:"service"`
 	Method   string          `json:"method"`
 	Request  json.RawMessage `json:"request"`
@@ -81,6 +84,35 @@ var wireCalls = []wireFixture{
 	{Name: "add-designs-validate-only", Service: "agni.v1.webapi.DesignService", Method: "AddDesigns", Request: json.RawMessage(`{"uri":"mount://probe/boards/jetson-cut","designs":[{"folder":"boards/jetson-cut","designId":"jetson-cut","series":"probe"}],"validateOnly":true}`)},
 	{Name: "get-design-not-added", Service: "agni.v1.webapi.DesignService", Method: "GetDesign", Request: json.RawMessage(`{"name":"designs/jetson-cut"}`)},
 	{Name: "snapshot-not-found", Service: "agni.v1.webapi.DesignViewService", Method: "GetSummary", Request: json.RawMessage(`{"snapshot":"snapshots/nonesuch"}`)},
+	// A --role serve replica takes the ingest, then refuses a question whose parts nobody prepared,
+	// with a PartsUnprepared detail naming the snapshot and the sheets (agni issues 2628 and 2631).
+	{Name: "serve-role-ingest", Role: roleServe, Service: "agni.v1.webapi.SnapshotService", Method: "Ingest", Request: json.RawMessage(`{"snapshot":{"uri":"mount://probe/boards/jetson-cut"},"snapshotId":"wire-serve"}`), Ignore: []string{"routing_key"}},
+	{Name: "serve-role-parts-unprepared", Role: roleServe, Service: "agni.v1.webapi.DesignViewService", Method: "GetSummary", Request: json.RawMessage(`{"snapshot":"snapshots/wire-serve"}`)},
+}
+
+// wireMount is the cross-probe project as the mount "probe".
+func wireMount(t *testing.T) []mounts.Mount {
+	t.Helper()
+	root, err := filepath.Abs(filepath.Join("..", "..", "examples", "cross-probe-project"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	return []mounts.Mount{mountset.Folder("probe", root)}
+}
+
+// wireServeRole serves the same mount as `agni serve --role serve` does, over a store and an answers
+// store of its own that no ingest role fills, so it prepares nothing. A client starts it with
+// --role serve --store file://<dir> --answers-store file://<dir>.
+func wireServeRole(t *testing.T) string {
+	t.Helper()
+	root := t.TempDir()
+	answersDir := filepath.Join(root, "answers")
+	s := serveAnswers(t, viewerOpts{
+		extraMounts: wireMount(t), store: testStore(t, filepath.Join(root, "store")),
+		answers: openAnswers(t, answersDir), answersVersion: "wire-1",
+		parts: true, partsURL: "file:///" + filepath.ToSlash(answersDir), role: roleServe,
+	})
+	return strings.TrimPrefix(s.url, "http://")
 }
 
 // wireServer serves the API on the cross-probe project as the mount "probe", over HTTP/1.1 and
@@ -88,11 +120,7 @@ var wireCalls = []wireFixture{
 func wireServer(t *testing.T) string {
 	t.Helper()
 	freshWorkspace(t)
-	root, err := filepath.Abs(filepath.Join("..", "..", "examples", "cross-probe-project"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	ms := []mounts.Mount{mountset.Folder("probe", root)}
+	ms := wireMount(t)
 	api := servedAPIFor(t, ms, ms)
 	mux := http.NewServeMux()
 	api.Register(mux)
@@ -106,15 +134,58 @@ func wireServer(t *testing.T) string {
 	return ln.Addr().String()
 }
 
+// wireServers are the servers a run's fixtures go to, by role. The --role serve server starts when
+// the first fixture naming it comes. Two servers in this one process share package state, and a run
+// that started the second before the first answered recorded other sourceFile paths for the first,
+// which a real `agni serve` does not answer. The serve-role fixtures come last, so a client's two
+// processes answer as this test does.
+type wireServers struct {
+	t     *testing.T
+	addrs map[string]string
+	conns map[string]*grpc.ClientConn
+}
+
+func newWireServers(t *testing.T) *wireServers {
+	return &wireServers{t: t, addrs: map[string]string{"": wireServer(t)}, conns: map[string]*grpc.ClientConn{}}
+}
+
+// addr is the address of the server for role, started on first use.
+func (w *wireServers) addr(name, role string) string {
+	w.t.Helper()
+	if a, ok := w.addrs[role]; ok {
+		return a
+	}
+	if role != roleServe {
+		w.t.Fatalf("%s names the role %q, and the test serves %q and %q", name, role, "", roleServe)
+	}
+	w.addrs[role] = wireServeRole(w.t)
+	return w.addrs[role]
+}
+
+// conn is a gRPC connection to the server for role.
+func (w *wireServers) conn(name, role string) *grpc.ClientConn {
+	w.t.Helper()
+	if c, ok := w.conns[role]; ok {
+		return c
+	}
+	c, err := grpc.NewClient(w.addr(name, role), grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		w.t.Fatal(err)
+	}
+	w.t.Cleanup(func() { _ = c.Close() })
+	w.conns[role] = c
+	return c
+}
+
 // TestWireFixtures replays every fixture against a server, over Connect's JSON form, the plainest
 // client any language can write, and over gRPC (agni issue 1633). With WIRE_FIXTURES_RECORD=1 it
 // records the responses instead.
 func TestWireFixtures(t *testing.T) {
-	addr := wireServer(t)
+	servers := newWireServers(t)
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	if os.Getenv("WIRE_FIXTURES_RECORD") != "" {
-		recordWireFixtures(t, ctx, addr)
+		recordWireFixtures(t, ctx, servers)
 		return
 	}
 	raw, err := os.ReadFile(wireFixturesFile)
@@ -128,14 +199,9 @@ func TestWireFixtures(t *testing.T) {
 	if len(file.Fixtures) != len(wireCalls) {
 		t.Fatalf("%s holds %d fixtures and the test makes %d calls; make wire-fixtures records them again", wireFixturesFile, len(file.Fixtures), len(wireCalls))
 	}
-	conn, err := grpc.NewClient(addr, grpc.WithTransportCredentials(insecure.NewCredentials()))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer conn.Close()
 	for _, f := range file.Fixtures {
-		viaConnect := callConnectJSON(t, ctx, addr, f)
-		viaGRPC := callGRPC(t, ctx, conn, f)
+		viaConnect := callConnectJSON(t, ctx, servers.addr(f.Name, f.Role), f)
+		viaGRPC := callGRPC(t, ctx, servers.conn(f.Name, f.Role), f)
 		for transport, got := range map[string]wireFixture{"connect": viaConnect, "grpc": viaGRPC} {
 			if msg := wireDiff(t, f, got); msg != "" {
 				t.Errorf("%s over %s: %s", f.Name, transport, msg)
@@ -144,11 +210,11 @@ func TestWireFixtures(t *testing.T) {
 	}
 }
 
-func recordWireFixtures(t *testing.T, ctx context.Context, addr string) {
-	file := wireFixtures{About: "The calls every agni client replays to prove it speaks the server's wire (agni issue 1633). Recorded by make wire-fixtures from a server on examples/cross-probe-project mounted as probe. docsite/content/build/client-contract.md says how a client replays them."}
+func recordWireFixtures(t *testing.T, ctx context.Context, servers *wireServers) {
+	file := wireFixtures{About: "The calls every agni client replays to prove it speaks the server's wire (agni issue 1633). Recorded by make wire-fixtures from a server on examples/cross-probe-project mounted as probe. A fixture with role serve goes to a second server run with --role serve over a store and an answers store of its own (agni issue 2631). docsite/content/build/client-contract.md says how a client replays them."}
 	for _, c := range wireCalls {
-		got := callConnectJSON(t, ctx, addr, c)
-		got.Request, got.Ignore = compactJSON(t, c.Request), c.Ignore
+		got := callConnectJSON(t, ctx, servers.addr(c.Name, c.Role), c)
+		got.Request, got.Ignore, got.Role = compactJSON(t, c.Request), c.Ignore, c.Role
 		file.Fixtures = append(file.Fixtures, got)
 	}
 	b, err := json.MarshalIndent(file, "", "  ")

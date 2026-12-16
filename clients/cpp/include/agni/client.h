@@ -132,6 +132,14 @@ inline std::optional<v1::webapi::BlobsMissing> BlobsMissingOf(const grpc::Status
   return FindDetail<v1::webapi::BlobsMissing>(status);
 }
 
+// Which snapshot a --role serve host refused because nobody prepared its parts, and which parts it
+// lacked, with failed_precondition (agni issue 2628). A host that lists the prepare_on_demand feature
+// takes SnapshotService.PrepareSnapshot for it, and the call can be asked again once that operation
+// is done.
+inline std::optional<v1::webapi::PartsUnprepared> PartsUnpreparedOf(const grpc::Status& status) {
+  return FindDetail<v1::webapi::PartsUnprepared>(status);
+}
+
 }  // namespace agni
 
 #endif  // AGNI_CLIENT_H_

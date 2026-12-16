@@ -25,7 +25,7 @@ import {
 } from "@bufbuild/protobuf";
 import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { Code, ConnectError, blobsMissing, snapshotUnavailable, textPosition, type AgniClient } from "../src/index.js";
+import { Code, ConnectError, blobsMissing, partsUnprepared, snapshotUnavailable, textPosition, type AgniClient } from "../src/index.js";
 import { createAgniClient, type NodeClientOptions } from "../src/node.js";
 import { file_agni_v1_param_service } from "../src/gen/agni/v1/param/service_pb.js";
 import { file_agni_v1_viewer_page } from "../src/gen/agni/v1/viewer/page_pb.js";
@@ -48,6 +48,8 @@ const fixturesFile = join(repo, "clients/wirefixtures/fixtures.json");
 
 interface Fixture {
   name: string;
+  // role "serve" sends the call to a second server run with --role serve (agni issue 2631).
+  role?: string;
   service: string;
   method: string;
   request: JsonValue;
@@ -91,35 +93,63 @@ function withDependencies(files: DescFile[]): DescFile[] {
   return [...seen.values()];
 }
 
-let server: ChildProcess | undefined;
-let baseUrl = "";
+interface Served {
+  proc: ChildProcess;
+  url: string;
+  log: string;
+}
+
+// servers holds one agni serve per role the fixtures name. "" is the plain server, and "serve" runs
+// with --role serve over a store and an answers store of its own, so it prepares nothing.
+const servers = new Map<string, Served>();
 let work = "";
-let log = "";
 
 beforeAll(async () => {
   work = mkdtempSync(join(tmpdir(), "agni-ts-client-"));
   const agni = process.env.AGNI_BIN || buildAgni(join(work, "agni"));
-  const port = await freePort();
-  baseUrl = `http://127.0.0.1:${port}`;
-  // An empty working directory, so the server serves the API alone and no workspace of the repo's.
-  const cwd = mkdtempSync(join(work, "cwd-"));
-  server = spawn(agni, ["serve", "--addr", `127.0.0.1:${port}`, "--mount", `probe=${join(repo, "examples/cross-probe-project")}`], {
-    cwd,
-    stdio: ["ignore", "pipe", "pipe"],
-  });
-  server.stdout?.on("data", (b) => (log += b));
-  server.stderr?.on("data", (b) => (log += b));
-  await healthy(baseUrl, 60_000);
+  servers.set("", await startServer(agni, []));
+  if (fixtures.some((f) => f.role === "serve")) {
+    const state = mkdtempSync(join(work, "serve-role-"));
+    servers.set(
+      "serve",
+      await startServer(agni, [
+        "--role",
+        "serve",
+        "--store",
+        `file://${join(state, "store")}`,
+        "--answers-store",
+        `file://${join(state, "answers")}`,
+      ]),
+    );
+  }
 });
 
 afterAll(async () => {
-  if (server && server.exitCode === null) {
-    const exited = new Promise((r) => server!.once("exit", r));
-    server.kill();
-    await exited;
+  for (const s of servers.values()) {
+    if (s.proc.exitCode === null) {
+      const exited = new Promise((r) => s.proc.once("exit", r));
+      s.proc.kill();
+      await exited;
+    }
   }
   if (work) rmSync(work, { recursive: true, force: true });
 });
+
+async function startServer(agni: string, extra: string[]): Promise<Served> {
+  const port = await freePort();
+  // An empty working directory, so the server serves the API alone and no workspace of the repo's.
+  const cwd = mkdtempSync(join(work, "cwd-"));
+  const proc = spawn(
+    agni,
+    ["serve", "--addr", `127.0.0.1:${port}`, "--mount", `probe=${join(repo, "examples/cross-probe-project")}`, ...extra],
+    { cwd, stdio: ["ignore", "pipe", "pipe"] },
+  );
+  const s: Served = { proc, url: `http://127.0.0.1:${port}`, log: "" };
+  proc.stdout?.on("data", (b) => (s.log += b));
+  proc.stderr?.on("data", (b) => (s.log += b));
+  await healthy(s, 60_000);
+  return s;
+}
 
 function buildAgni(out: string): string {
   execFileSync("go", ["build", "-o", out, "./cmd/agni"], { cwd: repo, stdio: "inherit" });
@@ -137,18 +167,18 @@ function freePort(): Promise<number> {
   });
 }
 
-async function healthy(url: string, timeoutMs: number): Promise<void> {
+async function healthy(s: Served, timeoutMs: number): Promise<void> {
   const deadline = Date.now() + timeoutMs;
   while (Date.now() < deadline) {
-    if (server?.exitCode !== null) throw new Error(`agni serve exited: ${log}`);
+    if (s.proc.exitCode !== null) throw new Error(`agni serve exited: ${s.log}`);
     try {
-      if ((await fetch(`${url}/healthz`)).ok) return;
+      if ((await fetch(`${s.url}/healthz`)).ok) return;
     } catch {
       // Not listening yet.
     }
     await new Promise((r) => setTimeout(r, 200));
   }
-  throw new Error(`agni serve did not answer at ${url}: ${log}`);
+  throw new Error(`agni serve did not answer at ${s.url}: ${s.log}`);
 }
 
 // call makes a fixture's call through the client's field for its service, such as client.design
@@ -200,6 +230,7 @@ const detailReaders: Record<string, (err: unknown) => unknown> = {
   "agni.v1.webapi.TextPosition": textPosition,
   "agni.v1.webapi.SnapshotUnavailable": snapshotUnavailable,
   "agni.v1.webapi.BlobsMissing": blobsMissing,
+  "agni.v1.webapi.PartsUnprepared": partsUnprepared,
 };
 
 const transports: Record<string, NodeClientOptions> = {
@@ -216,10 +247,10 @@ test("the fixture file holds answers and errors to replay", () => {
 
 for (const [transport, opts] of Object.entries(transports)) {
   describe(`over ${transport}`, () => {
-    let client: AgniClient;
+    const clients = new Map<string, AgniClient>();
     let replayed = 0;
     beforeAll(() => {
-      client = createAgniClient(baseUrl, opts);
+      for (const [role, s] of servers) clients.set(role, createAgniClient(s.url, opts));
     });
     afterAll(() => {
       // Every fixture ran, in order, rather than the loop stopping short.
@@ -228,6 +259,8 @@ for (const [transport, opts] of Object.entries(transports)) {
 
     for (const f of fixtures) {
       test(f.name, async () => {
+        const client = clients.get(f.role ?? "");
+        if (!client) throw new Error(`${f.name} names the role ${f.role}, which no server here runs`);
         const got = await call(client, f);
         replayed++;
         if (f.error) {
