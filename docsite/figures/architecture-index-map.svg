@@ -29,7 +29,9 @@
   </g>
   <rect x="12" y="226" width="616" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35" stroke-dasharray="5 3"/>
   <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
-    <path d="M 154 42 L 166 42 M 312 42 L 324 42 M 470 42 L 482 42"/>
+    <path d="M 154 42 L 166 42"/>
+    <path d="M 312 42 L 324 42"/>
+    <path d="M 470 42 L 482 42"/>
   </g>
   <g fill="var(--accent-color)">
     <path d="M 168 42 L 162 38 L 162 46 Z"/>

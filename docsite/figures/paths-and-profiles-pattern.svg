@@ -30,7 +30,10 @@
   </g>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
     <path d="M 40 158 L 66 158"/>
-    <path d="M 93 158 L 166 158 M 193 158 L 266 158 M 293 158 L 366 158 M 393 158 L 466 158"/>
+    <path d="M 93 158 L 166 158"/>
+    <path d="M 193 158 L 266 158"/>
+    <path d="M 293 158 L 366 158"/>
+    <path d="M 393 158 L 466 158"/>
     <circle cx="80" cy="158" r="13"/>
     <circle cx="180" cy="158" r="13"/>
     <circle cx="180" cy="158" r="9"/>
