@@ -162,6 +162,43 @@ libraries, agni serve --default-library.`,
 			return nil
 		},
 	}
+	var cfgFlags configFlags
+	config := &cobra.Command{
+		Use:   "config <project>",
+		Short: "Set what the project's designs read and are checked under, by kind",
+		Long: `config sets the project's read config and check config, the lexicon, BOM mapping, part list and
+symbol packs its designs read under and the rule sets and modules a check of them applies (agni issue
+2678). A flag not given leaves its field alone, and an empty one clears it. A design that names a
+field itself replaces the project's. With no flags it prints them. agni config push prints the
+references to give.`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			name, err := resolveProject(cmd.Context(), c, args[0])
+			if err != nil {
+				return err
+			}
+			p, err := c.GetProject(cmd.Context(), &webapi.GetProjectRequest{Name: name})
+			if err != nil {
+				return err
+			}
+			read, check, paths := cfgFlags.apply(cmd, p.GetReadConfig(), p.GetCheckConfig())
+			if len(paths) > 0 {
+				if p, err = c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
+					Project:    &webapi.Project{Name: name, ReadConfig: read, CheckConfig: check},
+					UpdateMask: &fieldmaskpb.FieldMask{Paths: paths},
+				}); err != nil {
+					return err
+				}
+			}
+			printConfig(cmd.OutOrStdout(), p.GetName(), p.GetReadConfig(), p.GetCheckConfig())
+			return nil
+		},
+	}
+	cfgFlags.add(config)
 	get := &cobra.Command{
 		Use:   "get <project>",
 		Short: "Print a project's series, default libraries and default rule sets, one per line",
@@ -193,9 +230,10 @@ libraries, agni serve --default-library.`,
 			for _, k := range p.GetDefaultRuleSets() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  rule set\t%s\n", k)
 			}
+			printConfig(cmd.OutOrStdout(), "", p.GetReadConfig(), p.GetCheckConfig())
 			return nil
 		},
 	}
-	cmd.AddCommand(create, add, ruleSets, libraries, get)
+	cmd.AddCommand(create, add, ruleSets, libraries, config, get)
 	return cmd
 }

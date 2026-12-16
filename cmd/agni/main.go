@@ -120,7 +120,7 @@ func rootCmd() *cobra.Command {
 		"NAME=dir: a path variable a footprint's 3D model names, such as Antmicro's ANT3DMDL, and the "+
 			"folder it stands for. A KiCad board takes a part's height from the model it finds there "+
 			"(repeatable). Defaults to "+envModelVars+" when unset.")
-	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
+	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), configCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
 	groupCommands(root)
 	return root
 }
@@ -137,7 +137,7 @@ var commandGroups = []struct {
 	{"project", "Start a project:", []string{"start", "propose"}},
 	{"view", "Look at a design:", []string{"open", "serve", "site", "native", "mcp"}},
 	{"keep", "Keep a run:", []string{"results", "import-results"}},
-	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "libraries", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
+	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "config", "libraries", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
 	{"dev", "Develop and operate agni:", []string{"validate", "census", "telemetry", "version"}},
 }
 

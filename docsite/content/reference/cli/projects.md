@@ -10,6 +10,7 @@ projects creates projects on an agni serve started with `--store`, and moves ser
 | Subcommand | What it does |
 |---|---|
 | [add](#agni-projects-add) | Move the series of each design into a project, each design as `<id>`, `designs/<id>` or `series/<id>@<n>` |
+| [config](#agni-projects-config) | Set what the project's designs read and are checked under, by kind |
 | [create](#agni-projects-create) | Make a project listing no designs; the server assigns its id when none is given |
 | [get](#agni-projects-get) | Print a project's series, default libraries and default rule sets, one per line |
 | [libraries](#agni-projects-libraries) | Set the libraries every design in the project reads under, in order |
@@ -28,6 +29,22 @@ Move the series holding each design into a project. A series names its project, 
 | Flag | Default | What it does |
 |---|---|---|
 | `--remote` string |  | the agni serve that keeps the projects, such as http://localhost:8080 (required) |
+
+## agni projects config
+
+config sets the project's read config and check config, the lexicon, BOM mapping, part list and symbol packs its designs read under and the rule sets and modules a check of them applies (agni issue 2678). A flag not given leaves its field alone, and an empty one clears it. A design that names a field itself replaces the project's. With no flags it prints them. agni config push prints the references to give.
+
+`agni projects config <project> [flags]`
+
+| Flag | Default | What it does |
+|---|---|---|
+| `--bom-mapping` string |  | the BOM mapping, `bomMappings/<id>`; empty clears it |
+| `--lexicon` string |  | the lexicon, `lexicons/<id>`; empty clears it |
+| `--module` stringSlice |  | a module a check loads, `modules/<id>`, repeated; `--module`= clears them |
+| `--part-list` string |  | the approved part list, `partLists/<id>`; empty clears it |
+| `--remote` string |  | the agni serve that keeps the projects, such as http://localhost:8080 (required) |
+| `--rule-set` stringSlice |  | a rule set a check applies, `rulesets/<id>`, repeated in order; `--rule-set`= clears them |
+| `--symbol-pack` stringSlice |  | a symbol pack, `symbolPacks/<id>`, repeated in the order they answer; `--symbol-pack`= clears them |
 
 ## agni projects create
 

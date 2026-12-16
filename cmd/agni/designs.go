@@ -740,7 +740,39 @@ records who published what (agni mounts writes).
 	publish.Flags().StringVar(&publishTo, "to", "", "the mount and folder to publish into, as <mount>/<path> (required)")
 	publish.Flags().StringVar(&publishMessage, "message", "", "what the publish is, kept in the server's write record and in a commit where the source commits")
 
-	cmd.AddCommand(create, list, get, update, artifacts, put, rm, archive, unarchive, push, add, link, importCmd, unlink, sync, revisions, publish)
+	var cfgFlags configFlags
+	config := &cobra.Command{
+		Use:   "config <design>",
+		Short: "Set what a design reads and is checked under, by kind",
+		Long: `config sets the design's read config and check config, the lexicon, BOM mapping, part list and
+symbol packs it reads under and the rule sets and modules a check of it applies (agni issue 2678).
+Each field the design sets replaces its project's. A flag not given leaves its field alone, and an
+empty one clears it, so the design reads its project's again. With no flags it prints them.`,
+		Args: cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			c, err := client(cmd)
+			if err != nil {
+				return err
+			}
+			d, err := c.designs.GetDesign(cmd.Context(), &webapi.GetDesignRequest{Name: designName(args[0])})
+			if err != nil {
+				return err
+			}
+			read, check, paths := cfgFlags.apply(cmd, d.GetReadConfig(), d.GetCheckConfig())
+			if len(paths) > 0 {
+				if d, err = c.designs.UpdateDesign(cmd.Context(), &webapi.UpdateDesignRequest{
+					Design:     &webapi.Design{Name: d.GetName(), ReadConfig: read, CheckConfig: check},
+					UpdateMask: &fieldmaskpb.FieldMask{Paths: paths},
+				}); err != nil {
+					return err
+				}
+			}
+			printConfig(cmd.OutOrStdout(), d.GetName(), d.GetReadConfig(), d.GetCheckConfig())
+			return nil
+		},
+	}
+	cfgFlags.add(config)
+	cmd.AddCommand(create, list, get, update, artifacts, put, rm, archive, unarchive, push, add, link, importCmd, unlink, sync, revisions, publish, config)
 	cmd.AddCommand(shipCommands(client)...)
 	return cmd
 }

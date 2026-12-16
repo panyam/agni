@@ -20,6 +20,7 @@ agni designs push ./jetson-1.1.3 --id bb-1.1.3 --series series/jetson --remote h
 | [add](#agni-designs-add) | Keep the boards in a folder of a server's mount as designs |
 | [archive](#agni-designs-archive) | Hide a design from listings, keeping it and every link to it; it changes nothing until unarchived |
 | [artifacts](#agni-designs-artifacts) | List a design's artifacts, each with its type, entry and files |
+| [config](#agni-designs-config) | Set what a design reads and is checked under, by kind |
 | [create](#agni-designs-create) | Make a design with no artifacts |
 | [freeze](#agni-designs-freeze) | Mark a revision as shipped, keeping a report as its ship report |
 | [get](#agni-designs-get) | Print a design and its artifacts |
@@ -84,6 +85,22 @@ artifacts prints one line per artifact. A line gives the artifact's name, its ty
 | Flag | Default | What it does |
 |---|---|---|
 | `--remote` string |  | the agni serve that keeps the designs, such as http://localhost:8080 (required) |
+
+## agni designs config
+
+config sets the design's read config and check config, the lexicon, BOM mapping, part list and symbol packs it reads under and the rule sets and modules a check of it applies (agni issue 2678). Each field the design sets replaces its project's. A flag not given leaves its field alone, and an empty one clears it, so the design reads its project's again. With no flags it prints them.
+
+`agni designs config <design> [flags]`
+
+| Flag | Default | What it does |
+|---|---|---|
+| `--bom-mapping` string |  | the BOM mapping, `bomMappings/<id>`; empty clears it |
+| `--lexicon` string |  | the lexicon, `lexicons/<id>`; empty clears it |
+| `--module` stringSlice |  | a module a check loads, `modules/<id>`, repeated; `--module`= clears them |
+| `--part-list` string |  | the approved part list, `partLists/<id>`; empty clears it |
+| `--remote` string |  | the agni serve that keeps the designs, such as http://localhost:8080 (required) |
+| `--rule-set` stringSlice |  | a rule set a check applies, `rulesets/<id>`, repeated in order; `--rule-set`= clears them |
+| `--symbol-pack` stringSlice |  | a symbol pack, `symbolPacks/<id>`, repeated in the order they answer; `--symbol-pack`= clears them |
 
 ## agni designs create
 

@@ -143,9 +143,22 @@ agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
 - On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
   refused, and each repeated `--rule-set` layers over the one before.
 
-After the first push, a library's lexicon, BOM mapping and approved parts are each a resource of
-their own, `lexicons/<id>`, `bomMappings/<id>` and `partLists/<id>`, edited through drafts (agni
-issue 2677). `agni libraries export b200 ./b200-lib` still writes a library's `project.yaml`.
+A lexicon, a BOM mapping and an approved part list are each a resource of their own,
+`lexicons/<id>`, `bomMappings/<id>` and `partLists/<id>`, edited through drafts (agni issue 2677).
+`agni config push` writes a whole `project.yaml` into them, each named after the project. It also
+writes each `symbols:` folder as a symbol pack, each `lib:` module as `modules/<path>`, and the
+checking sections as `rulesets/<id>`, and prints every reference:
+
+```sh
+agni config push ./b200 --remote http://localhost:8080
+agni projects config b200 --lexicon b200 --bom-mapping b200 --rule-set b200 --remote http://localhost:8080
+agni designs config b200-rev-a --part-list b200 --remote http://localhost:8080
+```
+
+A push of an unchanged file changes nothing, and a changed lexicon, mapping or module is committed
+through a draft. `projects config` and `designs config` change only the flags given, and an empty
+flag such as `--part-list=` clears that field. `agni libraries export b200 ./b200-lib` still writes
+a library's `project.yaml`.
 
 A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
 (agni issue 2647). The assert form shows only the arguments its template reads, and offers the
@@ -158,8 +171,10 @@ A check reads the design under these, in order (agni issues 2433, 2451, 2607):
 
 1. the default libraries of its series' project
 2. the design's own libraries
-3. the project's default rule sets
-4. the `--rule-set` ones
+3. its read config, each field from the design, else its project (agni issue 2678)
+4. its rule sets, from the design's check config, else the project's check config, else the
+   project's default rule sets
+5. the `--rule-set` ones
 
 A rule set named twice applies once, and `--ignore-default-rule-sets` drops the project's. The
 design's libraries always apply, and a new revision starts with its predecessor's.
