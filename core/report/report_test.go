@@ -108,6 +108,20 @@ func TestSubjectsAreEscapedNotInjected(t *testing.T) {
 	}
 }
 
+// A pass backed by a datasheet row says which document and page it relied on, so a reader can open
+// it (agni issue 762).
+func TestAPassNamesTheDatasheetItRead(t *testing.T) {
+	v := verdict("converted", "U1", check.Pass)
+	v.Witness.Datasheet = []*check.DatasheetCitation{{Doc: "RP2040 Datasheet, RP-008371-DS-2", Page: 591, Section: "p591.t4 r1c3"}}
+	var buf bytes.Buffer
+	if err := HTML(&buf, Build([]check.Verdict{v}, nil, rules(), Report{})); err != nil {
+		t.Fatalf("render: %v", err)
+	}
+	if !strings.Contains(buf.String(), "per datasheet RP2040 Datasheet, RP-008371-DS-2, p.591, p591.t4 r1c3") {
+		t.Errorf("the pass does not name the datasheet it read:\n%s", buf.String())
+	}
+}
+
 // A LINK IS A PROMISE. With no base and no mount there is nothing to promise, so the report says
 // nothing rather than assembling a URL that resolves on nobody's server (issue 392).
 func TestNoLinksWithoutABase(t *testing.T) {
