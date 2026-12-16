@@ -77,6 +77,29 @@ describe("a library's page", () => {
     expect(el.querySelector("[data-testid=draft-bar]")?.textContent).toContain("No draft");
   });
 
+  it("says what each section holds, including the ones other pages will edit", async () => {
+    fake.library = create(LibrarySchema, {
+      name: "libraries/mb",
+      title: "MotherBoard libraries",
+      hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
+      config: { lexicon: { assign: [{}] }, bom: {}, symbolPathUris: ["symbols"] },
+      files: [{ path: "symbols/a.kicad_sym" }],
+    });
+    const el = mount("");
+    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("MotherBoard libraries"));
+    const rows = [...el.querySelectorAll("[data-testid=library-overview] tbody tr")].map((tr) => [tr.children[0].textContent, tr.children[1].textContent]);
+    expect(rows).toEqual([
+      ["BOM mapping", "maps no BOM"],
+      ["Assignments", "1 assignment"],
+      ["Keys", "none"],
+      ["Approved parts", "none"],
+      ["Symbol paths", "1 path"],
+      ["Datalog modules", "none"],
+    ]);
+    expect(el.querySelector("[data-testid=kept-source]")).toBeNull();
+    expect(el.querySelector("[data-testid=kept-upload]")).not.toBeNull();
+  });
+
   it("saves a new assignment into a new draft, never straight into the library", async () => {
     const el = mount("assignments");
     await vi.waitFor(() => expect(el.querySelector("[data-name=rail]")).not.toBeNull());

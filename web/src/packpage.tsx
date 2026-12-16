@@ -260,7 +260,9 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
           </button>
         </p>
       </Show>
-      <p class="lb-status">{note()}</p>
+      <p class="lb-status" data-testid="kept-status">
+        {note()}
+      </p>
       <Show when={!keptSourceWords(pk())}>
         <KeptUpload
           kind={k}

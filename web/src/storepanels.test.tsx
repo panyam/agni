@@ -5,7 +5,7 @@ import { DesignSchema, ProjectSchema, SeriesSchema } from "@panyam/agni-client/g
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { LibrarySchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
-import { keptIsland, keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
+import { keptListIsland, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
 
 const fake = vi.hoisted(() => ({
   project: undefined as unknown,
@@ -203,64 +203,7 @@ describe("a project's series list", () => {
   });
 });
 
-describe("a rule set's page", () => {
-  it("shows the rule set's naming rules, checklists and file sections", async () => {
-    fake.pack = create(RuleSetSchema, {
-      name: "rulesets/jetson",
-      title: "Jetson rules",
-      hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
-      config: { namingNamespace: "jetson", namingRules: [{ name: "r" }], checklists: [{ name: "review" }, { name: "drc" }], profileUris: ["profiles"], paramUris: ["params"] },
-      files: [{ path: "profiles/can.yaml" }, { path: "params/a.textproto" }],
-    });
-    const el = mount((e) => keptIsland(e, null, RULE_SETS, "jetson"));
-    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("Jetson rules"));
-    const rows = [...el.querySelectorAll("[data-testid=kept-sections] tr")].map((tr) => [tr.querySelector("th")?.textContent, tr.querySelector("td")?.textContent]);
-    expect(rows).toEqual([
-      ["Naming rules", "jetson (1 rule)"],
-      ["Checklists", "review, drc"],
-      ["Profiles", "profiles"],
-      ["Params", "params"],
-    ]);
-  });
-});
-
-describe("a library's page", () => {
-  it("shows the library's lexicon, BOM mapping and symbols", async () => {
-    fake.library = create(LibrarySchema, {
-      name: "libraries/mb",
-      title: "MotherBoard libraries",
-      hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
-      config: { lexicon: { assign: [{}] }, bom: {}, symbolPathUris: ["symbols"] },
-      files: [{ path: "symbols/a.kicad_sym" }],
-    });
-    const el = mount((e) => keptIsland(e, null, LIBRARIES, "mb"));
-    await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("MotherBoard libraries"));
-    const rows = [...el.querySelectorAll("[data-testid=kept-sections] tr")].map((tr) => [tr.querySelector("th")?.textContent, tr.querySelector("td")?.textContent]);
-    expect(rows).toEqual([
-      ["Lexicon", "declared, 1 assignments"],
-      ["BOM mapping", "declared"],
-      ["Symbols", "symbols"],
-    ]);
-  });
-});
-
-describe("a linked rule set", () => {
-  it("shows where it came from, syncs it, and offers no upload over it", async () => {
-    fake.pack = create(RuleSetSchema, {
-      name: "rulesets/house",
-      title: "House rules",
-      hash: "sha256:4f95adf4462d5de5d1c7724a21037260cff7b1e5",
-      source: { mount: "rules", ref: "main", follow: true, version: "0b3cf5c09bee7fe29d6b", readHash: "sha256:ab" },
-    });
-    const el = mount((e) => keptIsland(e, null, RULE_SETS, "house"));
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=kept-source]")?.textContent).toContain("From rules@main at 0b3cf5c09bee, followed"));
-    expect(el.querySelector("[data-testid=kept-upload]")).toBeNull();
-    const sync = [...el.querySelectorAll("[data-testid=kept-source] button")].find((b) => b.textContent === "Sync") as HTMLButtonElement;
-    sync.click();
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=kept-status]")?.textContent).toBe("Moved to c2c2c2c2c2c2."));
-    expect(fake.syncs).toEqual(["rulesets/house"]);
-  });
-
+describe("linking a rule set", () => {
   it("links a rule set from a mount's folder at the ref the person names", async () => {
     fake.packs = [];
     fake.mounts = [create(MountSchema, { name: "rules", source: "github://hw/agni-packs", ref: "main", kind: MountKind.GITHUB }), create(MountSchema, { name: "uploads", kind: MountKind.UPLOADS })];
