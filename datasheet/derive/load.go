@@ -38,6 +38,11 @@ func LoadRecipes(fsys fs.FS) ([]*derivepb.Recipe, error) {
 				return fmt.Errorf("%s: %w", path, err)
 			}
 		}
+		for _, pr := range r.PinTables {
+			if _, err := compilePinRule(pr); err != nil {
+				return fmt.Errorf("%s: %w", path, err)
+			}
+		}
 		for _, mr := range r.MuxTables {
 			if _, err := compileMuxRule(mr); err != nil {
 				return fmt.Errorf("%s: %w", path, err)

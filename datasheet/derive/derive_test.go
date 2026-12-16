@@ -417,6 +417,8 @@ func TestLoadRecipesRejectsABadSymbolRule(t *testing.T) {
 	for name, body := range map[string]string{
 		"no symbol":   `name: "r" doc_title_pattern: "x" tables { title_pattern: "t" limit_kind: "LIMIT_KIND_ABSOLUTE_MAX" symbols { name_pattern: "(?i)input" } }`,
 		"bad pattern": `name: "r" doc_title_pattern: "x" tables { title_pattern: "t" limit_kind: "LIMIT_KIND_ABSOLUTE_MAX" symbols { name_pattern: "(" symbol: "VIN" } }`,
+		// agni issue 762: a pin-table rule's pattern is checked at load too, so the error names the file.
+		"bad pin pattern": `name: "r" doc_title_pattern: "x" pin_tables { title_pattern: "(" }`,
 	} {
 		if _, err := LoadRecipes(fstest.MapFS{"r.textproto": {Data: []byte(body)}}); err == nil {
 			t.Errorf("%s: loaded, want an error", name)
