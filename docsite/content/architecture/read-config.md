@@ -139,8 +139,9 @@ from.
 
 ## Open questions
 
-- **The built-in lexicon.** Today a design with no lexicon reads under the default pack. Under this
-  proposal the server's default `ReadConfig` names it, so a team can replace it.
+- **When a deploy meets an existing `lexicons/default`.** The decision below says the server makes it
+  at deployment. This page reads that as "create it when it is missing", so a team's edits survive a
+  deploy. An upsert would replace the team's edits on every deploy. Confirm which.
 
 ## Decided
 
@@ -149,3 +150,10 @@ from.
   `ApprovedPartService` shapes from agni issue 2645 move under it unchanged.
 - **No inherit marker.** A design's list replaces its project's whole, as "A read resolves each
   field" says.
+- **The built-in lexicon is a stored lexicon.** `lexicons/default` holds the built-in vocabulary, and
+  the server's default `ReadConfig` names it.
+  - On start, the server makes it from the built-in vocabulary when it is missing (see the open
+    question above for when it exists).
+  - An admin can make it or reset it by a command. The command writes a draft, so a release's newer
+    built-in vocabulary is tried against the team's designs before it is committed.
+  - A team changes it by editing it, or replaces it by naming another lexicon in a `ReadConfig`.
