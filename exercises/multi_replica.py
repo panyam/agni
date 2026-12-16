@@ -7,10 +7,12 @@ design's routing key in X-Agni-Design when the server issued one (agni issue 182
 
 import argparse
 import json
+import re
 import ssl
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 
 ROUTING_HEADER = "X-Agni-Design"
@@ -26,6 +28,7 @@ class CallError(Exception):
     def __init__(self, proc, code, text):
         super().__init__(f"{proc} answered {code}: {text}")
         self.code = code
+        self.text = text
 
 
 class Server:
@@ -251,6 +254,66 @@ def cmd_recover(a):
     sys.exit(1)
 
 
+def cmd_drop_answers(a):
+    """Deletes every entry at the top of the answers store under the bucket at a.s3, the persisted
+    answers and the parts manifests, as though ingest had prepared nothing. The parts under parts/
+    stay, since nothing finds them without a catalog. It prints how many it deleted."""
+    keys, token = [], None
+    while True:
+        q = {"list-type": "2", "prefix": "answers/"}
+        if token:
+            q["continuation-token"] = token
+        with urllib.request.urlopen(f"{a.s3}?{urllib.parse.urlencode(q)}", timeout=60) as r:
+            text = r.read().decode()
+        keys += re.findall(r"<Key>(answers/[0-9a-f]{2}/[0-9a-f]{64})</Key>", text)
+        m = re.search(r"<NextContinuationToken>([^<]*)</NextContinuationToken>", text)
+        if "<IsTruncated>true</IsTruncated>" not in text or not m:
+            break
+        token = m.group(1)
+    for k in keys:
+        urllib.request.urlopen(urllib.request.Request(f"{a.s3}/{k}", method="DELETE"), timeout=60).read()
+    if not keys:
+        print("the answers store held no entries to drop", file=sys.stderr)
+        sys.exit(1)
+    print(len(keys))
+
+
+def cmd_prepare(a):
+    """Opens a design whose parts are gone through the router, as the viewer does, and expects a serve
+    pod to refuse its board with a PartsUnprepared detail. It then asks that pod to prepare it, which
+    goes on to ingest, waits on the operation, and opens the board again (agni issue 2691)."""
+    srv = Server(a.base, a.token, a.ca)
+    name = f"designs/{a.id}"
+    key = srv.call("DesignService/GetDesign", {"name": name}).get("routingKey", "")
+    snapshot = {"design": name}
+    snap = srv.call("SnapshotService/Ingest", {"snapshot": snapshot, "snapshotId": a.snapshot_id, "readBoard": True}, key)["name"]
+    try:
+        srv.call("DesignViewService/GetBoardCatalog", {"snapshot": snap}, key)
+        print(f"{name}: a serve pod opened the board with its parts gone, want a PartsUnprepared refusal", file=sys.stderr)
+        sys.exit(1)
+    except CallError as e:
+        try:
+            refusal = json.loads(e.text)
+        except ValueError:
+            refusal = {}
+        types = [d.get("type", "") for d in refusal.get("details", [])]
+        if refusal.get("code") != "failed_precondition" or "agni.v1.webapi.PartsUnprepared" not in types:
+            print(f"{name}: the board before preparing answered {e}, want failed_precondition with PartsUnprepared", file=sys.stderr)
+            sys.exit(1)
+    op = srv.call("SnapshotService/PrepareSnapshot", {"snapshot": snapshot}, key)
+    if op.get("kind") != "prepare-snapshot":
+        print(f"{name}: PrepareSnapshot answered {op}, want a prepare-snapshot operation", file=sys.stderr)
+        sys.exit(1)
+    done = srv.call("OperationService/WaitOperation", {"name": op["name"], "timeoutMs": 300000}, key, timeout=330)
+    if done.get("state") != "OPERATION_STATE_DONE":
+        print(f"{name}: {op['name']} ended {done.get('state')}: {done.get('error', '')}", file=sys.stderr)
+        sys.exit(1)
+    snap = srv.call("SnapshotService/Ingest", {"snapshot": snapshot, "snapshotId": a.snapshot_id, "readBoard": True}, key)["name"]
+    cat = srv.call("DesignViewService/GetBoardCatalog", {"snapshot": snap}, key)
+    print(f"PASS: {name}: a serve pod refused its board with PartsUnprepared, {op['name']} prepared it "
+          f"through ingest, and the board then opened with {len(cat.get('boardLayers', []))} layers")
+
+
 def cmd_login_start(a):
     """Starts a device sign-in on one pod, and prints its handle and the code the person types."""
     req = urllib.request.Request(f"{a.base}/signin/device", b"", {"Content-Type": "application/json"}, method="POST")
@@ -378,6 +441,16 @@ def main():
     s.add_argument("--opens", type=int, default=5)
     s.add_argument("--snapshot-id", default="exercise")
     s.set_defaults(run=cmd_open)
+
+    s = sub.add_parser("drop-answers")
+    s.add_argument("--s3", required=True)
+    s.set_defaults(run=cmd_drop_answers)
+
+    s = sub.add_parser("prepare")
+    routed(s)
+    s.add_argument("--id", required=True)
+    s.add_argument("--snapshot-id", default="exercise-prepare")
+    s.set_defaults(run=cmd_prepare)
 
     s = sub.add_parser("spread")
     s.add_argument("--keys", required=True)

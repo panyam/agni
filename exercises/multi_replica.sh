@@ -6,8 +6,9 @@
 # ingest pod (agni issue 2331), over Postgres and a SeaweedFS bucket. They check that the ingress
 # sends the writes to ingest and a serve pod refuses one, each push's preparation finishes as an
 # operation (agni issue 2318), the router sends each design to one serve replica, a design reopens
-# when its replica dies, a sign-in finishes on another replica, and each replica's diagnostics agree
-# with step 1 (agni issue 1827).
+# when its replica dies, a sign-in finishes on another replica, each replica's diagnostics agree with
+# step 1 (agni issue 1827), and a serve pod refuses a revision whose answers are gone and prepares it
+# through ingest (agni issue 2691).
 #
 # The replica steps need the cluster kubectl points at to have ingress-nginx on this machine's port
 # 443 and AGNI_IMAGE:AGNI_VERSION loaded, as `make image kind-up` or ci-actions' kind-ingress leave
@@ -293,6 +294,46 @@ VALUES
   sleep 6
   pod_logs
   $check agree --keys "$out/keys.json" --profiles "$out" "${pod_args[@]}" || no "a replica's diagnostics disagree with the profiles; see $out/pods"
+
+  # A revision whose answers are gone reads as one saved before ingest prepared it. A serve pod
+  # refuses its board with PartsUnprepared, and PrepareSnapshot through that pod goes on to ingest
+  # (agni issue 2691). The revision is the first board with a newline added to its board file, since a
+  # push of the same files appends nothing, and no serve pod has opened it. A serve pod reads a board
+  # from the answers store's persisted entries, or from the design's parts manifest there, so the
+  # step drops every entry at the top of the store, as PR 2630's Go test empties its folder. The
+  # step runs last, since every design is unprepared after it.
+  local rboard=${board_names[0]} rseries rid pcb s3port found=0 dropped
+  rseries=$(tr '[:upper:]' '[:lower:]' <<<"$rboard")
+  rid=$rseries-r2
+  step "a serve pod refuses $rboard's revision 2 with its answers gone, and prepares it through ingest"
+  rm -rf "${out:?}/$rid"
+  cp -R "$boards/$rboard" "$out/$rid"
+  pcb=$(find "$out/$rid" -maxdepth 1 -name '*.kicad_pcb' | head -1)
+  [ -n "$pcb" ] && printf '\n' >>"$pcb"
+  AGNI_TOKEN=$token "$agni" series create --id "$rseries" --title "$rboard" --remote "$url" >/dev/null 2>&1 || true
+  if [ -z "$pcb" ]; then
+    no "$rboard has no .kicad_pcb to make a second revision of"
+  elif ! AGNI_TOKEN=$token "$agni" designs push "$out/$rid" --id "$rid" --series "series/$rseries" --remote "$url" >"$out/push-$rid.log" 2>&1 &&
+    ! AGNI_TOKEN=$token "$agni" designs push "$out/$rid" --id "$rid" --series "series/$rseries" --remote "$url" >"$out/push-$rid.log" 2>&1; then
+    no "$rboard: the second revision's push failed twice; see $out/push-$rid.log"
+  elif ! s3port=$(forward svc/s3 8333); then
+    no "no port-forward to SeaweedFS to drop the answers store's entries"
+  else
+    for _ in $(seq 1 60); do
+      AGNI_TOKEN=$token "$agni" operations list --design "$rid" --state done --remote "$url" 2>/dev/null | grep -q . && { found=1; break; }
+      sleep 1
+    done
+    if [ "$found" != 1 ]; then
+      AGNI_TOKEN=$token "$agni" operations list --design "$rid" --remote "$url" >"$out/ops-$rid.log" 2>&1 || true
+      no "$rid: its preparation didn't finish within 60s; see $out/ops-$rid.log"
+    elif ! dropped=$($check drop-answers --s3 "http://127.0.0.1:$s3port/agni" 2>"$out/drop-$rid.err"); then
+      no "the answers store's entries didn't go: $(cat "$out/drop-$rid.err")"
+    else
+      echo "  dropped $dropped entries from the answers store"
+      $check prepare --base "$url" --token "$token" --ca "$out/ca.pem" --id "$rid" 2>"$out/prepare-$rid.err" ||
+        no "$rid: $(cat "$out/prepare-$rid.err")"
+    fi
+  fi
 }
 
 replicas || true
