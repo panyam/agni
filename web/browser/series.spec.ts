@@ -42,12 +42,13 @@ async function shot(page: Page, name: string): Promise<void> {
 }
 
 // makeSeries makes a series from a project's page and returns its page's path.
-async function makeSeries(page: Page, project: string, title: string): Promise<string> {
+async function makeSeries(page: Page, project: string, title: string, snap = ""): Promise<string> {
   await page.goto(project);
   await page.locator("[data-action=new-series]").click();
   const form = page.getByTestId("new-series");
   await form.locator('input[name="title"]').fill(title);
   await form.locator("input[value=later]").check();
+  if (snap) await shot(page, snap);
   await form.locator("[data-action=save]").click();
   const row = page.locator("[data-testid=project-series] tbody tr", { hasText: title });
   await row.waitFor({ timeout: 30_000 });
@@ -56,13 +57,14 @@ async function makeSeries(page: Page, project: string, title: string): Promise<s
 
 // upload opens New revision on a series' page and sends a folder as its next revision, after predecessor when one is named,
 // and waits for the list to hold count revisions.
-async function upload(page: Page, folder: string, count: number, predecessor = ""): Promise<void> {
+async function upload(page: Page, folder: string, count: number, predecessor = "", snap = ""): Promise<void> {
   // New revision opens a modal holding the upload (agni issue 2660), and the upload closes it.
   await page.locator("[data-action=new-revision]").click();
   const form = page.getByTestId("next-revision");
   await form.locator('input[name="predecessor"]').fill(predecessor);
   await page.getByTestId("next-files-folder").setInputFiles(folder);
   await form.getByTestId("next-picked").waitFor();
+  if (snap) await shot(page, snap);
   await form.locator("button[type=submit]").click();
   await expect.poll(() => page.locator("[data-testid=revisions] tbody tr").count(), { timeout: 60_000 }).toBe(count);
 }
@@ -97,15 +99,17 @@ describe("a board's revisions on the library pages", () => {
       await page.locator("[data-action=new-project]").click();
       const made = page.getByTestId("new-project");
       await made.locator('input[name="title"]').fill("MotherBoard");
+      await made.getByText("More").click();
+      await shot(page, "new-project.png");
       await made.locator("[data-action=save]").click();
       await page.waitForURL(/\/projects\/p[a-z2-7]{7}$/, { timeout: 30_000 });
       const project = page.url();
 
-      const dv0 = base + (await makeSeries(page, project, "DV0"));
+      const dv0 = base + (await makeSeries(page, project, "DV0", "new-series.png"));
       await shot(page, "project-series.png");
       await page.goto(dv0);
       await upload(page, board("r1", 1), 1);
-      await upload(page, board("r2", 2), 2);
+      await upload(page, board("r2", 2), 2, "", "new-revision.png");
       const rows = page.locator("[data-testid=revisions] tbody tr");
       expect(await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.revision))).toEqual(["1", "2"]);
       const d1 = (await rows.nth(0).getAttribute("data-design")) ?? "";
@@ -120,6 +124,15 @@ describe("a board's revisions on the library pages", () => {
       const e1Row = page.locator("[data-testid=revisions] tbody tr").first();
       const e1 = (await e1Row.getAttribute("data-design")) ?? "";
       expect(await e1Row.locator(".lb-after a").getAttribute("href")).toBe(`/designs/${d2.slice("designs/".length)}`);
+
+      // A design's page names what it reads under, and edits its title and libraries in a modal.
+      await page.goto(`${base}/designs/${d2.slice("designs/".length)}`);
+      await page.getByTestId("reads-under").waitFor();
+      await shot(page, "design.png");
+      await page.locator("[data-action=edit-design]").click();
+      await page.getByTestId("design-info").waitFor();
+      await shot(page, "edit-design.png");
+      await page.getByTestId("design-info").locator("[data-action=cancel]").click();
 
       await page.goto(`${base}/designs/${d1.slice("designs/".length)}`);
       await page.getByTestId("archive").click();
