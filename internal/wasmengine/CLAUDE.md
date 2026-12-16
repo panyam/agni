@@ -15,6 +15,7 @@ This file covers the engine as it runs in the browser, and the traps in its work
 - Dropped files go into the browser mount `local` and the browser's IndexedDB (`web/src/drops.ts`, agni 1072), so they survive a reload. Nothing ever lists `local` on a server. `ProposeDesigns` and `agni propose` group the dropped files into designs.
 - `agni site` (`make demo-site`) writes the whole thing as static files under a prefix.
 - **A project's datasheet folder reads as a snapshot** (agni 2542). The worker GETs `specs/<mount>/<folder>.json` beside its `static/` folder, which `agni serve` answers and `agni site` writes. It never reads the folder, and a folder with no snapshot is left out and noted.
+- **A project's datasheet service URL reads through `agni serve`'s relay** (agni 2684). The worker GETs `specs-relay?project=…&url=…`, and the server dials only a URL that project names. A 404, as on a static site, leaves the URL out and noted.
 - `make wasm wasm-test` builds the engine and smoke-tests it under Node.
 - `architecture/web-services.md`, "The same contract in the browser", has the architecture.
 
