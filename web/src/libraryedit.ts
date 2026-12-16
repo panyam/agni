@@ -8,6 +8,9 @@ import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import type { PackOperation } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
 import type { LibraryConfig } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { summaryOf } from "./pack.js";
+import { lines, type OpRow } from "./packedit.js";
+
+export { commaList, lines, marked, type RowMark } from "./packedit.js";
 
 // Section is one page of a library. overview leads, and draft lists the draft's operations.
 export type Section = "overview" | "bom-mapping" | "assignments" | "keys" | "draft";
@@ -26,16 +29,9 @@ export function sectionOf(rest: string): Section {
   return SECTIONS.find((s) => s.id === rest)?.id ?? "overview";
 }
 
-// OpRow is one draft operation as the draft page lists it.
-export interface OpRow {
-  section: Section;
-  verb: "added" | "removed" | "changed";
-  what: string;
-}
-
 // opRow says what one operation does. A put of an entry base already holds changes it, and one base
 // lacks adds it. Without base, a put reads as changed.
-export function opRow(op: PackOperation, base?: LibraryConfig): OpRow {
+export function opRow(op: PackOperation, base?: LibraryConfig): OpRow & { section: Section } {
   switch (op.op.case) {
     case "putAssignment": {
       const name = op.op.value.name;
@@ -126,39 +122,6 @@ export function overviewRows(cfg: LibraryConfig | undefined, ops: PackOperation[
   ];
 }
 
-// RowMark says how the draft changes one entry against the library as it is.
-export type RowMark = "" | "added in draft" | "changed in draft" | "removed in draft";
-
-// marked pairs each entry the draft leaves with how it differs from the library's, and lists the ones
-// the draft removes at the end, so the table shows all three.
-export function marked<T>(base: Map<string, T>, draft: { name: string; value: T }[], same: (a: T, b: T) => boolean): { name: string; value: T; mark: RowMark }[] {
-  const out: { name: string; value: T; mark: RowMark }[] = draft.map((d) => {
-    const b = base.get(d.name);
-    return { ...d, mark: b === undefined ? "added in draft" : same(b, d.value) ? "" : "changed in draft" };
-  });
-  const kept = new Set(draft.map((d) => d.name));
-  for (const [name, value] of base) {
-    if (!kept.has(name)) out.push({ name, value, mark: "removed in draft" });
-  }
-  return out;
-}
-
-// lines splits a textarea into its non-empty lines, trimmed.
-export function lines(text: string): string[] {
-  return text
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
-}
-
-// commaList splits "a, b" into its non-empty items, trimmed.
-export function commaList(text: string): string[] {
-  return text
-    .split(",")
-    .map((l) => l.trim())
-    .filter(Boolean);
-}
-
 // parseSets reads one key=value per line into a map. A line with no "=" is an error naming it.
 export function parseSets(text: string): { sets: Record<string, string>; error: string } {
   const sets: Record<string, string> = {};
@@ -185,9 +148,4 @@ export function parseTolerance(text: string): { tolerance?: number; error: strin
   const t = Number(text);
   if (!Number.isFinite(t) || t < 0 || t >= 1) return { error: "Tolerance is a fraction of the value, at least 0 and below 1." };
   return { tolerance: t, error: "" };
-}
-
-// linkedWhy says why a linked library's edit buttons are off.
-export function linkedWhy(source: string): string {
-  return `Linked to ${source}. Change the repo and Sync, or Unlink to edit here.`;
 }

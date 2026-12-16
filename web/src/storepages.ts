@@ -66,7 +66,12 @@ export function keptUrl(k: KeptKind, id: string): string {
   return k.page + encodeURIComponent(id);
 }
 
-// librarySectionUrl is one section of a library's page, the overview for "overview".
+// keptSectionUrl is one section of a library's or a rule set's page, the overview for "overview".
+export function keptSectionUrl(k: KeptKind, id: string, section: string): string {
+  return k.page + encodeURIComponent(id) + (section && section !== "overview" ? `/${section}` : "");
+}
+
+// librarySectionUrl is one section of a library's page.
 export function librarySectionUrl(id: string, section: string): string {
   return LIBRARIES_PREFIX + encodeURIComponent(id) + (section && section !== "overview" ? `/${section}` : "");
 }
