@@ -685,8 +685,11 @@ func orRuleSet(c *webapi.RuleSetConfig) *webapi.RuleSetConfig {
 func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperation) (*configpb.NamingConvention, error) {
 	var assigns []*webapi.AssignmentOperation
 	keyOps := []*webapi.PackOperation{}
+	var vocab *configpb.NamingLexicon
 	for _, op := range ops {
 		switch v := op.GetOp().(type) {
+		case *webapi.PackOperation_PutLexiconVocab:
+			vocab = v.PutLexiconVocab
 		case *webapi.PackOperation_PutAssignment:
 			assigns = append(assigns, &webapi.AssignmentOperation{Op: &webapi.AssignmentOperation_Put{Put: v.PutAssignment}})
 		case *webapi.PackOperation_RemoveAssignment:
@@ -702,6 +705,11 @@ func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperatio
 	cand := &configpb.NamingConvention{Name: "candidate"}
 	if conv != nil {
 		cand = proto.Clone(conv).(*configpb.NamingConvention)
+	}
+	if vocab != nil {
+		next := lexiconVocab(vocab)
+		next.Assign, next.Keys = cand.GetLexicon().GetAssign(), cand.GetLexicon().GetKeys()
+		cand.Lexicon = next
 	}
 	if len(assigns) > 0 {
 		var err error
@@ -777,9 +785,21 @@ func applyRuleSetOp(cfg *webapi.RuleSetConfig, op *webapi.PackOperation) error {
 	return nil
 }
 
+// lexiconVocab is a copy of l without its assignments and keys.
+func lexiconVocab(l *configpb.NamingLexicon) *configpb.NamingLexicon {
+	out := proto.Clone(l).(*configpb.NamingLexicon)
+	if out == nil {
+		out = &configpb.NamingLexicon{}
+	}
+	out.Assign, out.Keys = nil, nil
+	return out
+}
+
 // opPart names the part an operation changes, as "assignment" and its name.
 func opPart(op *webapi.PackOperation) (kind, id string) {
 	switch v := op.GetOp().(type) {
+	case *webapi.PackOperation_PutLexiconVocab:
+		return "lexicon vocabularies", "vocabularies"
 	case *webapi.PackOperation_PutAssignment:
 		return "assignment", v.PutAssignment.GetName()
 	case *webapi.PackOperation_RemoveAssignment:

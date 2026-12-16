@@ -3,6 +3,7 @@ package service_test
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
@@ -219,5 +220,23 @@ func TestAnEmptyBomMappingClearsIt(t *testing.T) {
 	}
 	if m, err := s.bom.GetBomMapping(ctx, &webapi.GetBomMappingRequest{Name: "bomMappings/house"}); err != nil || proto.Size(m.GetMapping()) != 0 {
 		t.Errorf("after an empty mapping the mapping is %v (%v), want no column", m.GetMapping(), err)
+	}
+}
+
+// An update that changes a lexicon's vocabularies goes into its draft and commits, keeping its
+// assignments. Before agni issue 2677's put_lexicon_vocab, the change was dropped with no error.
+func TestALexiconUpdateKeepsAVocabularyChange(t *testing.T) {
+	ctx := context.Background()
+	s := sectionsOver(t)
+	next := &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^VBAT$"}}}}
+	if _, err := s.lex.UpdateLexicon(ctx, &webapi.UpdateLexiconRequest{Lexicon: &webapi.Lexicon{Name: "lexicons/house", Lexicon: next}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"lexicon.net"}}, Draft: lexDraft}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.drafts.CommitPackDraft(ctx, &webapi.CommitPackDraftRequest{Name: lexDraft}); err != nil {
+		t.Fatal(err)
+	}
+	got, err := s.lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Name: "lexicons/house"})
+	if err != nil || !slices.Equal(got.GetLexicon().GetNet().GetRail().GetPatterns(), []string{"^VBAT$"}) || len(got.GetLexicon().GetAssign()) != 2 {
+		t.Errorf("after the commit lexicons/house = %v, %v; want rail ^VBAT$ and its two assignments", got.GetLexicon(), err)
 	}
 }

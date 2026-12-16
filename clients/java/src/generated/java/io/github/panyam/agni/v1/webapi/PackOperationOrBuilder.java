@@ -333,5 +333,35 @@ public interface PackOperationOrBuilder extends
    */
   io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder getPutModuleConfigOrBuilder();
 
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   * @return Whether the putLexiconVocab field is set.
+   */
+  boolean hasPutLexiconVocab();
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   * @return The putLexiconVocab.
+   */
+  io.github.panyam.agni.v1.config.NamingLexicon getPutLexiconVocab();
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   */
+  io.github.panyam.agni.v1.config.NamingLexiconOrBuilder getPutLexiconVocabOrBuilder();
+
   io.github.panyam.agni.v1.webapi.PackOperation.OpCase getOpCase();
 }

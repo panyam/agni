@@ -6122,7 +6122,7 @@ pub struct PackDraft {
 /// PackOperation puts or removes one named part.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PackOperation {
-    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17")]
+    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18")]
     pub op: ::core::option::Option<pack_operation::Op>,
 }
 /// Nested message and enum types in `PackOperation`.
@@ -6169,6 +6169,10 @@ pub mod pack_operation {
         /// put_module_config replaces a module's config (agni issue 2644).
         #[prost(message, tag="17")]
         PutModuleConfig(super::ModuleConfig),
+        /// put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+        /// net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+        #[prost(message, tag="18")]
+        PutLexiconVocab(super::super::config::NamingLexicon),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]

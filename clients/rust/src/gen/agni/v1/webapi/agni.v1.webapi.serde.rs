@@ -46792,6 +46792,9 @@ impl serde::Serialize for PackOperation {
                 pack_operation::Op::PutModuleConfig(v) => {
                     struct_ser.serialize_field("putModuleConfig", v)?;
                 }
+                pack_operation::Op::PutLexiconVocab(v) => {
+                    struct_ser.serialize_field("putLexiconVocab", v)?;
+                }
             }
         }
         struct_ser.end()
@@ -46838,6 +46841,8 @@ impl<'de> serde::Deserialize<'de> for PackOperation {
             "removeSymbol",
             "put_module_config",
             "putModuleConfig",
+            "put_lexicon_vocab",
+            "putLexiconVocab",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -46859,6 +46864,7 @@ impl<'de> serde::Deserialize<'de> for PackOperation {
             PutSymbol,
             RemoveSymbol,
             PutModuleConfig,
+            PutLexiconVocab,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -46897,6 +46903,7 @@ impl<'de> serde::Deserialize<'de> for PackOperation {
                             "putSymbol" | "put_symbol" => Ok(GeneratedField::PutSymbol),
                             "removeSymbol" | "remove_symbol" => Ok(GeneratedField::RemoveSymbol),
                             "putModuleConfig" | "put_module_config" => Ok(GeneratedField::PutModuleConfig),
+                            "putLexiconVocab" | "put_lexicon_vocab" => Ok(GeneratedField::PutLexiconVocab),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -47029,6 +47036,13 @@ impl<'de> serde::Deserialize<'de> for PackOperation {
                                 return Err(serde::de::Error::duplicate_field("putModuleConfig"));
                             }
                             op__ = map_.next_value::<::std::option::Option<_>>()?.map(pack_operation::Op::PutModuleConfig)
+;
+                        }
+                        GeneratedField::PutLexiconVocab => {
+                            if op__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("putLexiconVocab"));
+                            }
+                            op__ = map_.next_value::<::std::option::Option<_>>()?.map(pack_operation::Op::PutLexiconVocab)
 ;
                         }
                     }

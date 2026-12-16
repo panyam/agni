@@ -75,6 +75,7 @@ private static final long serialVersionUID = 0L;
     PUT_SYMBOL(15),
     REMOVE_SYMBOL(16),
     PUT_MODULE_CONFIG(17),
+    PUT_LEXICON_VOCAB(18),
     OP_NOT_SET(0);
     private final int value;
     private OpCase(int value) {
@@ -109,6 +110,7 @@ private static final long serialVersionUID = 0L;
         case 15: return PUT_SYMBOL;
         case 16: return REMOVE_SYMBOL;
         case 17: return PUT_MODULE_CONFIG;
+        case 18: return PUT_LEXICON_VOCAB;
         case 0: return OP_NOT_SET;
         default: return null;
       }
@@ -824,6 +826,52 @@ private static final long serialVersionUID = 0L;
     return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
   }
 
+  public static final int PUT_LEXICON_VOCAB_FIELD_NUMBER = 18;
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   * @return Whether the putLexiconVocab field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutLexiconVocab() {
+    return opCase_ == 18;
+  }
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   * @return The putLexiconVocab.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.NamingLexicon getPutLexiconVocab() {
+    if (opCase_ == 18) {
+       return (io.github.panyam.agni.v1.config.NamingLexicon) op_;
+    }
+    return io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+   * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+   * </pre>
+   *
+   * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.NamingLexiconOrBuilder getPutLexiconVocabOrBuilder() {
+    if (opCase_ == 18) {
+       return (io.github.panyam.agni.v1.config.NamingLexicon) op_;
+    }
+    return io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -889,6 +937,9 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 17) {
       output.writeMessage(17, (io.github.panyam.agni.v1.webapi.ModuleConfig) op_);
     }
+    if (opCase_ == 18) {
+      output.writeMessage(18, (io.github.panyam.agni.v1.config.NamingLexicon) op_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -953,6 +1004,10 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 17) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(17, (io.github.panyam.agni.v1.webapi.ModuleConfig) op_);
+    }
+    if (opCase_ == 18) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(18, (io.github.panyam.agni.v1.config.NamingLexicon) op_);
     }
     return size;
   }
@@ -1048,6 +1103,10 @@ private static final long serialVersionUID = 0L;
         if (!getPutModuleConfig()
             .equals(other.getPutModuleConfig())) return false;
         break;
+      case 18:
+        if (!getPutLexiconVocab()
+            .equals(other.getPutLexiconVocab())) return false;
+        break;
       case 0:
       default:
     }
@@ -1130,6 +1189,10 @@ private static final long serialVersionUID = 0L;
       case 17:
         hash = (37 * hash) + PUT_MODULE_CONFIG_FIELD_NUMBER;
         hash = (53 * hash) + getPutModuleConfig().hashCode();
+        break;
+      case 18:
+        hash = (37 * hash) + PUT_LEXICON_VOCAB_FIELD_NUMBER;
+        hash = (53 * hash) + getPutLexiconVocab().hashCode();
         break;
       case 0:
       default:
@@ -1299,6 +1362,9 @@ private static final long serialVersionUID = 0L;
       if (putModuleConfigBuilder_ != null) {
         putModuleConfigBuilder_.clear();
       }
+      if (putLexiconVocabBuilder_ != null) {
+        putLexiconVocabBuilder_.clear();
+      }
       opCase_ = 0;
       op_ = null;
       return this;
@@ -1379,6 +1445,10 @@ private static final long serialVersionUID = 0L;
       if (opCase_ == 17 &&
           putModuleConfigBuilder_ != null) {
         result.op_ = putModuleConfigBuilder_.build();
+      }
+      if (opCase_ == 18 &&
+          putLexiconVocabBuilder_ != null) {
+        result.op_ = putLexiconVocabBuilder_.build();
       }
     }
 
@@ -1475,6 +1545,10 @@ private static final long serialVersionUID = 0L;
         }
         case PUT_MODULE_CONFIG: {
           mergePutModuleConfig(other.getPutModuleConfig());
+          break;
+        }
+        case PUT_LEXICON_VOCAB: {
+          mergePutLexiconVocab(other.getPutLexiconVocab());
           break;
         }
         case OP_NOT_SET: {
@@ -1610,6 +1684,13 @@ private static final long serialVersionUID = 0L;
               opCase_ = 17;
               break;
             } // case 138
+            case 146: {
+              input.readMessage(
+                  internalGetPutLexiconVocabFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 18;
+              break;
+            } // case 146
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3825,6 +3906,191 @@ private static final long serialVersionUID = 0L;
       opCase_ = 17;
       onChanged();
       return putModuleConfigBuilder_;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.NamingLexicon, io.github.panyam.agni.v1.config.NamingLexicon.Builder, io.github.panyam.agni.v1.config.NamingLexiconOrBuilder> putLexiconVocabBuilder_;
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     * @return Whether the putLexiconVocab field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutLexiconVocab() {
+      return opCase_ == 18;
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     * @return The putLexiconVocab.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.NamingLexicon getPutLexiconVocab() {
+      if (putLexiconVocabBuilder_ == null) {
+        if (opCase_ == 18) {
+          return (io.github.panyam.agni.v1.config.NamingLexicon) op_;
+        }
+        return io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+      } else {
+        if (opCase_ == 18) {
+          return putLexiconVocabBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    public Builder setPutLexiconVocab(io.github.panyam.agni.v1.config.NamingLexicon value) {
+      if (putLexiconVocabBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putLexiconVocabBuilder_.setMessage(value);
+      }
+      opCase_ = 18;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    public Builder setPutLexiconVocab(
+        io.github.panyam.agni.v1.config.NamingLexicon.Builder builderForValue) {
+      if (putLexiconVocabBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putLexiconVocabBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 18;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    public Builder mergePutLexiconVocab(io.github.panyam.agni.v1.config.NamingLexicon value) {
+      if (putLexiconVocabBuilder_ == null) {
+        if (opCase_ == 18 &&
+            op_ != io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.config.NamingLexicon.newBuilder((io.github.panyam.agni.v1.config.NamingLexicon) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 18) {
+          putLexiconVocabBuilder_.mergeFrom(value);
+        } else {
+          putLexiconVocabBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 18;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    public Builder clearPutLexiconVocab() {
+      if (putLexiconVocabBuilder_ == null) {
+        if (opCase_ == 18) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 18) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putLexiconVocabBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    public io.github.panyam.agni.v1.config.NamingLexicon.Builder getPutLexiconVocabBuilder() {
+      return internalGetPutLexiconVocabFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.NamingLexiconOrBuilder getPutLexiconVocabOrBuilder() {
+      if ((opCase_ == 18) && (putLexiconVocabBuilder_ != null)) {
+        return putLexiconVocabBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 18) {
+          return (io.github.panyam.agni.v1.config.NamingLexicon) op_;
+        }
+        return io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+     * net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+     * </pre>
+     *
+     * <code>.agni.v1.config.NamingLexicon put_lexicon_vocab = 18 [json_name = "putLexiconVocab"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.NamingLexicon, io.github.panyam.agni.v1.config.NamingLexicon.Builder, io.github.panyam.agni.v1.config.NamingLexiconOrBuilder> 
+        internalGetPutLexiconVocabFieldBuilder() {
+      if (putLexiconVocabBuilder_ == null) {
+        if (!(opCase_ == 18)) {
+          op_ = io.github.panyam.agni.v1.config.NamingLexicon.getDefaultInstance();
+        }
+        putLexiconVocabBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.NamingLexicon, io.github.panyam.agni.v1.config.NamingLexicon.Builder, io.github.panyam.agni.v1.config.NamingLexiconOrBuilder>(
+                (io.github.panyam.agni.v1.config.NamingLexicon) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 18;
+      onChanged();
+      return putLexiconVocabBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PackOperation)

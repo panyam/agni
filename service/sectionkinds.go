@@ -38,7 +38,7 @@ var lexiconsKind = &sectionKind{
 	what:     "assignments and keys",
 	owns: func(op *webapi.PackOperation) bool {
 		switch op.GetOp().(type) {
-		case *webapi.PackOperation_PutAssignment, *webapi.PackOperation_RemoveAssignment, *webapi.PackOperation_PutKey, *webapi.PackOperation_RemoveKey:
+		case *webapi.PackOperation_PutAssignment, *webapi.PackOperation_RemoveAssignment, *webapi.PackOperation_PutKey, *webapi.PackOperation_RemoveKey, *webapi.PackOperation_PutLexiconVocab:
 			return true
 		}
 		return false
@@ -266,10 +266,14 @@ func (s *LexiconService) UpdateLexicon(ctx context.Context, req *webapi.UpdateLe
 	return &webapi.Lexicon{Name: name, Lexicon: cfg.GetLexicon()}, nil
 }
 
-// lexiconOps is what changes had into next: a put of each key and assignment next holds that had
-// does not, or holds differently, and a remove of each it drops.
+// lexiconOps is what changes had into next: a put of its vocabularies when they differ, a put of each
+// key and assignment next holds that had does not, or holds differently, and a remove of each it
+// drops.
 func lexiconOps(had, next *configpb.NamingLexicon) []*webapi.PackOperation {
 	var ops []*webapi.PackOperation
+	if v := lexiconVocab(next); !proto.Equal(lexiconVocab(had), v) {
+		ops = append(ops, &webapi.PackOperation{Op: &webapi.PackOperation_PutLexiconVocab{PutLexiconVocab: v}})
+	}
 	for _, k := range sortedNames(next.GetKeys(), "") {
 		if !proto.Equal(had.GetKeys()[k], next.GetKeys()[k]) {
 			ops = append(ops, &webapi.PackOperation{Op: &webapi.PackOperation_PutKey{PutKey: &webapi.NamedKey{Name: k, Spec: next.GetKeys()[k]}}})
