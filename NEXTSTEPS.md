@@ -43,6 +43,13 @@ Last pruned 2026-12-15, at `45318ba58`.
   alternate, and checks and the model's class pass read one part number) and #2515. The corpus
   exercise passes 25, waits 1 (#2639) at 5d677798a; a first run flaked two checks, noted on #2639.
   Next ready: #2639 (agni-samples approves DV0's 100 nF alternate). Left: #2639, #2542.
+- **#2637, libraries** (3 of 9, active). PR 2649 (4c0364de1) closed #2638: a library's BOM mapping,
+  assignments and keys each have a service under `libraries/{l}/...`, every write names a draft, and
+  `agni libraries export|import` go through the batch RPCs. PR 2663 (f7a64183e) built the library
+  page at `/libraries/<id>/<section>` and the shared `entity.tsx`. PR 2664 (11c88377b) closed #2647:
+  rule set parts get services and the rule set page, both pages on `packpage.tsx`.
+  `make -C exercises libraries` passes 24, waits 3 on #2645 at 11c88377b. The agni-workbench session
+  holds #2645 (PR #2662), #2644, #2665 and #2660. Next ready here: #2646's supplied-by field.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
@@ -95,9 +102,7 @@ Last pruned 2026-12-15, at `45318ba58`.
   closed #2608: the canvas bar is one row with the sheet steps at its right, the readout and
   agreement chip sit in a status bar, and the back-annotation and hierarchy notes are toasts that
   close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. All three, with
-  PR 2616's CI fix for the canvas bar, are in v0.19.6. Next, waiting on the user's go: a PR giving the Library page its four parts as
-  sections, New and Link behind one New button on the Libraries and Rule sets lists, the projects
-  using each, and a new output-only field recording the `project.yaml` a push or upload read it from.
+  PR 2616's CI fix for the canvas bar, are in v0.19.6.
   Whether `Parts` on a cell's view states a part number is still asked on #2584.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
   Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631.
