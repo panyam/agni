@@ -321,11 +321,11 @@ func matchRecipes(title string, recipes []*derivepb.Recipe, manifest *derivepb.R
 			rules = append(rules, c)
 		}
 		for _, pr := range r.PinTables {
-			re, err := regexp.Compile(pr.TitlePattern)
+			c, err := compilePinRule(pr)
 			if err != nil {
-				return nil, nil, nil, fmt.Errorf("derive: recipe %s: pin title_pattern %q: %w", r.Name, pr.TitlePattern, err)
+				return nil, nil, nil, fmt.Errorf("derive: recipe %s: %w", r.Name, err)
 			}
-			pinRules = append(pinRules, compiledPinRule{re, pr.ColumnAxis})
+			pinRules = append(pinRules, c)
 		}
 		for _, mr := range r.MuxTables {
 			c, err := compileMuxRule(mr)

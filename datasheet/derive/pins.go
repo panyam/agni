@@ -27,6 +27,15 @@ type compiledPinRule struct {
 	axis derivepb.PinColumnAxis
 }
 
+// compilePinRule compiles a pin-table rule's title pattern, as compileTableRule does a table rule's.
+func compilePinRule(pr *derivepb.PinTableRule) (compiledPinRule, error) {
+	re, err := regexp.Compile(pr.TitlePattern)
+	if err != nil {
+		return compiledPinRule{}, fmt.Errorf("pin title_pattern %q: %w", pr.TitlePattern, err)
+	}
+	return compiledPinRule{re, pr.ColumnAxis}, nil
+}
+
 // Header vocabularies. Measured across a 63-document corpus, pin tables label these
 // four roles with the spellings below and little else.
 var (
