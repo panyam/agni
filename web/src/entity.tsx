@@ -130,3 +130,18 @@ export function EntityPage(props: {
     </div>
   );
 }
+
+// SectionHead is a section's heading, what it does, and its one New or Edit action.
+export function SectionHead(props: { title: string; about: string; action: string; testid: string; off: string; onAction: () => void }) {
+  return (
+    <div class="lb-section-head">
+      <div>
+        <h2 class="lb-title">{props.title}</h2>
+        <p class="lb-note">{props.about}</p>
+      </div>
+      <button type="button" class="lb-btn lb-view" data-action={props.testid} disabled={!!props.off} title={props.off} onClick={() => props.onAction()}>
+        {props.action}
+      </button>
+    </div>
+  );
+}
