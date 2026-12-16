@@ -17,7 +17,7 @@ import (
 // LoadRecipes walks fsys for *.textproto Recipes and validates each. A recipe needs a
 // name and a compilable doc_title_pattern. Its table rules need patterns that compile,
 // limit_kind names that resolve to agni.v1.param.LimitKind values, and symbol rules that
-// name a symbol. Its mux-table
+// name a symbol. Its pin-table rules need patterns that compile. Its mux-table
 // rules need a layout and at least one function column. The load is all-or-nothing,
 // like folder.LoadSet, so a broken recipe fails the load rather than shrinking the corpus.
 func LoadRecipes(fsys fs.FS) ([]*derivepb.Recipe, error) {
