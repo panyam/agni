@@ -113,14 +113,33 @@ async function sweep(): Promise<SweepResult> {
           if (seen.has(name)) continue;
           seen.add(name);
           const vb = svg.viewBox.baseVal;
+          // box is an element's bounding box in the figure's own user space. getBBox() alone gives
+          // the box in the element's local space, before its transform, so a label drawn with
+          // rotate() or translate() measured as if it sat at the origin: outside the canvas, and on
+          // top of every other rotated label. Mapping the corners through the element's transform
+          // relative to the svg puts it where it is drawn.
+          const toSvg = svg.getScreenCTM()?.inverse();
+          const box = (el: SVGGraphicsElement): DOMRect => {
+            const b = el.getBBox();
+            const m = el.getScreenCTM();
+            if (!m || !toSvg) return b;
+            const t = toSvg.multiply(m);
+            const xs: number[] = [];
+            const ys: number[] = [];
+            for (const [x, y] of [[b.x, b.y], [b.x + b.width, b.y], [b.x, b.y + b.height], [b.x + b.width, b.y + b.height]]) {
+              xs.push(t.a * x + t.c * y + t.e);
+              ys.push(t.b * x + t.d * y + t.f);
+            }
+            return new DOMRect(Math.min(...xs), Math.min(...ys), Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+          };
           const runs: { b: DOMRect; s: string }[] = [];
           for (const t of Array.from(svg.querySelectorAll<SVGTextElement>("text"))) {
-            runs.push({ b: t.getBBox(), s: (t.textContent || "").slice(0, 40) });
+            runs.push({ b: box(t), s: (t.textContent || "").slice(0, 40) });
           }
           for (const el of Array.from(svg.querySelectorAll<SVGGraphicsElement>("text,rect,circle,line,path"))) {
             let b: DOMRect;
             try {
-              b = el.getBBox();
+              b = box(el);
             } catch {
               continue;
             }
@@ -155,7 +174,7 @@ async function sweep(): Promise<SweepResult> {
           // red-check that moved a label onto a rail left the suite green. Inflate the thin axis by
           // half the stroke, with a floor, so the box covers the ink.
           for (const el of Array.from(svg.querySelectorAll<SVGGraphicsElement>("line,path"))) {
-            const raw = el.getBBox();
+            const raw = box(el);
             if (!(raw.width < 3 || raw.height < 3)) continue;
             const stroke = parseFloat(getComputedStyle(el).strokeWidth) || 1;
             const pad = Math.max(stroke / 2, 3);
