@@ -73,14 +73,14 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *keepers, error) {
 	projectSvc := service.NewProjectService(projectStore)
 	var store service.DesignStore
-	var libStore, setStore service.KeptStore
+	var libStore, setStore, packStore, moduleStore service.KeptStore
 	var reportStore service.ReportStore
 	var seriesRecs service.SeriesRecords
 	var writes *packWrites
 	if st != nil {
 		writes = newPackWrites()
 		recs := map[string]records.Store{}
-		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeReportsDir, storeSnapshotsDir} {
+		for _, name := range []string{storeDesignsDir, storeProjectsDir, storeSeriesDir, storeLibrariesDir, storeRuleSetsDir, storeSymbolPacksDir, storeModulesDir, storeReportsDir, storeSnapshotsDir} {
 			r, err := storeRecords(st, name)
 			if err != nil {
 				return nil, nil, nil, err
@@ -102,10 +102,12 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		projectRecs := projects.NewProjects(recs[storeProjectsDir])
 		libs := projects.NewDirKept(recs[storeLibrariesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "libraries/", "@libraries")
 		sets := projects.NewDirKept(recs[storeRuleSetsDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "rulesets/", "@rulesets")
+		symbolPacks := projects.NewDirKept(recs[storeSymbolPacksDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "symbolPacks/", "@symbolpacks")
+		modules := projects.NewDirKept(recs[storeModulesDir], dirStore.Blobs(), projects.ViewsRoot(uploadsDir), uploadsMount, "modules/", "@modules")
 		reports := projects.NewReports(recs[storeReportsDir])
 		// A view the uploads folder lacks, as after a bucket --uploads lost its local copy, is built
 		// again from the blobs (agni issue 1730).
-		for name, rebuild := range map[string]func(context.Context) (int, error){"design": dirStore.RebuildViews, "library": libs.RebuildViews, "rule set": sets.RebuildViews} {
+		for name, rebuild := range map[string]func(context.Context) (int, error){"design": dirStore.RebuildViews, "library": libs.RebuildViews, "rule set": sets.RebuildViews, "symbol pack": symbolPacks.RebuildViews, "module": modules.RebuildViews} {
 			n, err := rebuild(ctx)
 			if err != nil {
 				return nil, nil, nil, err
@@ -131,6 +133,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			return pinned, nil
 		})
 		store, libStore, setStore, reportStore = dirStore, libs, sets, reports
+		packStore, moduleStore = symbolPacks, modules
 		// A Datastore store can strand a large record's parts when a server dies mid-write, and sweeps
 		// them as the uploads are swept (agni issue 1823).
 		if sw, ok := st.Records.(records.Sweeper); ok {
@@ -153,7 +156,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 			// The sweep runs at startup and then every sweepInterval while the server runs, so a
 			// server up for weeks doesn't keep every replaced artifact's files (agni issue 1742).
 			sweep := func() error {
-				if err := sweepUploads(ms, dirStore, []*projects.DirKept{libs, sets}, snapshots, refs, log); err != nil {
+				if err := sweepUploads(ms, dirStore, []*projects.DirKept{libs, sets, symbolPacks, modules}, snapshots, refs, log); err != nil {
 					return err
 				}
 				return trimUploads(ctx, dirStore, st.UploadsCacheMax, log)
@@ -194,7 +197,10 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 	kept := &keepers{
 		libraries: service.NewLibraryKeeper(libStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
 		ruleSets:  service.NewRuleSetKeeper(setStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
-		writes:    writes,
+		// Symbol packs and modules are kept beside them (agni issue 2644).
+		symbolPacks: service.NewSymbolPackKeeper(packStore, resolver.Blob).WithGuard(guard),
+		modules:     service.NewModuleKeeper(moduleStore, resolver.Blob).WithGuard(guard),
+		writes:      writes,
 	}
 	if resolver != nil {
 		// A snapshot reads under its design's libraries and the rule sets it names (agni issue 2451).

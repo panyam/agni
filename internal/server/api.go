@@ -35,6 +35,10 @@ type API struct {
 	// PackDraft keeps the libraries' and rule sets' drafts (agni issue 2422). Nil keeps them in
 	// memory, over Library and RuleSet, with no Try.
 	PackDraft *service.PackDraftService
+	// SymbolPack and Module serve "symbolPacks/{pack}" and "modules/{module}" (agni issue 2644). Nil
+	// serves none, over PackDraft's drafts.
+	SymbolPack *service.SymbolPackService
+	Module     *service.ModuleService
 	// Operation answers the server's operations, "operations/{operation}" (agni issue 2318). Nil
 	// answers an empty store.
 	Operation *service.OperationService
@@ -140,6 +144,15 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 		drafts = service.NewPackDraftService(nil, library, ruleSet)
 	}
 	add(webapiconnect.NewPackDraftServiceHandler(drafts, timed))
+	symbolPacks, modules := a.SymbolPack, a.Module
+	if symbolPacks == nil {
+		symbolPacks = service.NewSymbolPackService(service.NewSymbolPackKeeper(nil, nil), drafts)
+	}
+	if modules == nil {
+		modules = service.NewModuleService(service.NewModuleKeeper(nil, nil), drafts)
+	}
+	add(webapiconnect.NewSymbolPackServiceHandler(symbolPacks, timed))
+	add(webapiconnect.NewModuleServiceHandler(modules, timed))
 	// A library's sections are edited through its drafts, so their services sit over the draft
 	// service (agni issue 2638).
 	bomMapping, libAssignments, libKeys, approvedParts := service.NewLibrarySectionServices(drafts)
