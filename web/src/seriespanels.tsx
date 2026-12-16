@@ -2,12 +2,12 @@
 // @n, each after its predecessor, with Rename, Archive and New revision at its head. A project's page
 // lists its series, and links here.
 
-import { createSignal, For, onCleanup, Show } from "solid-js";
+import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { projectClient } from "./api.js";
-import { explain, listAll, NextRevision, StoreNav, when } from "./librarypanels.jsx";
+import { explain, listAll, NewRevisionModal, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl } from "./libraryupload.js";
 import { EntityModal } from "./entity.jsx";
 import { designViewUrl, diffUrl, lastSegment, PROJECTS_PREFIX, projectUrl } from "./storepages.js";
@@ -154,7 +154,9 @@ function SeriesPage(props: { id: string }) {
             </Show>
             <Show when={adding() && !s().archived}>
               <NewRevisionModal
-                series={s()}
+                series={s().name}
+                label={s().title || props.id}
+                next={s().latestRevision + 1}
                 onClose={() => setAdding(false)}
                 onDone={() => {
                   setAdding(false);
@@ -194,39 +196,6 @@ export function RenameSeries(props: { series: Series; onClose: () => void; onSav
         <p class="lb-note">The series keeps its name, {props.series.name}, and its revisions keep theirs.</p>
       </div>
     </EntityModal>
-  );
-}
-
-// NewRevisionModal holds the upload of a series' next revision over the page. NextRevision is a form
-// of its own, so the modal is a dialog with a Close button rather than an EntityModal. Escape and a
-// click on the backdrop close it too.
-export function NewRevisionModal(props: { series: Series; onClose: () => void; onDone: (name: string) => void }) {
-  const onKey = (e: KeyboardEvent) => {
-    if (e.key === "Escape") props.onClose();
-  };
-  document.addEventListener("keydown", onKey);
-  onCleanup(() => document.removeEventListener("keydown", onKey));
-  return (
-    <div
-      class="lb-backdrop"
-      data-testid="new-revision-backdrop"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) props.onClose();
-      }}
-    >
-      <div class="lb-dialog lb-entity-form" role="dialog" aria-modal="true" aria-label={`New revision of ${props.series.title}`} data-testid="new-revision">
-        <h2 class="lb-title">New revision of {props.series.title || lastSegment(props.series.name)}</h2>
-        <p class="lb-note">
-          It becomes @{props.series.latestRevision + 1}, after the latest unless you name another. From a laptop, <code>agni designs push ./board --series {lastSegment(props.series.name)}</code> does the same.
-        </p>
-        <NextRevision series={props.series.name} onDone={props.onDone} />
-        <p class="lb-dialog-actions">
-          <button type="button" class="lb-btn" data-action="cancel" onClick={() => props.onClose()}>
-            Close
-          </button>
-        </p>
-      </div>
-    </div>
   );
 }
 

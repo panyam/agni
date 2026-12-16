@@ -529,6 +529,40 @@ export function NextRevision(props: { series: string; onDone: (name: string) => 
   );
 }
 
+// NewRevisionModal holds the upload of a series' next revision over a page: the series' page and a
+// design's page in it (agni issue 2660). next, when known, is the number the revision becomes.
+// NextRevision is a form of its own, so the modal is a dialog with a Close button rather than an
+// EntityModal. Escape and a click on the backdrop close it too.
+export function NewRevisionModal(props: { series: string; label: string; next?: number; onClose: () => void; onDone: (name: string) => void }) {
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "Escape") props.onClose();
+  };
+  document.addEventListener("keydown", onKey);
+  onCleanup(() => document.removeEventListener("keydown", onKey));
+  return (
+    <div
+      class="lb-backdrop"
+      data-testid="new-revision-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) props.onClose();
+      }}
+    >
+      <div class="lb-dialog lb-entity-form" role="dialog" aria-modal="true" aria-label={`New revision of ${props.label}`} data-testid="new-revision">
+        <h2 class="lb-title">New revision of {props.label}</h2>
+        <p class="lb-note">
+          {props.next ? `It becomes @${props.next}, after` : "It becomes the series' next revision, after"} the latest unless you name another. From a laptop, <code>agni designs push ./board --series {lastSegment(props.series)}</code> does the same.
+        </p>
+        <NextRevision series={props.series} onDone={props.onDone} />
+        <p class="lb-dialog-actions">
+          <button type="button" class="lb-btn" data-action="cancel" onClick={() => props.onClose()}>
+            Close
+          </button>
+        </p>
+      </div>
+    </div>
+  );
+}
+
 // ALL_WHERES is the filter value that keeps designs wherever they are kept.
 const ALL_WHERES = "*";
 
