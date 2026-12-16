@@ -82,6 +82,11 @@ print(json.dumps(v) if isinstance(v,(dict,list)) else v)' "$out/last.json" "$1"
 }
 # has TEXT succeeds when the last answer holds TEXT.
 has() { grep -q -F -- "$1" "$out/last.json"; }
+# bom_row REF FIELD BEFORE AFTER succeeds when the last draft's try has a bom row for REF's FIELD
+# going from BEFORE to AFTER.
+bom_row() { python3 -c 'import json,sys
+t=json.load(open(sys.argv[1])).get("lastTry",{}).get("tables",[])
+sys.exit(not any(r.get("cells",[])[1:]==sys.argv[2:] for b in t if b.get("name")=="bom" for r in b.get("rows",[])))' "$out/last.json" "$@"; }
 # found RULE succeeds when the last report has a finding of RULE.
 found() { python3 -c 'import json,sys; sys.exit(not any(f.get("rule")==sys.argv[2] for f in json.load(open(sys.argv[1])).get("results",{}).get("findings",[])))' "$out/last.json" "$1"; }
 
@@ -247,9 +252,11 @@ check 2677 "reading through the drafts shows every edit" \
   eval 'rpc BomMappingService/GetBomMapping "{\"name\":\"$bom\",\"draft\":\"$bomdraft\"}" && is "$(get mapping.quantityColumn)" Qty &&
         rpc LexiconService/ListLexiconAssignments "{\"parent\":\"$lex\",\"draft\":\"$lexdraft\"}" && is "$(get assignments.0.name)" "$lex/assignments/i2c"'
 
-step "3. try the lexicon's draft against the board, then commit each draft"
+step "3. try the lexicon's and the BOM mapping's drafts against the board, then commit each draft"
 check 2678 "TryPackDraft reads the board under the lexicon's draft, and SDA gains its bus claim" \
   eval 'draft=$lexdraft try_draft && rpc PackDraftService/GetPackDraft "{\"name\":\"$lexdraft\"}" && is "$(get lastTry.designs.0)" designs/lab-board && has "\"i2c\""'
+check 2648 "TryPackDraft reads the board's BOM under the mapping's draft, and R1's quantity goes from none to 3" \
+  eval 'draft=$bomdraft try_draft && rpc PackDraftService/GetPackDraft "{\"name\":\"$bomdraft\"}" && bom_row R1 quantity "" 3'
 for d in lexdraft bomdraft partsdraft; do
   check 2677 "CommitPackDraft writes the next version from ${d%draft}'s draft" \
     eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"${!d}\"}" && [[ $(get hash) == sha256:* ]]'
