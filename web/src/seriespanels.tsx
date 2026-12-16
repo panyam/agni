@@ -1,15 +1,16 @@
-// The series page (agni issue 2442). /series/<id> shows one series: its revisions in order as @n,
-// each after its predecessor, an upload of the next revision, and the series' title and archived
-// state. A project's page lists its series, and links here.
+// The series page (agni issues 2442, 2660). /series/<id> shows one series: its revisions in order as
+// @n, each after its predecessor, with Rename, Archive and New revision at its head. A project's page
+// lists its series, and links here.
 
 import { createSignal, For, Show } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { projectClient } from "./api.js";
-import { explain, listAll, NextRevision, StoreNav, when } from "./librarypanels.jsx";
+import { explain, listAll, NewRevisionModal, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl } from "./libraryupload.js";
-import { lastSegment, projectUrl } from "./storepages.js";
+import { EntityModal } from "./entity.jsx";
+import { designViewUrl, diffUrl, lastSegment, PROJECTS_PREFIX, projectUrl } from "./storepages.js";
 import { ShippedTag, ShipPanel } from "./shippanel.jsx";
 
 // byRevision orders a series' designs by their number, oldest first.
@@ -17,38 +18,55 @@ export function byRevision(designs: Design[]): Design[] {
   return [...designs].sort((a, b) => a.revision - b.revision);
 }
 
-// SeriesPage shows one series: its revisions, newest last, and the controls to add, rename and
-// archive.
+// SeriesPage shows one series: its revisions in a table, newest last, with Rename, Archive and New
+// revision at its head (agni issues 2442, 2660). Rename and New revision open modals. A URL ending in
+// ?new=revision opens New revision, as a new series' Upload files choice does.
 function SeriesPage(props: { id: string }) {
   const name = `series/${props.id}`;
   const [series, setSeries] = createSignal<Series | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
   const [showArchived, setShowArchived] = createSignal(false);
-  const [title, setTitle] = createSignal("");
   const [status, setStatus] = createSignal("Loading…");
+  const [renaming, setRenaming] = createSignal(false);
+  const [adding, setAdding] = createSignal(new URLSearchParams(window.location.search).get("new") === "revision");
   const load = async () => {
     const s = await projectClient().getSeries({ name });
     setSeries(s);
-    setTitle(s.title);
     setDesigns(byRevision((await listAll(`series = "${name}"`, showArchived())).designs));
     setStatus("");
   };
   const reload = () => void load().catch((err) => setStatus(explain(err)));
   reload();
-  const update = (patch: { title?: string; archived?: boolean }, path: string) => {
-    setStatus("Saving…");
-    void projectClient()
+  const update = (patch: { title?: string; archived?: boolean }, path: string) =>
+    projectClient()
       .updateSeries({ series: { name, ...patch }, updateMask: { paths: [path] } })
-      .then(load)
-      .catch((err) => setStatus(explain(err)));
-  };
+      .then(load);
+  const before = (d: Design) => designs().find((x) => x.name === d.predecessor);
   return (
     <div class="lb-design" data-testid="series-page">
       <StoreNav here="projects" />
       <Show when={series()}>
         {(s) => (
           <>
-            <h2 class="lb-title">{s().title || props.id}</h2>
+            <p class="lb-meta">
+              <a href={PROJECTS_PREFIX}>Projects</a> / <a href={projectUrl(lastSegment(s().project))}>{lastSegment(s().project)}</a> /
+            </p>
+            <div class="lb-head">
+              <h2 class="lb-title">{s().title || props.id}</h2>
+              <span class="lb-entity-actions">
+                <button type="button" class="lb-btn" data-action="rename" onClick={() => setRenaming(true)}>
+                  Rename
+                </button>{" "}
+                <button type="button" class="lb-btn" data-testid="series-archive" onClick={() => void update({ archived: !s().archived }, "archived").catch((err) => setStatus(explain(err)))}>
+                  {s().archived ? "Unarchive" : "Archive"}
+                </button>{" "}
+                <Show when={!s().archived}>
+                  <button type="button" class="lb-btn lb-view" data-action="new-revision" onClick={() => setAdding(true)}>
+                    New revision
+                  </button>
+                </Show>
+              </span>
+            </div>
             <p class="lb-meta">
               {name}
               {" · in "}
@@ -59,23 +77,8 @@ function SeriesPage(props: { id: string }) {
                 <span class="lb-archived">archived</span>
               </Show>
             </p>
-            <form
-              class="lb-info"
-              data-testid="series-info"
-              onSubmit={(e) => {
-                e.preventDefault();
-                update({ title: title() }, "title");
-              }}
-            >
-              <label>
-                Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-              </label>
-              <button type="submit">Rename</button>{" "}
-              <button type="button" data-testid="series-archive" onClick={() => update({ archived: !s().archived }, "archived")}>
-                {s().archived ? "Unarchive" : "Archive"}
-              </button>
-            </form>
             <h2>Revisions</h2>
+            <p class="lb-note">A revision does not change once made. Rename and Archive act on the series, and each upload adds a revision.</p>
             <label class="lb-note">
               <input
                 type="checkbox"
@@ -89,34 +92,77 @@ function SeriesPage(props: { id: string }) {
               Show archived revisions
             </label>
             <Show when={designs().length > 0} fallback={<p class="lb-note">No revisions yet.</p>}>
-              <ol class="lb-list" data-testid="revisions">
-                <For each={designs()}>
-                  {(d) => (
-                    <li class="lb-row" data-design={d.name} data-revision={d.revision}>
-                      <span class="lb-revision">@{d.revision}</span>{" "}
-                      <a class="lb-link" href={libraryUrl(designId(d.name))}>
-                        <span class="lb-label">{d.title || designId(d.name)}</span>
-                      </a>
-                      <Show when={d.predecessor}>
-                        <span class="lb-after">
-                          {" after "}
-                          <a href={libraryUrl(designId(d.predecessor))}>{designId(d.predecessor)}</a>
-                        </span>
-                      </Show>
-                      <Show when={d.archived}>
-                        {" "}
-                        <span class="lb-archived">archived</span>
-                      </Show>
-                      <ShippedTag design={d} />
-                      <span class="lb-when">{when(d)}</span>
-                      <ShipPanel design={d} />
-                    </li>
-                  )}
-                </For>
-              </ol>
+              <table class="lb-artifacts" data-testid="revisions">
+                <thead>
+                  <tr>
+                    <th>Revision</th>
+                    <th>Title</th>
+                    <th>After</th>
+                    <th>Updated</th>
+                    <th />
+                  </tr>
+                </thead>
+                <tbody>
+                  <For each={designs()}>
+                    {(d) => (
+                      <tr data-design={d.name} data-revision={d.revision}>
+                        <td>
+                          <span class="lb-revision">@{d.revision}</span>
+                          <Show when={d.archived}>
+                            {" "}
+                            <span class="lb-archived">archived</span>
+                          </Show>
+                          <ShippedTag design={d} />
+                        </td>
+                        <td>
+                          <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                            <span class="lb-label">{d.title || designId(d.name)}</span>
+                          </a>
+                        </td>
+                        <td class="lb-after">
+                          <Show when={d.predecessor} fallback={<span class="lb-meta">none</span>}>
+                            <a href={libraryUrl(designId(d.predecessor))}>{designId(d.predecessor)}</a>
+                          </Show>
+                        </td>
+                        <td class="lb-when">{when(d)}</td>
+                        <td class="lb-row-actions">
+                          <Show when={d.entryUri}>
+                            <a class="lb-open" href={designViewUrl(d.name, [])}>
+                              Open
+                            </a>
+                          </Show>
+                          <Show when={before(d) && diffUrl(d, before(d)!)}>
+                            {(u) => (
+                              <>
+                                {" · "}
+                                <a class="lb-open" data-action="compare" href={u()}>
+                                  Compare with previous
+                                </a>
+                              </>
+                            )}
+                          </Show>
+                          <ShipPanel design={d} />
+                        </td>
+                      </tr>
+                    )}
+                  </For>
+                </tbody>
+              </table>
             </Show>
-            <Show when={!s().archived}>
-              <NextRevision series={name} onDone={() => reload()} />
+            <Show when={renaming()}>
+              <RenameSeries series={s()} onClose={() => setRenaming(false)} onSave={(title) => update({ title }, "title")} />
+            </Show>
+            <Show when={adding() && !s().archived}>
+              <NewRevisionModal
+                series={s().name}
+                label={s().title || props.id}
+                next={s().latestRevision + 1}
+                onClose={() => setAdding(false)}
+                onDone={() => {
+                  setAdding(false);
+                  reload();
+                }}
+              />
             </Show>
           </>
         )}
@@ -125,6 +171,31 @@ function SeriesPage(props: { id: string }) {
         {status()}
       </p>
     </div>
+  );
+}
+
+// RenameSeries changes a series' title. Its id stays.
+export function RenameSeries(props: { series: Series; onClose: () => void; onSave: (title: string) => Promise<unknown> }) {
+  const [title, setTitle] = createSignal(props.series.title);
+  return (
+    <EntityModal
+      title={`Rename ${props.series.title || lastSegment(props.series.name)}`}
+      testid="series-info"
+      saveLabel="Rename"
+      saveOff={title().trim() ? undefined : "A series needs a title."}
+      onClose={props.onClose}
+      onSave={async () => {
+        await props.onSave(title().trim());
+        return undefined;
+      }}
+    >
+      <div class="lb-new">
+        <label>
+          Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        </label>
+        <p class="lb-note">The series keeps its name, {props.series.name}, and its revisions keep theirs.</p>
+      </div>
+    </EntityModal>
   );
 }
 

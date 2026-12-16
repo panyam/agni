@@ -49,6 +49,10 @@ vi.mock("./api.js", () => ({
       fake.madeProjects.push(req);
       return create(ProjectSchema, { name: "projects/pk7m2qd9" });
     },
+    updateSeries: async (req: unknown) => {
+      fake.updates.push(req);
+      return {};
+    },
     updateProject: async (req: { project: { defaultRuleSets?: string[] } }) => {
       fake.updates.push(req);
       const p = fake.project as { defaultRuleSets: string[] };
@@ -85,6 +89,16 @@ function mount(island: (el: HTMLElement) => { activate: () => void }) {
   return el;
 }
 
+function type(el: Element, name: string, value: string) {
+  const f = el.querySelector(`[name=${name}]`) as HTMLInputElement;
+  f.value = value;
+  f.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+function click(el: Element, selector: string) {
+  (el.querySelector(selector) as HTMLButtonElement).click();
+}
+
 beforeEach(() => {
   document.body.replaceChildren();
   fake.filters = [];
@@ -104,19 +118,23 @@ describe("a project's page", () => {
     fake.designs = [];
     fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb", latestRevision: 3 })];
     const el = mount((e) => projectIsland(e, null, "pmb"));
-    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] li").length).toBe(1));
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] tbody tr").length).toBe(1));
     expect(fake.seriesFilters).toContain('project = "projects/pmb"');
-    const row = el.querySelector("[data-testid=project-series] li") as HTMLElement;
+    const row = el.querySelector("[data-testid=project-series] tbody tr") as HTMLElement;
     expect(row.querySelector("a")?.getAttribute("href")).toBe("/series/sdv0");
     expect(row.querySelector(".lb-revision")?.textContent).toBe("@3");
     // A series with no revision listed has nothing to open.
     expect(row.querySelector("a.lb-open")).toBeNull();
-    const input = el.querySelector("[data-testid=new-series] input[name=title]") as HTMLInputElement;
-    input.value = "DV1";
-    input.dispatchEvent(new Event("input", { bubbles: true }));
-    (el.querySelector("[data-testid=new-series] button") as HTMLButtonElement).click();
-    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] li").length).toBe(2));
-    expect(fake.madeSeries).toEqual([{ series: { title: "DV1", project: "projects/pmb" } }]);
+    // agni issue 2660: New series is a modal, with the id under More.
+    expect(el.querySelector("[data-testid=new-series]")).toBeNull();
+    click(el, "[data-action=new-series]");
+    const modal = document.querySelector("[data-testid=new-series]")!;
+    expect((modal.querySelector("[data-testid=new-series-more]") as HTMLDetailsElement).open).toBe(false);
+    type(modal, "title", "DV1");
+    (modal.querySelector("input[value=later]") as HTMLInputElement).click();
+    (modal as HTMLFormElement).requestSubmit();
+    await vi.waitFor(() => expect(el.querySelectorAll("[data-testid=project-series] tbody tr").length).toBe(2));
+    expect(fake.madeSeries).toEqual([{ seriesId: "", series: { title: "DV1", project: "projects/pmb" } }]);
   });
 
   it("lists the project's designs through the design list's filter, and orders its default rule sets", async () => {
@@ -125,13 +143,24 @@ describe("a project's page", () => {
     fake.packs = [create(RuleSetSchema, { name: "rulesets/a" }), create(RuleSetSchema, { name: "rulesets/b" }), create(RuleSetSchema, { name: "rulesets/c" })];
     const el = mount((e) => projectIsland(e, null, "bench"));
     await vi.waitFor(() => expect(fake.filters).toContain('project = "projects/bench"'));
-    expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/a", "rulesets/b"]);
-    const up = [...el.querySelectorAll("[data-testid=project-rulesets] li[data-ruleset='rulesets/b'] button")].find((b) => b.textContent === "Up") as HTMLButtonElement;
+    const order = (root: Element) => [...root.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset);
+    await vi.waitFor(() => expect(order(el)).toEqual(["rulesets/a", "rulesets/b"]));
+    // agni issue 2660: the page shows the defaults read-only, and Edit project reorders them.
+    expect(el.querySelector("[data-testid=project-rulesets] button")).toBeNull();
+    click(el, "[data-action=edit-project]");
+    const modal = document.querySelector("[data-testid=edit-project]")!;
+    await vi.waitFor(() => expect([...modal.querySelectorAll("[data-testid=add-ruleset] option")].map((o) => o.textContent)).toContain("c"));
+    const up = [...modal.querySelectorAll("[data-testid=project-rulesets] li[data-ruleset='rulesets/b'] button")].find((b) => b.textContent === "Up") as HTMLButtonElement;
     up.click();
+    await vi.waitFor(() => expect(order(modal)).toEqual(["rulesets/b", "rulesets/a"]));
+    expect(fake.updates.length, "reordering in the modal writes nothing until Save").toBe(0);
+    (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.updates.length).toBe(1));
-    expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultRuleSets: ["rulesets/b", "rulesets/a"] }, updateMask: { paths: ["default_rule_sets"] } });
-    await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/b", "rulesets/a"]));
-    expect([...el.querySelectorAll("[data-testid=add-ruleset] option")].map((o) => o.textContent)).toContain("c");
+    expect(fake.updates[0]).toEqual({
+      project: { name: "projects/bench", title: "Bench", defaultLibraries: [], defaultRuleSets: ["rulesets/b", "rulesets/a"] },
+      updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] },
+    });
+    await vi.waitFor(() => expect(order(el)).toEqual(["rulesets/b", "rulesets/a"]));
   });
 });
 
@@ -148,21 +177,30 @@ describe("a project's default libraries", () => {
     await vi.waitFor(() => expect(el.querySelector("[data-testid=project-libraries-empty]")?.textContent).toContain("server's default libraries"));
     expect(listed()).toEqual([]);
     expect(el.querySelector("[data-testid=project-rulesets-empty]"), "the rule sets list says the server's libraries apply").toBeNull();
-    await vi.waitFor(() => expect([...el.querySelectorAll("[data-testid=add-library] option")].map((o) => o.textContent)).toEqual(["add a library…", "Team lexicon", "esd"]));
-
-    const select = el.querySelector("[data-testid=add-library] select") as HTMLSelectElement;
+    click(el, "[data-action=edit-project]");
+    let modal = document.querySelector("[data-testid=edit-project]")!;
+    await vi.waitFor(() => expect([...modal.querySelectorAll("[data-testid=add-library] option")].map((o) => o.textContent)).toEqual(["add a library…", "Team lexicon", "esd"]));
+    const select = modal.querySelector("[data-testid=add-library] select") as HTMLSelectElement;
     select.value = "libraries/team";
     select.dispatchEvent(new Event("change"));
-    (el.querySelector("[data-testid=add-library] button") as HTMLButtonElement).click();
+    (modal.querySelector("[data-testid=add-library] button") as HTMLButtonElement).click();
+    (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.updates.length).toBe(1));
-    expect(fake.updates[0]).toEqual({ project: { name: "projects/bench", defaultLibraries: ["libraries/team"] }, updateMask: { paths: ["default_libraries"] } });
+    expect(fake.updates[0]).toEqual({
+      project: { name: "projects/bench", title: "Bench", defaultLibraries: ["libraries/team"], defaultRuleSets: ["rulesets/a"] },
+      updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] },
+    });
+    await vi.waitFor(() => expect(document.querySelector("[data-testid=edit-project]")).toBeNull());
     await vi.waitFor(() => expect(listed()).toEqual(["libraries/team"]));
     expect(el.querySelector("[data-testid=project-libraries-empty]")).toBeNull();
     expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset), "adding a library moved the rule sets").toEqual(["rulesets/a"]);
 
-    (el.querySelector("[data-testid=project-libraries] li[data-library='libraries/team'] .lb-delete") as HTMLButtonElement).click();
+    click(el, "[data-action=edit-project]");
+    modal = document.querySelector("[data-testid=edit-project]")!;
+    (modal.querySelector("[data-testid=project-libraries] li[data-library='libraries/team'] .lb-delete") as HTMLButtonElement).click();
+    (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.updates.length).toBe(2));
-    expect(fake.updates[1]).toEqual({ project: { name: "projects/bench", defaultLibraries: [] }, updateMask: { paths: ["default_libraries"] } });
+    expect((fake.updates[1] as { project: { defaultLibraries: string[] } }).project.defaultLibraries).toEqual([]);
     await vi.waitFor(() => expect(listed()).toEqual([]));
   });
 });
@@ -177,8 +215,8 @@ describe("a project's series list", () => {
     fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb", latestRevision: 3 }), create(SeriesSchema, { name: "series/sdv1", title: "DV1", project: "projects/pmb" })];
     fake.inProject = [rev("d1", 1), rev("d3", 3), rev("d2", 2)];
     const el = mount((e) => projectIsland(e, null, "pmb"));
-    const row = () => el.querySelector('[data-testid=project-series] li[data-series="series/sdv0"]') as HTMLElement;
-    await vi.waitFor(() => expect(row()?.querySelector(":scope > a.lb-open")?.getAttribute("href")).toBe("/designs/d3/view"));
+    const row = () => el.querySelector('[data-testid=project-series] tr[data-series="series/sdv0"]') as HTMLElement;
+    await vi.waitFor(() => expect(row()?.querySelector("td > a.lb-open")?.getAttribute("href")).toBe("/designs/d3/view"));
     expect(row().dataset.design).toBe("designs/d3");
     const older = row().querySelector("details.lb-older") as HTMLDetailsElement;
     expect(older.open).toBe(false);
@@ -189,9 +227,26 @@ describe("a project's series list", () => {
     ]);
     // The designs are not listed a second time.
     expect(el.querySelectorAll(".lb-series").length).toBe(0);
-    const empty = el.querySelector('[data-testid=project-series] li[data-series="series/sdv1"]') as HTMLElement;
+    const empty = el.querySelector('[data-testid=project-series] tr[data-series="series/sdv1"]') as HTMLElement;
     expect(empty.querySelector("details.lb-older")).toBeNull();
     expect(empty.querySelector("a.lb-open")).toBeNull();
+  });
+
+  // agni issue 2660: each row renames its series in a modal, and archives it in place.
+  it("renames a series in a modal and archives it from its row", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/pmb", title: "MotherBoard" });
+    fake.series = [create(SeriesSchema, { name: "series/sdv0", title: "DV0", project: "projects/pmb" })];
+    const el = mount((e) => projectIsland(e, null, "pmb"));
+    await vi.waitFor(() => expect(el.querySelector('tr[data-series="series/sdv0"] [data-action=rename]')).not.toBeNull());
+    click(el, 'tr[data-series="series/sdv0"] [data-action=rename]');
+    const modal = document.querySelector("[data-testid=series-info]")!;
+    type(modal, "title", "Design validation 0");
+    (modal as HTMLFormElement).requestSubmit();
+    await vi.waitFor(() => expect(fake.updates.length).toBe(1));
+    expect(fake.updates[0]).toEqual({ series: { name: "series/sdv0", title: "Design validation 0" }, updateMask: { paths: ["title"] } });
+    click(el, 'tr[data-series="series/sdv0"] [data-action=archive]');
+    await vi.waitFor(() => expect(fake.updates.length).toBe(2));
+    expect(fake.updates[1]).toEqual({ series: { name: "series/sdv0", archived: true }, updateMask: { paths: ["archived"] } });
   });
 
   it("says when the project has no designs yet", async () => {
@@ -234,18 +289,22 @@ describe("linking a rule set", () => {
 
 describe("the projects page", () => {
   it("makes a project from a title alone, and the server picks its id", async () => {
+    vi.stubGlobal("location", { ...window.location, assign: vi.fn() });
     const el = mount((e) => projectsIsland(e, null));
-    const form = el.querySelector("[data-testid=new-project]") as HTMLElement;
-    // agni issue 2568: the form asks for no id.
-    expect(form.querySelector('input[name="id"]')).toBeNull();
-    const submit = form.querySelector("button.lb-submit") as HTMLButtonElement;
+    // agni issue 2660: New project is a modal, and its id waits under a closed More (agni issue 2568).
+    expect(el.querySelector("[data-testid=new-project]")).toBeNull();
+    click(el, "[data-action=new-project]");
+    const form = document.querySelector("[data-testid=new-project]")!;
+    const more = form.querySelector("[data-testid=new-project-more]") as HTMLDetailsElement;
+    expect(more.open).toBe(false);
+    expect(more.querySelector('input[name="id"]')).not.toBeNull();
+    const submit = form.querySelector("[data-action=save]") as HTMLButtonElement;
     expect(submit.disabled).toBe(true);
-    const title = form.querySelector('input[name="title"]') as HTMLInputElement;
-    title.value = "MotherBoard";
-    title.dispatchEvent(new Event("input", { bubbles: true }));
+    type(form, "title", "MotherBoard");
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
-    submit.click();
-    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard" } }]));
+    (form as HTMLFormElement).requestSubmit();
+    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard", defaultLibraries: [], defaultRuleSets: [] } }]));
+    vi.unstubAllGlobals();
   });
 });
 

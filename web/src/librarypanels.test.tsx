@@ -8,6 +8,7 @@ import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
+import { LibrarySchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore, offersFiles } from "./librarypanels.jsx";
 
@@ -41,6 +42,9 @@ const fake = vi.hoisted(() => ({
   listedArchived: [] as boolean[],
   refuseDelete: "",
   archivedUpdates: [] as unknown[],
+  libs: [] as unknown[],
+  removedArtifacts: [] as string[],
+  seriesProject: "",
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -56,6 +60,10 @@ vi.mock("./api.js", () => ({
       return { artifacts: [] };
     },
     listArtifacts: async () => ({ artifacts: fake.artifacts, nextPageToken: "" }),
+    deleteArtifact: async (req: { name: string }) => {
+      fake.removedArtifacts.push(req.name);
+      return {};
+    },
     listDesignRevisions: async (req: { source?: number }) => {
       if (req.source) fake.tagLists.push(req);
       return { revisions: req.source ? fake.tags : fake.revisions, nextPageToken: "" };
@@ -97,10 +105,11 @@ vi.mock("./api.js", () => ({
     },
   }),
   ruleSetClient: () => ({ listRuleSets: async () => ({ ruleSets: fake.packs, nextPageToken: "" }) }),
-  libraryClient: () => ({ listLibraries: async () => ({ libraries: [], nextPageToken: "" }) }),
+  libraryClient: () => ({ listLibraries: async () => ({ libraries: fake.libs, nextPageToken: "" }) }),
   projectClient: () => ({
     listProjects: async () => ({ projects: [], nextPageToken: "" }),
     listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
+    getSeries: async (req: { name: string }) => ({ name: req.name, project: fake.seriesProject }),
   }),
   uploadsClient: () => ({}),
   operationsClient: () => ({
@@ -151,6 +160,9 @@ beforeEach(() => {
   fake.dirs = {};
   fake.features = ["design_files", "design_import", "design_store", "grpc"];
   fake.updated = [];
+  fake.libs = [];
+  fake.removedArtifacts = [];
+  fake.seriesProject = "";
   forgetFeatures();
 });
 
@@ -524,8 +536,11 @@ describe("a design's revisions on its page", () => {
     fake.byName = { "designs/d1": fake.designs[0], "designs/dnew": rev("dnew", 2, "r2") };
     const el = mount((e) => designIsland(e, null, "d1"));
     const form = () => el.querySelector('[data-testid="next-revision"]') as HTMLElement;
-    await vi.waitFor(() => expect(form()).not.toBeNull());
-    expect((el.querySelector('details[data-testid="new-revision"]') as HTMLDetailsElement).open).toBe(false);
+    // agni issue 2660: New revision opens a modal holding the upload.
+    await vi.waitFor(() => expect(el.querySelector("[data-action=new-revision]")).not.toBeNull());
+    expect(form()).toBeNull();
+    (el.querySelector("[data-action=new-revision]") as HTMLButtonElement).click();
+    await vi.waitFor(() => expect(el.querySelector('[data-testid="new-revision"] [data-testid="next-revision"]')).not.toBeNull());
     const input = form().querySelector('[data-testid="next-files-files"]') as HTMLInputElement;
     Object.defineProperty(input, "files", { value: [new File(["x"], "a.kicad_sch")], configurable: true });
     input.dispatchEvent(new Event("change"));
@@ -534,6 +549,48 @@ describe("a design's revisions on its page", () => {
     await vi.waitFor(() => expect(fake.madeDesigns).toEqual([{ designId: "", design: { title: "", series: "series/sdv0", predecessor: "" } }]));
     await vi.waitFor(() => expect(el.querySelector(".lb-title")?.textContent).toBe("r2"));
     expect(window.location.pathname).toBe("/designs/dnew");
+  });
+});
+
+// agni issue 2660: a design's page shows what it reads under, and edits its title and libraries in a
+// modal. A file's Remove asks first.
+describe("a design's page, read-only with Edit design", () => {
+  it("says which libraries it reads under, its project's defaults first", async () => {
+    fake.seriesProject = "projects/jetson";
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", series: "series/sdv0", revision: 1, libraries: ["libraries/house"] });
+    const el = mount((e) => designIsland(e, null, "d1"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=reads-under] a[href='/projects/jetson']")).not.toBeNull());
+    expect([...el.querySelectorAll("[data-testid=reads-under-own] li")].map((li) => (li as HTMLElement).dataset.library)).toEqual(["libraries/house"]);
+  });
+
+  it("saves its title and libraries together from Edit design", async () => {
+    fake.libs = [create(LibrarySchema, { name: "libraries/house" }), create(LibrarySchema, { name: "libraries/esd", title: "ESD" })];
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", libraries: ["libraries/house"] });
+    const el = mount((e) => designIsland(e, null, "d1"));
+    await vi.waitFor(() => expect(el.querySelector("[data-action=edit-design]")).not.toBeNull());
+    expect(el.querySelector("[data-testid=design-info]")).toBeNull();
+    (el.querySelector("[data-action=edit-design]") as HTMLButtonElement).click();
+    const modal = el.querySelector("[data-testid=design-info]")!;
+    set(modal.querySelector("[name=title]"), "DV0 bring-up");
+    await vi.waitFor(() => expect(modal.querySelector("[data-testid=add-design-library] select")).not.toBeNull());
+    set(modal.querySelector("[data-testid=add-design-library] select"), "libraries/esd", "change");
+    (modal.querySelector("[data-testid=add-design-library] button") as HTMLButtonElement).click();
+    (modal as HTMLFormElement).requestSubmit();
+    await vi.waitFor(() => expect(fake.archivedUpdates.length).toBe(1));
+    expect(fake.archivedUpdates[0]).toEqual({ design: { name: "designs/d1", title: "DV0 bring-up", libraries: ["libraries/house", "libraries/esd"] }, updateMask: { paths: ["title", "libraries"] } });
+  });
+
+  it("asks before it removes a file", async () => {
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1" });
+    fake.artifacts = [create(ArtifactSchema, { name: "designs/d1/artifacts/schematic", type: ArtifactType.SCHEMATIC })];
+    const el = mount((e) => designIsland(e, null, "d1"));
+    await vi.waitFor(() => expect(el.querySelector("[data-artifact=schematic] [data-action=remove]")).not.toBeNull());
+    (el.querySelector("[data-artifact=schematic] [data-action=remove]") as HTMLButtonElement).click();
+    const confirm = el.querySelector("[data-testid=confirm-remove]")!;
+    expect(confirm.querySelector(".lb-title")?.textContent).toBe("Remove schematic?");
+    expect(fake.removedArtifacts).toEqual([]);
+    (confirm as HTMLFormElement).requestSubmit();
+    await vi.waitFor(() => expect(fake.removedArtifacts).toEqual(["designs/d1/artifacts/schematic"]));
   });
 });
 

@@ -11,6 +11,9 @@ import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operation
 import type { RenderedPack } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
 import { operationsClient, packDraftClient } from "./api.js";
 import { ConfirmRemove, EntityPage } from "./entity.jsx";
+
+// SectionHead moved to entity.tsx, beside the other shared page pieces (agni issue 2660).
+export { SectionHead } from "./entity.jsx";
 import { explain, when } from "./librarypanels.jsx";
 import type { Kept, KeptKind } from "./keptkinds.js";
 import { linkedWhy, type OpRow, type RowMark } from "./packedit.js";
@@ -306,21 +309,6 @@ export function Mark(props: { mark: RowMark }) {
         {props.mark}
       </span>
     </Show>
-  );
-}
-
-// SectionHead is a section's heading, what it does, and its one New or Edit action.
-export function SectionHead(props: { title: string; about: string; action: string; testid: string; off: string; onAction: () => void }) {
-  return (
-    <div class="lb-section-head">
-      <div>
-        <h2 class="lb-title">{props.title}</h2>
-        <p class="lb-note">{props.about}</p>
-      </div>
-      <button type="button" class="lb-btn lb-view" data-action={props.testid} disabled={!!props.off} title={props.off} onClick={() => props.onAction()}>
-        {props.action}
-      </button>
-    </div>
   );
 }
 
