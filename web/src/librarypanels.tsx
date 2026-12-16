@@ -14,7 +14,9 @@ import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource,
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, projectClient, uploadsClient } from "./api.js";
-import { listKept, RULE_SETS, type Kept } from "./keptkinds.js";
+import { LIBRARIES, listKept, RULE_SETS, type Kept } from "./keptkinds.js";
+import { ConfirmRemove, EntityModal } from "./entity.jsx";
+import { KeptOrder } from "./keptorder.jsx";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, extendsWords, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
@@ -721,40 +723,71 @@ function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onD
   );
 }
 
-// DesignInfo edits a stored design's title. Its series never changes (agni issue 2429).
-function DesignInfo(props: { design: Design; onSaved: (d: Design) => void }) {
+// DesignModal edits a design's title and the libraries it reads under, after its project's defaults,
+// in one save (agni issue 2660). A file is replaced on its own row.
+function DesignModal(props: { design: Design; onClose: () => void; onSaved: (d: Design) => void }) {
   const [title, setTitle] = createSignal(props.design.title);
-  const [status, setStatus] = createSignal("");
-  const save = async () => {
-    setStatus("Saving…");
-    try {
-      const d = await designClient().updateDesign({ design: { name: props.design.name, title: title() }, updateMask: { paths: ["title"] } });
-      setStatus("Saved.");
-      props.onSaved(d);
-    } catch (err) {
-      setStatus(explain(err));
-    }
-  };
+  const [libs, setLibs] = createSignal<string[]>(props.design.libraries);
+  const [libraries, setLibraries] = createSignal<Kept[]>([]);
+  void listKept(LIBRARIES)
+    .then(setLibraries)
+    .catch(() => setLibraries([]));
   return (
-    <form
-      class="lb-info"
-      data-testid="design-info"
-      onSubmit={(ev) => {
-        ev.preventDefault();
-        void save();
+    <EntityModal
+      title={`Edit ${props.design.title || designId(props.design.name)}`}
+      testid="design-info"
+      saveLabel="Save"
+      onClose={props.onClose}
+      onSave={async () => {
+        const d = await designClient().updateDesign({ design: { name: props.design.name, title: title().trim(), libraries: libs() }, updateMask: { paths: ["title", "libraries"] } });
+        props.onSaved(d);
+        return undefined;
       }}
     >
-      <label>
-        Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-      </label>
-      <Show when={props.design.series}>
-        <span class="lb-note">
-          {props.design.series}@{props.design.revision}
-        </span>
+      <div class="lb-new">
+        <label>
+          Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        </label>
+        <h3>Libraries it reads under, after its project's defaults</h3>
+        <KeptOrder names={libs()} kept={libraries()} testid="design-libraries" attr="data-library" add="Add a library" addTestid="add-design-library" empty="None of its own." onChange={setLibs} />
+        <p class="lb-note">Files are replaced on their own rows.</p>
+      </div>
+    </EntityModal>
+  );
+}
+
+// ReadsUnder says which libraries a design reads under: its project's defaults first, through its
+// series, then its own (agni issue 2660). Which library supplied each section waits on agni issue 2646.
+function ReadsUnder(props: { design: Design }) {
+  const [project, setProject] = createSignal("");
+  if (props.design.series) {
+    void projectClient()
+      .getSeries({ name: props.design.series })
+      .then((s) => setProject(s.project))
+      .catch(() => setProject(""));
+  }
+  return (
+    <section data-testid="reads-under">
+      <h2>Reads under</h2>
+      <Show when={project()}>
+        {(p) => (
+          <p class="lb-note">
+            First, the default libraries of <a href={projectUrl(lastSegment(p()))}>{lastSegment(p())}</a>.
+          </p>
+        )}
       </Show>
-      <button type="submit">Save</button>
-      <span class="lb-note">{status()}</span>
-    </form>
+      <Show when={props.design.libraries.length} fallback={<p class="lb-note" data-testid="reads-under-own">No libraries of its own.</p>}>
+        <ol class="lb-packs" data-testid="reads-under-own">
+          <For each={props.design.libraries}>
+            {(l) => (
+              <li data-library={l}>
+                <a href={keptPageOf(l)}>{l}</a>
+              </li>
+            )}
+          </For>
+        </ol>
+      </Show>
+    </section>
   );
 }
 
@@ -1180,6 +1213,9 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
   const [artifacts, setArtifacts] = createSignal<Artifact[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   const [leftOut, setLeftOut] = createSignal("");
+  const [editing, setEditing] = createSignal(false);
+  const [adding, setAdding] = createSignal(false);
+  const [removing, setRemoving] = createSignal<Artifact | null>(null);
   // preparing follows the design's preparation: an upload's, which the upload waits on, or one still
   // running when the page opened, as after a refresh mid-upload (agni issue 2318).
   const preparing = createPreparing(name);
@@ -1236,12 +1272,32 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
                   Open in viewer
                 </a>
               </Show>
+              <span class="lb-entity-actions">
+                <Show when={!d().readOnly}>
+                  <button type="button" class="lb-btn" data-action="edit-design" onClick={() => setEditing(true)}>
+                    Edit design
+                  </button>
+                </Show>{" "}
+                <Show when={d().series && !d().readOnly && keepsFiles()}>
+                  <button type="button" class="lb-btn lb-view" data-action="new-revision" onClick={() => setAdding(true)}>
+                    New revision
+                  </button>
+                </Show>
+              </span>
             </div>
-            <Show when={d().series && !d().readOnly && keepsFiles()}>
-              <details class="lb-add" data-testid="new-revision">
-                <summary>New revision…</summary>
-                <NextRevision series={d().series} onDone={(n) => props.onPick(designId(n))} />
-              </details>
+            <Show when={adding()}>
+              <NewRevisionModal
+                series={d().series}
+                label={lastSegment(d().series)}
+                onClose={() => setAdding(false)}
+                onDone={(n) => {
+                  setAdding(false);
+                  props.onPick(designId(n));
+                }}
+              />
+            </Show>
+            <Show when={editing()}>
+              <DesignModal design={d()} onClose={() => setEditing(false)} onSaved={setDesign} />
             </Show>
             <p class="lb-meta">
               {designId(d().name)}
@@ -1266,8 +1322,8 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
               {" · updated "}
               {when(d())}
             </p>
+            <ReadsUnder design={d()} />
             <Show when={!d().readOnly}>
-              <DesignInfo design={d()} onSaved={setDesign} />
               <DesignLife design={d()} onChanged={setDesign} onDeleted={() => window.location.assign(DESIGNS_PREFIX)} />
             </Show>
             <DiffWith design={d()} />
@@ -1341,8 +1397,8 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
                           />
                         </details>
                       </Show>
-                      <button type="button" class="lb-delete" onClick={() => act(`Deleting ${short}…`, () => designClient().deleteArtifact({ name: a.name }))}>
-                        Delete
+                      <button type="button" class="lb-delete" data-action="remove" onClick={() => setRemoving(a)}>
+                        Remove
                       </button>
                     </td>
                   </tr>
@@ -1351,6 +1407,19 @@ function DesignPage(props: { id: string; onPick: (id: string) => void }) {
             </For>
           </tbody>
         </table>
+        <Show when={removing()}>
+          {(a) => (
+            <ConfirmRemove
+              what={a().name.slice(a().name.lastIndexOf("/") + 1)}
+              note="The design reads without it from its next read. A revision keeps the files it was made with."
+              onClose={() => setRemoving(null)}
+              onRemove={async () => {
+                await designClient().deleteArtifact({ name: a().name });
+                await load();
+              }}
+            />
+          )}
+        </Show>
         <Show when={design() && artifacts().length === 0}>
           <p class="lb-note" data-testid="no-artifacts">
             No artifacts yet. Add one below.
