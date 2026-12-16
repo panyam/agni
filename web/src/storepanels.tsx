@@ -360,7 +360,7 @@ function KeptList(props: { kind: KeptKind }) {
 
 // KeptUpload keeps a library or a rule set from a dropped project folder. A new one asks for no id,
 // and the server takes project.yaml's name (agni issue 2568). A replace names the one it replaces.
-function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
+export function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
   const [picked, setPicked] = createSignal<Picked | null>(null);
   const [status, setStatus] = createSignal("");
   const [busy, setBusy] = createSignal(false);

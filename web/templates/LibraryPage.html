@@ -116,6 +116,21 @@
   .lb-sev { font-size: 11px; border-radius: 3px; padding: 0 5px; background: var(--bg-f1f5f9); color: var(--fg-555); }
   .lb-sev-error { background: var(--bg-fee2e2); color: var(--fg-991b1b); }
   .lb-sev-warning { background: var(--bg-fef3c7); color: var(--fg-92400e); }
+  /* A library's page (agni issue 2646): its sections' menu, the draft bar under it, read-only tables,
+     and a modal for each New and Edit. */
+  .lb-badge { margin-left: 6px; font-size: 11px; color: var(--fg-92400e); background: var(--bg-fef3c7); border-radius: 8px; padding: 0 6px; }
+  .lb-draft-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 0 12px; padding: 8px 10px; border-radius: 6px; background: var(--bg-f8faff); border: 1px solid var(--line-e5e5e5); font-size: 13px; }
+  .lb-draft-bar > span:first-child { margin-right: auto; }
+  .lb-section-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+  .lb-section-head .lb-note { margin: 0 0 4px; max-width: 620px; }
+  .lb-mark { font-size: 11px; color: var(--fg-92400e); background: var(--bg-fef3c7); border-radius: 3px; padding: 1px 6px; white-space: nowrap; }
+  .lb-removed td:first-child, .lb-removed .lb-subject { text-decoration: line-through; color: var(--fg-999); }
+  .lb-entity-actions { margin-left: auto; display: flex; gap: 8px; }
+  .lb-entity-form .lb-new label { align-items: flex-start; }
+  .lb-entity-form .lb-new label > span, .lb-entity-form label { font-size: 13px; }
+  .lb-entity-form textarea, .lb-entity-form select { flex: 1; padding: 4px 6px; font: inherit; font-family: ui-monospace, monospace; font-size: 12px; }
+  .lb-entity-form input[type=checkbox] { flex: none; }
+  .lb-error { color: var(--fg-991b1b); }
   @media (max-width: 600px) { .lb-row { flex-wrap: wrap; } .lb-filter { flex-direction: column; } }
 </style>
 {{ end }}
