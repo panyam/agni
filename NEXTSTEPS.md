@@ -107,9 +107,6 @@ Last pruned 2026-12-16, at `d993ed469`.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
   PR 2690 (cdc84fa92) closed #2631: every client reads `PartsUnprepared`, and the wire fixtures
   replay a `--role serve` refusal. The kind step is #2691 (P3, waiting, on mission #2161).
-- **#2533, see-net-names flake** (P2). PR 2693 is ready for review: an SVG board no longer redraws in
-  WebGL when a selection's side shows. Locally `wasm.spec.ts` fetched `gateway.kicad_pcb` twice, not
-  once, with or without the fix, while CI passed it at 4fcfb3f2d. Check it again if the queue fails.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
