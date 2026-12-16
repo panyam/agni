@@ -1,0 +1,18 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="learn-07-typical-spread-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-07-typical-spread-title">A bell curve of regulator output voltage across a production run, peaking at the typical 3.3 V. A bracket under the axis marks the in-spec band, whose width the datasheet row does not state. A threshold line sits a little below 3.3 V, and a part in the left tail falls below it while still inside the in-spec band, so a threshold designed against the typical value trips on a part that met its specification.</title>
+  <line x1="60" y1="180" x2="590" y2="180" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+  <path d="M80 180 C200 178 250 40 320 40 C390 40 440 178 560 180" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <line x1="320" y1="44" x2="320" y2="180" stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.4"/>
+  <text x="320" y="30" text-anchor="middle" fill="currentColor" font-size="11.5" font-weight="600" opacity="0.8">typical 3.3 V</text>
+  <line x1="200" y1="50" x2="200" y2="180" stroke="var(--accent-color)" stroke-width="2" stroke-dasharray="5 3"/>
+  <text x="194" y="60" text-anchor="end" fill="var(--accent-color)" font-size="11.5" font-weight="600">your threshold</text>
+  <circle cx="150" cy="180" r="4.5" fill="var(--accent-color)"/>
+  <g fill="currentColor" font-size="11" opacity="0.72">
+  <text x="66" y="142">an in-spec part</text>
+  <text x="66" y="156">trips it</text></g>
+  <line x1="130" y1="200" x2="510" y2="200" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <line x1="130" y1="194" x2="130" y2="206" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <line x1="510" y1="194" x2="510" y2="206" stroke="currentColor" stroke-width="1.2" opacity="0.55"/>
+  <text x="320" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.72">in spec, with a tolerance this row does not state</text>
+  <text x="320" y="250" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a typical is the middle of the run, and a threshold set near it catches parts that met their spec</text>
+</svg>

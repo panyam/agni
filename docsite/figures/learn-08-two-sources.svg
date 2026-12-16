@@ -1,0 +1,30 @@
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="learn-08-two-sources-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-08-two-sources-title">Two claims about one rail. The net name PMIC_IO_1V8 says 1.8 V. The intent file declares the rail at a nominal 3.3 V. volts-agreement compares the two and reports that they disagree. Below, three possible causes sit side by side with equal weight: the domain was declared wrongly, the rail was named wrongly, or the rail really is at the wrong voltage. The rule cannot tell which.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6">
+  <rect x="30" y="24" width="220" height="50" rx="3"/>
+  <rect x="390" y="24" width="220" height="50" rx="3"/></g>
+  <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.7">
+  <text x="140" y="42">the net name says</text>
+  <text x="500" y="42">the intent file says</text></g>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" font-family="monospace">
+  <text x="140" y="62">PMIC_IO_1V8 = 1.8 V</text>
+  <text x="500" y="62">nominal: 3.3</text></g>
+  <g stroke="currentColor" stroke-width="1.4" opacity="0.6">
+  <line x1="140" y1="74" x2="140" y2="96"/>
+  <line x1="140" y1="96" x2="250" y2="96"/>
+  <line x1="500" y1="74" x2="500" y2="96"/>
+  <line x1="390" y1="96" x2="500" y2="96"/></g>
+  <rect x="250" y="82" width="140" height="30" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="320" y="101" text-anchor="middle" fill="var(--accent-color)" font-size="10.5" font-weight="600" font-family="monospace">volts-agreement</text>
+  <text x="320" y="132" text-anchor="middle" fill="var(--accent-color)" font-size="11.5" font-weight="600">they disagree</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+  <rect x="30" y="152" width="180" height="34" rx="3"/>
+  <rect x="230" y="152" width="180" height="34" rx="3"/>
+  <rect x="430" y="152" width="180" height="34" rx="3"/></g>
+  <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.75">
+  <text x="120" y="173">domain declared wrongly</text>
+  <text x="320" y="173">rail named wrongly</text>
+  <text x="520" y="173">rail at the wrong voltage</text></g>
+  <text x="320" y="214" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the rule reports the disagreement and stops there</text>
+  <text x="320" y="230" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">all three causes are the same finding until a human looks</text>
+</svg>
