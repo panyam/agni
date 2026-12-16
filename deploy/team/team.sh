@@ -8,15 +8,15 @@
 #                     at AGNI_VERSION
 #   team.sh down      delete both namespaces, keeping the cluster and the data
 #   team.sh delete    delete the cluster, keeping the data
-#   team.sh reset     down, delete the database, then up: a server that holds nothing, over a
-#                     bucket that keeps its files and the corpus
+#   team.sh reset     down, delete the database, then up: a server that holds nothing, the
+#                     datasheet corpus included, over blobs that keep their files
 #   team.sh status    the pods, the URL and how to sign in
 #   team.sh seed      push agni-samples' team/team.seed; ONE=<folder> pushes that folder alone
 #   team.sh reload    build this checkout into the running dev install and restart its pods
 #   team.sh watch     reload each time a Go, template or web source file changes
 #   team.sh ca        print how to make this machine's browser trust the install's CA
 #   team.sh ds-up     install the datasheet side again, as up does: read pods and a workbench over
-#                     a corpus in the bucket, which agni's pods then read
+#                     the corpus in agni's Postgres, which agni's pods then read
 #   team.sh ds-down   take the datasheet side down, agni first, keeping the corpus
 #   team.sh ds-reset  ds-down, delete the corpus, then ds-up
 #
@@ -24,9 +24,10 @@
 # binary and web assets come from TEAM_DATA/node/dev, which reload rebuilds. A release tag runs that
 # release's image and the chart from that tag.
 #
-# TEAM_BLOBS=folder, the default, keeps the designs' files, ingest's answers and the datasheet corpus
-# in TEAM_DATA/node/blobs, which every pod mounts at /team/blobs (the chart's sharedFiles, agni issue
-# 2546). TEAM_BLOBS=s3 keeps them in a SeaweedFS bucket, as the exercises do.
+# The datasheet corpus is records in agni's Postgres (agni issue 2537). TEAM_BLOBS=folder, the
+# default, keeps the designs' files and ingest's answers in TEAM_DATA/node/blobs, which every pod
+# mounts at /team/blobs (the chart's sharedFiles, agni issue 2546). TEAM_BLOBS=s3 keeps them in a
+# SeaweedFS bucket, as the exercises do.
 set -euo pipefail
 
 root=$(cd "$(dirname "$0")/../.." && pwd)
