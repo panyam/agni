@@ -2,16 +2,11 @@ package service
 
 import (
 	"context"
-	"errors"
 	"fmt"
-	"slices"
 	"strings"
-	"sync"
 
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/reflect/protoreflect"
 	"google.golang.org/protobuf/types/known/emptypb"
-	"google.golang.org/protobuf/types/known/timestamppb"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -23,127 +18,34 @@ import (
 // PackDraftService tries and commits it. A read names a draft to see the library as the draft leaves
 // it.
 
-// sections reads and writes a library's sections through its drafts. The three section services
-// share one, so writes to one draft from any of them take turns.
-type sections struct {
-	d  *PackDraftService
-	mu sync.Mutex
-}
-
 // NewLibrarySectionServices returns BomMappingService, LibraryAssignmentService and
 // LibraryKeyService over drafts, which keeps the libraries' drafts and reads the libraries.
 func NewLibrarySectionServices(drafts *PackDraftService) (*BomMappingService, *LibraryAssignmentService, *LibraryKeyService) {
-	s := &sections{d: drafts}
+	s := newSections(drafts)
 	return &BomMappingService{s: s}, &LibraryAssignmentService{s: s}, &LibraryKeyService{s: s}
-}
-
-// libraryOfDraft checks that draft is one of library's drafts.
-func libraryOfDraft(library, draft string) error {
-	p, err := packOf(draft)
-	if err != nil {
-		return err
-	}
-	if p != library {
-		return fmt.Errorf("%w: draft %s is not a draft of %s", ErrInvalidArgument, draft, library)
-	}
-	return nil
 }
 
 // read returns library's config, as draft leaves it when draft is set.
 func (s *sections) read(ctx context.Context, library, draft string) (*webapi.LibraryConfig, error) {
-	if !strings.HasPrefix(library, "libraries/") || !validDraftParent(library) {
+	if !strings.HasPrefix(library, "libraries/") {
 		return nil, fmt.Errorf("%w: %q is not libraries/{library}", ErrInvalidArgument, library)
 	}
-	if draft == "" {
-		p, err := s.d.read(ctx, library)
-		if err != nil {
-			return nil, err
-		}
-		return orLibrary(p.library), nil
-	}
-	if err := libraryOfDraft(library, draft); err != nil {
-		return nil, err
-	}
-	d, err := s.d.drafts.Get(ctx, draft)
+	p, err := s.readPack(ctx, library, draft)
 	if err != nil {
 		return nil, err
 	}
-	base, err := s.d.base(ctx, library, d.GetBaseHash())
-	if err != nil {
-		return nil, err
-	}
-	next, err := apply(base, d.GetOperations())
-	if err != nil {
-		return nil, err
-	}
-	return next.library, nil
+	return orLibrary(p.library), nil
 }
 
-// write adds the operations edit makes to draft, creating the draft from library as it is now when
-// it does not exist yet. edit reads the library as the draft leaves it before this write. Either every
-// operation applies or the draft is left as it was. It returns the library as the draft now leaves
-// it.
+// write adds the operations edit makes to one of library's drafts, as writePack does.
 func (s *sections) write(ctx context.Context, library, draft string, edit func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error)) (*webapi.LibraryConfig, error) {
-	if draft == "" {
-		return nil, fmt.Errorf("%w: a write to %s names no draft; name one of its drafts, %s/drafts/{draft}", ErrInvalidArgument, library, library)
-	}
-	if err := libraryOfDraft(library, draft); err != nil {
-		return nil, err
-	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	d, err := s.d.drafts.Get(ctx, draft)
-	if errors.Is(err, ErrNotFound) {
-		d, err = s.d.CreatePackDraft(ctx, &webapi.CreatePackDraftRequest{Parent: library, DraftId: strings.TrimPrefix(draft, library+"/drafts/")})
-	}
+	p, err := s.writePack(ctx, library, draft, func(p packConfig) ([]*webapi.PackOperation, error) {
+		return edit(proto.Clone(orLibrary(p.library)).(*webapi.LibraryConfig))
+	})
 	if err != nil {
 		return nil, err
 	}
-	base, err := s.d.base(ctx, library, d.GetBaseHash())
-	if err != nil {
-		return nil, err
-	}
-	cur, err := apply(base, d.GetOperations())
-	if err != nil {
-		return nil, err
-	}
-	ops, err := edit(proto.Clone(orLibrary(cur.library)).(*webapi.LibraryConfig))
-	if err != nil {
-		return nil, err
-	}
-	all := append(slices.Clone(d.GetOperations()), ops...)
-	next, err := apply(base, all)
-	if err != nil {
-		return nil, err
-	}
-	d.Operations, d.UpdateTime = all, timestamppb.New(s.d.now())
-	if err := s.d.drafts.Put(ctx, d); err != nil {
-		return nil, err
-	}
-	return next.library, nil
-}
-
-// merged returns cur with the fields paths name taken from in. A path is root, which takes all of in,
-// or root.<field>, which takes that field, cleared when in leaves it unset. No paths takes all of in.
-func merged[M proto.Message](cur, in M, root string, paths []string) (M, error) {
-	if len(paths) == 0 || slices.Contains(paths, root) {
-		return proto.Clone(in).(M), nil
-	}
-	out := proto.Clone(cur).(M)
-	src, dst := in.ProtoReflect(), out.ProtoReflect()
-	for _, p := range paths {
-		name, ok := strings.CutPrefix(p, root+".")
-		f := dst.Descriptor().Fields().ByName(protoreflect.Name(name))
-		if !ok || f == nil {
-			return out, fmt.Errorf("%w: update_mask path %q; want %s or %s.<field>", ErrInvalidArgument, p, root, root)
-		}
-		if src.Has(f) {
-			dst.Set(f, src.Get(f))
-		} else {
-			dst.Clear(f)
-		}
-	}
-	return out, nil
+	return p.library, nil
 }
 
 // BomMappingService edits a library's BOM mapping, "libraries/{library}/bomMapping", through its
@@ -403,18 +305,6 @@ func (a *LibraryAssignmentService) BatchUpdateLibraryAssignments(ctx context.Con
 		out.Assignments = append(out.Assignments, &webapi.LibraryAssignment{Name: req.GetParent() + "/assignments/" + id, Assignment: findAssignment(cfg, id)})
 	}
 	return out, nil
-}
-
-// sameBatch checks that one request of a batch names a child of the batch's parent, and the batch's
-// draft or none.
-func sameBatch(parent, draft, name, reqDraft string) error {
-	if !strings.HasPrefix(name, parent+"/") {
-		return fmt.Errorf("%w: %s is not in %s", ErrInvalidArgument, name, parent)
-	}
-	if reqDraft != "" && reqDraft != draft {
-		return fmt.Errorf("%w: a request names draft %s in a batch writing %s", ErrInvalidArgument, reqDraft, draft)
-	}
-	return nil
 }
 
 // LibraryKeyService edits the keys a library's lexicon declares, "libraries/{library}/keys/{key}",
