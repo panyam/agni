@@ -33,7 +33,7 @@ func TestSpecsPathEscapesEachSegment(t *testing.T) {
 func TestAFolderTheHostHasNoSnapshotOfIsLeftOutAndNoted(t *testing.T) {
 	open := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, ErrNoSpecs })
 	var noted []string
-	p, err := open(context.Background(), []string{"mount://local/drop/params", "https://ds.example.org"}, func(u string) { noted = append(noted, u) })
+	p, err := open(context.Background(), "projects/p", []string{"mount://local/drop/params", "https://ds.example.org"}, func(u string) { noted = append(noted, u) })
 	if err != nil || p != nil {
 		t.Fatalf("got %v, %v; want no provider and no error", p, err)
 	}
@@ -42,7 +42,7 @@ func TestAFolderTheHostHasNoSnapshotOfIsLeftOutAndNoted(t *testing.T) {
 	}
 
 	broken := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, errors.New("offline") })
-	if _, err := broken(context.Background(), []string{"mount://tut/params"}, func(string) {}); err == nil {
+	if _, err := broken(context.Background(), "projects/p", []string{"mount://tut/params"}, func(string) {}); err == nil {
 		t.Error("a snapshot the host failed to serve was taken as no datasheets, which reads as a clean design (C24)")
 	}
 }

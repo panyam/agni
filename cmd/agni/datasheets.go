@@ -47,8 +47,8 @@ func closeDatasheets() {
 // folder arrives as a mount:// URI, and resolve turns it into a host folder for agnids. A nil resolve
 // serves no folder, as a server reading files a client uploaded, so each folder is left out and
 // noted (agni issue 2523).
-func osDatasheets(resolve func(mounts.URI) (string, error)) func(context.Context, []string, func(string)) (param.ParamProvider, error) {
-	return func(ctx context.Context, uris []string, note func(string)) (param.ParamProvider, error) {
+func osDatasheets(resolve func(mounts.URI) (string, error)) func(context.Context, string, []string, func(string)) (param.ParamProvider, error) {
+	return func(ctx context.Context, _ string, uris []string, note func(string)) (param.ParamProvider, error) {
 		var mapped []string
 		for _, u := range uris {
 			if !strings.HasPrefix(u, mounts.Scheme) {

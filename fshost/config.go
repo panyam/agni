@@ -45,8 +45,9 @@ type ConfigResolver struct {
 	// part answers for it (agni issue 2523). A folder arrives as its mount:// URI, and a service as
 	// its http:// or https:// URL. The host decides what it can open. The CLI starts agnids over a
 	// folder on disk, and a host with no folder leaves it out and says so through note. Nil opens
-	// none, as on the browser engine, and leaves every one out.
-	Datasheets func(ctx context.Context, uris []string, note func(string)) (param.ParamProvider, error)
+	// none and leaves every one out. namespace names the project or design whose config names the
+	// services, so a host that asks another for them can say whose config it is reading.
+	Datasheets func(ctx context.Context, namespace string, uris []string, note func(string)) (param.ParamProvider, error)
 	// Note receives a line for each datasheet service the run leaves out. Nil drops the lines, and
 	// the run's provenance still says no datasheet tier was attached.
 	Note func(string)
@@ -99,7 +100,7 @@ func (c *ConfigResolver) ResolveConfig(ctx context.Context, cfg *webapi.Analysis
 				note(u)
 			}
 		} else {
-			specs, err := c.Datasheets(ctx, uris, note)
+			specs, err := c.Datasheets(ctx, namespace, uris, note)
 			if err != nil {
 				return service.ResolvedConfig{}, fmt.Errorf("%s datasheets: %w", namespace, err)
 			}

@@ -48,8 +48,8 @@ func AppBase(workerURL string) string {
 // snapshot of the service the page's host runs over it. A service URL is left out with the note,
 // since a page cannot be handed the team's token, and so is a folder the host has no snapshot of.
 // The layers answer in order, first seed wins, as datasheets.Pool.Layer composes them on a server.
-func snapshotDatasheets(fetch SpecsFetcher) func(context.Context, []string, func(string)) (param.ParamProvider, error) {
-	return func(ctx context.Context, uris []string, note func(string)) (param.ParamProvider, error) {
+func snapshotDatasheets(fetch SpecsFetcher) func(context.Context, string, []string, func(string)) (param.ParamProvider, error) {
+	return func(ctx context.Context, _ string, uris []string, note func(string)) (param.ParamProvider, error) {
 		var out param.Layered
 		for _, uri := range uris {
 			if !strings.HasPrefix(uri, mounts.Scheme) {
