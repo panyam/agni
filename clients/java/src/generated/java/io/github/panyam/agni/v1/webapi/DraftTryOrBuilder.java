@@ -89,7 +89,12 @@ public interface DraftTryOrBuilder extends
   /**
    * <pre>
    * tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+   * that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+   * after. It lists each designator whose BOM line reads differently under the draft's mapping,
+   * from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+   * quantity or part_number, line for a designator one read lists and the other does not, and read
+   * for a mapping the BOM does not read under, with the error (agni issue 2648).
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.Table tables = 4 [json_name = "tables"];</code>
@@ -99,7 +104,12 @@ public interface DraftTryOrBuilder extends
   /**
    * <pre>
    * tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+   * that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+   * after. It lists each designator whose BOM line reads differently under the draft's mapping,
+   * from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+   * quantity or part_number, line for a designator one read lists and the other does not, and read
+   * for a mapping the BOM does not read under, with the error (agni issue 2648).
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.Table tables = 4 [json_name = "tables"];</code>
@@ -108,7 +118,12 @@ public interface DraftTryOrBuilder extends
   /**
    * <pre>
    * tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+   * that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+   * after. It lists each designator whose BOM line reads differently under the draft's mapping,
+   * from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+   * quantity or part_number, line for a designator one read lists and the other does not, and read
+   * for a mapping the BOM does not read under, with the error (agni issue 2648).
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.Table tables = 4 [json_name = "tables"];</code>
@@ -117,7 +132,12 @@ public interface DraftTryOrBuilder extends
   /**
    * <pre>
    * tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+   * that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+   * after. It lists each designator whose BOM line reads differently under the draft's mapping,
+   * from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+   * quantity or part_number, line for a designator one read lists and the other does not, and read
+   * for a mapping the BOM does not read under, with the error (agni issue 2648).
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.Table tables = 4 [json_name = "tables"];</code>
@@ -127,7 +147,12 @@ public interface DraftTryOrBuilder extends
   /**
    * <pre>
    * tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+   * column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+   * that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+   * after. It lists each designator whose BOM line reads differently under the draft's mapping,
+   * from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+   * quantity or part_number, line for a designator one read lists and the other does not, and read
+   * for a mapping the BOM does not read under, with the error (agni issue 2648).
    * </pre>
    *
    * <code>repeated .agni.v1.webapi.Table tables = 4 [json_name = "tables"];</code>

@@ -645,7 +645,12 @@ type DraftTry struct {
 	BaseHash string                 `protobuf:"bytes,2,opt,name=base_hash,json=baseHash,proto3" json:"base_hash,omitempty"`
 	TryTime  *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=try_time,json=tryTime,proto3" json:"try_time,omitempty"`
 	// tables are CompareAssignmentsResponse's three tables, with each design's snapshot in the first
-	// column. A rule set's draft changes nothing the engine reads yet, so its tables are empty.
+	// column. A rule set's draft changes nothing the engine reads yet, so its tables are empty. A draft
+	// that puts a BOM mapping adds a fourth, bom, with columns snapshot, ref_des, field, before and
+	// after. It lists each designator whose BOM line reads differently under the draft's mapping,
+	// from the designs that read their BOM under the draft's resource. field is mpn, manufacturer,
+	// quantity or part_number, line for a designator one read lists and the other does not, and read
+	// for a mapping the BOM does not read under, with the error (agni issue 2648).
 	Tables        []*Table `protobuf:"bytes,4,rep,name=tables,proto3" json:"tables,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
