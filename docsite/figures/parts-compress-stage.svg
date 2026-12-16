@@ -1,0 +1,61 @@
+<svg viewBox="0 0 640 272" role="img" aria-labelledby="parts-compress-stage-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="parts-compress-stage-title">One compression stage writes every brotli copy. Parts' copies, at --part-copy-level with 5 by default, and cached answers' copies, at quality 5, both go to one goapplib compress.Stage. The stage runs --compress-workers workers, one by default. Each worker reuses one encoder for every copy it takes and drops it after a second with no copy to write, so an idle server holds no encoder. Below, the brotli window sets an encoder's size. At brotli's own 4 MiB window an encoder for a 4 MiB layer sets up about 150 MiB and the pour board's 49 MB of parts compress to 5.82 MiB. At the 256 KiB window that CopyEncoder and AnswerEncoder use, the encoder sets up about 14 MiB and the parts compress to 5.77 MiB.</title>
+  <defs>
+    <marker id="parts-compress-stage-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="12" y="34" width="176" height="40" rx="4"/>
+    <rect x="12" y="98" width="176" height="40" rx="4"/>
+    <rect x="236" y="56" width="168" height="24" rx="3"/>
+    <rect x="236" y="86" width="168" height="24" rx="3"/>
+    <rect x="236" y="122" width="168" height="24" rx="3"/>
+    <path d="M12,188 L628,188"/>
+  </g>
+  <rect x="222" y="24" width="196" height="132" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" marker-end="url(#parts-compress-stage-arrow)">
+    <path d="M188,54 L220,70"/>
+    <path d="M188,118 L220,104"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="51">parts' copies</text>
+    <text x="22" y="115">cached answers</text>
+    <text x="234" y="44" fill="var(--accent-color)" font-weight="600">compress.Stage</text>
+    <text x="246" y="72">worker 1</text>
+    <text x="246" y="102">worker 2</text>
+    <text x="246" y="138">worker N</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.65">
+    <text x="22" y="66">--part-copy-level, default 5</text>
+    <text x="22" y="130">br at quality 5</text>
+    <text x="316" y="72">one encoder</text>
+    <text x="316" y="102">one encoder</text>
+    <text x="316" y="138">one encoder</text>
+    <text x="318" y="118">…</text>
+    <text x="434" y="44">N is --compress-workers,</text>
+    <text x="434" y="58">1 by default</text>
+    <text x="434" y="82">a worker reuses its encoder</text>
+    <text x="434" y="96">for every copy it takes</text>
+    <text x="434" y="120">and drops it after a second</text>
+    <text x="434" y="134">with no copy, so an idle</text>
+    <text x="434" y="148">server holds none</text>
+  </g>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="22" y="182">BROTLI WINDOW</text>
+    <text x="270" y="182">ENCODER, 4 MiB LAYER</text>
+    <text x="450" y="182">POUR BOARD'S PARTS</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="22" y="206">4 MiB, brotli's own at quality 5</text>
+    <text x="270" y="206">about 150 MiB</text>
+    <text x="450" y="206">49 MB to 5.82 MiB</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="22" y="224">256 KiB, CopyEncoder, AnswerEncoder</text>
+    <text x="270" y="224">about 14 MiB</text>
+    <text x="450" y="224">49 MB to 5.77 MiB</text>
+  </g>
+  <text x="320" y="248" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the server holds at most N encoders, however many designs are being prepared or answered</text>
+  <text x="320" y="264" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a part's repeats sit close together, so the small window costs almost nothing in size</text>
+</svg>

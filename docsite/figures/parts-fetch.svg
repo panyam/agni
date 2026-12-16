@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="parts-fetch-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="parts-fetch-title">How the viewer fetches one part. fetchPart in web/src/partcache.ts first looks in Cache Storage under /parts/{hash}, with no token in the key. The cache holds 256 MiB and drops the least recently used parts. A cached copy whose hash and size match is used. On a miss, or a copy that fails its check, fetchBlob sends GET /parts/{hash}?t=token, accepting brotli. The server checks the token with blobs.AllowToken and answers 403 when it fails, answers 400 for a hash that is not sha256: and 64 lowercase hex digits, 404 for a hash the store lacks, and 304 when If-None-Match names the hash. Otherwise it answers 200 with the bytes or the brotli copy, the hash as ETag and an immutable one-year Cache-Control. The browser checks the hash and size and puts the part in Cache Storage.</title>
+  <defs>
+    <marker id="parts-fetch-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="18">BROWSER</text>
+    <text x="346" y="18">SERVER, /parts/</text>
+    <text x="576" y="18">ANSWERS</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="12" y="28" width="280" height="30" rx="4"/>
+    <rect x="12" y="148" width="280" height="44" rx="4"/>
+    <rect x="12" y="220" width="280" height="30" rx="4"/>
+    <rect x="344" y="28" width="284" height="26" rx="3"/>
+    <rect x="344" y="62" width="284" height="26" rx="3"/>
+    <rect x="344" y="96" width="284" height="26" rx="3"/>
+    <rect x="344" y="130" width="284" height="26" rx="3"/>
+    <rect x="344" y="164" width="284" height="40" rx="3"/>
+  </g>
+  <rect x="12" y="78" width="280" height="44" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.55" marker-end="url(#parts-fetch-arrow)">
+    <path d="M60,58 L60,76"/>
+    <path d="M60,122 L60,146"/>
+    <path d="M292,170 L342,42"/>
+    <path d="M342,196 L294,232"/>
+    <path d="M470,54 L470,60"/>
+    <path d="M470,88 L470,94"/>
+    <path d="M470,122 L470,128"/>
+    <path d="M470,156 L470,162"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="47">fetchPart(ref)</text>
+    <text x="22" y="96" fill="var(--accent-color)">Cache Storage, /parts/{hash}</text>
+    <text x="22" y="166">GET /parts/{hash}?t=token</text>
+    <text x="596" y="45">403</text>
+    <text x="596" y="79">400</text>
+    <text x="596" y="113">404</text>
+    <text x="596" y="147">304</text>
+    <text x="596" y="188">200</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="150" y="47">web/src/partcache.ts</text>
+    <text x="22" y="112">no token in the key, 256 MiB, LRU</text>
+    <text x="70" y="138">miss, or a copy fails its hash</text>
+    <text x="22" y="182">fetchBlob, accepts br, sends If-None-Match</text>
+    <text x="22" y="239">checks hash and size, then caches the part</text>
+    <text x="354" y="45">blobs.AllowToken rejects the token</text>
+    <text x="354" y="79">hash is not sha256: and 64 lower hex</text>
+    <text x="354" y="113">the store lacks the hash</text>
+    <text x="354" y="147">If-None-Match names the hash</text>
+    <text x="354" y="181">the bytes, or the br copy</text>
+    <text x="354" y="196">ETag the hash, immutable, one year</text>
+  </g>
+  <text x="320" y="274" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the browser's HTTP cache keys on the whole URL, token included</text>
+  <text x="320" y="290" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">so the viewer keeps its own cache, keyed by the hash alone (agni issue 2278)</text>
+</svg>

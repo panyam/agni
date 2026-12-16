@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="parts-manifest-inputs-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="parts-manifest-inputs-title">What decides whether the Preparer makes a producer's parts again. A manifest entry's inputs are a SHA-256 over the producer's version, the style, the design record's config, packs and flattening, each library's content hash, and the hash of each artifact file the producer's tiers read, by bytes and not by path. Rule sets are left out, since they change no drawing (agni issue 2501). boardclasses adds a second half after a plus sign, naming rule sets' params and the version of every corpus that can move. When a new board file is written, the board's inputs move and its parts are made again, the sheets' inputs are equal and the Preparer passes over them, and boardclasses' files half moves and it is made again. When a datasheet fact is published, Preparer.Recheck finds board and sheets unchanged and makes only the boardclasses class layer again.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="18">INPUTS, A SHA-256 OVER</text>
+    <text x="290" y="18">A NEW BOARD FILE IS WRITTEN</text>
+    <text x="290" y="142">A DATASHEET FACT IS PUBLISHED</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="12" y="26" width="256" height="196" rx="4"/>
+    <path d="M22,144 L258,144"/>
+    <rect x="290" y="62" width="338" height="28" rx="3"/>
+    <rect x="290" y="150" width="338" height="28" rx="3"/>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
+    <rect x="290" y="26" width="338" height="28" rx="3"/>
+    <rect x="290" y="98" width="338" height="28" rx="3"/>
+    <rect x="290" y="186" width="338" height="28" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="22" y="46">the producer's version</text>
+    <text x="22" y="62">the style</text>
+    <text x="22" y="78">the design record's config,</text>
+    <text x="22" y="92">packs and flattening</text>
+    <text x="22" y="108">each library's content hash</text>
+    <text x="22" y="124">each artifact file's hash,</text>
+    <text x="22" y="138">by its bytes, not its path</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="22" y="162">left out, rule sets, which change</text>
+    <text x="22" y="176">no drawing (agni issue 2501)</text>
+    <text x="22" y="198">boardclasses adds "+" and a corpora</text>
+    <text x="22" y="212">half, params and corpus versions</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="300" y="44">board</text>
+    <text x="300" y="80">sheets</text>
+    <text x="300" y="116">boardclasses</text>
+    <text x="300" y="168">board, sheets</text>
+    <text x="300" y="204">boardclasses</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="400" y="80">inputs equal, passed over</text>
+    <text x="400" y="168">inputs equal, no operation</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10">
+    <text x="400" y="44">inputs moved, made again</text>
+    <text x="400" y="116">files half moved, made again</text>
+    <text x="400" y="204">corpora half moved, layer alone</text>
+  </g>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">parts are named by their bytes, so a producer made again keeps every part whose bytes held</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and only a changed sheet or layer gets a new part</text>
+</svg>
