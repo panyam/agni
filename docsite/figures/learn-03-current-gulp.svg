@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="learn-03-current-gulp-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-03-current-gulp-title">Two traces over the same time axis. The top trace is the chip's supply current, which rises by 100 mA over 10 ns when its outputs switch. The bottom trace is the voltage at the supply pin. With no capacitor at the pin, it sags by 0.5 V from 3.3 V for the duration of the ramp, because the trace inductance drops that much while the current changes. With a 100 nF capacitor at the pin, the dip is small.</title>
+  <g fill="currentColor" font-size="11.5" font-weight="600" opacity="0.8">
+  <text x="90" y="28">chip supply current</text>
+  <text x="90" y="138">supply pin voltage</text></g>
+  <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.35">
+  <line x1="250" y1="38" x2="250" y2="255"/>
+  <line x1="300" y1="38" x2="300" y2="255"/></g>
+  <line x1="90" y1="255" x2="600" y2="255" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <path d="M90 95 H250 L300 55 H600" fill="none" stroke="currentColor" stroke-width="2" opacity="0.85"/>
+  <path d="M90 160 H250 L262 210 H288 L300 160 H600" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.7"/>
+  <path d="M90 160 H250 L262 166 H288 L300 160 H600" fill="none" stroke="var(--accent-color)" stroke-width="2.4"/>
+  <g fill="currentColor" font-size="10.5" text-anchor="end" opacity="0.7">
+  <text x="84" y="99">idle</text>
+  <text x="84" y="59">+100 mA</text>
+  <text x="84" y="164">3.3 V</text>
+  <text x="84" y="214">2.8 V</text></g>
+  <text x="310" y="46" fill="currentColor" font-size="10.5" opacity="0.75">outputs switch, current rises in 10 ns</text>
+  <text x="310" y="182" fill="var(--accent-color)" font-size="11" font-weight="600">100 nF at the pin, a small dip</text>
+  <text x="310" y="216" fill="currentColor" font-size="10.5" opacity="0.75">no capacitor, 0.5 V sag</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.6">
+  <text x="275" y="270" text-anchor="middle">10 ns</text>
+  <text x="600" y="270" text-anchor="end">time</text></g>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">50 nH of trace times 10⁷ A/s drops 0.5 V across the copper while the current ramps.</text>
+</svg>

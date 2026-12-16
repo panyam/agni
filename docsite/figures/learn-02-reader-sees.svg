@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 245" role="img" aria-labelledby="learn-02-reader-sees-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-02-reader-sees-title">A pipeline from left to right. A schematic file holds wires, junction dots, labels and stubs. The reader parses it into a netlist of nets and pins, with no drawing left, and analysis rules run on the netlist. The reader alone sees the drawing, so it emits the drawing checks, wire-no-junction and dangling-endpoint, as diagnostics on the way through.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.7">
+  <rect x="20" y="60" width="130" height="70" rx="3"/>
+  <rect x="350" y="60" width="120" height="70" rx="3"/>
+  <rect x="510" y="60" width="110" height="70" rx="3"/></g>
+  <rect x="190" y="60" width="110" height="70" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="2.2"/>
+  <g stroke="currentColor" stroke-width="1.8" opacity="0.7">
+  <line x1="150" y1="95" x2="182" y2="95"/>
+  <line x1="300" y1="95" x2="342" y2="95"/>
+  <line x1="470" y1="95" x2="502" y2="95"/></g>
+  <g fill="currentColor" opacity="0.7">
+  <polygon points="190,95 181,90 181,100"/>
+  <polygon points="350,95 341,90 341,100"/>
+  <polygon points="510,95 501,90 501,100"/></g>
+  <line x1="245" y1="130" x2="245" y2="157" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <polygon points="245,165 240,156 250,156" fill="var(--accent-color)"/>
+  <g fill="currentColor" font-size="12.5" font-weight="600" text-anchor="middle">
+  <text x="85" y="88">schematic file</text>
+  <text x="410" y="88">netlist</text>
+  <text x="565" y="100">analysis rules</text></g>
+  <text x="245" y="100" text-anchor="middle" fill="var(--accent-color)" font-size="13" font-weight="600">reader</text>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity="0.7">
+  <text x="85" y="106">wires, dots,</text>
+  <text x="85" y="120">labels, stubs</text>
+  <text x="410" y="106">nets and pins</text>
+  <text x="410" y="120">no drawing left</text></g>
+  <text x="245" y="182" text-anchor="middle" fill="var(--accent-color)" font-size="12" font-weight="600">diagnostics</text>
+  <text x="245" y="198" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10.5" opacity="0.8">wire-no-junction, dangling-endpoint</text>
+  <text x="320" y="232" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">The dot, the stub and the mid-span label are gone by the netlist, so only the reader can check them.</text>
+</svg>
