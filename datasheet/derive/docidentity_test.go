@@ -74,3 +74,20 @@ func TestIdentityEvidenceCarriesRealPageOneText(t *testing.T) {
 		t.Errorf("evidence %q does not contain the document's first text block %q", got, want)
 	}
 }
+
+// A document the corpus listing identifies is cited by its literature number and revision, and the
+// run records no unidentified-document gap (agni issue 290).
+func TestAListedDocumentIsCitedByItsRevision(t *testing.T) {
+	d := loadDocFixture(t, "bss138-raw-docir.textproto")
+	recipes, patches := loadArtifacts(t)
+	spec, manifest, err := Run(d, recipes, patches, Identity{MPN: "BSS138", Manufacturer: "onsemi", Title: "BSS138/D, revised August 2021: N-Channel Logic Level Enhancement Mode FET"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := spec.GetDocs()[0].GetTitle(); got != "BSS138/D, revised August 2021: N-Channel Logic Level Enhancement Mode FET" {
+		t.Errorf("SourceDoc.title = %q, want the listing's number and revision", got)
+	}
+	if gaps := gapsOfKind(manifest, "unidentified-document"); len(gaps) != 0 {
+		t.Errorf("a listed document still gapped as unidentified: %v", gaps)
+	}
+}

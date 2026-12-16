@@ -289,3 +289,21 @@ func TestARailCheckIsBlockedUntilAPersonConfirmsTheDerivedValue(t *testing.T) {
 		t.Errorf("finding = %q, want it to cite the 15 V maximum", msg)
 	}
 }
+
+// A part the listing names a literature number and revision for is derived citing them, so a check
+// over its derived values names the revision to open (agni issue 290).
+func TestADerivedSpecCitesItsListedRevision(t *testing.T) {
+	s := derivingStore(t, fstest.MapFS{})
+	s.listing = folder.NewIndexListing(fstest.MapFS{folder.IndexFile: {Data: []byte("documents:\n  - pdf: " + strings.TrimPrefix(lm1117Doc, "mount://datasheets/") +
+		"\n    kind: datasheet\n    doc_number: SNOS412Q\n    revised: January 2023\n    title: LM1117 800-mA Low-Dropout Linear Regulator\n    variants: [LM1117]\n")}}, "datasheets")
+	specs, _, _, err := s.Resolve(context.Background(), []string{"LM1117"}, []string{"VIN"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(specs) != 1 || len(specs[0].GetDocs()) == 0 {
+		t.Fatalf("specs = %v, want the derived LM1117", specs)
+	}
+	if got := specs[0].GetDocs()[0].GetTitle(); got != "SNOS412Q, revised January 2023: LM1117 800-mA Low-Dropout Linear Regulator" {
+		t.Errorf("the derived spec cites %q, want the listing's number and revision", got)
+	}
+}
