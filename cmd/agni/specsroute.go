@@ -3,7 +3,6 @@ package main
 import (
 	"context"
 	"net/http"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -72,9 +71,5 @@ func specsHandler(ms *mountset.Table, guard *service.AccessGuard, list func(ctx 
 // holdsSpecs reports whether dir is a folder with a PartSpec textproto directly in it.
 func holdsSpecs(dir string) bool {
 	matches, err := filepath.Glob(filepath.Join(dir, "*.textproto"))
-	if err != nil || len(matches) == 0 {
-		return false
-	}
-	st, err := os.Stat(dir)
-	return err == nil && st.IsDir()
+	return err == nil && len(matches) > 0
 }
