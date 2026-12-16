@@ -45,4 +45,26 @@ public interface ApprovedPartOrBuilder extends
    */
   io.github.panyam.agni.v1.ir.PartSourceOrBuilder getSourcesOrBuilder(
       int index);
+
+  /**
+   * <pre>
+   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The id.
+   */
+  java.lang.String getId();
+  /**
+   * <pre>
+   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
+   * </pre>
+   *
+   * <code>string id = 3 [json_name = "id"];</code>
+   * @return The bytes for id.
+   */
+  com.google.protobuf.ByteString
+      getIdBytes();
 }

@@ -69,6 +69,8 @@ private static final long serialVersionUID = 0L;
     PUT_ASSERT(9),
     REMOVE_ASSERT(10),
     PUT_BOM_MAPPING(11),
+    PUT_APPROVED_PART(12),
+    REMOVE_APPROVED_PART(13),
     OP_NOT_SET(0);
     private final int value;
     private OpCase(int value) {
@@ -97,6 +99,8 @@ private static final long serialVersionUID = 0L;
         case 9: return PUT_ASSERT;
         case 10: return REMOVE_ASSERT;
         case 11: return PUT_BOM_MAPPING;
+        case 12: return PUT_APPROVED_PART;
+        case 13: return REMOVE_APPROVED_PART;
         case 0: return OP_NOT_SET;
         default: return null;
       }
@@ -550,6 +554,100 @@ private static final long serialVersionUID = 0L;
     return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
   }
 
+  public static final int PUT_APPROVED_PART_FIELD_NUMBER = 12;
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   * @return Whether the putApprovedPart field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutApprovedPart() {
+    return opCase_ == 12;
+  }
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   * @return The putApprovedPart.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.ApprovedPart getPutApprovedPart() {
+    if (opCase_ == 12) {
+       return (io.github.panyam.agni.v1.ir.ApprovedPart) op_;
+    }
+    return io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getPutApprovedPartOrBuilder() {
+    if (opCase_ == 12) {
+       return (io.github.panyam.agni.v1.ir.ApprovedPart) op_;
+    }
+    return io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+  }
+
+  public static final int REMOVE_APPROVED_PART_FIELD_NUMBER = 13;
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return Whether the removeApprovedPart field is set.
+   */
+  public boolean hasRemoveApprovedPart() {
+    return opCase_ == 13;
+  }
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return The removeApprovedPart.
+   */
+  public java.lang.String getRemoveApprovedPart() {
+    if (opCase_ != 13) {
+      return "";
+    }
+    java.lang.Object ref = op_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      op_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return The bytes for removeApprovedPart.
+   */
+  public com.google.protobuf.ByteString
+      getRemoveApprovedPartBytes() {
+    if (opCase_ != 13) {
+      return com.google.protobuf.ByteString.copyFromUtf8("");
+    }
+    java.lang.Object ref = op_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      op_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -597,6 +695,12 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 11) {
       output.writeMessage(11, (io.github.panyam.agni.v1.config.BomMapping) op_);
     }
+    if (opCase_ == 12) {
+      output.writeMessage(12, (io.github.panyam.agni.v1.ir.ApprovedPart) op_);
+    }
+    if (opCase_ == 13) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 13, op_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -639,6 +743,13 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 11) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, (io.github.panyam.agni.v1.config.BomMapping) op_);
+    }
+    if (opCase_ == 12) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(12, (io.github.panyam.agni.v1.ir.ApprovedPart) op_);
+    }
+    if (opCase_ == 13) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(13, op_);
     }
     return size;
   }
@@ -710,6 +821,14 @@ private static final long serialVersionUID = 0L;
         if (!getPutBomMapping()
             .equals(other.getPutBomMapping())) return false;
         break;
+      case 12:
+        if (!getPutApprovedPart()
+            .equals(other.getPutApprovedPart())) return false;
+        break;
+      case 13:
+        if (!getRemoveApprovedPart()
+            .equals(other.getRemoveApprovedPart())) return false;
+        break;
       case 0:
       default:
     }
@@ -768,6 +887,14 @@ private static final long serialVersionUID = 0L;
       case 11:
         hash = (37 * hash) + PUT_BOM_MAPPING_FIELD_NUMBER;
         hash = (53 * hash) + getPutBomMapping().hashCode();
+        break;
+      case 12:
+        hash = (37 * hash) + PUT_APPROVED_PART_FIELD_NUMBER;
+        hash = (53 * hash) + getPutApprovedPart().hashCode();
+        break;
+      case 13:
+        hash = (37 * hash) + REMOVE_APPROVED_PART_FIELD_NUMBER;
+        hash = (53 * hash) + getRemoveApprovedPart().hashCode();
         break;
       case 0:
       default:
@@ -925,6 +1052,9 @@ private static final long serialVersionUID = 0L;
       if (putBomMappingBuilder_ != null) {
         putBomMappingBuilder_.clear();
       }
+      if (putApprovedPartBuilder_ != null) {
+        putApprovedPartBuilder_.clear();
+      }
       opCase_ = 0;
       op_ = null;
       return this;
@@ -989,6 +1119,10 @@ private static final long serialVersionUID = 0L;
       if (opCase_ == 11 &&
           putBomMappingBuilder_ != null) {
         result.op_ = putBomMappingBuilder_.build();
+      }
+      if (opCase_ == 12 &&
+          putApprovedPartBuilder_ != null) {
+        result.op_ = putApprovedPartBuilder_.build();
       }
     }
 
@@ -1057,6 +1191,16 @@ private static final long serialVersionUID = 0L;
         }
         case PUT_BOM_MAPPING: {
           mergePutBomMapping(other.getPutBomMapping());
+          break;
+        }
+        case PUT_APPROVED_PART: {
+          mergePutApprovedPart(other.getPutApprovedPart());
+          break;
+        }
+        case REMOVE_APPROVED_PART: {
+          opCase_ = 13;
+          op_ = other.op_;
+          onChanged();
           break;
         }
         case OP_NOT_SET: {
@@ -1154,6 +1298,18 @@ private static final long serialVersionUID = 0L;
               opCase_ = 11;
               break;
             } // case 90
+            case 98: {
+              input.readMessage(
+                  internalGetPutApprovedPartFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 12;
+              break;
+            } // case 98
+            case 106: {
+              opCase_ = 13;
+              op_ = input.readStringRequireUtf8();
+              break;
+            } // case 106
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2505,6 +2661,280 @@ private static final long serialVersionUID = 0L;
       opCase_ = 11;
       onChanged();
       return putBomMappingBuilder_;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> putApprovedPartBuilder_;
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     * @return Whether the putApprovedPart field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutApprovedPart() {
+      return opCase_ == 12;
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     * @return The putApprovedPart.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.ir.ApprovedPart getPutApprovedPart() {
+      if (putApprovedPartBuilder_ == null) {
+        if (opCase_ == 12) {
+          return (io.github.panyam.agni.v1.ir.ApprovedPart) op_;
+        }
+        return io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+      } else {
+        if (opCase_ == 12) {
+          return putApprovedPartBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    public Builder setPutApprovedPart(io.github.panyam.agni.v1.ir.ApprovedPart value) {
+      if (putApprovedPartBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putApprovedPartBuilder_.setMessage(value);
+      }
+      opCase_ = 12;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    public Builder setPutApprovedPart(
+        io.github.panyam.agni.v1.ir.ApprovedPart.Builder builderForValue) {
+      if (putApprovedPartBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putApprovedPartBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 12;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    public Builder mergePutApprovedPart(io.github.panyam.agni.v1.ir.ApprovedPart value) {
+      if (putApprovedPartBuilder_ == null) {
+        if (opCase_ == 12 &&
+            op_ != io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.ir.ApprovedPart.newBuilder((io.github.panyam.agni.v1.ir.ApprovedPart) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 12) {
+          putApprovedPartBuilder_.mergeFrom(value);
+        } else {
+          putApprovedPartBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 12;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    public Builder clearPutApprovedPart() {
+      if (putApprovedPartBuilder_ == null) {
+        if (opCase_ == 12) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 12) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putApprovedPartBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    public io.github.panyam.agni.v1.ir.ApprovedPart.Builder getPutApprovedPartBuilder() {
+      return internalGetPutApprovedPartFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getPutApprovedPartOrBuilder() {
+      if ((opCase_ == 12) && (putApprovedPartBuilder_ != null)) {
+        return putApprovedPartBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 12) {
+          return (io.github.panyam.agni.v1.ir.ApprovedPart) op_;
+        }
+        return io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+     * removes the one with this id (agni issue 2645).
+     * </pre>
+     *
+     * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder> 
+        internalGetPutApprovedPartFieldBuilder() {
+      if (putApprovedPartBuilder_ == null) {
+        if (!(opCase_ == 12)) {
+          op_ = io.github.panyam.agni.v1.ir.ApprovedPart.getDefaultInstance();
+        }
+        putApprovedPartBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.ir.ApprovedPart, io.github.panyam.agni.v1.ir.ApprovedPart.Builder, io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder>(
+                (io.github.panyam.agni.v1.ir.ApprovedPart) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 12;
+      onChanged();
+      return putApprovedPartBuilder_;
+    }
+
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @return Whether the removeApprovedPart field is set.
+     */
+    @java.lang.Override
+    public boolean hasRemoveApprovedPart() {
+      return opCase_ == 13;
+    }
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @return The removeApprovedPart.
+     */
+    @java.lang.Override
+    public java.lang.String getRemoveApprovedPart() {
+      if (opCase_ != 13) {
+        return "";
+      }
+      java.lang.Object ref = op_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+          op_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @return The bytes for removeApprovedPart.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getRemoveApprovedPartBytes() {
+      if (opCase_ != 13) {
+        return com.google.protobuf.ByteString.copyFromUtf8(        "");
+      }
+      java.lang.Object ref = op_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        op_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @param value The removeApprovedPart to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRemoveApprovedPart(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      opCase_ = 13;
+      op_ = value;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRemoveApprovedPart() {
+      if (opCase_ == 13) {
+        opCase_ = 0;
+        op_ = null;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+     * @param value The bytes for removeApprovedPart to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRemoveApprovedPartBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      opCase_ = 13;
+      op_ = value;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PackOperation)

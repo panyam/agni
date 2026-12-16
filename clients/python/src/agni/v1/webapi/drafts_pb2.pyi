@@ -3,6 +3,7 @@ import datetime
 from agni.v1.config import bom_pb2 as _bom_pb2
 from agni.v1.config import naming_pb2 as _naming_pb2
 from agni.v1.config import packs_pb2 as _packs_pb2
+from agni.v1.ir import ir_pb2 as _ir_pb2
 from agni.v1.webapi import config_pb2 as _config_pb2
 from agni.v1.webapi import operations_pb2 as _operations_pb2
 from agni.v1.webapi import tables_pb2 as _tables_pb2
@@ -38,7 +39,7 @@ class PackDraft(_message.Message):
     def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., base_hash: _Optional[str] = ..., operations: _Optional[_Iterable[_Union[PackOperation, _Mapping]]] = ..., owner: _Optional[str] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., stale: _Optional[bool] = ..., last_try: _Optional[_Union[DraftTry, _Mapping]] = ...) -> None: ...
 
 class PackOperation(_message.Message):
-    __slots__ = ("put_assignment", "remove_assignment", "put_key", "remove_key", "put_edge_class", "remove_edge_class", "put_group_kind", "remove_group_kind", "put_assert", "remove_assert", "put_bom_mapping")
+    __slots__ = ("put_assignment", "remove_assignment", "put_key", "remove_key", "put_edge_class", "remove_edge_class", "put_group_kind", "remove_group_kind", "put_assert", "remove_assert", "put_bom_mapping", "put_approved_part", "remove_approved_part")
     PUT_ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
     REMOVE_ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
     PUT_KEY_FIELD_NUMBER: _ClassVar[int]
@@ -50,6 +51,8 @@ class PackOperation(_message.Message):
     PUT_ASSERT_FIELD_NUMBER: _ClassVar[int]
     REMOVE_ASSERT_FIELD_NUMBER: _ClassVar[int]
     PUT_BOM_MAPPING_FIELD_NUMBER: _ClassVar[int]
+    PUT_APPROVED_PART_FIELD_NUMBER: _ClassVar[int]
+    REMOVE_APPROVED_PART_FIELD_NUMBER: _ClassVar[int]
     put_assignment: _naming_pb2.Assignment
     remove_assignment: str
     put_key: NamedKey
@@ -61,7 +64,9 @@ class PackOperation(_message.Message):
     put_assert: _packs_pb2.Assert
     remove_assert: str
     put_bom_mapping: _bom_pb2.BomMapping
-    def __init__(self, put_assignment: _Optional[_Union[_naming_pb2.Assignment, _Mapping]] = ..., remove_assignment: _Optional[str] = ..., put_key: _Optional[_Union[NamedKey, _Mapping]] = ..., remove_key: _Optional[str] = ..., put_edge_class: _Optional[_Union[NamedEdgeClass, _Mapping]] = ..., remove_edge_class: _Optional[str] = ..., put_group_kind: _Optional[_Union[NamedGroupKind, _Mapping]] = ..., remove_group_kind: _Optional[str] = ..., put_assert: _Optional[_Union[_packs_pb2.Assert, _Mapping]] = ..., remove_assert: _Optional[str] = ..., put_bom_mapping: _Optional[_Union[_bom_pb2.BomMapping, _Mapping]] = ...) -> None: ...
+    put_approved_part: _ir_pb2.ApprovedPart
+    remove_approved_part: str
+    def __init__(self, put_assignment: _Optional[_Union[_naming_pb2.Assignment, _Mapping]] = ..., remove_assignment: _Optional[str] = ..., put_key: _Optional[_Union[NamedKey, _Mapping]] = ..., remove_key: _Optional[str] = ..., put_edge_class: _Optional[_Union[NamedEdgeClass, _Mapping]] = ..., remove_edge_class: _Optional[str] = ..., put_group_kind: _Optional[_Union[NamedGroupKind, _Mapping]] = ..., remove_group_kind: _Optional[str] = ..., put_assert: _Optional[_Union[_packs_pb2.Assert, _Mapping]] = ..., remove_assert: _Optional[str] = ..., put_bom_mapping: _Optional[_Union[_bom_pb2.BomMapping, _Mapping]] = ..., put_approved_part: _Optional[_Union[_ir_pb2.ApprovedPart, _Mapping]] = ..., remove_approved_part: _Optional[str] = ...) -> None: ...
 
 class NamedKey(_message.Message):
     __slots__ = ("name", "spec")

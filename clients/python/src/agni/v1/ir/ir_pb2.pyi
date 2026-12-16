@@ -702,12 +702,14 @@ class Constraint(_message.Message):
     def __init__(self, name: _Optional[str] = ..., kind: _Optional[str] = ..., params: _Optional[_Mapping[str, str]] = ..., attributes: _Optional[_Mapping[str, str]] = ..., prov: _Optional[_Union[Provenance, _Mapping]] = ...) -> None: ...
 
 class ApprovedPart(_message.Message):
-    __slots__ = ("part_number", "sources")
+    __slots__ = ("part_number", "sources", "id")
     PART_NUMBER_FIELD_NUMBER: _ClassVar[int]
     SOURCES_FIELD_NUMBER: _ClassVar[int]
+    ID_FIELD_NUMBER: _ClassVar[int]
     part_number: str
     sources: _containers.RepeatedCompositeFieldContainer[PartSource]
-    def __init__(self, part_number: _Optional[str] = ..., sources: _Optional[_Iterable[_Union[PartSource, _Mapping]]] = ...) -> None: ...
+    id: str
+    def __init__(self, part_number: _Optional[str] = ..., sources: _Optional[_Iterable[_Union[PartSource, _Mapping]]] = ..., id: _Optional[str] = ...) -> None: ...
 
 class PartSource(_message.Message):
     __slots__ = ("mpn", "manufacturer")

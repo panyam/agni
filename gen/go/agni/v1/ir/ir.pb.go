@@ -3655,9 +3655,12 @@ func (x *Constraint) GetProv() *Provenance {
 // part_number. A check judges the placement against each source's datasheet entry, and passes it
 // only when every source passes. So list the part the design names among sources too.
 type ApprovedPart struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	PartNumber    string                 `protobuf:"bytes,1,opt,name=part_number,json=partNumber,proto3" json:"part_number,omitempty"`
-	Sources       []*PartSource          `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
+	state      protoimpl.MessageState `protogen:"open.v1"`
+	PartNumber string                 `protobuf:"bytes,1,opt,name=part_number,json=partNumber,proto3" json:"part_number,omitempty"`
+	Sources    []*PartSource          `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
+	// id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+	// 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
+	Id            string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -3704,6 +3707,13 @@ func (x *ApprovedPart) GetSources() []*PartSource {
 		return x.Sources
 	}
 	return nil
+}
+
+func (x *ApprovedPart) GetId() string {
+	if x != nil {
+		return x.Id
+	}
+	return ""
 }
 
 // PartSource is one maker's part: its part number and the maker as the team writes it.
@@ -4173,11 +4183,12 @@ const file_agni_v1_ir_ir_proto_rawDesc = "" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\x1a=\n" +
 	"\x0fAttributesEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"a\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"q\n" +
 	"\fApprovedPart\x12\x1f\n" +
 	"\vpart_number\x18\x01 \x01(\tR\n" +
 	"partNumber\x120\n" +
-	"\asources\x18\x02 \x03(\v2\x16.agni.v1.ir.PartSourceR\asources\"B\n" +
+	"\asources\x18\x02 \x03(\v2\x16.agni.v1.ir.PartSourceR\asources\x12\x0e\n" +
+	"\x02id\x18\x03 \x01(\tR\x02id\"B\n" +
 	"\n" +
 	"PartSource\x12\x10\n" +
 	"\x03mpn\x18\x01 \x01(\tR\x03mpn\x12\"\n" +

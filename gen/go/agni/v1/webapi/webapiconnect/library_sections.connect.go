@@ -28,6 +28,8 @@ const (
 	LibraryAssignmentServiceName = "agni.v1.webapi.LibraryAssignmentService"
 	// LibraryKeyServiceName is the fully-qualified name of the LibraryKeyService service.
 	LibraryKeyServiceName = "agni.v1.webapi.LibraryKeyService"
+	// ApprovedPartServiceName is the fully-qualified name of the ApprovedPartService service.
+	ApprovedPartServiceName = "agni.v1.webapi.ApprovedPartService"
 )
 
 // These constants are the fully-qualified names of the RPCs defined in this package. They're
@@ -89,6 +91,27 @@ const (
 	// LibraryKeyServiceBatchUpdateLibraryKeysProcedure is the fully-qualified name of the
 	// LibraryKeyService's BatchUpdateLibraryKeys RPC.
 	LibraryKeyServiceBatchUpdateLibraryKeysProcedure = "/agni.v1.webapi.LibraryKeyService/BatchUpdateLibraryKeys"
+	// ApprovedPartServiceGetApprovedPartProcedure is the fully-qualified name of the
+	// ApprovedPartService's GetApprovedPart RPC.
+	ApprovedPartServiceGetApprovedPartProcedure = "/agni.v1.webapi.ApprovedPartService/GetApprovedPart"
+	// ApprovedPartServiceListApprovedPartsProcedure is the fully-qualified name of the
+	// ApprovedPartService's ListApprovedParts RPC.
+	ApprovedPartServiceListApprovedPartsProcedure = "/agni.v1.webapi.ApprovedPartService/ListApprovedParts"
+	// ApprovedPartServiceBatchGetApprovedPartsProcedure is the fully-qualified name of the
+	// ApprovedPartService's BatchGetApprovedParts RPC.
+	ApprovedPartServiceBatchGetApprovedPartsProcedure = "/agni.v1.webapi.ApprovedPartService/BatchGetApprovedParts"
+	// ApprovedPartServiceCreateApprovedPartProcedure is the fully-qualified name of the
+	// ApprovedPartService's CreateApprovedPart RPC.
+	ApprovedPartServiceCreateApprovedPartProcedure = "/agni.v1.webapi.ApprovedPartService/CreateApprovedPart"
+	// ApprovedPartServiceUpdateApprovedPartProcedure is the fully-qualified name of the
+	// ApprovedPartService's UpdateApprovedPart RPC.
+	ApprovedPartServiceUpdateApprovedPartProcedure = "/agni.v1.webapi.ApprovedPartService/UpdateApprovedPart"
+	// ApprovedPartServiceDeleteApprovedPartProcedure is the fully-qualified name of the
+	// ApprovedPartService's DeleteApprovedPart RPC.
+	ApprovedPartServiceDeleteApprovedPartProcedure = "/agni.v1.webapi.ApprovedPartService/DeleteApprovedPart"
+	// ApprovedPartServiceBatchUpdateApprovedPartsProcedure is the fully-qualified name of the
+	// ApprovedPartService's BatchUpdateApprovedParts RPC.
+	ApprovedPartServiceBatchUpdateApprovedPartsProcedure = "/agni.v1.webapi.ApprovedPartService/BatchUpdateApprovedParts"
 )
 
 // BomMappingServiceClient is a client for the agni.v1.webapi.BomMappingService service.
@@ -795,4 +818,283 @@ func (UnimplementedLibraryKeyServiceHandler) DeleteLibraryKey(context.Context, *
 
 func (UnimplementedLibraryKeyServiceHandler) BatchUpdateLibraryKeys(context.Context, *webapi.BatchUpdateLibraryKeysRequest) (*webapi.BatchUpdateLibraryKeysResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LibraryKeyService.BatchUpdateLibraryKeys is not implemented"))
+}
+
+// ApprovedPartServiceClient is a client for the agni.v1.webapi.ApprovedPartService service.
+type ApprovedPartServiceClient interface {
+	// GetApprovedPart returns one approved part. One the library does not approve is NOT_FOUND.
+	GetApprovedPart(context.Context, *webapi.GetApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// ListApprovedParts lists a library's approved parts in its order.
+	ListApprovedParts(context.Context, *webapi.ListApprovedPartsRequest) (*webapi.ListApprovedPartsResponse, error)
+	// BatchGetApprovedParts returns the parts names lists, in that order. A part the library does not
+	// approve fails the batch with NOT_FOUND.
+	BatchGetApprovedParts(context.Context, *webapi.BatchGetApprovedPartsRequest) (*webapi.BatchGetApprovedPartsResponse, error)
+	// CreateApprovedPart approves a part, in the draft, at the end of the library's list. An id or a
+	// part number the draft's library already approves is ALREADY_EXISTS.
+	CreateApprovedPart(context.Context, *webapi.CreateApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// UpdateApprovedPart writes the fields update_mask names, in the draft. An empty mask replaces the
+	// whole part. The id stays when the part number changes. A part the draft's library does not
+	// approve is NOT_FOUND, unless allow_missing approves it.
+	UpdateApprovedPart(context.Context, *webapi.UpdateApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// DeleteApprovedPart removes an approved part, in the draft. One the draft's library does not
+	// approve is NOT_FOUND.
+	DeleteApprovedPart(context.Context, *webapi.DeleteApprovedPartRequest) (*emptypb.Empty, error)
+	// BatchUpdateApprovedParts applies several updates to one draft, in order, as one write.
+	BatchUpdateApprovedParts(context.Context, *webapi.BatchUpdateApprovedPartsRequest) (*webapi.BatchUpdateApprovedPartsResponse, error)
+}
+
+// NewApprovedPartServiceClient constructs a client for the agni.v1.webapi.ApprovedPartService
+// service. By default, it uses the Connect protocol with the binary Protobuf Codec, asks for
+// gzipped responses, and sends uncompressed requests. To use the gRPC or gRPC-Web protocols, supply
+// the connect.WithGRPC() or connect.WithGRPCWeb() options.
+//
+// The URL supplied here should be the base URL for the Connect or gRPC server (for example,
+// http://api.acme.com or https://acme.com/grpc).
+func NewApprovedPartServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) ApprovedPartServiceClient {
+	baseURL = strings.TrimRight(baseURL, "/")
+	approvedPartServiceMethods := webapi.File_agni_v1_webapi_library_sections_proto.Services().ByName("ApprovedPartService").Methods()
+	return &approvedPartServiceClient{
+		getApprovedPart: connect.NewClient[webapi.GetApprovedPartRequest, webapi.LibraryApprovedPart](
+			httpClient,
+			baseURL+ApprovedPartServiceGetApprovedPartProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("GetApprovedPart")),
+			connect.WithClientOptions(opts...),
+		),
+		listApprovedParts: connect.NewClient[webapi.ListApprovedPartsRequest, webapi.ListApprovedPartsResponse](
+			httpClient,
+			baseURL+ApprovedPartServiceListApprovedPartsProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("ListApprovedParts")),
+			connect.WithClientOptions(opts...),
+		),
+		batchGetApprovedParts: connect.NewClient[webapi.BatchGetApprovedPartsRequest, webapi.BatchGetApprovedPartsResponse](
+			httpClient,
+			baseURL+ApprovedPartServiceBatchGetApprovedPartsProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("BatchGetApprovedParts")),
+			connect.WithClientOptions(opts...),
+		),
+		createApprovedPart: connect.NewClient[webapi.CreateApprovedPartRequest, webapi.LibraryApprovedPart](
+			httpClient,
+			baseURL+ApprovedPartServiceCreateApprovedPartProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("CreateApprovedPart")),
+			connect.WithClientOptions(opts...),
+		),
+		updateApprovedPart: connect.NewClient[webapi.UpdateApprovedPartRequest, webapi.LibraryApprovedPart](
+			httpClient,
+			baseURL+ApprovedPartServiceUpdateApprovedPartProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("UpdateApprovedPart")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteApprovedPart: connect.NewClient[webapi.DeleteApprovedPartRequest, emptypb.Empty](
+			httpClient,
+			baseURL+ApprovedPartServiceDeleteApprovedPartProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("DeleteApprovedPart")),
+			connect.WithClientOptions(opts...),
+		),
+		batchUpdateApprovedParts: connect.NewClient[webapi.BatchUpdateApprovedPartsRequest, webapi.BatchUpdateApprovedPartsResponse](
+			httpClient,
+			baseURL+ApprovedPartServiceBatchUpdateApprovedPartsProcedure,
+			connect.WithSchema(approvedPartServiceMethods.ByName("BatchUpdateApprovedParts")),
+			connect.WithClientOptions(opts...),
+		),
+	}
+}
+
+// approvedPartServiceClient implements ApprovedPartServiceClient.
+type approvedPartServiceClient struct {
+	getApprovedPart          *connect.Client[webapi.GetApprovedPartRequest, webapi.LibraryApprovedPart]
+	listApprovedParts        *connect.Client[webapi.ListApprovedPartsRequest, webapi.ListApprovedPartsResponse]
+	batchGetApprovedParts    *connect.Client[webapi.BatchGetApprovedPartsRequest, webapi.BatchGetApprovedPartsResponse]
+	createApprovedPart       *connect.Client[webapi.CreateApprovedPartRequest, webapi.LibraryApprovedPart]
+	updateApprovedPart       *connect.Client[webapi.UpdateApprovedPartRequest, webapi.LibraryApprovedPart]
+	deleteApprovedPart       *connect.Client[webapi.DeleteApprovedPartRequest, emptypb.Empty]
+	batchUpdateApprovedParts *connect.Client[webapi.BatchUpdateApprovedPartsRequest, webapi.BatchUpdateApprovedPartsResponse]
+}
+
+// GetApprovedPart calls agni.v1.webapi.ApprovedPartService.GetApprovedPart.
+func (c *approvedPartServiceClient) GetApprovedPart(ctx context.Context, req *webapi.GetApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	response, err := c.getApprovedPart.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ListApprovedParts calls agni.v1.webapi.ApprovedPartService.ListApprovedParts.
+func (c *approvedPartServiceClient) ListApprovedParts(ctx context.Context, req *webapi.ListApprovedPartsRequest) (*webapi.ListApprovedPartsResponse, error) {
+	response, err := c.listApprovedParts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchGetApprovedParts calls agni.v1.webapi.ApprovedPartService.BatchGetApprovedParts.
+func (c *approvedPartServiceClient) BatchGetApprovedParts(ctx context.Context, req *webapi.BatchGetApprovedPartsRequest) (*webapi.BatchGetApprovedPartsResponse, error) {
+	response, err := c.batchGetApprovedParts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// CreateApprovedPart calls agni.v1.webapi.ApprovedPartService.CreateApprovedPart.
+func (c *approvedPartServiceClient) CreateApprovedPart(ctx context.Context, req *webapi.CreateApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	response, err := c.createApprovedPart.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// UpdateApprovedPart calls agni.v1.webapi.ApprovedPartService.UpdateApprovedPart.
+func (c *approvedPartServiceClient) UpdateApprovedPart(ctx context.Context, req *webapi.UpdateApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	response, err := c.updateApprovedPart.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteApprovedPart calls agni.v1.webapi.ApprovedPartService.DeleteApprovedPart.
+func (c *approvedPartServiceClient) DeleteApprovedPart(ctx context.Context, req *webapi.DeleteApprovedPartRequest) (*emptypb.Empty, error) {
+	response, err := c.deleteApprovedPart.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchUpdateApprovedParts calls agni.v1.webapi.ApprovedPartService.BatchUpdateApprovedParts.
+func (c *approvedPartServiceClient) BatchUpdateApprovedParts(ctx context.Context, req *webapi.BatchUpdateApprovedPartsRequest) (*webapi.BatchUpdateApprovedPartsResponse, error) {
+	response, err := c.batchUpdateApprovedParts.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ApprovedPartServiceHandler is an implementation of the agni.v1.webapi.ApprovedPartService
+// service.
+type ApprovedPartServiceHandler interface {
+	// GetApprovedPart returns one approved part. One the library does not approve is NOT_FOUND.
+	GetApprovedPart(context.Context, *webapi.GetApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// ListApprovedParts lists a library's approved parts in its order.
+	ListApprovedParts(context.Context, *webapi.ListApprovedPartsRequest) (*webapi.ListApprovedPartsResponse, error)
+	// BatchGetApprovedParts returns the parts names lists, in that order. A part the library does not
+	// approve fails the batch with NOT_FOUND.
+	BatchGetApprovedParts(context.Context, *webapi.BatchGetApprovedPartsRequest) (*webapi.BatchGetApprovedPartsResponse, error)
+	// CreateApprovedPart approves a part, in the draft, at the end of the library's list. An id or a
+	// part number the draft's library already approves is ALREADY_EXISTS.
+	CreateApprovedPart(context.Context, *webapi.CreateApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// UpdateApprovedPart writes the fields update_mask names, in the draft. An empty mask replaces the
+	// whole part. The id stays when the part number changes. A part the draft's library does not
+	// approve is NOT_FOUND, unless allow_missing approves it.
+	UpdateApprovedPart(context.Context, *webapi.UpdateApprovedPartRequest) (*webapi.LibraryApprovedPart, error)
+	// DeleteApprovedPart removes an approved part, in the draft. One the draft's library does not
+	// approve is NOT_FOUND.
+	DeleteApprovedPart(context.Context, *webapi.DeleteApprovedPartRequest) (*emptypb.Empty, error)
+	// BatchUpdateApprovedParts applies several updates to one draft, in order, as one write.
+	BatchUpdateApprovedParts(context.Context, *webapi.BatchUpdateApprovedPartsRequest) (*webapi.BatchUpdateApprovedPartsResponse, error)
+}
+
+// NewApprovedPartServiceHandler builds an HTTP handler from the service implementation. It returns
+// the path on which to mount the handler and the handler itself.
+//
+// By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
+// and JSON codecs. They also support gzip compression.
+func NewApprovedPartServiceHandler(svc ApprovedPartServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	approvedPartServiceMethods := webapi.File_agni_v1_webapi_library_sections_proto.Services().ByName("ApprovedPartService").Methods()
+	approvedPartServiceGetApprovedPartHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceGetApprovedPartProcedure,
+		svc.GetApprovedPart,
+		connect.WithSchema(approvedPartServiceMethods.ByName("GetApprovedPart")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceListApprovedPartsHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceListApprovedPartsProcedure,
+		svc.ListApprovedParts,
+		connect.WithSchema(approvedPartServiceMethods.ByName("ListApprovedParts")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceBatchGetApprovedPartsHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceBatchGetApprovedPartsProcedure,
+		svc.BatchGetApprovedParts,
+		connect.WithSchema(approvedPartServiceMethods.ByName("BatchGetApprovedParts")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceCreateApprovedPartHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceCreateApprovedPartProcedure,
+		svc.CreateApprovedPart,
+		connect.WithSchema(approvedPartServiceMethods.ByName("CreateApprovedPart")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceUpdateApprovedPartHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceUpdateApprovedPartProcedure,
+		svc.UpdateApprovedPart,
+		connect.WithSchema(approvedPartServiceMethods.ByName("UpdateApprovedPart")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceDeleteApprovedPartHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceDeleteApprovedPartProcedure,
+		svc.DeleteApprovedPart,
+		connect.WithSchema(approvedPartServiceMethods.ByName("DeleteApprovedPart")),
+		connect.WithHandlerOptions(opts...),
+	)
+	approvedPartServiceBatchUpdateApprovedPartsHandler := connect.NewUnaryHandlerSimple(
+		ApprovedPartServiceBatchUpdateApprovedPartsProcedure,
+		svc.BatchUpdateApprovedParts,
+		connect.WithSchema(approvedPartServiceMethods.ByName("BatchUpdateApprovedParts")),
+		connect.WithHandlerOptions(opts...),
+	)
+	return "/agni.v1.webapi.ApprovedPartService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case ApprovedPartServiceGetApprovedPartProcedure:
+			approvedPartServiceGetApprovedPartHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceListApprovedPartsProcedure:
+			approvedPartServiceListApprovedPartsHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceBatchGetApprovedPartsProcedure:
+			approvedPartServiceBatchGetApprovedPartsHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceCreateApprovedPartProcedure:
+			approvedPartServiceCreateApprovedPartHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceUpdateApprovedPartProcedure:
+			approvedPartServiceUpdateApprovedPartHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceDeleteApprovedPartProcedure:
+			approvedPartServiceDeleteApprovedPartHandler.ServeHTTP(w, r)
+		case ApprovedPartServiceBatchUpdateApprovedPartsProcedure:
+			approvedPartServiceBatchUpdateApprovedPartsHandler.ServeHTTP(w, r)
+		default:
+			http.NotFound(w, r)
+		}
+	})
+}
+
+// UnimplementedApprovedPartServiceHandler returns CodeUnimplemented from all methods.
+type UnimplementedApprovedPartServiceHandler struct{}
+
+func (UnimplementedApprovedPartServiceHandler) GetApprovedPart(context.Context, *webapi.GetApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.GetApprovedPart is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) ListApprovedParts(context.Context, *webapi.ListApprovedPartsRequest) (*webapi.ListApprovedPartsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.ListApprovedParts is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) BatchGetApprovedParts(context.Context, *webapi.BatchGetApprovedPartsRequest) (*webapi.BatchGetApprovedPartsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.BatchGetApprovedParts is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) CreateApprovedPart(context.Context, *webapi.CreateApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.CreateApprovedPart is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) UpdateApprovedPart(context.Context, *webapi.UpdateApprovedPartRequest) (*webapi.LibraryApprovedPart, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.UpdateApprovedPart is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) DeleteApprovedPart(context.Context, *webapi.DeleteApprovedPartRequest) (*emptypb.Empty, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.DeleteApprovedPart is not implemented"))
+}
+
+func (UnimplementedApprovedPartServiceHandler) BatchUpdateApprovedParts(context.Context, *webapi.BatchUpdateApprovedPartsRequest) (*webapi.BatchUpdateApprovedPartsResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.ApprovedPartService.BatchUpdateApprovedParts is not implemented"))
 }
