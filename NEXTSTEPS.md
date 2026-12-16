@@ -60,9 +60,9 @@ Last pruned 2026-12-15, at `45318ba58`.
   (querying), 2620 (naming conventions), 2623 (ten guide pages), 2632 (running-the-server split into four
   pages, 19k to 13k words), 2635 (`reference/cli/` generated from the help; `cli-reference.md`
   17k to 2k words), 2642, 2658 and 2661 (the whole architecture section, 133k to 78k words, 109 figures),
-  2667 (the build section, 41k to 31k words, 40 figures), each shorter with figures. Next: the
-  learn and tutorial sections in waves, then `make docs-deploy` (not yet run for the architecture
-  or build waves). Run `figures.spec.ts` on each wave's figures (PR 2668). A wave keeps `<details>` text whole
+  2667 (the build section, 41k to 31k words, 40 figures), 2669 (the learn chapters, 22k to 17k
+  words, 33 figures), each shorter with figures. Next: the tutorials section, then `make
+  docs-deploy` (not yet run for the architecture, build or learn waves). Run `figures.spec.ts` on each wave's figures (PR 2668). A wave keeps `<details>` text whole
   (DECISIONS.md).
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
