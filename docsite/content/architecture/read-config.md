@@ -3,7 +3,7 @@ title: "What a design reads under"
 description: "A proposed model in which a design names each artifact it reads under by kind, and a read resolves each one from the design, its project or the server."
 ---
 
-This page is a proposal for mission #2637, and none of it is built yet. It replaces the library as a
+This page is a proposal for mission #2637, and none of it is built yet. Its questions are decided, under "Decided" at the end. It replaces the library as a
 stored container with typed references, one per kind of artifact. "What exists today" says what it
 changes.
 
@@ -137,12 +137,6 @@ The library page's sections become one page per resource, on the same `packpage.
 design page's "Reads under" section shows the resolved `ReadConfig`, with where each field came
 from.
 
-## Open questions
-
-- **When a deploy meets an existing `lexicons/default`.** The decision below says the server makes it
-  at deployment. This page reads that as "create it when it is missing", so a team's edits survive a
-  deploy. An upsert would replace the team's edits on every deploy. Confirm which.
-
 ## Decided
 
 - **A part list's name.** `partLists/{list}`, with its parts at `partLists/{list}/parts/{part_number}`.
@@ -152,8 +146,8 @@ from.
   field" says.
 - **The built-in lexicon is a stored lexicon.** `lexicons/default` holds the built-in vocabulary, and
   the server's default `ReadConfig` names it.
-  - On start, the server makes it from the built-in vocabulary when it is missing (see the open
-    question above for when it exists).
+  - On start, the server makes it from the built-in vocabulary when it is missing, and never
+    overwrites one that exists, so a team's edits survive a deploy.
   - An admin can make it or reset it by a command. The command writes a draft, so a release's newer
     built-in vocabulary is tried against the team's designs before it is committed.
   - A team changes it by editing it, or replaces it by naming another lexicon in a `ReadConfig`.
