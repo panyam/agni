@@ -37,11 +37,10 @@ Last pruned 2026-12-15, at `e9ab4c91f`.
   that folder, push files a new series in the project its project.yaml declares, refuses a new series
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
   #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
-- **#2505, shared datasheet corpus** (15 of 15, active). PR 2675 (e9ab4c91f) closed #2542: the
-  browser engine reads a project's `file://` datasheet folder as a snapshot its host serves at
-  `specs/<mount>/<folder>.json`, live from `agni serve` and written by `agni site`. A datasheet
-  service named by URL stays left out in the browser, #2684 (P3, waiting). `make -C exercises
-  corpus` passes 26, waits 0, at e9ab4c91f. Next: the user judges the output and closes the mission.
+- Mission #2505 (shared datasheet corpus) closed 2026-12-15: `make -C exercises corpus` passes 26
+  of 26 at e9ab4c91f, after PR 2675 closed #2542. #2684 (a URL datasheet service in the browser
+  engine) is P3 and waiting. Datasheets in `ReadConfig` and the browser side of #2637 are raised
+  on #2637.
 - **#2637, libraries** (3 of 9, active). PR 2649 (4c0364de1) closed #2638: a library's BOM mapping,
   assignments and keys each have a service under `libraries/{l}/...`, every write names a draft, and
   `agni libraries export|import` go through the batch RPCs. PR 2663 (f7a64183e) built the library
