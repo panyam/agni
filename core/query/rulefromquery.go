@@ -274,6 +274,22 @@ func evalFailed(rule string, err error) check.Finding {
 	}
 }
 
+// unmetValue names the datasheet value a stepped-down part lacks, as a built-in rule's NoData does,
+// so a review lists the part to seed (agni issues 2507, 2640). It names one only for a component
+// rule that declares ParamSymbol, whose part's datasheet states no row for that symbol. A step-down
+// for any other shape is the circuit's, and names none.
+func (fq FindingQuery) unmetValue(m check.Model, subjects []check.Entity) *check.UnmetDependency {
+	if fq.ParamSymbol == "" || fq.Kind != check.KindComponent || len(subjects) != 1 {
+		return nil
+	}
+	ref := subjects[0].Ref
+	if m.ComponentMPN(ref) == "" || check.DatasheetProvFor(m, ref, fq.ParamSymbol) != nil {
+		return nil
+	}
+	d := check.MissingParams(m, ref, []string{fq.ParamSymbol})
+	return &d
+}
+
 // vocabulary returns the registry the rule's names resolve against, or the process default when
 // none is set.
 //
@@ -373,7 +389,7 @@ func buildRule(fq FindingQuery) *check.Rule {
 			}
 			if !decided[key] {
 				decided[key] = true
-				vs = append(vs, check.Verdict{Outcome: check.NotConsidered, Subjects: subjects, Reason: reason})
+				vs = append(vs, check.Verdict{Outcome: check.NotConsidered, Subjects: subjects, Reason: reason, Missing: fq.unmetValue(m, subjects)})
 			}
 			return true
 		}
