@@ -17,6 +17,7 @@ import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import { LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
@@ -221,6 +222,18 @@ export function designClient(baseUrl?: string): Client<typeof DesignService> {
 // a design, "libraries/{library}" (agni issue 2451).
 export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
   return createClient(LibraryService, newTransport(baseUrl));
+}
+
+// libraryAssignmentClient returns a typed client for LibraryAssignmentService, a library's
+// assignments, "libraries/{library}/assignments/{assignment}" (agni issue 2638).
+export function libraryAssignmentClient(baseUrl?: string): Client<typeof LibraryAssignmentService> {
+  return createClient(LibraryAssignmentService, newTransport(baseUrl));
+}
+
+// libraryKeyClient returns a typed client for LibraryKeyService, the keys a library declares,
+// "libraries/{library}/keys/{key}" (agni issue 2638).
+export function libraryKeyClient(baseUrl?: string): Client<typeof LibraryKeyService> {
+  return createClient(LibraryKeyService, newTransport(baseUrl));
 }
 
 // propertyClient returns a typed client for PropertyService, every claim on an entity with its

@@ -7,7 +7,8 @@ package io.github.panyam.agni.v1.webapi;
 
 /**
  * <pre>
- * LibraryAssignment is one assignment of a library's lexicon.
+ * LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+ * (library_sections.proto) reads and edits them.
  * </pre>
  *
  * Protobuf type {@code agni.v1.webapi.LibraryAssignment}
@@ -305,7 +306,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * LibraryAssignment is one assignment of a library's lexicon.
+   * LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+   * (library_sections.proto) reads and edits them.
    * </pre>
    *
    * Protobuf type {@code agni.v1.webapi.LibraryAssignment}

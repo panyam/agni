@@ -4,6 +4,7 @@ package agni.v1.webapi;
 
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
+import "agni/v1/config/bom.proto";
 import "agni/v1/config/naming.proto";
 import "agni/v1/config/packs.proto";
 import "agni/v1/webapi/config.proto";
@@ -76,6 +77,8 @@ message PackOperation {
     string remove_group_kind = 8;
     agni.v1.config.Assert put_assert = 9;
     string remove_assert = 10;
+    // put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+    agni.v1.config.BomMapping put_bom_mapping = 11;
   }
 }
 

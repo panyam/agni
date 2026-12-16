@@ -16,8 +16,8 @@ import (
 )
 
 // A pack stays one versioned document, and these rpcs read it part by part (agni 2421). Each part is
-// a read-only child named by the part's own name within the pack. An edit goes through a draft, so
-// there are no child mutators.
+// a read-only child named by the part's own name within the pack. A library's parts are read and
+// edited through their section services instead (librarysections.go, agni 2638).
 
 // childOf splits "libraries/{library}/assignments/{assignment}" into the parent and the part's id,
 // checking the collection. A name of another shape is INVALID_ARGUMENT.
@@ -40,84 +40,10 @@ func pageNames(names []string, pageSize int32, pageToken string) ([]string, stri
 	return out, next
 }
 
-func (s *LibraryService) lexicon(ctx context.Context, name string) (*configpb.NamingLexicon, error) {
-	p, err := s.k.Kept(ctx, name)
-	if err != nil {
-		return nil, err
-	}
-	return libraryOf(p).GetConfig().GetLexicon(), nil
-}
-
-// ListLibraryAssignments lists a library's assignments in its lexicon's order. The page token is the
-// name of the first assignment on the next page.
-func (s *LibraryService) ListLibraryAssignments(ctx context.Context, req *webapi.ListLibraryAssignmentsRequest) (*webapi.ListLibraryAssignmentsResponse, error) {
-	lex, err := s.lexicon(ctx, req.GetParent())
-	if err != nil {
-		return nil, err
-	}
-	all := lex.GetAssign()
-	idx, next := paginate(len(all), req.GetPageSize(), req.GetPageToken(), orderedAt(len(all)))
-	out := &webapi.ListLibraryAssignmentsResponse{NextPageToken: next}
-	for _, i := range idx {
-		out.Assignments = append(out.Assignments, &webapi.LibraryAssignment{Name: req.GetParent() + "/assignments/" + all[i].GetName(), Assignment: all[i]})
-	}
-	return out, nil
-}
-
 // orderedAt keys the i'th item of a list kept in its own order, so paginate pages it in that order:
 // the key is the index, zero-padded, and the page token is the next page's first key.
 func orderedAt(int) func(int) string {
 	return func(i int) string { return fmt.Sprintf("%08d", i) }
-}
-
-// GetLibraryAssignment returns one assignment of a library by its name.
-func (s *LibraryService) GetLibraryAssignment(ctx context.Context, req *webapi.GetLibraryAssignmentRequest) (*webapi.LibraryAssignment, error) {
-	parent, id, err := childOf(req.GetName(), "libraries/", "assignments")
-	if err != nil {
-		return nil, err
-	}
-	lex, err := s.lexicon(ctx, parent)
-	if err != nil {
-		return nil, err
-	}
-	for _, a := range lex.GetAssign() {
-		if a.GetName() == id {
-			return &webapi.LibraryAssignment{Name: req.GetName(), Assignment: a}, nil
-		}
-	}
-	return nil, fmt.Errorf("%w: %s has no assignment %s", ErrNotFound, parent, id)
-}
-
-// ListLibraryKeys lists the keys a library's lexicon declares, in name order.
-func (s *LibraryService) ListLibraryKeys(ctx context.Context, req *webapi.ListLibraryKeysRequest) (*webapi.ListLibraryKeysResponse, error) {
-	lex, err := s.lexicon(ctx, req.GetParent())
-	if err != nil {
-		return nil, err
-	}
-	names := sortedNames(lex.GetKeys(), req.GetParent()+"/keys/")
-	page, next := pageNames(names, req.GetPageSize(), req.GetPageToken())
-	out := &webapi.ListLibraryKeysResponse{NextPageToken: next}
-	for _, n := range page {
-		out.Keys = append(out.Keys, &webapi.LibraryKey{Name: n, Spec: lex.GetKeys()[strings.TrimPrefix(n, req.GetParent()+"/keys/")]})
-	}
-	return out, nil
-}
-
-// GetLibraryKey returns one key a library declares.
-func (s *LibraryService) GetLibraryKey(ctx context.Context, req *webapi.GetLibraryKeyRequest) (*webapi.LibraryKey, error) {
-	parent, id, err := childOf(req.GetName(), "libraries/", "keys")
-	if err != nil {
-		return nil, err
-	}
-	lex, err := s.lexicon(ctx, parent)
-	if err != nil {
-		return nil, err
-	}
-	spec, ok := lex.GetKeys()[id]
-	if !ok {
-		return nil, fmt.Errorf("%w: %s declares no key %s", ErrNotFound, parent, id)
-	}
-	return &webapi.LibraryKey{Name: req.GetName(), Spec: spec}, nil
 }
 
 // sortedNames is each map key with prefix, in name order.
@@ -236,7 +162,7 @@ func (s *RuleSetService) GetRuleSetAssert(ctx context.Context, req *webapi.GetRu
 }
 
 // RenderLibrary writes a library as the project.yaml that holds it: its name, title, symbol and
-// library folders, BOM mapping and lexicon.
+// library folders, BOM mapping, lexicon and approved parts.
 func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error) {
 	id, title, cfg := strings.TrimPrefix(req.GetName(), "libraries/"), req.GetTitle(), req.GetConfig()
 	if req.GetName() != "" {
@@ -255,8 +181,17 @@ func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLi
 	}
 	return renderPack(id, title, []packSection{
 		{"symbols", cfg.GetSymbolPathUris()}, {"lib", cfg.GetLibraryUris()},
-		{"bom_mapping", cfg.GetBom()}, {"conventions", conv},
+		{"bom_mapping", cfg.GetBom()}, {"conventions", conv}, {"approved_parts", messages(cfg.GetApprovedParts())},
 	})
+}
+
+// messages is each item of list as a proto.Message, for a packSection.
+func messages[M proto.Message](list []M) []proto.Message {
+	out := make([]proto.Message, len(list))
+	for i, m := range list {
+		out[i] = m
+	}
+	return out
 }
 
 // RenderRuleSet writes a rule set as the project.yaml that holds it.
@@ -283,8 +218,8 @@ func (s *RuleSetService) RenderRuleSet(ctx context.Context, req *webapi.RenderRu
 	})
 }
 
-// packSection is one top-level key of a rendered project.yaml: a list of paths, or a message written
-// with the field names the YAML binding reads. A message with no key spreads its fields at the top.
+// packSection is one top-level key of a rendered project.yaml: a list of paths, or a message or list
+// of messages written with the field names the YAML binding reads. A message with no key spreads its fields at the top.
 type packSection struct {
 	key   string
 	value any
@@ -310,6 +245,19 @@ func renderPack(id, title string, sections []packSection) (*webapi.RenderedPack,
 			list := &yaml.Node{Kind: yaml.SequenceNode}
 			for _, p := range v {
 				list.Content = append(list.Content, &yaml.Node{Kind: yaml.ScalarNode, Value: p})
+			}
+			add(sec.key, list)
+		case []proto.Message:
+			if len(v) == 0 {
+				continue
+			}
+			list := &yaml.Node{Kind: yaml.SequenceNode}
+			for _, m := range v {
+				n, err := protoNode(m)
+				if err != nil {
+					return nil, err
+				}
+				list.Content = append(list.Content, n)
 			}
 			add(sec.key, list)
 		case proto.Message:

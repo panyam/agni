@@ -3,6 +3,9 @@ package io.github.panyam.agni.client;
 import io.github.panyam.agni.v1.webapi.CheckServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DesignServiceGrpc;
 import io.github.panyam.agni.v1.webapi.ConnectionServiceGrpc;
+import io.github.panyam.agni.v1.webapi.BomMappingServiceGrpc;
+import io.github.panyam.agni.v1.webapi.LibraryAssignmentServiceGrpc;
+import io.github.panyam.agni.v1.webapi.LibraryKeyServiceGrpc;
 import io.github.panyam.agni.v1.webapi.LibraryServiceGrpc;
 import io.github.panyam.agni.v1.webapi.PackDraftServiceGrpc;
 import io.github.panyam.agni.v1.webapi.RuleSetServiceGrpc;
@@ -192,6 +195,21 @@ public final class AgniClient implements AutoCloseable {
   /** The libraries a server keeps, how to read a design, by name (agni issue 2451). */
   public LibraryServiceGrpc.LibraryServiceBlockingStub libraries() {
     return LibraryServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** A library's BOM mapping, edited through its drafts (agni issue 2638). */
+  public BomMappingServiceGrpc.BomMappingServiceBlockingStub bomMappings() {
+    return BomMappingServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** A library's assignments, edited through its drafts (agni issue 2638). */
+  public LibraryAssignmentServiceGrpc.LibraryAssignmentServiceBlockingStub libraryAssignments() {
+    return LibraryAssignmentServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** The keys a library declares, edited through its drafts (agni issue 2638). */
+  public LibraryKeyServiceGrpc.LibraryKeyServiceBlockingStub libraryKeys() {
+    return LibraryKeyServiceGrpc.newBlockingStub(channel);
   }
 
   /** The rule sets a server keeps, what to check a design for, by name (agni issue 2451). */

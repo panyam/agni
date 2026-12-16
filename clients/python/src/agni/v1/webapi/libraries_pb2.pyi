@@ -169,14 +169,16 @@ class LibraryKey(_message.Message):
     def __init__(self, name: _Optional[str] = ..., spec: _Optional[_Union[_naming_pb2.KeySpec, _Mapping]] = ...) -> None: ...
 
 class ListLibraryAssignmentsRequest(_message.Message):
-    __slots__ = ("parent", "page_size", "page_token")
+    __slots__ = ("parent", "page_size", "page_token", "draft")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
     PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
     parent: str
     page_size: int
     page_token: str
-    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+    draft: str
+    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
 
 class ListLibraryAssignmentsResponse(_message.Message):
     __slots__ = ("assignments", "next_page_token")
@@ -187,20 +189,24 @@ class ListLibraryAssignmentsResponse(_message.Message):
     def __init__(self, assignments: _Optional[_Iterable[_Union[LibraryAssignment, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class GetLibraryAssignmentRequest(_message.Message):
-    __slots__ = ("name",)
+    __slots__ = ("name", "draft")
     NAME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
     name: str
-    def __init__(self, name: _Optional[str] = ...) -> None: ...
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
 
 class ListLibraryKeysRequest(_message.Message):
-    __slots__ = ("parent", "page_size", "page_token")
+    __slots__ = ("parent", "page_size", "page_token", "draft")
     PARENT_FIELD_NUMBER: _ClassVar[int]
     PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
     PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
     parent: str
     page_size: int
     page_token: str
-    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ...) -> None: ...
+    draft: str
+    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
 
 class ListLibraryKeysResponse(_message.Message):
     __slots__ = ("keys", "next_page_token")
@@ -211,10 +217,12 @@ class ListLibraryKeysResponse(_message.Message):
     def __init__(self, keys: _Optional[_Iterable[_Union[LibraryKey, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
 
 class GetLibraryKeyRequest(_message.Message):
-    __slots__ = ("name",)
+    __slots__ = ("name", "draft")
     NAME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
     name: str
-    def __init__(self, name: _Optional[str] = ...) -> None: ...
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
 
 class RenderLibraryRequest(_message.Message):
     __slots__ = ("name", "config", "title")

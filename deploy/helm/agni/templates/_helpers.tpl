@@ -58,6 +58,15 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.PackDraftService/DeletePackDraft
 - /agni.v1.webapi.PackDraftService/TryPackDraft
 - /agni.v1.webapi.PackDraftService/CommitPackDraft
+- /agni.v1.webapi.BomMappingService/UpdateBomMapping
+- /agni.v1.webapi.LibraryAssignmentService/CreateLibraryAssignment
+- /agni.v1.webapi.LibraryAssignmentService/UpdateLibraryAssignment
+- /agni.v1.webapi.LibraryAssignmentService/DeleteLibraryAssignment
+- /agni.v1.webapi.LibraryAssignmentService/BatchUpdateLibraryAssignments
+- /agni.v1.webapi.LibraryKeyService/CreateLibraryKey
+- /agni.v1.webapi.LibraryKeyService/UpdateLibraryKey
+- /agni.v1.webapi.LibraryKeyService/DeleteLibraryKey
+- /agni.v1.webapi.LibraryKeyService/BatchUpdateLibraryKeys
 - /agni.v1.webapi.WorkspaceService/CreateMount
 - /agni.v1.webapi.WorkspaceService/DeleteMount
 - /agni.v1.webapi.WorkspaceService/CreateMountWebhook

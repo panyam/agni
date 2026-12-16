@@ -68,6 +68,7 @@ private static final long serialVersionUID = 0L;
     REMOVE_GROUP_KIND(8),
     PUT_ASSERT(9),
     REMOVE_ASSERT(10),
+    PUT_BOM_MAPPING(11),
     OP_NOT_SET(0);
     private final int value;
     private OpCase(int value) {
@@ -95,6 +96,7 @@ private static final long serialVersionUID = 0L;
         case 8: return REMOVE_GROUP_KIND;
         case 9: return PUT_ASSERT;
         case 10: return REMOVE_ASSERT;
+        case 11: return PUT_BOM_MAPPING;
         case 0: return OP_NOT_SET;
         default: return null;
       }
@@ -505,6 +507,49 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PUT_BOM_MAPPING_FIELD_NUMBER = 11;
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   * @return Whether the putBomMapping field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutBomMapping() {
+    return opCase_ == 11;
+  }
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   * @return The putBomMapping.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.BomMapping getPutBomMapping() {
+    if (opCase_ == 11) {
+       return (io.github.panyam.agni.v1.config.BomMapping) op_;
+    }
+    return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.config.BomMappingOrBuilder getPutBomMappingOrBuilder() {
+    if (opCase_ == 11) {
+       return (io.github.panyam.agni.v1.config.BomMapping) op_;
+    }
+    return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -549,6 +594,9 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 10) {
       com.google.protobuf.GeneratedMessage.writeString(output, 10, op_);
     }
+    if (opCase_ == 11) {
+      output.writeMessage(11, (io.github.panyam.agni.v1.config.BomMapping) op_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -587,6 +635,10 @@ private static final long serialVersionUID = 0L;
     }
     if (opCase_ == 10) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(10, op_);
+    }
+    if (opCase_ == 11) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(11, (io.github.panyam.agni.v1.config.BomMapping) op_);
     }
     return size;
   }
@@ -654,6 +706,10 @@ private static final long serialVersionUID = 0L;
         if (!getRemoveAssert()
             .equals(other.getRemoveAssert())) return false;
         break;
+      case 11:
+        if (!getPutBomMapping()
+            .equals(other.getPutBomMapping())) return false;
+        break;
       case 0:
       default:
     }
@@ -708,6 +764,10 @@ private static final long serialVersionUID = 0L;
       case 10:
         hash = (37 * hash) + REMOVE_ASSERT_FIELD_NUMBER;
         hash = (53 * hash) + getRemoveAssert().hashCode();
+        break;
+      case 11:
+        hash = (37 * hash) + PUT_BOM_MAPPING_FIELD_NUMBER;
+        hash = (53 * hash) + getPutBomMapping().hashCode();
         break;
       case 0:
       default:
@@ -862,6 +922,9 @@ private static final long serialVersionUID = 0L;
       if (putAssertBuilder_ != null) {
         putAssertBuilder_.clear();
       }
+      if (putBomMappingBuilder_ != null) {
+        putBomMappingBuilder_.clear();
+      }
       opCase_ = 0;
       op_ = null;
       return this;
@@ -922,6 +985,10 @@ private static final long serialVersionUID = 0L;
       if (opCase_ == 9 &&
           putAssertBuilder_ != null) {
         result.op_ = putAssertBuilder_.build();
+      }
+      if (opCase_ == 11 &&
+          putBomMappingBuilder_ != null) {
+        result.op_ = putBomMappingBuilder_.build();
       }
     }
 
@@ -986,6 +1053,10 @@ private static final long serialVersionUID = 0L;
           opCase_ = 10;
           op_ = other.op_;
           onChanged();
+          break;
+        }
+        case PUT_BOM_MAPPING: {
+          mergePutBomMapping(other.getPutBomMapping());
           break;
         }
         case OP_NOT_SET: {
@@ -1076,6 +1147,13 @@ private static final long serialVersionUID = 0L;
               op_ = input.readStringRequireUtf8();
               break;
             } // case 82
+            case 90: {
+              input.readMessage(
+                  internalGetPutBomMappingFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 11;
+              break;
+            } // case 90
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2251,6 +2329,182 @@ private static final long serialVersionUID = 0L;
       op_ = value;
       onChanged();
       return this;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder> putBomMappingBuilder_;
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     * @return Whether the putBomMapping field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutBomMapping() {
+      return opCase_ == 11;
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     * @return The putBomMapping.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.BomMapping getPutBomMapping() {
+      if (putBomMappingBuilder_ == null) {
+        if (opCase_ == 11) {
+          return (io.github.panyam.agni.v1.config.BomMapping) op_;
+        }
+        return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+      } else {
+        if (opCase_ == 11) {
+          return putBomMappingBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    public Builder setPutBomMapping(io.github.panyam.agni.v1.config.BomMapping value) {
+      if (putBomMappingBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putBomMappingBuilder_.setMessage(value);
+      }
+      opCase_ = 11;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    public Builder setPutBomMapping(
+        io.github.panyam.agni.v1.config.BomMapping.Builder builderForValue) {
+      if (putBomMappingBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putBomMappingBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 11;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    public Builder mergePutBomMapping(io.github.panyam.agni.v1.config.BomMapping value) {
+      if (putBomMappingBuilder_ == null) {
+        if (opCase_ == 11 &&
+            op_ != io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.config.BomMapping.newBuilder((io.github.panyam.agni.v1.config.BomMapping) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 11) {
+          putBomMappingBuilder_.mergeFrom(value);
+        } else {
+          putBomMappingBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 11;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    public Builder clearPutBomMapping() {
+      if (putBomMappingBuilder_ == null) {
+        if (opCase_ == 11) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 11) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putBomMappingBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    public io.github.panyam.agni.v1.config.BomMapping.Builder getPutBomMappingBuilder() {
+      return internalGetPutBomMappingFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.config.BomMappingOrBuilder getPutBomMappingOrBuilder() {
+      if ((opCase_ == 11) && (putBomMappingBuilder_ != null)) {
+        return putBomMappingBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 11) {
+          return (io.github.panyam.agni.v1.config.BomMapping) op_;
+        }
+        return io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+     * </pre>
+     *
+     * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder> 
+        internalGetPutBomMappingFieldBuilder() {
+      if (putBomMappingBuilder_ == null) {
+        if (!(opCase_ == 11)) {
+          op_ = io.github.panyam.agni.v1.config.BomMapping.getDefaultInstance();
+        }
+        putBomMappingBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.config.BomMapping, io.github.panyam.agni.v1.config.BomMapping.Builder, io.github.panyam.agni.v1.config.BomMappingOrBuilder>(
+                (io.github.panyam.agni.v1.config.BomMapping) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 11;
+      onChanged();
+      return putBomMappingBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PackOperation)

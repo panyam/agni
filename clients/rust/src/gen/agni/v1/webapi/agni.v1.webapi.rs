@@ -5699,7 +5699,7 @@ pub struct PackDraft {
 /// PackOperation puts or removes one named part.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PackOperation {
-    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10")]
+    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11")]
     pub op: ::core::option::Option<pack_operation::Op>,
 }
 /// Nested message and enum types in `PackOperation`.
@@ -5726,6 +5726,9 @@ pub mod pack_operation {
         PutAssert(super::super::config::Assert),
         #[prost(string, tag="10")]
         RemoveAssert(::prost::alloc::string::String),
+        /// put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+        #[prost(message, tag="11")]
+        PutBomMapping(super::super::config::BomMapping),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -6183,7 +6186,8 @@ pub struct SyncLibraryResponse {
     #[prost(bool, tag="4")]
     pub changed: bool,
 }
-/// LibraryAssignment is one assignment of a library's lexicon.
+/// LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+/// (library_sections.proto) reads and edits them.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LibraryAssignment {
     /// "libraries/{library}/assignments/{assignment}"
@@ -6192,7 +6196,7 @@ pub struct LibraryAssignment {
     #[prost(message, optional, tag="2")]
     pub assignment: ::core::option::Option<super::config::Assignment>,
 }
-/// LibraryKey is one key a library's lexicon declares.
+/// LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LibraryKey {
     /// "libraries/{library}/keys/{key}"
@@ -6210,6 +6214,9 @@ pub struct ListLibraryAssignmentsRequest {
     pub page_size: i32,
     #[prost(string, tag="3")]
     pub page_token: ::prost::alloc::string::String,
+    /// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListLibraryAssignmentsResponse {
@@ -6223,6 +6230,9 @@ pub struct GetLibraryAssignmentRequest {
     /// "libraries/{library}/assignments/{assignment}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// draft reads it as this draft of the library leaves it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct ListLibraryKeysRequest {
@@ -6233,6 +6243,9 @@ pub struct ListLibraryKeysRequest {
     pub page_size: i32,
     #[prost(string, tag="3")]
     pub page_token: ::prost::alloc::string::String,
+    /// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct ListLibraryKeysResponse {
@@ -6246,6 +6259,9 @@ pub struct GetLibraryKeyRequest {
     /// "libraries/{library}/keys/{key}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// draft reads it as this draft of the library leaves it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RenderLibraryRequest {
@@ -6258,6 +6274,177 @@ pub struct RenderLibraryRequest {
     /// title names the library in the file when config is given.
     #[prost(string, tag="3")]
     pub title: ::prost::alloc::string::String,
+}
+/// LibraryBomMapping is a library's BOM mapping, "libraries/{library}/bomMapping".
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct LibraryBomMapping {
+    /// "libraries/{library}/bomMapping"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub mapping: ::core::option::Option<super::config::BomMapping>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetBomMappingRequest {
+    /// "libraries/{library}/bomMapping"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// draft reads the mapping as this draft of the library leaves it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetBomMappingsRequest {
+    /// each "libraries/{library}/bomMapping"
+    #[prost(string, repeated, tag="1")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetBomMappingsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub bom_mappings: ::prost::alloc::vec::Vec<LibraryBomMapping>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateBomMappingRequest {
+    #[prost(message, optional, tag="1")]
+    pub bom_mapping: ::core::option::Option<LibraryBomMapping>,
+    /// update_mask names fields of bom_mapping, each "mapping" or "mapping.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    /// "libraries/{library}/drafts/{draft}"
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetLibraryAssignmentsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetLibraryAssignmentsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<LibraryAssignment>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateLibraryAssignmentRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// assignment_id is the assignment's name in the lexicon. assignment.assignment.name may be empty, or
+    /// must equal it.
+    #[prost(string, tag="2")]
+    pub assignment_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub assignment: ::core::option::Option<LibraryAssignment>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateLibraryAssignmentRequest {
+    /// assignment.name names it, "libraries/{library}/assignments/{assignment}".
+    #[prost(message, optional, tag="1")]
+    pub assignment: ::core::option::Option<LibraryAssignment>,
+    /// update_mask names fields of assignment, each "assignment" or "assignment.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteLibraryAssignmentRequest {
+    /// "libraries/{library}/assignments/{assignment}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateLibraryAssignmentsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// draft is the one draft every request writes into. A request's own draft may be empty, or must
+    /// equal it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateLibraryAssignmentRequest>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateLibraryAssignmentsResponse {
+    /// assignments are the written assignments, in the order of the requests.
+    #[prost(message, repeated, tag="1")]
+    pub assignments: ::prost::alloc::vec::Vec<LibraryAssignment>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetLibraryKeysRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetLibraryKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<LibraryKey>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateLibraryKeyRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub key_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub key: ::core::option::Option<LibraryKey>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateLibraryKeyRequest {
+    /// key.name names it, "libraries/{library}/keys/{key}".
+    #[prost(message, optional, tag="1")]
+    pub key: ::core::option::Option<LibraryKey>,
+    /// update_mask names fields of key, each "spec" or "spec.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteLibraryKeyRequest {
+    /// "libraries/{library}/keys/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateLibraryKeysRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateLibraryKeyRequest>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateLibraryKeysResponse {
+    #[prost(message, repeated, tag="1")]
+    pub keys: ::prost::alloc::vec::Vec<LibraryKey>,
 }
 /// Mark is a note anchored to one place in a design.
 #[derive(Clone, PartialEq, ::prost::Message)]

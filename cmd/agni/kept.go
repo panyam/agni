@@ -272,7 +272,17 @@ project.yaml's checking sections into one.
 	},
 }
 
-func librariesCmd() *cobra.Command { return keptCmd(librariesKindCLI) }
+func librariesCmd() *cobra.Command {
+	cmd := keptCmd(librariesKindCLI)
+	cmd.AddCommand(libraryIOCmds(func(c *cobra.Command) (*remoteServer, error) {
+		raw := c.Flag("remote").Value.String()
+		if raw == "" {
+			return nil, fmt.Errorf("agni libraries %s needs --remote, the URL of an agni serve started with --store", c.Name())
+		}
+		return dialRemote(c.Context(), raw)
+	})...)
+	return cmd
+}
 
 func ruleSetsCmd() *cobra.Command { return keptCmd(ruleSetsKindCLI) }
 

@@ -841,7 +841,8 @@ func (x *SyncLibraryResponse) GetChanged() bool {
 	return false
 }
 
-// LibraryAssignment is one assignment of a library's lexicon.
+// LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
+// (library_sections.proto) reads and edits them.
 type LibraryAssignment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
@@ -894,7 +895,7 @@ func (x *LibraryAssignment) GetAssignment() *config.Assignment {
 	return nil
 }
 
-// LibraryKey is one key a library's lexicon declares.
+// LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
 type LibraryKey struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
@@ -948,10 +949,12 @@ func (x *LibraryKey) GetSpec() *config.KeySpec {
 }
 
 type ListLibraryAssignmentsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1003,6 +1006,13 @@ func (x *ListLibraryAssignmentsRequest) GetPageSize() int32 {
 func (x *ListLibraryAssignmentsRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLibraryAssignmentsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1060,8 +1070,10 @@ func (x *ListLibraryAssignmentsResponse) GetNextPageToken() string {
 }
 
 type GetLibraryAssignmentRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
+	// draft reads it as this draft of the library leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1103,11 +1115,20 @@ func (x *GetLibraryAssignmentRequest) GetName() string {
 	return ""
 }
 
+func (x *GetLibraryAssignmentRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
 type ListLibraryKeysRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1159,6 +1180,13 @@ func (x *ListLibraryKeysRequest) GetPageSize() int32 {
 func (x *ListLibraryKeysRequest) GetPageToken() string {
 	if x != nil {
 		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListLibraryKeysRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1216,8 +1244,10 @@ func (x *ListLibraryKeysResponse) GetNextPageToken() string {
 }
 
 type GetLibraryKeyRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
+	// draft reads it as this draft of the library leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1255,6 +1285,13 @@ func (*GetLibraryKeyRequest) Descriptor() ([]byte, []int) {
 func (x *GetLibraryKeyRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *GetLibraryKeyRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1396,31 +1433,35 @@ const file_agni_v1_webapi_libraries_proto_rawDesc = "" +
 	"\n" +
 	"LibraryKey\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
-	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"s\n" +
+	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"\x89\x01\n" +
 	"\x1dListLibraryAssignmentsRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"\x8d\x01\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\x8d\x01\n" +
 	"\x1eListLibraryAssignmentsResponse\x12C\n" +
 	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LibraryAssignmentR\vassignments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"1\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"G\n" +
 	"\x1bGetLibraryAssignmentRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"l\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x82\x01\n" +
 	"\x16ListLibraryKeysRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"q\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"q\n" +
 	"\x17ListLibraryKeysResponse\x12.\n" +
 	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LibraryKeyR\x04keys\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"*\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"@\n" +
 	"\x14GetLibraryKeyRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"w\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"w\n" +
 	"\x14RenderLibraryRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\x06config\x18\x02 \x01(\v2\x1d.agni.v1.webapi.LibraryConfigR\x06config\x12\x14\n" +
-	"\x05title\x18\x03 \x01(\tR\x05title2\xe2\t\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title2\xca\x06\n" +
 	"\x0eLibraryService\x12N\n" +
 	"\rCreateLibrary\x12$.agni.v1.webapi.CreateLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12H\n" +
 	"\n" +
@@ -1431,11 +1472,7 @@ const file_agni_v1_webapi_libraries_proto_rawDesc = "" +
 	"\x12ImportLibraryFiles\x12).agni.v1.webapi.ImportLibraryFilesRequest\x1a\x17.agni.v1.webapi.Library\x12J\n" +
 	"\vLinkLibrary\x12\".agni.v1.webapi.LinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12N\n" +
 	"\rUnlinkLibrary\x12$.agni.v1.webapi.UnlinkLibraryRequest\x1a\x17.agni.v1.webapi.Library\x12V\n" +
-	"\vSyncLibrary\x12\".agni.v1.webapi.SyncLibraryRequest\x1a#.agni.v1.webapi.SyncLibraryResponse\x12w\n" +
-	"\x16ListLibraryAssignments\x12-.agni.v1.webapi.ListLibraryAssignmentsRequest\x1a..agni.v1.webapi.ListLibraryAssignmentsResponse\x12f\n" +
-	"\x14GetLibraryAssignment\x12+.agni.v1.webapi.GetLibraryAssignmentRequest\x1a!.agni.v1.webapi.LibraryAssignment\x12b\n" +
-	"\x0fListLibraryKeys\x12&.agni.v1.webapi.ListLibraryKeysRequest\x1a'.agni.v1.webapi.ListLibraryKeysResponse\x12Q\n" +
-	"\rGetLibraryKey\x12$.agni.v1.webapi.GetLibraryKeyRequest\x1a\x1a.agni.v1.webapi.LibraryKey\x12S\n" +
+	"\vSyncLibrary\x12\".agni.v1.webapi.SyncLibraryRequest\x1a#.agni.v1.webapi.SyncLibraryResponse\x12S\n" +
 	"\rRenderLibrary\x12$.agni.v1.webapi.RenderLibraryRequest\x1a\x1c.agni.v1.webapi.RenderedPackB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
@@ -1519,27 +1556,19 @@ var file_agni_v1_webapi_libraries_proto_depIdxs = []int32{
 	9,  // 27: agni.v1.webapi.LibraryService.LinkLibrary:input_type -> agni.v1.webapi.LinkLibraryRequest
 	10, // 28: agni.v1.webapi.LibraryService.UnlinkLibrary:input_type -> agni.v1.webapi.UnlinkLibraryRequest
 	11, // 29: agni.v1.webapi.LibraryService.SyncLibrary:input_type -> agni.v1.webapi.SyncLibraryRequest
-	15, // 30: agni.v1.webapi.LibraryService.ListLibraryAssignments:input_type -> agni.v1.webapi.ListLibraryAssignmentsRequest
-	17, // 31: agni.v1.webapi.LibraryService.GetLibraryAssignment:input_type -> agni.v1.webapi.GetLibraryAssignmentRequest
-	18, // 32: agni.v1.webapi.LibraryService.ListLibraryKeys:input_type -> agni.v1.webapi.ListLibraryKeysRequest
-	20, // 33: agni.v1.webapi.LibraryService.GetLibraryKey:input_type -> agni.v1.webapi.GetLibraryKeyRequest
-	21, // 34: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
-	1,  // 35: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 36: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
-	5,  // 37: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
-	1,  // 38: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
-	33, // 39: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
-	1,  // 40: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
-	1,  // 41: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 42: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
-	12, // 43: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
-	16, // 44: agni.v1.webapi.LibraryService.ListLibraryAssignments:output_type -> agni.v1.webapi.ListLibraryAssignmentsResponse
-	13, // 45: agni.v1.webapi.LibraryService.GetLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
-	19, // 46: agni.v1.webapi.LibraryService.ListLibraryKeys:output_type -> agni.v1.webapi.ListLibraryKeysResponse
-	14, // 47: agni.v1.webapi.LibraryService.GetLibraryKey:output_type -> agni.v1.webapi.LibraryKey
-	34, // 48: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
-	35, // [35:49] is the sub-list for method output_type
-	21, // [21:35] is the sub-list for method input_type
+	21, // 30: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
+	1,  // 31: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 32: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
+	5,  // 33: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
+	1,  // 34: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
+	33, // 35: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
+	1,  // 36: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
+	1,  // 37: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 38: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
+	12, // 39: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
+	34, // 40: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
+	31, // [31:41] is the sub-list for method output_type
+	21, // [21:31] is the sub-list for method input_type
 	21, // [21:21] is the sub-list for extension type_name
 	21, // [21:21] is the sub-list for extension extendee
 	0,  // [0:21] is the sub-list for field type_name

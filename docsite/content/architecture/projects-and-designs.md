@@ -412,13 +412,15 @@ gave 476 findings stored and 87 on its folder. Libraries and rule sets carry tha
 
 | Kind | Says | Holds | Named on |
 |---|---|---|---|
-| **library**, `libraries/{library}` | how to read a design | `symbols:`, `lib:`, `bom_mapping:`, the naming lexicon | `Design.libraries`, `Project.default_libraries` |
+| **library**, `libraries/{library}` | how to read a design | `symbols:`, `lib:`, `bom_mapping:`, the naming lexicon, `approved_parts:` | `Design.libraries`, `Project.default_libraries` |
 | **rule set**, `rulesets/{rule_set}` | what to check it for | rules, query sets, profiles, datasheet params, checklists, naming rules | `Project.default_rule_sets`, a check, snapshot, review or report |
 
 - A design reads wrong without its libraries. It reads fine with no rule set, so a design names none.
 - `lib:` members register under a module path such as `house.<member>`.
 - The lexicon says which nets are rails or grounds, which attributes hold a part number, and which
   maker names are one maker. Its assignments stamp properties on nets at ingestion (C20).
+- `approved_parts:` lists each team part number with the maker parts it may be built with, so a
+  check judges a placement against each one (agni issue 2503).
 - A new revision copies `Design.libraries` from its predecessor. A project with no default
   libraries, and a design in no project, read under `agni serve --default-library` (agni issue 2607).
 - Neither kind holds intent. A `project.yaml` that declares `intent:` is refused.
@@ -433,6 +435,29 @@ A snapshot looks each library and rule set up again on every read.
   pushed under its project's name reports the same rule names as a run on the folder.
 - `DesignSnapshotID` adds the rule set names in order, so one design under two lists is two
   snapshots.
+
+### The server keeps a library, and a team edits it there
+
+Say a team adds a quantity column to its BOM mapping and a bus assignment to its lexicon. Someone
+writes each change through its section's service, tries the result against the boards that read
+under the library, and commits it. The next check reads both changes (agni issue 2638).
+
+Each section is a resource under its library with a service of its own. `BomMappingService` holds
+`libraries/{library}/bomMapping`, `LibraryAssignmentService` holds
+`libraries/{library}/assignments/{assignment}`, and `LibraryKeyService` holds
+`libraries/{library}/keys/{key}`. The library is still the versioned unit, since its sections depend on
+each other. The approved parts read a BOM line by the mapping's `part_number_column`, and an
+assignment may set only a key the lexicon declares. So every write names a draft of the library and
+adds an operation to it, and `PackDraftService` tries the draft and commits it as one new version. A
+read that names the draft shows the library as the draft leaves it. Each collection has BatchGet and
+BatchUpdate, and a batch goes into its draft whole or not at all.
+
+Yaml is how a library comes in from a repo or goes out to one. `agni libraries export` writes a
+stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys
+and assignments into a draft through the batch RPCs, and `--commit` commits it. `agni libraries
+push` still replaces a library whole, and it is the only way in for symbol folders, derived
+relations and approved parts until their services exist (agni issues 2644, 2645). The library page
+edits through the same services in agni issue 2646.
 
 Both kinds share one store and service kernel, `service/keptservice.go`. A `KeptRecord`
 (`protos/agni/v1/store/kept.proto`) holds only its kind's sections of an `AnalysisConfig`, plus the

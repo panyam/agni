@@ -111,90 +111,93 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
   static {
     java.lang.String[] descriptorData = {
       "\n\033agni/v1/webapi/drafts.proto\022\016agni.v1.w" +
-      "ebapi\032\033agni/v1/config/naming.proto\032\032agni" +
-      "/v1/config/packs.proto\032\033agni/v1/webapi/c" +
-      "onfig.proto\032\037agni/v1/webapi/operations.p" +
-      "roto\032\033agni/v1/webapi/tables.proto\032\033googl" +
-      "e/protobuf/empty.proto\032 google/protobuf/" +
-      "field_mask.proto\032\037google/protobuf/timest" +
-      "amp.proto\"\257\002\n\tPackDraft\022\022\n\004name\030\001 \001(\tR\004n" +
-      "ame\022\024\n\005title\030\002 \001(\tR\005title\022\033\n\tbase_hash\030\003" +
-      " \001(\tR\010baseHash\022=\n\noperations\030\004 \003(\0132\035.agn" +
-      "i.v1.webapi.PackOperationR\noperations\022\024\n" +
-      "\005owner\030\005 \001(\tR\005owner\022;\n\013update_time\030\006 \001(\013" +
-      "2\032.google.protobuf.TimestampR\nupdateTime" +
-      "\022\024\n\005stale\030\007 \001(\010R\005stale\0223\n\010last_try\030\010 \001(\013" +
-      "2\030.agni.v1.webapi.DraftTryR\007lastTry\"\253\004\n\r" +
-      "PackOperation\022C\n\016put_assignment\030\001 \001(\0132\032." +
-      "agni.v1.config.AssignmentH\000R\rputAssignme" +
-      "nt\022-\n\021remove_assignment\030\002 \001(\tH\000R\020removeA" +
-      "ssignment\0223\n\007put_key\030\003 \001(\0132\030.agni.v1.web" +
-      "api.NamedKeyH\000R\006putKey\022\037\n\nremove_key\030\004 \001" +
-      "(\tH\000R\tremoveKey\022F\n\016put_edge_class\030\005 \001(\0132" +
-      "\036.agni.v1.webapi.NamedEdgeClassH\000R\014putEd" +
-      "geClass\022,\n\021remove_edge_class\030\006 \001(\tH\000R\017re" +
-      "moveEdgeClass\022F\n\016put_group_kind\030\007 \001(\0132\036." +
-      "agni.v1.webapi.NamedGroupKindH\000R\014putGrou" +
-      "pKind\022,\n\021remove_group_kind\030\010 \001(\tH\000R\017remo" +
-      "veGroupKind\0227\n\nput_assert\030\t \001(\0132\026.agni.v" +
-      "1.config.AssertH\000R\tputAssert\022%\n\rremove_a" +
-      "ssert\030\n \001(\tH\000R\014removeAssertB\004\n\002op\"K\n\010Nam" +
-      "edKey\022\022\n\004name\030\001 \001(\tR\004name\022+\n\004spec\030\002 \001(\0132" +
-      "\027.agni.v1.config.KeySpecR\004spec\"^\n\016NamedE" +
-      "dgeClass\022\022\n\004name\030\001 \001(\tR\004name\0228\n\nedge_cla" +
-      "ss\030\002 \001(\0132\031.agni.v1.config.EdgeClassR\tedg" +
-      "eClass\"^\n\016NamedGroupKind\022\022\n\004name\030\001 \001(\tR\004" +
-      "name\0228\n\ngroup_kind\030\002 \001(\0132\031.agni.v1.confi" +
-      "g.GroupKindR\tgroupKind\"\247\001\n\010DraftTry\022\030\n\007d" +
-      "esigns\030\001 \003(\tR\007designs\022\033\n\tbase_hash\030\002 \001(\t" +
-      "R\010baseHash\0225\n\010try_time\030\003 \001(\0132\032.google.pr" +
-      "otobuf.TimestampR\007tryTime\022-\n\006tables\030\004 \003(" +
-      "\0132\025.agni.v1.webapi.TableR\006tables\"|\n\026Crea" +
-      "tePackDraftRequest\022\026\n\006parent\030\001 \001(\tR\006pare" +
-      "nt\022\031\n\010draft_id\030\002 \001(\tR\007draftId\022/\n\005draft\030\003" +
-      " \001(\0132\031.agni.v1.webapi.PackDraftR\005draft\")" +
-      "\n\023GetPackDraftRequest\022\022\n\004name\030\001 \001(\tR\004nam" +
-      "e\"k\n\025ListPackDraftsRequest\022\026\n\006parent\030\001 \001" +
-      "(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022" +
-      "\035\n\npage_token\030\003 \001(\tR\tpageToken\"s\n\026ListPa" +
-      "ckDraftsResponse\0221\n\006drafts\030\001 \003(\0132\031.agni." +
-      "v1.webapi.PackDraftR\006drafts\022&\n\017next_page" +
-      "_token\030\002 \001(\tR\rnextPageToken\"\206\001\n\026UpdatePa" +
-      "ckDraftRequest\022/\n\005draft\030\001 \001(\0132\031.agni.v1." +
-      "webapi.PackDraftR\005draft\022;\n\013update_mask\030\002" +
-      " \001(\0132\032.google.protobuf.FieldMaskR\nupdate" +
-      "Mask\",\n\026DeletePackDraftRequest\022\022\n\004name\030\001" +
-      " \001(\tR\004name\")\n\023TryPackDraftRequest\022\022\n\004nam" +
-      "e\030\001 \001(\tR\004name\",\n\026CommitPackDraftRequest\022" +
-      "\022\n\004name\030\001 \001(\tR\004name\"{\n\027CommitPackDraftRe" +
-      "sponse\022\022\n\004pack\030\001 \001(\tR\004pack\022\022\n\004hash\030\002 \001(\t" +
-      "R\004hash\0228\n\010rendered\030\003 \001(\0132\034.agni.v1.webap" +
-      "i.RenderedPackR\010rendered2\366\004\n\020PackDraftSe" +
-      "rvice\022T\n\017CreatePackDraft\022&.agni.v1.webap" +
-      "i.CreatePackDraftRequest\032\031.agni.v1.webap" +
-      "i.PackDraft\022N\n\014GetPackDraft\022#.agni.v1.we" +
-      "bapi.GetPackDraftRequest\032\031.agni.v1.webap" +
-      "i.PackDraft\022_\n\016ListPackDrafts\022%.agni.v1." +
-      "webapi.ListPackDraftsRequest\032&.agni.v1.w" +
-      "ebapi.ListPackDraftsResponse\022T\n\017UpdatePa" +
-      "ckDraft\022&.agni.v1.webapi.UpdatePackDraft" +
-      "Request\032\031.agni.v1.webapi.PackDraft\022Q\n\017De" +
-      "letePackDraft\022&.agni.v1.webapi.DeletePac" +
-      "kDraftRequest\032\026.google.protobuf.Empty\022N\n" +
-      "\014TryPackDraft\022#.agni.v1.webapi.TryPackDr" +
-      "aftRequest\032\031.agni.v1.webapi.Operation\022b\n" +
-      "\017CommitPackDraft\022&.agni.v1.webapi.Commit" +
-      "PackDraftRequest\032\'.agni.v1.webapi.Commit" +
-      "PackDraftResponseB\266\001\n\037io.github.panyam.a" +
-      "gni.v1.webapiB\013DraftsProtoP\001Z,github.com" +
-      "/panyam/agni/gen/go/agni/v1/webapi\242\002\003AVW" +
-      "\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agn" +
-      "i\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V1::Weba" +
-      "pib\006proto3"
+      "ebapi\032\030agni/v1/config/bom.proto\032\033agni/v1" +
+      "/config/naming.proto\032\032agni/v1/config/pac" +
+      "ks.proto\032\033agni/v1/webapi/config.proto\032\037a" +
+      "gni/v1/webapi/operations.proto\032\033agni/v1/" +
+      "webapi/tables.proto\032\033google/protobuf/emp" +
+      "ty.proto\032 google/protobuf/field_mask.pro" +
+      "to\032\037google/protobuf/timestamp.proto\"\257\002\n\t" +
+      "PackDraft\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005title\030\002" +
+      " \001(\tR\005title\022\033\n\tbase_hash\030\003 \001(\tR\010baseHash" +
+      "\022=\n\noperations\030\004 \003(\0132\035.agni.v1.webapi.Pa" +
+      "ckOperationR\noperations\022\024\n\005owner\030\005 \001(\tR\005" +
+      "owner\022;\n\013update_time\030\006 \001(\0132\032.google.prot" +
+      "obuf.TimestampR\nupdateTime\022\024\n\005stale\030\007 \001(" +
+      "\010R\005stale\0223\n\010last_try\030\010 \001(\0132\030.agni.v1.web" +
+      "api.DraftTryR\007lastTry\"\361\004\n\rPackOperation\022" +
+      "C\n\016put_assignment\030\001 \001(\0132\032.agni.v1.config" +
+      ".AssignmentH\000R\rputAssignment\022-\n\021remove_a" +
+      "ssignment\030\002 \001(\tH\000R\020removeAssignment\0223\n\007p" +
+      "ut_key\030\003 \001(\0132\030.agni.v1.webapi.NamedKeyH\000" +
+      "R\006putKey\022\037\n\nremove_key\030\004 \001(\tH\000R\tremoveKe" +
+      "y\022F\n\016put_edge_class\030\005 \001(\0132\036.agni.v1.weba" +
+      "pi.NamedEdgeClassH\000R\014putEdgeClass\022,\n\021rem" +
+      "ove_edge_class\030\006 \001(\tH\000R\017removeEdgeClass\022" +
+      "F\n\016put_group_kind\030\007 \001(\0132\036.agni.v1.webapi" +
+      ".NamedGroupKindH\000R\014putGroupKind\022,\n\021remov" +
+      "e_group_kind\030\010 \001(\tH\000R\017removeGroupKind\0227\n" +
+      "\nput_assert\030\t \001(\0132\026.agni.v1.config.Asser" +
+      "tH\000R\tputAssert\022%\n\rremove_assert\030\n \001(\tH\000R" +
+      "\014removeAssert\022D\n\017put_bom_mapping\030\013 \001(\0132\032" +
+      ".agni.v1.config.BomMappingH\000R\rputBomMapp" +
+      "ingB\004\n\002op\"K\n\010NamedKey\022\022\n\004name\030\001 \001(\tR\004nam" +
+      "e\022+\n\004spec\030\002 \001(\0132\027.agni.v1.config.KeySpec" +
+      "R\004spec\"^\n\016NamedEdgeClass\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\0228\n\nedge_class\030\002 \001(\0132\031.agni.v1.confi" +
+      "g.EdgeClassR\tedgeClass\"^\n\016NamedGroupKind" +
+      "\022\022\n\004name\030\001 \001(\tR\004name\0228\n\ngroup_kind\030\002 \001(\013" +
+      "2\031.agni.v1.config.GroupKindR\tgroupKind\"\247" +
+      "\001\n\010DraftTry\022\030\n\007designs\030\001 \003(\tR\007designs\022\033\n" +
+      "\tbase_hash\030\002 \001(\tR\010baseHash\0225\n\010try_time\030\003" +
+      " \001(\0132\032.google.protobuf.TimestampR\007tryTim" +
+      "e\022-\n\006tables\030\004 \003(\0132\025.agni.v1.webapi.Table" +
+      "R\006tables\"|\n\026CreatePackDraftRequest\022\026\n\006pa" +
+      "rent\030\001 \001(\tR\006parent\022\031\n\010draft_id\030\002 \001(\tR\007dr" +
+      "aftId\022/\n\005draft\030\003 \001(\0132\031.agni.v1.webapi.Pa" +
+      "ckDraftR\005draft\")\n\023GetPackDraftRequest\022\022\n" +
+      "\004name\030\001 \001(\tR\004name\"k\n\025ListPackDraftsReque" +
+      "st\022\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_size\030" +
+      "\002 \001(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tpag" +
+      "eToken\"s\n\026ListPackDraftsResponse\0221\n\006draf" +
+      "ts\030\001 \003(\0132\031.agni.v1.webapi.PackDraftR\006dra" +
+      "fts\022&\n\017next_page_token\030\002 \001(\tR\rnextPageTo" +
+      "ken\"\206\001\n\026UpdatePackDraftRequest\022/\n\005draft\030" +
+      "\001 \001(\0132\031.agni.v1.webapi.PackDraftR\005draft\022" +
+      ";\n\013update_mask\030\002 \001(\0132\032.google.protobuf.F" +
+      "ieldMaskR\nupdateMask\",\n\026DeletePackDraftR" +
+      "equest\022\022\n\004name\030\001 \001(\tR\004name\")\n\023TryPackDra" +
+      "ftRequest\022\022\n\004name\030\001 \001(\tR\004name\",\n\026CommitP" +
+      "ackDraftRequest\022\022\n\004name\030\001 \001(\tR\004name\"{\n\027C" +
+      "ommitPackDraftResponse\022\022\n\004pack\030\001 \001(\tR\004pa" +
+      "ck\022\022\n\004hash\030\002 \001(\tR\004hash\0228\n\010rendered\030\003 \001(\013" +
+      "2\034.agni.v1.webapi.RenderedPackR\010rendered" +
+      "2\366\004\n\020PackDraftService\022T\n\017CreatePackDraft" +
+      "\022&.agni.v1.webapi.CreatePackDraftRequest" +
+      "\032\031.agni.v1.webapi.PackDraft\022N\n\014GetPackDr" +
+      "aft\022#.agni.v1.webapi.GetPackDraftRequest" +
+      "\032\031.agni.v1.webapi.PackDraft\022_\n\016ListPackD" +
+      "rafts\022%.agni.v1.webapi.ListPackDraftsReq" +
+      "uest\032&.agni.v1.webapi.ListPackDraftsResp" +
+      "onse\022T\n\017UpdatePackDraft\022&.agni.v1.webapi" +
+      ".UpdatePackDraftRequest\032\031.agni.v1.webapi" +
+      ".PackDraft\022Q\n\017DeletePackDraft\022&.agni.v1." +
+      "webapi.DeletePackDraftRequest\032\026.google.p" +
+      "rotobuf.Empty\022N\n\014TryPackDraft\022#.agni.v1." +
+      "webapi.TryPackDraftRequest\032\031.agni.v1.web" +
+      "api.Operation\022b\n\017CommitPackDraft\022&.agni." +
+      "v1.webapi.CommitPackDraftRequest\032\'.agni." +
+      "v1.webapi.CommitPackDraftResponseB\266\001\n\037io" +
+      ".github.panyam.agni.v1.webapiB\013DraftsPro" +
+      "toP\001Z,github.com/panyam/agni/gen/go/agni" +
+      "/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni" +
+      "\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352" +
+      "\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
+          io.github.panyam.agni.v1.config.BomProto.getDescriptor(),
           io.github.panyam.agni.v1.config.NamingProto.getDescriptor(),
           io.github.panyam.agni.v1.config.PacksProto.getDescriptor(),
           io.github.panyam.agni.v1.webapi.ConfigProto.getDescriptor(),
@@ -215,7 +218,7 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_PackOperation_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_PackOperation_descriptor,
-        new java.lang.String[] { "PutAssignment", "RemoveAssignment", "PutKey", "RemoveKey", "PutEdgeClass", "RemoveEdgeClass", "PutGroupKind", "RemoveGroupKind", "PutAssert", "RemoveAssert", "Op", });
+        new java.lang.String[] { "PutAssignment", "RemoveAssignment", "PutKey", "RemoveKey", "PutEdgeClass", "RemoveEdgeClass", "PutGroupKind", "RemoveGroupKind", "PutAssert", "RemoveAssert", "PutBomMapping", "Op", });
     internal_static_agni_v1_webapi_NamedKey_descriptor =
       getDescriptor().getMessageType(2);
     internal_static_agni_v1_webapi_NamedKey_fieldAccessorTable = new
@@ -295,6 +298,7 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
         internal_static_agni_v1_webapi_CommitPackDraftResponse_descriptor,
         new java.lang.String[] { "Pack", "Hash", "Rendered", });
     descriptor.resolveAllFeaturesImmutable();
+    io.github.panyam.agni.v1.config.BomProto.getDescriptor();
     io.github.panyam.agni.v1.config.NamingProto.getDescriptor();
     io.github.panyam.agni.v1.config.PacksProto.getDescriptor();
     io.github.panyam.agni.v1.webapi.ConfigProto.getDescriptor();

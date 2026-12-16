@@ -170,5 +170,32 @@ public interface PackOperationOrBuilder extends
   com.google.protobuf.ByteString
       getRemoveAssertBytes();
 
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   * @return Whether the putBomMapping field is set.
+   */
+  boolean hasPutBomMapping();
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   * @return The putBomMapping.
+   */
+  io.github.panyam.agni.v1.config.BomMapping getPutBomMapping();
+  /**
+   * <pre>
+   * put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
+   * </pre>
+   *
+   * <code>.agni.v1.config.BomMapping put_bom_mapping = 11 [json_name = "putBomMapping"];</code>
+   */
+  io.github.panyam.agni.v1.config.BomMappingOrBuilder getPutBomMappingOrBuilder();
+
   io.github.panyam.agni.v1.webapi.PackOperation.OpCase getOpCase();
 }

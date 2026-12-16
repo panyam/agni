@@ -300,130 +300,6 @@ public final class LibraryServiceGrpc {
     return getSyncLibraryMethod;
   }
 
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest,
-      io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> getListLibraryAssignmentsMethod;
-
-  @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "ListLibraryAssignments",
-      requestType = io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse.class,
-      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest,
-      io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> getListLibraryAssignmentsMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> getListLibraryAssignmentsMethod;
-    if ((getListLibraryAssignmentsMethod = LibraryServiceGrpc.getListLibraryAssignmentsMethod) == null) {
-      synchronized (LibraryServiceGrpc.class) {
-        if ((getListLibraryAssignmentsMethod = LibraryServiceGrpc.getListLibraryAssignmentsMethod) == null) {
-          LibraryServiceGrpc.getListLibraryAssignmentsMethod = getListLibraryAssignmentsMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest, io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse>newBuilder()
-              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLibraryAssignments"))
-              .setSampledToLocalTracing(true)
-              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest.getDefaultInstance()))
-              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse.getDefaultInstance()))
-              .setSchemaDescriptor(new LibraryServiceMethodDescriptorSupplier("ListLibraryAssignments"))
-              .build();
-        }
-      }
-    }
-    return getListLibraryAssignmentsMethod;
-  }
-
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest,
-      io.github.panyam.agni.v1.webapi.LibraryAssignment> getGetLibraryAssignmentMethod;
-
-  @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "GetLibraryAssignment",
-      requestType = io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.LibraryAssignment.class,
-      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest,
-      io.github.panyam.agni.v1.webapi.LibraryAssignment> getGetLibraryAssignmentMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest, io.github.panyam.agni.v1.webapi.LibraryAssignment> getGetLibraryAssignmentMethod;
-    if ((getGetLibraryAssignmentMethod = LibraryServiceGrpc.getGetLibraryAssignmentMethod) == null) {
-      synchronized (LibraryServiceGrpc.class) {
-        if ((getGetLibraryAssignmentMethod = LibraryServiceGrpc.getGetLibraryAssignmentMethod) == null) {
-          LibraryServiceGrpc.getGetLibraryAssignmentMethod = getGetLibraryAssignmentMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest, io.github.panyam.agni.v1.webapi.LibraryAssignment>newBuilder()
-              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetLibraryAssignment"))
-              .setSampledToLocalTracing(true)
-              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest.getDefaultInstance()))
-              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.LibraryAssignment.getDefaultInstance()))
-              .setSchemaDescriptor(new LibraryServiceMethodDescriptorSupplier("GetLibraryAssignment"))
-              .build();
-        }
-      }
-    }
-    return getGetLibraryAssignmentMethod;
-  }
-
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest,
-      io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> getListLibraryKeysMethod;
-
-  @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "ListLibraryKeys",
-      requestType = io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse.class,
-      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest,
-      io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> getListLibraryKeysMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest, io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> getListLibraryKeysMethod;
-    if ((getListLibraryKeysMethod = LibraryServiceGrpc.getListLibraryKeysMethod) == null) {
-      synchronized (LibraryServiceGrpc.class) {
-        if ((getListLibraryKeysMethod = LibraryServiceGrpc.getListLibraryKeysMethod) == null) {
-          LibraryServiceGrpc.getListLibraryKeysMethod = getListLibraryKeysMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest, io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse>newBuilder()
-              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ListLibraryKeys"))
-              .setSampledToLocalTracing(true)
-              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest.getDefaultInstance()))
-              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse.getDefaultInstance()))
-              .setSchemaDescriptor(new LibraryServiceMethodDescriptorSupplier("ListLibraryKeys"))
-              .build();
-        }
-      }
-    }
-    return getListLibraryKeysMethod;
-  }
-
-  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest,
-      io.github.panyam.agni.v1.webapi.LibraryKey> getGetLibraryKeyMethod;
-
-  @io.grpc.stub.annotations.RpcMethod(
-      fullMethodName = SERVICE_NAME + '/' + "GetLibraryKey",
-      requestType = io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest.class,
-      responseType = io.github.panyam.agni.v1.webapi.LibraryKey.class,
-      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
-  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest,
-      io.github.panyam.agni.v1.webapi.LibraryKey> getGetLibraryKeyMethod() {
-    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest, io.github.panyam.agni.v1.webapi.LibraryKey> getGetLibraryKeyMethod;
-    if ((getGetLibraryKeyMethod = LibraryServiceGrpc.getGetLibraryKeyMethod) == null) {
-      synchronized (LibraryServiceGrpc.class) {
-        if ((getGetLibraryKeyMethod = LibraryServiceGrpc.getGetLibraryKeyMethod) == null) {
-          LibraryServiceGrpc.getGetLibraryKeyMethod = getGetLibraryKeyMethod =
-              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest, io.github.panyam.agni.v1.webapi.LibraryKey>newBuilder()
-              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
-              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "GetLibraryKey"))
-              .setSampledToLocalTracing(true)
-              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest.getDefaultInstance()))
-              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
-                  io.github.panyam.agni.v1.webapi.LibraryKey.getDefaultInstance()))
-              .setSchemaDescriptor(new LibraryServiceMethodDescriptorSupplier("GetLibraryKey"))
-              .build();
-        }
-      }
-    }
-    return getGetLibraryKeyMethod;
-  }
-
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderLibraryRequest,
       io.github.panyam.agni.v1.webapi.RenderedPack> getRenderLibraryMethod;
 
@@ -634,49 +510,6 @@ public final class LibraryServiceGrpc {
 
     /**
      * <pre>
-     * ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-     * a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-     * name. An edit goes through a draft.
-     * </pre>
-     */
-    default void listLibraryAssignments(io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLibraryAssignmentsMethod(), responseObserver);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-     * </pre>
-     */
-    default void getLibraryAssignment(io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryAssignment> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetLibraryAssignmentMethod(), responseObserver);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-     * "libraries/{library}/keys/{key}".
-     * </pre>
-     */
-    default void listLibraryKeys(io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getListLibraryKeysMethod(), responseObserver);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-     * </pre>
-     */
-    default void getLibraryKey(io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryKey> responseObserver) {
-      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getGetLibraryKeyMethod(), responseObserver);
-    }
-
-    /**
-     * <pre>
      * RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
      * config given as a value. It takes over from LexiconService.RenderConvention.
      * </pre>
@@ -848,53 +681,6 @@ public final class LibraryServiceGrpc {
 
     /**
      * <pre>
-     * ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-     * a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-     * name. An edit goes through a draft.
-     * </pre>
-     */
-    public void listLibraryAssignments(io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> responseObserver) {
-      io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getListLibraryAssignmentsMethod(), getCallOptions()), request, responseObserver);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-     * </pre>
-     */
-    public void getLibraryAssignment(io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryAssignment> responseObserver) {
-      io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getGetLibraryAssignmentMethod(), getCallOptions()), request, responseObserver);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-     * "libraries/{library}/keys/{key}".
-     * </pre>
-     */
-    public void listLibraryKeys(io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> responseObserver) {
-      io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getListLibraryKeysMethod(), getCallOptions()), request, responseObserver);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-     * </pre>
-     */
-    public void getLibraryKey(io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest request,
-        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryKey> responseObserver) {
-      io.grpc.stub.ClientCalls.asyncUnaryCall(
-          getChannel().newCall(getGetLibraryKeyMethod(), getCallOptions()), request, responseObserver);
-    }
-
-    /**
-     * <pre>
      * RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
      * config given as a value. It takes over from LexiconService.RenderConvention.
      * </pre>
@@ -1038,49 +824,6 @@ public final class LibraryServiceGrpc {
 
     /**
      * <pre>
-     * ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-     * a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-     * name. An edit goes through a draft.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse listLibraryAssignments(io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest request) throws io.grpc.StatusException {
-      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getListLibraryAssignmentsMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.LibraryAssignment getLibraryAssignment(io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest request) throws io.grpc.StatusException {
-      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getGetLibraryAssignmentMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-     * "libraries/{library}/keys/{key}".
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse listLibraryKeys(io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest request) throws io.grpc.StatusException {
-      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getListLibraryKeysMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.LibraryKey getLibraryKey(io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest request) throws io.grpc.StatusException {
-      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
-          getChannel(), getGetLibraryKeyMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
      * RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
      * config given as a value. It takes over from LexiconService.RenderConvention.
      * </pre>
@@ -1219,49 +962,6 @@ public final class LibraryServiceGrpc {
     public io.github.panyam.agni.v1.webapi.SyncLibraryResponse syncLibrary(io.github.panyam.agni.v1.webapi.SyncLibraryRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getSyncLibraryMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-     * a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-     * name. An edit goes through a draft.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse listLibraryAssignments(io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest request) {
-      return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getListLibraryAssignmentsMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.LibraryAssignment getLibraryAssignment(io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest request) {
-      return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getGetLibraryAssignmentMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-     * "libraries/{library}/keys/{key}".
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse listLibraryKeys(io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest request) {
-      return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getListLibraryKeysMethod(), getCallOptions(), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-     * </pre>
-     */
-    public io.github.panyam.agni.v1.webapi.LibraryKey getLibraryKey(io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest request) {
-      return io.grpc.stub.ClientCalls.blockingUnaryCall(
-          getChannel(), getGetLibraryKeyMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1417,53 +1117,6 @@ public final class LibraryServiceGrpc {
 
     /**
      * <pre>
-     * ListLibraryAssignments lists a library's assignments in its lexicon's order (agni 2421). Each is
-     * a read-only child, "libraries/{library}/assignments/{assignment}", named by the assignment's
-     * name. An edit goes through a draft.
-     * </pre>
-     */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse> listLibraryAssignments(
-        io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest request) {
-      return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getListLibraryAssignmentsMethod(), getCallOptions()), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryAssignment returns one assignment. One the library does not have is NOT_FOUND.
-     * </pre>
-     */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LibraryAssignment> getLibraryAssignment(
-        io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest request) {
-      return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getGetLibraryAssignmentMethod(), getCallOptions()), request);
-    }
-
-    /**
-     * <pre>
-     * ListLibraryKeys lists the keys a library's lexicon declares, by name (agni 2413), each
-     * "libraries/{library}/keys/{key}".
-     * </pre>
-     */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse> listLibraryKeys(
-        io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest request) {
-      return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getListLibraryKeysMethod(), getCallOptions()), request);
-    }
-
-    /**
-     * <pre>
-     * GetLibraryKey returns one key. One the library does not declare is NOT_FOUND.
-     * </pre>
-     */
-    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.LibraryKey> getLibraryKey(
-        io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest request) {
-      return io.grpc.stub.ClientCalls.futureUnaryCall(
-          getChannel().newCall(getGetLibraryKeyMethod(), getCallOptions()), request);
-    }
-
-    /**
-     * <pre>
      * RenderLibrary writes a library as the YAML a project.yaml holds, the stored library by name or a
      * config given as a value. It takes over from LexiconService.RenderConvention.
      * </pre>
@@ -1484,11 +1137,7 @@ public final class LibraryServiceGrpc {
   private static final int METHODID_LINK_LIBRARY = 6;
   private static final int METHODID_UNLINK_LIBRARY = 7;
   private static final int METHODID_SYNC_LIBRARY = 8;
-  private static final int METHODID_LIST_LIBRARY_ASSIGNMENTS = 9;
-  private static final int METHODID_GET_LIBRARY_ASSIGNMENT = 10;
-  private static final int METHODID_LIST_LIBRARY_KEYS = 11;
-  private static final int METHODID_GET_LIBRARY_KEY = 12;
-  private static final int METHODID_RENDER_LIBRARY = 13;
+  private static final int METHODID_RENDER_LIBRARY = 9;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -1542,22 +1191,6 @@ public final class LibraryServiceGrpc {
         case METHODID_SYNC_LIBRARY:
           serviceImpl.syncLibrary((io.github.panyam.agni.v1.webapi.SyncLibraryRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.SyncLibraryResponse>) responseObserver);
-          break;
-        case METHODID_LIST_LIBRARY_ASSIGNMENTS:
-          serviceImpl.listLibraryAssignments((io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse>) responseObserver);
-          break;
-        case METHODID_GET_LIBRARY_ASSIGNMENT:
-          serviceImpl.getLibraryAssignment((io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryAssignment>) responseObserver);
-          break;
-        case METHODID_LIST_LIBRARY_KEYS:
-          serviceImpl.listLibraryKeys((io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse>) responseObserver);
-          break;
-        case METHODID_GET_LIBRARY_KEY:
-          serviceImpl.getLibraryKey((io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest) request,
-              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.LibraryKey>) responseObserver);
           break;
         case METHODID_RENDER_LIBRARY:
           serviceImpl.renderLibrary((io.github.panyam.agni.v1.webapi.RenderLibraryRequest) request,
@@ -1645,34 +1278,6 @@ public final class LibraryServiceGrpc {
               io.github.panyam.agni.v1.webapi.SyncLibraryResponse>(
                 service, METHODID_SYNC_LIBRARY)))
         .addMethod(
-          getListLibraryAssignmentsMethod(),
-          io.grpc.stub.ServerCalls.asyncUnaryCall(
-            new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsRequest,
-              io.github.panyam.agni.v1.webapi.ListLibraryAssignmentsResponse>(
-                service, METHODID_LIST_LIBRARY_ASSIGNMENTS)))
-        .addMethod(
-          getGetLibraryAssignmentMethod(),
-          io.grpc.stub.ServerCalls.asyncUnaryCall(
-            new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.GetLibraryAssignmentRequest,
-              io.github.panyam.agni.v1.webapi.LibraryAssignment>(
-                service, METHODID_GET_LIBRARY_ASSIGNMENT)))
-        .addMethod(
-          getListLibraryKeysMethod(),
-          io.grpc.stub.ServerCalls.asyncUnaryCall(
-            new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.ListLibraryKeysRequest,
-              io.github.panyam.agni.v1.webapi.ListLibraryKeysResponse>(
-                service, METHODID_LIST_LIBRARY_KEYS)))
-        .addMethod(
-          getGetLibraryKeyMethod(),
-          io.grpc.stub.ServerCalls.asyncUnaryCall(
-            new MethodHandlers<
-              io.github.panyam.agni.v1.webapi.GetLibraryKeyRequest,
-              io.github.panyam.agni.v1.webapi.LibraryKey>(
-                service, METHODID_GET_LIBRARY_KEY)))
-        .addMethod(
           getRenderLibraryMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
             new MethodHandlers<
@@ -1736,10 +1341,6 @@ public final class LibraryServiceGrpc {
               .addMethod(getLinkLibraryMethod())
               .addMethod(getUnlinkLibraryMethod())
               .addMethod(getSyncLibraryMethod())
-              .addMethod(getListLibraryAssignmentsMethod())
-              .addMethod(getGetLibraryAssignmentMethod())
-              .addMethod(getListLibraryKeysMethod())
-              .addMethod(getGetLibraryKeyMethod())
               .addMethod(getRenderLibraryMethod())
               .build();
         }
