@@ -8,6 +8,31 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.8] - 2026-12-16
+
+A team edits its libraries and rule sets on the server through drafts it tries and commits, and in the browser on the library, rule set, project, series and design pages. Symbol packs and Datalog modules are resources of their own. A datasheet citation names its revision. Full write-up in [`RELEASES/v0.19.8.md`](RELEASES/v0.19.8.md).
+
+### Added
+
+- Section services for a library's BOM mapping, assignments, keys and approved parts, and for a rule set's edge classes, group kinds and asserts, each writing through drafts (PRs 2649, 2662, 2664).
+- `symbolPacks/` and `modules/`, each with drafts of its own (PR 2680).
+- `agnids serve --role prepare`, with operations, a parsed-document cache and tracing (PR 2636).
+- The browser engine reads a project's datasheet service (PRs 2675, 2689).
+
+### Changed
+
+- The library, project, series and design pages show read-only content with New and Edit in modals (PRs 2663, 2671, 2672, 2674).
+- A datasheet citation names the listing's literature number and revision, or the file's hash (PR 2686).
+- A part approved with alternates is judged against each maker's entry (PRs 2636, 2662).
+- `pin-out-of-recommended` judges a declared range at both ends (PR 2686).
+- `agni libraries import` writes approved parts instead of refusing them (PR 2662).
+
+### Fixed
+
+- A bad pin-table pattern fails the recipe load, and the HTML verdict report names each verdict's datasheet (PR 2694).
+- Placeholder designators in OrCAD and Telesis, and SVG boards with a selection's side (PRs 2688, 2693).
+- Windows doc-command and figure checks, and a circuit-shape ordering flake (PRs 2659, 2668, 2695).
+
 ## [v0.19.7] - 2026-12-15
 
 A split team install opens what its serve pods never had prepared: compare reads a stored design picked from the tree by name, and a view nobody prepared offers to prepare it through ingest. Serve pods offer no Files. Ten guide pages are shorter, with figures. Full write-up in [`RELEASES/v0.19.7.md`](RELEASES/v0.19.7.md).
