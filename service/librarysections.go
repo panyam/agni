@@ -30,11 +30,11 @@ type sections struct {
 	mu sync.Mutex
 }
 
-// NewLibrarySectionServices returns BomMappingService, LibraryAssignmentService and
-// LibraryKeyService over drafts, which keeps the libraries' drafts and reads the libraries.
-func NewLibrarySectionServices(drafts *PackDraftService) (*BomMappingService, *LibraryAssignmentService, *LibraryKeyService) {
+// NewLibrarySectionServices returns BomMappingService, LibraryAssignmentService, LibraryKeyService and
+// ApprovedPartService over drafts, which keeps the libraries' drafts and reads the libraries.
+func NewLibrarySectionServices(drafts *PackDraftService) (*BomMappingService, *LibraryAssignmentService, *LibraryKeyService, *ApprovedPartService) {
 	s := &sections{d: drafts}
-	return &BomMappingService{s: s}, &LibraryAssignmentService{s: s}, &LibraryKeyService{s: s}
+	return &BomMappingService{s: s}, &LibraryAssignmentService{s: s}, &LibraryKeyService{s: s}, &ApprovedPartService{s: s}
 }
 
 // libraryOfDraft checks that draft is one of library's drafts.

@@ -20,7 +20,7 @@ import (
 func TestALibraryReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
 	libs, sets := libraryAndRuleSets(t, blobs{})
-	_, assigns, keyService := service.NewLibrarySectionServices(service.NewPackDraftService(nil, libs, sets))
+	_, assigns, keyService, _ := service.NewLibrarySectionServices(service.NewPackDraftService(nil, libs, sets))
 	lex := &configpb.NamingLexicon{
 		Keys: map[string]*configpb.KeySpec{"zone": {Type: "enum", Values: []string{"pmc", "io"}}, "bank": {Type: "string"}},
 		Assign: []*configpb.Assignment{
