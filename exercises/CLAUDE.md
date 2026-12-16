@@ -42,6 +42,9 @@ table. They live here (agni issue 2284).
 - A Go-test exercise reads what it set up through the server's API, never the store's files.
   `make test-stores` runs it again on sqlite, postgres and Datastore, where no `designs/*.yaml`
   exists (agni 2292).
+- `markup WALK_DESIGN=jetson` needs `make -C examples/jetson-project board rev-b` first. Those
+  copies fail `TestVerdictsMatchTheGoldenRecord` until you `git clean -fdX` both board folders
+  (agni 2703).
 - A browser exercise in a fresh worktree needs `make web-install` first, since its `ui` prerequisite
   builds with the worktree's own `web/node_modules`.
 - A `--diagnostics` line's `time` is the end of its interval, in whole seconds. Compare it with a

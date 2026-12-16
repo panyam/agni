@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-16, at `d993ed469`.
+Last pruned 2026-12-16, at `3213fb1e0`.
 
 ## At a glance
 
@@ -18,10 +18,12 @@ Last pruned 2026-12-16, at `d993ed469`.
   ID metadata document, which the exercise doesn't cover (#2540). #2521 moved to #1806.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 merged at
   `c00270983`, and #2168 stays open.
-- **#1611, markup** (5 of 12, active). PR 2511 (ab208f6) closed #1594 and #1616: marks, the
-  Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
-  at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
-  carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
+- **#1611, markup** (8 of 14, active). PR 2685 (3213fb1e0) closed #1615 and #1614: resolving and
+  hiding marks, and a link per mark that opens the design at it. `make -C exercises markup` passes
+  at 3213fb1e0, and with `WALK_DESIGN=jetson` at the PR's d143bcdff. Only the #2398 steps still
+  wait. Next ready is #2174, then #2398. #1615's export clause moved to #2174. #2703 is the
+  golden-test trap the Jetson walk sets. #2512 carries marks into the browser engine, and the
+  demokit example for marks waits on the viewer work.
 - **#1711, datasheets** (19 of 24, active). PR 2686 (03f718d0b) closed #290 and #2614, and PR 2694
   (d7a9378c9) closed #762 and made the HTML verdict report print each verdict's citations.
   `make -C exercises datasheets` passes whole at d7a9378c9, and `KEEP=1` leaves its servers up for a
