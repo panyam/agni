@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 470" role="img" aria-labelledby="build-the-gate-targets-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="build-the-gate-targets-title">The make targets under make testall, drawn as a tree with three columns: the target, what it runs, and the CI job that runs it. make testall is testall-core plus browser-test. testall-core is testall-test, testall-scan and testall-docs. testall-test is testall-go, testall-web, testall-dist and testall-stores. testall-go runs tidyall-check, ir-model-check, fixture-copies-check, proto-check, test and datasheet-test, in job testall-go. testall-web runs wasm-test and web-test, and testall-docs runs catalog-docs-check, docsite-test, tutorial-runs-check and docsite-images-check; the two share job testall-web-docs. testall-dist runs examples-test, python-test, python-dist-check and dist-check, in job testall-dist. testall-stores runs the store tests on sqlite, postgres and the Datastore emulator, and its CI job runs postgres only. testall-scan runs vet, lint, seccheck, secrets and seven repo checks, in job scan. browser-test runs the Chromium specs as five shards. Below a dashed line, outside testall, sit the windows workflow, the clients job, make oracle, make exercise-formats and make vulncheck.</title>
+  <title id="build-the-gate-targets-title">The make targets under make testall, drawn as a tree with three columns: the target, what it runs, and the CI job that runs it. make testall is testall-core plus browser-test. testall-core is testall-test, testall-scan and testall-docs. testall-test is testall-go, testall-web, testall-dist and testall-stores. testall-go runs tidyall-check, ir-model-check, fixture-copies-check, proto-check, test, datasheet-test and wasm-test, in job testall-go. testall-web runs web-test, in job testall-web. testall-docs runs catalog-docs-check, docsite-test, tutorial-runs-check and docsite-images-check, in job testall-docs. testall-dist runs examples-test, python-test, python-dist-check and dist-check, in job testall-dist. testall-stores runs the store tests on sqlite, postgres and the Datastore emulator, and its CI job runs postgres only. testall-scan runs vet, lint, seccheck, secrets and seven repo checks, in job scan. browser-test runs the Chromium specs as five shards. Below a dashed line, outside testall, sit the windows workflow, the clients job, make oracle, make exercise-formats and make vulncheck.</title>
   <g fill="currentColor" font-size="10" opacity="0.55">
     <text x="20" y="22">target</text>
     <text x="206" y="22">what it runs</text>
@@ -40,8 +40,8 @@
   </g>
   <g fill="currentColor" font-size="10" opacity="0.75">
     <text x="206" y="158">tidyall-check, ir-model-check, fixture-copies-check,</text>
-    <text x="206" y="171">proto-check, test, datasheet-test</text>
-    <text x="206" y="194">wasm-test, web-test</text>
+    <text x="206" y="171">proto-check, test, datasheet-test, wasm-test</text>
+    <text x="206" y="194">web-test</text>
     <text x="206" y="218">examples-test, python-test, python-dist-check,</text>
     <text x="206" y="231">dist-check</text>
     <text x="206" y="254">test-stores on sqlite, postgres and the</text>
@@ -55,11 +55,11 @@
   </g>
   <g fill="currentColor" font-family="monospace" font-size="10" opacity="0.8">
     <text x="512" y="158">testall-go</text>
-    <text x="512" y="194">testall-web-docs</text>
+    <text x="512" y="194">testall-web</text>
     <text x="512" y="218">testall-dist</text>
     <text x="512" y="254">testall-stores</text>
     <text x="512" y="290">scan</text>
-    <text x="512" y="344">testall-web-docs</text>
+    <text x="512" y="344">testall-docs</text>
     <text x="512" y="378">browser-test x5</text>
   </g>
   <g fill="currentColor" font-size="9.5" opacity="0.6">

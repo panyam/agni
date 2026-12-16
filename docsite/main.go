@@ -164,6 +164,8 @@ var Site = &s3.Site{
 func main() {
 	flag.Parse()
 
+	// The captures run in parallel first, so the page-by-page render reads them fresh.
+	warmRuns("content")
 	// Build once, then serve. No file watcher, so `-build` terminates as a build STEP must.
 	Site.Rebuild(nil)
 
