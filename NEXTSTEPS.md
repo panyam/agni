@@ -22,9 +22,10 @@ Last pruned 2026-12-16, at `d993ed469`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (16 of 24, active). PR 2636 (5d677798a) closed #2595, #2507 and #2617, and
-  #195 closed since. `make -C exercises datasheets` passed whole at 5d677798a. Next ready: #196 (P3).
-  Follow-ups are #2640.
+- **#1711, datasheets** (18 of 24, active). PR 2686 (03f718d0b) closed #290 (a citation names
+  the listing's literature number and revision, or the file's hash) and #2614 (a declared range is
+  judged at both ends). `make -C exercises datasheets` passes whole at 03f718d0b. All six open tickets
+  are P3. Next ready: #762. #2640 keeps three deploy items, labelled waiting.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
@@ -42,6 +43,8 @@ Last pruned 2026-12-16, at `d993ed469`.
   (PR 2676) names each artifact a design reads under by kind. Next ready: #2677, lexicons, BOM
   mappings and part lists as resources. On #2637 this session asked for a datasheets field in
   `ReadConfig` and a browser-engine ticket for store-only resources.
+  #2683 (the symbol pack and module pages) waits on #2677's widened page kit. The library session
+  builds #2677 and #2678 as one PR.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
