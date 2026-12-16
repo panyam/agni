@@ -182,20 +182,109 @@ func (s *PackDraftService) WithTry(life context.Context, props *PropertyService,
 	return s
 }
 
+// draftKind is one kind of resource that keeps drafts: how a draft reads it, applies operations to
+// it, checks it still loads, and writes it back (agni issue 2644). draftKinds lists them, and a
+// resource of a new kind takes drafts once it joins the list.
+type draftKind struct {
+	// prefix starts the kind's resource names, "libraries/".
+	prefix string
+	// shape is how an error names the kind's resources, "libraries/{library}".
+	shape string
+	kept  func(s *PackDraftService) *KeptService
+	// read returns the resource name names, at its version when name ends in @{version}.
+	read func(ctx context.Context, s *PackDraftService, name string) (packConfig, error)
+	// apply returns p with ops applied, checked as the resource's load checks it.
+	apply func(p packConfig, ops []*webapi.PackOperation) (packConfig, error)
+	// commit writes next as the resource's next version and returns its hash.
+	commit func(ctx context.Context, s *PackDraftService, name string, next packConfig) (string, error)
+	// render returns p as yaml, for a linked resource's commit to hand back.
+	render func(ctx context.Context, s *PackDraftService, p packConfig) (*webapi.RenderedPack, error)
+	// tries says whether Try reads the designs under the resource. A kind whose change no read
+	// shows yet has nothing to try.
+	tries bool
+}
+
+var draftKinds = []*draftKind{
+	{
+		prefix: "libraries/",
+		shape:  "libraries/{library}",
+		kept:   func(s *PackDraftService) *KeptService { return s.libraries.k },
+		read: func(ctx context.Context, s *PackDraftService, name string) (packConfig, error) {
+			p, err := s.libraries.k.Kept(ctx, name)
+			if err != nil {
+				return packConfig{}, err
+			}
+			lib := libraryOf(p)
+			return packConfig{name: name, hash: p.GetHash(), linked: keptLinked(p), title: lib.GetTitle(), library: lib.GetConfig()}, nil
+		},
+		apply: applyLibrary,
+		commit: func(ctx context.Context, s *PackDraftService, name string, next packConfig) (string, error) {
+			lib, err := s.libraries.UpdateLibrary(ctx, &webapi.UpdateLibraryRequest{Library: &webapi.Library{Name: name, Config: next.library}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
+			return lib.GetHash(), err
+		},
+		render: func(ctx context.Context, s *PackDraftService, p packConfig) (*webapi.RenderedPack, error) {
+			return s.libraries.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Config: p.library, Title: p.title})
+		},
+		tries: true,
+	},
+	{
+		prefix: "rulesets/",
+		shape:  "rulesets/{rule_set}",
+		kept:   func(s *PackDraftService) *KeptService { return s.ruleSets.k },
+		read: func(ctx context.Context, s *PackDraftService, name string) (packConfig, error) {
+			p, err := s.ruleSets.k.Kept(ctx, name)
+			if err != nil {
+				return packConfig{}, err
+			}
+			rs := ruleSetOf(p)
+			return packConfig{name: name, hash: p.GetHash(), linked: keptLinked(p), title: rs.GetTitle(), ruleSet: rs.GetConfig()}, nil
+		},
+		apply: applyRuleSet,
+		commit: func(ctx context.Context, s *PackDraftService, name string, next packConfig) (string, error) {
+			rs, err := s.ruleSets.UpdateRuleSet(ctx, &webapi.UpdateRuleSetRequest{RuleSet: &webapi.RuleSet{Name: name, Config: next.ruleSet}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
+			return rs.GetHash(), err
+		},
+		render: func(ctx context.Context, s *PackDraftService, p packConfig) (*webapi.RenderedPack, error) {
+			return s.ruleSets.RenderRuleSet(ctx, &webapi.RenderRuleSetRequest{Config: p.ruleSet, Title: p.title})
+		},
+		// A rule set's edge classes, group kinds and asserts are not evaluated yet, so its draft
+		// changes nothing a read shows.
+		tries: false,
+	},
+}
+
+// draftKindOf is the kind name's prefix names, or nil.
+func draftKindOf(name string) *draftKind {
+	for _, k := range draftKinds {
+		if strings.HasPrefix(name, k.prefix) {
+			return k
+		}
+	}
+	return nil
+}
+
+// draftShapes names every kind that keeps drafts, for an error, with suffix after each.
+func draftShapes(suffix string) string {
+	var out []string
+	for _, k := range draftKinds {
+		out = append(out, k.shape+suffix)
+	}
+	return strings.Join(out, " or ")
+}
+
 // packOf splits a draft's name into its pack and checks the pack's kind.
 func packOf(name string) (packName string, err error) {
 	p, id, ok := strings.Cut(name, "/drafts/")
 	if !ok || id == "" || strings.Contains(id, "/") || !validDraftParent(p) {
-		return "", fmt.Errorf("%w: %q is not libraries/{library}/drafts/{draft} or rulesets/{rule_set}/drafts/{draft}", ErrInvalidArgument, name)
+		return "", fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, name, draftShapes("/drafts/{draft}"))
 	}
 	return p, nil
 }
 
 func validDraftParent(p string) bool {
-	for _, prefix := range []string{"libraries/", "rulesets/"} {
-		if id, ok := strings.CutPrefix(p, prefix); ok && id != "" && !strings.ContainsAny(id, "/@") {
-			return true
-		}
+	if k := draftKindOf(p); k != nil {
+		id := strings.TrimPrefix(p, k.prefix)
+		return id != "" && !strings.ContainsAny(id, "/@")
 	}
 	return false
 }
@@ -211,29 +300,15 @@ type packConfig struct {
 }
 
 func (s *PackDraftService) read(ctx context.Context, name string) (packConfig, error) {
-	switch {
-	case strings.HasPrefix(name, "libraries/"):
-		p, err := s.libraries.k.Kept(ctx, name)
-		if err != nil {
-			return packConfig{}, err
-		}
-		lib := libraryOf(p)
-		return packConfig{name: name, hash: p.GetHash(), linked: keptLinked(p), title: lib.GetTitle(), library: lib.GetConfig()}, nil
-	default:
-		p, err := s.ruleSets.k.Kept(ctx, name)
-		if err != nil {
-			return packConfig{}, err
-		}
-		rs := ruleSetOf(p)
-		return packConfig{name: name, hash: p.GetHash(), linked: keptLinked(p), title: rs.GetTitle(), ruleSet: rs.GetConfig()}, nil
+	k := draftKindOf(name)
+	if k == nil {
+		return packConfig{}, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, name, draftShapes(""))
 	}
+	return k.read(ctx, s, name)
 }
 
 func (s *PackDraftService) kept(packName string) *KeptService {
-	if strings.HasPrefix(packName, "libraries/") {
-		return s.libraries.k
-	}
-	return s.ruleSets.k
+	return draftKindOf(packName).kept(s)
 }
 
 // CreatePackDraft keeps a new draft based on the pack as it is now, and pins that version so a later
@@ -241,7 +316,7 @@ func (s *PackDraftService) kept(packName string) *KeptService {
 func (s *PackDraftService) CreatePackDraft(ctx context.Context, req *webapi.CreatePackDraftRequest) (*webapi.PackDraft, error) {
 	parent := req.GetParent()
 	if !validDraftParent(parent) {
-		return nil, fmt.Errorf("%w: %q is not libraries/{library} or rulesets/{rule_set}", ErrInvalidArgument, parent)
+		return nil, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, parent, draftShapes(""))
 	}
 	if !newIDPattern.MatchString(req.GetDraftId()) {
 		return nil, fmt.Errorf("%w: draft id %q must match %s", ErrInvalidArgument, req.GetDraftId(), newIDPattern)
@@ -291,7 +366,7 @@ func (s *PackDraftService) GetPackDraft(ctx context.Context, req *webapi.GetPack
 // ListPackDrafts lists a pack's drafts by name.
 func (s *PackDraftService) ListPackDrafts(ctx context.Context, req *webapi.ListPackDraftsRequest) (*webapi.ListPackDraftsResponse, error) {
 	if !validDraftParent(req.GetParent()) {
-		return nil, fmt.Errorf("%w: %q is not libraries/{library} or rulesets/{rule_set}", ErrInvalidArgument, req.GetParent())
+		return nil, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, req.GetParent(), draftShapes(""))
 	}
 	all, err := s.drafts.List(ctx, req.GetParent())
 	if err != nil {
@@ -391,19 +466,8 @@ func (s *PackDraftService) CommitPackDraft(ctx context.Context, req *webapi.Comm
 		out.Rendered, err = s.render(ctx, next)
 		return out, err
 	}
-	switch {
-	case next.library != nil:
-		lib, err := s.libraries.UpdateLibrary(ctx, &webapi.UpdateLibraryRequest{Library: &webapi.Library{Name: packName, Config: next.library}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
-		if err != nil {
-			return nil, err
-		}
-		out.Hash = lib.GetHash()
-	default:
-		rs, err := s.ruleSets.UpdateRuleSet(ctx, &webapi.UpdateRuleSetRequest{RuleSet: &webapi.RuleSet{Name: packName, Config: next.ruleSet}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
-		if err != nil {
-			return nil, err
-		}
-		out.Hash = rs.GetHash()
+	if out.Hash, err = draftKindOf(packName).commit(ctx, s, packName, next); err != nil {
+		return nil, err
 	}
 	if err := s.drafts.Delete(ctx, req.GetName()); err != nil && !errors.Is(err, ErrNotFound) {
 		return nil, err
@@ -412,10 +476,7 @@ func (s *PackDraftService) CommitPackDraft(ctx context.Context, req *webapi.Comm
 }
 
 func (s *PackDraftService) render(ctx context.Context, p packConfig) (*webapi.RenderedPack, error) {
-	if p.library != nil {
-		return s.libraries.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Config: p.library, Title: p.title})
-	}
-	return s.ruleSets.RenderRuleSet(ctx, &webapi.RenderRuleSetRequest{Config: p.ruleSet, Title: p.title})
+	return draftKindOf(p.name).render(ctx, s, p)
 }
 
 // TryPackDraft starts reading every stored design that attaches the draft's pack, as it is and with
@@ -496,9 +557,7 @@ func (s *PackDraftService) tryDesigns(ctx context.Context, packName string, d *w
 	}
 	result := &webapi.DraftTry{Designs: attached, BaseHash: d.GetBaseHash(), TryTime: timestamppb.New(s.now())}
 	progress(0, len(attached))
-	if !strings.HasPrefix(packName, "libraries/") {
-		// A rule set's edge classes, group kinds and asserts are not evaluated yet, so its draft
-		// changes nothing a read shows.
+	if !draftKindOf(packName).tries {
 		progress(len(attached), len(attached))
 		return result, nil
 	}
@@ -532,37 +591,48 @@ func (s *PackDraftService) tryDesigns(ctx context.Context, packName string, d *w
 	return result, nil
 }
 
-// apply returns the pack with ops applied, checked as the pack's load checks it: a library's lexicon
-// must build, and a rule set's parts must hold together.
+// apply returns the pack with ops applied, checked as its kind's load checks it.
 func apply(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
+	k := draftKindOf(p.name)
+	if k == nil {
+		return packConfig{}, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, p.name, draftShapes(""))
+	}
+	return k.apply(p, ops)
+}
+
+// applyLibrary applies a library draft's operations: its lexicon must still build.
+func applyLibrary(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 	out := p
-	if p.library != nil || strings.HasPrefix(p.name, "libraries/") {
-		cfg := proto.Clone(orLibrary(p.library)).(*webapi.LibraryConfig)
-		conv, err := applyLexiconOps(&configpb.NamingConvention{Lexicon: cfg.GetLexicon()}, ops)
-		if err != nil {
-			return packConfig{}, err
-		}
-		cfg.Lexicon = conv.GetLexicon()
-		parts, err := applyApprovedPartOps(cfg.GetApprovedParts(), ops)
-		if err != nil {
-			return packConfig{}, err
-		}
-		cfg.ApprovedParts = parts
-		for _, op := range ops {
-			if m := op.GetPutBomMapping(); m != nil {
-				// An empty mapping maps no BOM.
-				cfg.Bom = nil
-				if proto.Size(m) > 0 {
-					cfg.Bom = proto.Clone(m).(*configpb.BomMapping)
-				}
+	cfg := proto.Clone(orLibrary(p.library)).(*webapi.LibraryConfig)
+	conv, err := applyLexiconOps(&configpb.NamingConvention{Lexicon: cfg.GetLexicon()}, ops)
+	if err != nil {
+		return packConfig{}, err
+	}
+	cfg.Lexicon = conv.GetLexicon()
+	parts, err := applyApprovedPartOps(cfg.GetApprovedParts(), ops)
+	if err != nil {
+		return packConfig{}, err
+	}
+	cfg.ApprovedParts = parts
+	for _, op := range ops {
+		if m := op.GetPutBomMapping(); m != nil {
+			// An empty mapping maps no BOM.
+			cfg.Bom = nil
+			if proto.Size(m) > 0 {
+				cfg.Bom = proto.Clone(m).(*configpb.BomMapping)
 			}
 		}
-		if _, err := classify.BuildRoleVocab(cfg.GetLexicon()); err != nil {
-			return packConfig{}, fmt.Errorf("%w: with the draft applied, %s does not load: %s", ErrInvalidArgument, p.name, err)
-		}
-		out.library, out.ruleSet = cfg, nil
-		return out, nil
 	}
+	if _, err := classify.BuildRoleVocab(cfg.GetLexicon()); err != nil {
+		return packConfig{}, fmt.Errorf("%w: with the draft applied, %s does not load: %s", ErrInvalidArgument, p.name, err)
+	}
+	out.library, out.ruleSet = cfg, nil
+	return out, nil
+}
+
+// applyRuleSet applies a rule set draft's operations: its parts must still hold together.
+func applyRuleSet(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
+	out := p
 	cfg := proto.Clone(orRuleSet(p.ruleSet)).(*webapi.RuleSetConfig)
 	for _, op := range ops {
 		if err := applyRuleSetOp(cfg, op); err != nil {
