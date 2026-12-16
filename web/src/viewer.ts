@@ -984,6 +984,9 @@ export class ViewerPresenter {
   private sheetParts: SheetParts | null = null;
   // boardDrawnFor is the snapshot whose board the page has drawn, in the canvas or a view.
   private boardDrawnFor: string | null = null;
+  // canvasDrawsPacked says the canvas draws the board from packed layers, in WebGL. An SVG board
+  // holds every layer already, and a layer fetch must not draw over it (agni issue 2533).
+  private canvasDrawsPacked = false;
   // layerStore keeps a design's hidden layers in this browser. The composition root sets it, and
   // a presenter without one keeps the choice for the page alone.
   layerStore: LayerStore | null = null;
@@ -1268,18 +1271,18 @@ export class ViewerPresenter {
 
   // fetchShownLayers fetches the layers a newly shown row needs, and redraws the board with them. The
   // canvas keeps a view the reader moved and refits one they have not (agni issue 2105). The board
-  // drawn whole, or another sheet drawn since, needs nothing.
+  // drawn whole, drawn in SVG, or another sheet drawn since, needs nothing.
   private async fetchShownLayers(): Promise<void> {
     const chunks = this.boardChunks;
     const missing = this.layersToFetch();
-    if (!chunks || missing.length === 0 || this.currentSheet !== "board") return;
+    if (!chunks || missing.length === 0 || this.currentSheet !== "board" || !this.canvasDrawsPacked) return;
     try {
       await this.fetchBoardLayers(missing);
     } catch (e) {
       this.views.summary(`error: ${String(e)}`);
       return;
     }
-    if (this.boardChunks !== chunks || this.currentSheet !== "board") return;
+    if (this.boardChunks !== chunks || this.currentSheet !== "board" || !this.canvasDrawsPacked) return;
     this.canvas.showSheet(this.mergedBoard(), { keepStack: true });
     this.render.setBoardLayers(this.boardRows, this.hiddenLayers);
   }
@@ -2831,6 +2834,7 @@ export class ViewerPresenter {
   private async renderSheet(sheetId: string, format: SheetFormat): Promise<void> {
     const symbols = this.faithfulSymbols ? SymbolSource.FAITHFUL : SymbolSource.GLYPH;
     const packedBoard = sheetId === "board" && format === SheetFormat.PACKED;
+    this.canvasDrawsPacked = packedBoard;
     // A board open names each phase on the loader and logs each phase's time (agni issue 2158).
     const phases = packedBoard ? new OpenPhases() : undefined;
     const progress: BoardProgress = { label: (text) => this.setBusyPhase(text), phases };

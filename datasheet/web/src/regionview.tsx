@@ -8,7 +8,7 @@ import { blankPage } from "./blankpage.js";
 import { SourceDocSchema, type PartSpec, type Parameter, type Pin, type PinRelation, type SourceDoc } from "./gen/agni/v1/param/param_pb.js";
 import { create } from "@bufbuild/protobuf";
 import type { Draft, ProposedCandidate, ValidationProblem } from "./gen/agni/v1/dsapi/datasheet_pb.js";
-import { datasheetClient, datasheetStoreClient, partFetcher } from "./api.js";
+import { datasheetClient, datasheetStoreClient, listingClient, partFetcher } from "./api.js";
 import { openPushedPages, type PartPages } from "./partpages.js";
 import type { DsResolve } from "@agni/web-shared/dsrouter.js";
 import { sameMpn } from "./resolve.js";
@@ -43,6 +43,7 @@ import {
   type RegionType,
 } from "./regions.js";
 import {
+  documentTitle,
   emptySpec,
   suggestMpn,
   docId,
@@ -260,7 +261,12 @@ function Workbench(props: {
             })
           : Promise.resolve(null)
         : props.pdf.loadPdf(props.pdf.rawDatasheetUrl(s.mount, s.path));
-      const [doc, docResp, drafts, ann] = await Promise.all([pdf, client.getDocument({ ...target, pagesFromParts: true }), listDrafts(draftsCiting(s)), client.getAnnotations(target)]);
+      // A listed datasheet's row names its literature number and revision, which a new draft cites
+      // (agni issue 290). A pushed datasheet has no row.
+      const listed = listingClient()
+        .getDatasheet({ pdf: s.path })
+        .catch(() => undefined);
+      const [doc, docResp, drafts, ann, row] = await Promise.all([pdf, client.getDocument({ ...target, pagesFromParts: true }), listDrafts(draftsCiting(s)), client.getAnnotations(target), listed]);
       const docIR = docResp.document as Document | undefined;
       const docHash = docIR?.contentHash ?? "";
       // A pushed datasheet comes as its header, and its pages come from parts below.
@@ -268,7 +274,7 @@ function Workbench(props: {
       // A resolve request names its part, so its draft opens rather than whichever comes first.
       const wanted = s.want?.mpn ?? "";
       const d = (wanted ? drafts.drafts.find((x) => sameMpn(x.mpn, wanted)) : undefined) ?? (wanted ? undefined : drafts.drafts[0]);
-      blank = () => emptySpec(s.path, docIR?.title || s.path, docHash);
+      blank = () => emptySpec(s.path, documentTitle(row), docHash);
       citing = drafts.drafts.map((x) => x.mpn);
       spec = d?.spec ?? blank();
       // A needs row knows the part's maker, so a new draft starts naming it (agni issue 2633).

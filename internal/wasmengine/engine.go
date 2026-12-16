@@ -97,8 +97,11 @@ type Options struct {
 	// recorded there. Nil parses every board.
 	Boards BoardLender
 	// Specs fetches a datasheet folder's snapshot from the host that served the page (agni issue
-	// 2542). Nil leaves every datasheet source out and says so in the run.
+	// 2542). Nil leaves every folder out and says so in the run.
 	Specs SpecsFetcher
+	// Relay fetches the snapshot of a datasheet service a project names by URL, as the host that
+	// served the page relays it (agni issue 2684). Nil leaves every URL out and says so in the run.
+	Relay RelayFetcher
 }
 
 // A BoardLender lends an engine a board read elsewhere. The board is shared and must not change. The
@@ -206,8 +209,8 @@ func NewWith(o Options, ms ...fshost.Mount) (*Engine, error) {
 	}
 	store := projects.NewFSStore(trees...)
 	cfg := &fshost.ConfigResolver{Mounts: ms}
-	if o.Specs != nil {
-		cfg.Datasheets = snapshotDatasheets(o.Specs)
+	if o.Specs != nil || o.Relay != nil {
+		cfg.Datasheets = snapshotDatasheets(o.Specs, o.Relay)
 	}
 	resolver := &service.ProjectResolver{Store: store, Config: cfg}
 	e, err := agni.New(agni.WithProjectResolver(resolver), agni.WithProducerVersion(version.Version()))

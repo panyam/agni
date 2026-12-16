@@ -1574,6 +1574,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// A datasheet folder's corpus as its service lists it, for a page analysing a design in the
 	// browser, where no agnids runs (agni issue 2542).
 	mux.Handle("GET "+specsPrefix, specsHandler(table, guard, datasheetPool().Snapshot))
+	// A datasheet service a project names by URL, relayed with the server's token for the same page
+	// (agni issue 2684). It dials only a URL the named project's config names.
+	mux.Handle(specsRelayPattern, specsRelayHandler(projectStore, guard, datasheetPool().Snapshot))
 	switch {
 	case !assets.viewer:
 		mux.Handle("/", apiOnlyHandler(apiPaths))

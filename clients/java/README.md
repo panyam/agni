@@ -54,7 +54,8 @@ try (AgniClient client = AgniClient.create("http://127.0.0.1:8080", token)) {
   an async or future stub.
 - `AgniErrors` reads a failed call. `code(e)` names the code as Connect and the wire fixtures do,
   such as `not_found`. `details(e)` lists the packed details. `textPosition(e)`,
-  `snapshotUnavailable(e)` and `blobsMissing(e)` unpack the three details the server sends.
+  `snapshotUnavailable(e)`, `blobsMissing(e)` and `partsUnprepared(e)` unpack the four details the
+  server sends.
 
 The client keeps no snapshot state. A server with `snapshot_recovery` ingests an evicted snapshot
 again when a question names it.

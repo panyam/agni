@@ -112,6 +112,21 @@ def test_the_transport_reads_the_detail_off_a_connect_error():
     assert plain.snapshot_unavailable is None
 
 
+def test_the_transport_reads_parts_unprepared_off_a_connect_error():
+    detail = snapshot_pb2.PartsUnprepared(snapshot="snapshots/s1", producer="board")
+    value = base64.b64encode(detail.SerializeToString()).decode().rstrip("=")
+    rpc = lookup("DesignViewService", "GetBoardCatalog")
+    e = _connect_error(rpc, _http_error({"code": "failed_precondition", "message": "unprepared", "details": [
+        {"type": "agni.v1.webapi.PartsUnprepared", "value": value},
+    ]}, 400))
+    assert e.code == "failed_precondition"
+    assert e.parts_unprepared == detail
+    assert e.snapshot_unavailable is None
+
+    plain = _connect_error(rpc, _http_error({"code": "not_found", "message": "no such design"}))
+    assert plain.parts_unprepared is None
+
+
 def test_over_connect_a_snapshot_the_server_forgot_is_recovered(connect: Client):
     snap = connect.ingest(DESIGN)
     # Delete it behind the client's back, through the transport, as an eviction or restart would.

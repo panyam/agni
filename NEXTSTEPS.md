@@ -22,9 +22,10 @@ Last pruned 2026-12-16, at `d993ed469`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (16 of 24, active). PR 2636 (5d677798a) closed #2595, #2507 and #2617, and
-  #195 closed since. `make -C exercises datasheets` passed whole at 5d677798a. Next ready: #196 (P3).
-  Follow-ups are #2640.
+- **#1711, datasheets** (18 of 24, active). PR 2686 (03f718d0b) closed #290 (a citation names
+  the listing's literature number and revision, or the file's hash) and #2614 (a declared range is
+  judged at both ends). `make -C exercises datasheets` passes whole at 03f718d0b. All six open tickets
+  are P3. Next ready: #762. #2640 keeps three deploy items, labelled waiting.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
@@ -34,14 +35,21 @@ Last pruned 2026-12-16, at `d993ed469`.
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
   #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
 - Mission #2505 (shared datasheet corpus) closed 2026-12-15: `make -C exercises corpus` passes 26
-  of 26 at e9ab4c91f, after PR 2675 closed #2542. #2684 (a URL datasheet service in the browser
-  engine) is P3 and waiting. Datasheets in `ReadConfig` and the browser side of #2637 are raised
-  on #2637.
+  of 26 at e9ab4c91f, after PR 2675 closed #2542. PR 2689 (fcee5a286) closed #2684: `agni serve`
+  relays a datasheet service URL its project names to the browser engine. A URL a design names
+  outside its project is #2696 (P3, waiting). Datasheets in `ReadConfig` and the browser side of
+  #2637 are raised on #2637.
 - **#2637, libraries** (8 of 13, active). The agni-workbench session merged #2645, #2644, #2646,
   #2660 and #2665 (PRs 2662, 2680, 2674, 2672, 2671). The proposal `architecture/read-config.md`
   (PR 2676) names each artifact a design reads under by kind. Next ready: #2677, lexicons, BOM
   mappings and part lists as resources. On #2637 this session asked for a datasheets field in
   `ReadConfig` and a browser-engine ticket for store-only resources.
+  #2683 (the symbol pack and module pages) waits on #2677's widened page kit. The library session
+  builds #2677 and #2678 as one PR, PR 2687. #2648 (TryPackDraft for a BOM mapping change) waits
+  for 2687 to merge, since 2687 moves BOM mappings to `bomMappings/{m}` and adds ReadConfig.
+- PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
+  unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
+  `web-services.md` to the webapi protos. PR 2687 adds its new services' rows.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
@@ -97,7 +105,8 @@ Last pruned 2026-12-16, at `d993ed469`.
   close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. All three, with
   PR 2616's CI fix for the canvas bar, are in v0.19.6.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
-  Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631.
+  PR 2690 (cdc84fa92) closed #2631: every client reads `PartsUnprepared`, and the wire fixtures
+  replay a `--role serve` refusal. The kind step is #2691 (P3, waiting, on mission #2161).
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.

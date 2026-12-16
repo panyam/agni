@@ -167,3 +167,28 @@ func TestADeclaredRailVoltageIsJudgedAgainstThePinsRating(t *testing.T) {
 		t.Errorf("VCC_IN declared 26 V against a 25 V rating = %v, want a fail", fail.Outcome)
 	}
 }
+
+// A declared range is judged at both ends against a recommended range (agni issue 2614). VCC_IN
+// declared 12 V at a quarter's tolerance claims 9 to 15 V. That passes a recommended 4.5 to 24 V and
+// fails 10 to 24 V at its bottom, though 12 V alone sits inside both.
+func TestADeclaredRangeIsJudgedAtBothEnds(t *testing.T) {
+	f := func(v float64) *float64 { return &v }
+	modelWith := func(recMin float64) check.Model {
+		spec := xlatSpec("ACME-XLAT")
+		for _, p := range spec.Parameters {
+			if p.Symbol == "VCCB" && p.LimitKind == parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING {
+				p.Value = &parampb.RangeValue{Min: f(recMin), Max: f(24)}
+			}
+		}
+		return check.NewModel(xlatDesign("ACME-XLAT", "+3V3", "VCC_IN"),
+			check.WithParamProvider(param.ParamSet{"ACME-XLAT": spec}),
+			check.WithIntent(&configpb.DesignIntent{Nets: map[string]*configpb.NetIntent{"VCC_IN": {Nominal: f(12), Tolerance: f(0.25)}}}))
+	}
+	if v := verdictFor(t, pinRecommendedVerdicts(context.Background(), modelWith(4.5)), "14"); v.Outcome != check.Pass {
+		t.Errorf("9 to 15 V against a recommended 4.5 to 24 V = %v (%s), want a pass", v.Outcome, v.Reason)
+	}
+	fail := verdictFor(t, pinRecommendedVerdicts(context.Background(), modelWith(10)), "14")
+	if fail.Outcome != check.Fail || fail.Finding == nil || !strings.Contains(fail.Finding.Message, "9V is below recommended minimum 10V") {
+		t.Errorf("9 to 15 V against a recommended 10 to 24 V = %v %+v, want a fail naming 9 V under the 10 V minimum", fail.Outcome, fail.Finding)
+	}
+}

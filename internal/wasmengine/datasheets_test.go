@@ -5,7 +5,9 @@ import (
 	"errors"
 	"testing"
 
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/goapplib/storage/mounts"
+	"google.golang.org/protobuf/encoding/protojson"
 )
 
 func TestAppBaseIsEverythingBeforeTheStaticFolder(t *testing.T) {
@@ -28,12 +30,12 @@ func TestSpecsPathEscapesEachSegment(t *testing.T) {
 }
 
 // TestAFolderTheHostHasNoSnapshotOfIsLeftOutAndNoted covers a dropped zip, whose folder no host
-// serves, and a service URL, which a page is never handed. Both are left out by name, and neither
-// fails the run.
+// serves, and a service URL on a host with no relay. Both are left out by name, and neither fails
+// the run.
 func TestAFolderTheHostHasNoSnapshotOfIsLeftOutAndNoted(t *testing.T) {
-	open := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, ErrNoSpecs })
+	open := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, ErrNoSpecs }, nil)
 	var noted []string
-	p, err := open(context.Background(), []string{"mount://local/drop/params", "https://ds.example.org"}, func(u string) { noted = append(noted, u) })
+	p, err := open(context.Background(), "projects/p", []string{"mount://local/drop/params", "https://ds.example.org"}, func(u string) { noted = append(noted, u) })
 	if err != nil || p != nil {
 		t.Fatalf("got %v, %v; want no provider and no error", p, err)
 	}
@@ -41,8 +43,61 @@ func TestAFolderTheHostHasNoSnapshotOfIsLeftOutAndNoted(t *testing.T) {
 		t.Errorf("noted %v, want both sources", noted)
 	}
 
-	broken := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, errors.New("offline") })
-	if _, err := broken(context.Background(), []string{"mount://tut/params"}, func(string) {}); err == nil {
+	broken := snapshotDatasheets(func(context.Context, mounts.URI) ([]byte, error) { return nil, errors.New("offline") }, nil)
+	if _, err := broken(context.Background(), "projects/p", []string{"mount://tut/params"}, func(string) {}); err == nil {
 		t.Error("a snapshot the host failed to serve was taken as no datasheets, which reads as a clean design (C24)")
+	}
+}
+
+// TestAServiceURLReadsAsTheSnapshotTheHostRelays covers a project naming its datasheets by URL (agni
+// issue 2684). The page asks its host to relay the service for that project, and reads the answer as
+// the run's corpus.
+func TestAServiceURLReadsAsTheSnapshotTheHostRelays(t *testing.T) {
+	const svc = "https://ds.example.org"
+	snap, err := protojson.Marshal(&parampb.ListPartSpecsResponse{Generation: 7, Specs: []*parampb.PartSpec{{Mpn: "ACME-LDO-1V8"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asked []string
+	relay := func(_ context.Context, project, serviceURL string) ([]byte, error) {
+		asked = append(asked, project+" "+serviceURL)
+		return snap, nil
+	}
+	open := snapshotDatasheets(nil, relay)
+	var noted []string
+	note := func(u string) { noted = append(noted, u) }
+
+	p, err := open(context.Background(), "projects/gateway", []string{svc}, note)
+	if err != nil || p == nil {
+		t.Fatalf("got %v, %v; want the relayed corpus", p, err)
+	}
+	if len(noted) != 0 {
+		t.Errorf("noted %v as left out, though the host relayed it", noted)
+	}
+	if len(asked) != 1 || asked[0] != "projects/gateway "+svc {
+		t.Errorf("asked the relay %q, want one ask for the project and the URL", asked)
+	}
+	if got := p.Lookup("ACME-LDO-1V8"); got.GetMpn() != "ACME-LDO-1V8" {
+		t.Errorf("Lookup ACME-LDO-1V8 = %v, want the relayed part", got)
+	}
+
+	// A design outside a project names its URL with no project for the host to check it against.
+	asked = nil
+	if p, err := open(context.Background(), "designs/loose", []string{svc}, note); err != nil || p != nil {
+		t.Errorf("a design's own URL: got %v, %v; want it left out", p, err)
+	}
+	if len(asked) != 0 || len(noted) != 1 {
+		t.Errorf("a design's own URL: asked %q and noted %q; want no ask and one note", asked, noted)
+	}
+
+	none := snapshotDatasheets(nil, func(context.Context, string, string) ([]byte, error) { return nil, ErrNoSpecs })
+	noted = nil
+	if p, err := none(context.Background(), "projects/gateway", []string{svc}, note); err != nil || p != nil || len(noted) != 1 {
+		t.Errorf("a host with no relay: got %v, %v, noted %q; want the URL left out and noted", p, err, noted)
+	}
+
+	down := snapshotDatasheets(nil, func(context.Context, string, string) ([]byte, error) { return nil, errors.New("status 502") })
+	if _, err := down(context.Background(), "projects/gateway", []string{svc}, note); err == nil {
+		t.Error("a relay that failed was taken as no datasheets, which reads as a clean design (C24)")
 	}
 }

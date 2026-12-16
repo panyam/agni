@@ -76,6 +76,19 @@ func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]
 	if err != nil {
 		return nil, 0, nil, err
 	}
+	// A derived spec cites its datasheet by the listing row's number and revision (agni issue 290).
+	titles := map[string]string{}
+	if s.listing != nil {
+		rows, err := s.listing.Datasheets(ctx)
+		if err != nil {
+			return nil, 0, nil, err
+		}
+		for i, m := range asked {
+			if listed := param.ListedFor(rows, m); len(listed) > 0 {
+				titles[keys[i]] = param.DocumentTitle(listed[0])
+			}
+		}
+	}
 	byMPN := map[string]*parampb.PartSpec{}
 	makers := map[string][]*parampb.PartSpec{}
 	for _, p := range published {
@@ -113,7 +126,7 @@ func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]
 		}
 		var derived *parampb.PartSpec
 		if doc != "" && (len(need) > 0 || (len(symbols) == 0 && spec == nil)) {
-			derived = s.derive(ctx, k, doc)
+			derived = s.derive(ctx, k, doc, titles[k])
 		}
 		comparable := comparableSymbols(derived)
 		source := func(sym string) parampb.ResolutionSource {
@@ -143,7 +156,7 @@ func (s *DerivingStore) Resolve(ctx context.Context, mpns, symbols []string) ([]
 // derive reads the part's doc-IR and runs the recipes over it. It returns nil when the document has
 // no doc-IR, cannot be read, or yields nothing. That part then needs a person, which its resolution
 // says, rather than failing every other part in the batch.
-func (s *DerivingStore) derive(ctx context.Context, mpn, doc string) *parampb.PartSpec {
+func (s *DerivingStore) derive(ctx context.Context, mpn, doc, title string) *parampb.PartSpec {
 	uri, err := mounts.ParseURI(doc)
 	if err != nil {
 		return nil
@@ -152,7 +165,7 @@ func (s *DerivingStore) derive(ctx context.Context, mpn, doc string) *parampb.Pa
 	if err != nil || d == nil {
 		return nil
 	}
-	spec, _, err := derive.Run(d, s.recipes, s.patches, derive.Identity{MPN: mpn, Locator: doc})
+	spec, _, err := derive.Run(d, s.recipes, s.patches, derive.Identity{MPN: mpn, Locator: doc, Title: title})
 	if err != nil || len(spec.GetParameters()) == 0 {
 		return nil
 	}

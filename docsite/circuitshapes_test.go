@@ -31,17 +31,22 @@ var circuitShapes = []circuitShape{
 
 const circuitShapesPage = "content/build/circuit-shapes.md"
 
-// shapeSections splits the page into its "## " sections, keyed by heading.
-func shapeSections(page string) map[string]string {
-	out := map[string]string{}
-	heading := ""
+// shapeSection is one "## " section of the page.
+type shapeSection struct {
+	heading, body string
+}
+
+// shapeSections splits the page into its "## " sections, in page order. A shape's home is the first
+// section that names it, since a later section such as the Datalog one can name it in passing.
+func shapeSections(page string) []shapeSection {
+	var out []shapeSection
 	for _, line := range strings.Split(page, "\n") {
-		if strings.HasPrefix(line, "## ") {
-			heading = strings.TrimPrefix(line, "## ")
+		if h, ok := strings.CutPrefix(line, "## "); ok {
+			out = append(out, shapeSection{heading: h})
 			continue
 		}
-		if heading != "" {
-			out[heading] += line + "\n"
+		if len(out) > 0 {
+			out[len(out)-1].body += line + "\n"
 		}
 	}
 	return out
@@ -54,19 +59,19 @@ func TestEveryCircuitShapeHasASection(t *testing.T) {
 	}
 	for _, s := range circuitShapes {
 		name := "`" + s.helper + "`"
-		home := ""
-		for heading, body := range sections {
-			if strings.Contains(body, name) {
-				home = heading
+		var home *shapeSection
+		for i := range sections {
+			if strings.Contains(sections[i].body, name) {
+				home = &sections[i]
 				break
 			}
 		}
-		if home == "" {
+		if home == nil {
 			t.Errorf("no section of %s names %s", circuitShapesPage, name)
 			continue
 		}
-		if s.spec != "" && !strings.Contains(sections[home], "`"+s.spec+"`") {
-			t.Errorf("section %q names %s but not the Spec name %q its twin reads", home, name, s.spec)
+		if s.spec != "" && !strings.Contains(home.body, "`"+s.spec+"`") {
+			t.Errorf("section %q names %s but not the Spec name %q its twin reads", home.heading, name, s.spec)
 		}
 
 		src := read(t, filepath.Join("..", s.source))
@@ -75,8 +80,8 @@ func TestEveryCircuitShapeHasASection(t *testing.T) {
 			t.Errorf("%s defines no func %s, so the page names a helper the engine lacks", s.source, fn)
 		}
 		if s.member != "" {
-			if !strings.Contains(sections[home], "`"+s.member+"`") {
-				t.Errorf("section %q names %s but not the library member %q that defines it", home, name, s.member)
+			if !strings.Contains(home.body, "`"+s.member+"`") {
+				t.Errorf("section %q names %s but not the library member %q that defines it", home.heading, name, s.member)
 			}
 			module, leaf, _ := strings.Cut(s.member, ".")
 			if dl := read(t, filepath.Join("..", "stdlib", "lib", module+".dl")); !strings.Contains(dl, "\n"+leaf+"(") {

@@ -106,6 +106,20 @@ int main() {
   Expect(at && at->line() == 2 && at->column() == 7, "TextPositionOf reads the detail out of google.rpc.Status");
   Expect(!agni::SnapshotUnavailableOf(bad) && !agni::BlobsMissingOf(bad), "a detail of another type is not found");
 
+  // A --role serve host's refusal: code 9, failed_precondition, with one PartsUnprepared detail.
+  webapi::PartsUnprepared pu;
+  pu.set_snapshot("snapshots/s1");
+  pu.set_producer("board");
+  google::protobuf::Any pu_any;
+  Expect(pu_any.PackFrom(pu), "a PartsUnprepared packs into an Any");
+  std::string pu_packed = pu_any.SerializeAsString();
+  std::string pu_status = std::string("\x08\x09\x12\x03" "bad\x1a", 8) + static_cast<char>(pu_packed.size()) + pu_packed;
+  grpc::Status unprepared_status(grpc::StatusCode::FAILED_PRECONDITION, "bad", pu_status);
+  auto unprepared = agni::PartsUnpreparedOf(unprepared_status);
+  Expect(unprepared && unprepared->snapshot() == "snapshots/s1" && unprepared->producer() == "board",
+         "PartsUnpreparedOf reads the detail out of google.rpc.Status");
+  Expect(!agni::PartsUnpreparedOf(bad), "PartsUnpreparedOf finds nothing on a status without one");
+
   Expect(agni::CodeName(grpc::StatusCode::FAILED_PRECONDITION) == "failed_precondition", "CodeName names codes as Connect does");
 
   server->Shutdown();

@@ -57,8 +57,8 @@ use agni::v1::webapi::rule_set_service_client::RuleSetServiceClient;
 use agni::v1::webapi::server_service_client::ServerServiceClient;
 use agni::v1::webapi::snapshot_service_client::SnapshotServiceClient;
 use agni::v1::webapi::{
-    BlobsMissing, DeleteSnapshotRequest, GetServerInfoRequest, IngestRequest, ServerInfo, Snapshot,
-    SnapshotUnavailable, TextPosition,
+    BlobsMissing, DeleteSnapshotRequest, GetServerInfoRequest, IngestRequest, PartsUnprepared,
+    ServerInfo, Snapshot, SnapshotUnavailable, TextPosition,
 };
 
 // rustfmt leaves src/gen as buf wrote it, so `make proto-check` compares like with like.
@@ -434,6 +434,9 @@ pub enum Detail {
     SnapshotUnavailable(SnapshotUnavailable),
     /// Which file contents to upload before ingesting again, with `failed_precondition`.
     BlobsMissing(BlobsMissing),
+    /// Which snapshot a `--role serve` host refused because nobody prepared its parts, and which
+    /// parts it lacked, with `failed_precondition`.
+    PartsUnprepared(PartsUnprepared),
     /// A detail of a type this crate does not know, kept as it came.
     Other(pbjson_types::Any),
 }
@@ -445,6 +448,7 @@ impl Detail {
             Detail::TextPosition(_) => "agni.v1.webapi.TextPosition",
             Detail::SnapshotUnavailable(_) => "agni.v1.webapi.SnapshotUnavailable",
             Detail::BlobsMissing(_) => "agni.v1.webapi.BlobsMissing",
+            Detail::PartsUnprepared(_) => "agni.v1.webapi.PartsUnprepared",
             Detail::Other(any) => type_name(&any.type_url),
         }
     }
@@ -487,6 +491,9 @@ pub fn details(status: &Status) -> Result<Vec<Detail>, prost::DecodeError> {
                 "agni.v1.webapi.BlobsMissing" => {
                     Detail::BlobsMissing(BlobsMissing::decode(any.value)?)
                 }
+                "agni.v1.webapi.PartsUnprepared" => {
+                    Detail::PartsUnprepared(PartsUnprepared::decode(any.value)?)
+                }
                 _ => Detail::Other(any),
             })
         })
@@ -513,6 +520,16 @@ pub fn snapshot_unavailable(status: &Status) -> Option<SnapshotUnavailable> {
 pub fn blobs_missing(status: &Status) -> Option<BlobsMissing> {
     details(status).ok()?.into_iter().find_map(|d| match d {
         Detail::BlobsMissing(b) => Some(b),
+        _ => None,
+    })
+}
+
+/// The `PartsUnprepared` a `--role serve` host's refusal carries, if any (agni issue 2628). A host
+/// that lists the `prepare_on_demand` feature takes `SnapshotService::prepare_snapshot` for the
+/// snapshot it names, and the call can be asked again once that operation is done.
+pub fn parts_unprepared(status: &Status) -> Option<PartsUnprepared> {
+    details(status).ok()?.into_iter().find_map(|d| match d {
+        Detail::PartsUnprepared(p) => Some(p),
         _ => None,
     })
 }
@@ -584,6 +601,33 @@ mod tests {
                 .unwrap()
                 .is_empty()
         );
+    }
+
+    #[test]
+    fn parts_unprepared_reads_a_serve_role_refusal() {
+        let pu = PartsUnprepared {
+            snapshot: "snapshots/s1".into(),
+            producer: "board".into(),
+        };
+        let rpc = RpcStatus {
+            code: Code::FailedPrecondition as i32,
+            message: "unprepared".into(),
+            details: vec![pbjson_types::Any {
+                type_url: "type.googleapis.com/agni.v1.webapi.PartsUnprepared".into(),
+                value: pu.encode_to_vec().into(),
+            }],
+        };
+        let status = Status::with_details(
+            Code::FailedPrecondition,
+            "unprepared",
+            rpc.encode_to_vec().into(),
+        );
+        let got = details(&status).unwrap();
+        assert_eq!(got, vec![Detail::PartsUnprepared(pu.clone())]);
+        assert_eq!(got[0].type_name(), "agni.v1.webapi.PartsUnprepared");
+        assert_eq!(parts_unprepared(&status), Some(pu));
+        assert_eq!(snapshot_unavailable(&status), None);
+        assert_eq!(parts_unprepared(&Status::not_found("no details")), None);
     }
 
     #[test]

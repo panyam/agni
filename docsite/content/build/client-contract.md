@@ -74,9 +74,17 @@ the code into its language's error and keeps the details, since they say what to
 service, method, request, and response or error.
 
 1. A client's tests start `agni serve --mount probe=examples/cross-probe-project`.
-2. They replay every call in order and compare each answer with the recording.
-3. They skip the fields a fixture lists under `ignore`, each named by its proto field name and dotted
+2. They start a second server with the same mount and `--role serve --store file://<dir>
+   --answers-store file://<dir>`, over folders of its own. No ingest role fills them, so it prepares
+   nothing.
+3. They replay every call in order and compare each answer with the recording. A fixture with
+   `"role": "serve"` goes to the second server, and the rest go to the first.
+4. They skip the fields a fixture lists under `ignore`, each named by its proto field name and dotted
    through singular messages, and an error's message, which is prose.
+
+The second server takes an ingest of the cut and then refuses `GetSummary` with
+`failed_precondition` and a `PartsUnprepared` detail, so every client reads that detail as the
+server sends it (agni issue 2631).
 
 The gate replays them over Connect's JSON and over gRPC (`TestWireFixtures`), so the file always
 matches the server. `make wire-fixtures` records them again after an intended change.

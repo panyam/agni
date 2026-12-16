@@ -67,7 +67,7 @@ client. `client.for_design(key)` gives the same client for a stored design's `ro
 ## Errors
 
 A failed call returns a `tonic::Status`. `agni_client::details` decodes the details it carries, and
-`text_position`, `snapshot_unavailable` and `blobs_missing` each find one kind.
+`text_position`, `snapshot_unavailable`, `blobs_missing` and `parts_unprepared` each find one kind.
 `agni_client::code_name` spells a code as Connect does, such as `invalid_argument`, so a log line
 reads the same from every client.
 

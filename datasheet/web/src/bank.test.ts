@@ -5,6 +5,7 @@ import { ProposedCandidateSchema } from "./gen/agni/v1/dsapi/datasheet_pb.js";
 import type { BBox } from "./gen/agni/v1/doc/doc_pb.js";
 import type { Region } from "./regions.js";
 import {
+  documentTitle,
   acceptedParameter,
   openDoc,
   sourceDocFor,
@@ -518,5 +519,18 @@ describe("sourceDocFor", () => {
     expect(spec.docs[0].contentHash).toBe("");
     expect(adoptDocRevision(spec, "sha256:family", "rp/family.pdf")).toBe(true);
     expect(spec.docs[0].contentHash).toBe("sha256:family");
+  });
+});
+
+// agni issue 290: a listed datasheet is cited by its literature number and revision, as core/param's
+// DocumentTitle cites it, and a row naming neither gives no title, so the citation says so.
+describe("documentTitle", () => {
+  const row = (r: Partial<{ docNumber: string; revised: string; published: string; title: string }>) => ({ docNumber: "", revised: "", published: "", title: "", ...r });
+  it("names the number and revision before the title, and nothing for a row naming neither", () => {
+    expect(documentTitle(row({ docNumber: "74589", revised: "27-Aug-2018", title: "SiC431 microBUCK" }))).toBe("74589, revised 27-Aug-2018: SiC431 microBUCK");
+    expect(documentTitle(row({ published: "11-Apr-2024", title: "CL05B104KB5NNNC" }))).toBe("published 11-Apr-2024: CL05B104KB5NNNC");
+    expect(documentTitle(row({ docNumber: "SNOS412Q" }))).toBe("SNOS412Q");
+    expect(documentTitle(row({ title: "LM1117" }))).toBe("");
+    expect(documentTitle(undefined)).toBe("");
   });
 });

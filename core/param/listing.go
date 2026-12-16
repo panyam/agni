@@ -3,6 +3,7 @@ package param
 import (
 	"context"
 	"errors"
+	"strings"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
@@ -112,4 +113,30 @@ func (l Listed) Resolve(ctx context.Context, mpns, symbols []string) ([]*parampb
 		}
 	}
 	return specs, gen, res, nil
+}
+
+// DocumentTitle is the citation a listed datasheet earns, SourceDoc.title as its field asks for: the
+// vendor's literature number and the date the sheet says it was revised, then its title, such as
+// "74589, revised 27-Aug-2018: SiC431 3 V to 24 V Input". A row that gives neither a number nor a
+// date names no revision, so it gives "" and the citation says the revision is unrecorded rather
+// than borrowing the title (agni issue 290).
+func DocumentTitle(row *parampb.Datasheet) string {
+	var id []string
+	if n := strings.TrimSpace(row.GetDocNumber()); n != "" {
+		id = append(id, n)
+	}
+	switch {
+	case strings.TrimSpace(row.GetRevised()) != "":
+		id = append(id, "revised "+strings.TrimSpace(row.GetRevised()))
+	case strings.TrimSpace(row.GetPublished()) != "":
+		id = append(id, "published "+strings.TrimSpace(row.GetPublished()))
+	}
+	if len(id) == 0 {
+		return ""
+	}
+	out := strings.Join(id, ", ")
+	if t := strings.TrimSpace(row.GetTitle()); t != "" {
+		out += ": " + t
+	}
+	return out
 }

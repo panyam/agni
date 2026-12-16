@@ -102,9 +102,11 @@ groups:
   # datasheet/web). The viewer imports the TypeScript client. make testall-docs: catalog-docs-check,
   # docsite-test (the docsite module), and tutorial-runs-check and docsite-images-check, which run
   # bin/agni over the examples. go list on the host leaves out cmd/agni-wasm, so a path claims it.
+  # docsite's TestRPCTableMatchesTheProtos reads protos/agni/v1/webapi (agni issue 2641).
   web-docs:
     paths:
       - web/**
+      - protos/agni/v1/webapi/**
       - web-shared/**
       - docsite/**
       - datasheet/web/**
