@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-15, at `e9ab4c91f`.
+Last pruned 2026-12-16, at `d993ed469`.
 
 ## At a glance
 
@@ -22,13 +22,9 @@ Last pruned 2026-12-15, at `e9ab4c91f`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (15 of 24, active). PR 2636 (5d677798a) closed #2595, #2507 and #2617:
-  a pushed datasheet is transcribed at `/datasheets/<sha>/transcribe` with no mount (requests take
-  `datasheet` in place of `uri`), every datasheet rule names the part it could not judge
-  (`check.NoData.Missing`), the viewer's review panel links those parts to the workbench, and the
-  workbench caches parsed doc-IRs by content (`--cache-doc-bytes`). `make -C exercises datasheets`
-  passes whole at 5d677798a. Next ready: #195, which pushed datasheets may already cover (asked the
-  user whether to close it). Follow-ups are #2640.
+- **#1711, datasheets** (16 of 24, active). PR 2636 (5d677798a) closed #2595, #2507 and #2617, and
+  #195 closed since. `make -C exercises datasheets` passed whole at 5d677798a. Next ready: #196 (P3).
+  Follow-ups are #2640.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
@@ -41,13 +37,11 @@ Last pruned 2026-12-15, at `e9ab4c91f`.
   of 26 at e9ab4c91f, after PR 2675 closed #2542. #2684 (a URL datasheet service in the browser
   engine) is P3 and waiting. Datasheets in `ReadConfig` and the browser side of #2637 are raised
   on #2637.
-- **#2637, libraries** (3 of 9, active). PR 2649 (4c0364de1) closed #2638: a library's BOM mapping,
-  assignments and keys each have a service under `libraries/{l}/...`, every write names a draft, and
-  `agni libraries export|import` go through the batch RPCs. PR 2663 (f7a64183e) built the library
-  page at `/libraries/<id>/<section>` and the shared `entity.tsx`. PR 2664 (11c88377b) closed #2647:
-  rule set parts get services and the rule set page, both pages on `packpage.tsx`.
-  `make -C exercises libraries` passes 24, waits 3 on #2645 at 11c88377b. The agni-workbench session
-  holds #2645 (PR #2662), #2644, #2665 and #2660. Next ready here: #2646's supplied-by field.
+- **#2637, libraries** (8 of 13, active). The agni-workbench session merged #2645, #2644, #2646,
+  #2660 and #2665 (PRs 2662, 2680, 2674, 2672, 2671). The proposal `architecture/read-config.md`
+  (PR 2676) names each artifact a design reads under by kind. Next ready: #2677, lexicons, BOM
+  mappings and part lists as resources. On #2637 this session asked for a datasheets field in
+  `ReadConfig` and a browser-engine ticket for store-only resources.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
@@ -60,7 +54,8 @@ Last pruned 2026-12-15, at `e9ab4c91f`.
   17k to 2k words), 2642, 2658 and 2661 (the whole architecture section, 133k to 78k words, 109 figures),
   2667 (the build section, 41k to 31k words, 40 figures), 2669 (the learn chapters, 22k to 17k
   words, 33 figures), each shorter with figures. Next: the tutorials section, then `make
-  docs-deploy` (not yet run for the architecture, build or learn waves). Run `figures.spec.ts` on each wave's figures (PR 2668). A wave keeps `<details>` text whole
+  docs-deploy`. The live site was built at df8dc3c12, before PR 2661, and a push to main deploys
+  nothing; the user is holding the deploy until the tutorials wave merges. Run `figures.spec.ts` on each wave's figures (PR 2668). A wave keeps `<details>` text whole
   (DECISIONS.md).
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
@@ -101,7 +96,6 @@ Last pruned 2026-12-15, at `e9ab4c91f`.
   agreement chip sit in a status bar, and the back-annotation and hierarchy notes are toasts that
   close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. All three, with
   PR 2616's CI fix for the canvas bar, are in v0.19.6.
-  Whether `Parts` on a cell's view states a part number is still asked on #2584.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
   Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and

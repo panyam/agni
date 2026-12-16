@@ -140,6 +140,9 @@ The Makefile pins `STATICCHECK`, `GOSEC`, `GITLEAKS` and `GOVULNCHECK`, and each
   rules (G115, G703, G710, G112, G122) skip silently, and a local run reads clean.
 - G122 flags an `os.Remove` or `os.Open` on a path a `filepath.WalkDir` callback hands it. Walk and
   remove through an `os.Root` instead, as `internal/projects/blobdir.go`'s `Sweep` does (#1741).
+- G703 flags an `os.Stat` or a read on a path built from an HTTP request, even after the mount guard
+  and `Resolve` confine it. Drop a call that adds nothing, as `holdsSpecs` in
+  `cmd/agni/specsroute.go` dropped its `Stat` (PR 2675), or annotate it with the guard as the reason.
 - A narrowing of a count or coordinate goes through `core/num`, which saturates. A design file can
   come from anyone, and a wrapped `int32` reads as a real value.
 - gitleaks installs as `github.com/zricethezav/gitleaks/v8`. That is its module path, whatever its
