@@ -16,6 +16,7 @@ import { PropertyService } from "./gen/agni/v1/webapi/properties_pb.js";
 import { LibraryService } from "./gen/agni/v1/webapi/libraries_pb.js";
 import { BomMappingService, LibraryAssignmentService, LibraryKeyService } from "./gen/agni/v1/webapi/library_sections_pb.js";
 import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
+import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "./gen/agni/v1/webapi/rule_set_sections_pb.js";
 import { ProjectService } from "./gen/agni/v1/webapi/project_pb.js";
 import { QueryService } from "./gen/agni/v1/webapi/query_pb.js";
 import { ReviewService } from "./gen/agni/v1/webapi/review_pb.js";
@@ -76,6 +77,9 @@ export class AgniClient {
   readonly libraryAssignment: Client<typeof LibraryAssignmentService>;
   readonly libraryKey: Client<typeof LibraryKeyService>;
   readonly ruleSet: Client<typeof RuleSetService>;
+  readonly ruleSetEdgeClass: Client<typeof RuleSetEdgeClassService>;
+  readonly ruleSetGroupKind: Client<typeof RuleSetGroupKindService>;
+  readonly ruleSetAssert: Client<typeof RuleSetAssertService>;
   readonly packDraft: Client<typeof PackDraftService>;
   readonly project: Client<typeof ProjectService>;
   readonly review: Client<typeof ReviewService>;
@@ -103,6 +107,9 @@ export class AgniClient {
     this.libraryAssignment = createClient(LibraryAssignmentService, transport);
     this.libraryKey = createClient(LibraryKeyService, transport);
     this.ruleSet = createClient(RuleSetService, transport);
+    this.ruleSetEdgeClass = createClient(RuleSetEdgeClassService, transport);
+    this.ruleSetGroupKind = createClient(RuleSetGroupKindService, transport);
+    this.ruleSetAssert = createClient(RuleSetAssertService, transport);
     this.packDraft = createClient(PackDraftService, transport);
     this.project = createClient(ProjectService, transport);
     this.review = createClient(ReviewService, transport);

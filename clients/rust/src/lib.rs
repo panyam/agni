@@ -50,6 +50,9 @@ use agni::v1::webapi::library_key_service_client::LibraryKeyServiceClient;
 use agni::v1::webapi::library_service_client::LibraryServiceClient;
 use agni::v1::webapi::pack_draft_service_client::PackDraftServiceClient;
 use agni::v1::webapi::query_service_client::QueryServiceClient;
+use agni::v1::webapi::rule_set_assert_service_client::RuleSetAssertServiceClient;
+use agni::v1::webapi::rule_set_edge_class_service_client::RuleSetEdgeClassServiceClient;
+use agni::v1::webapi::rule_set_group_kind_service_client::RuleSetGroupKindServiceClient;
 use agni::v1::webapi::rule_set_service_client::RuleSetServiceClient;
 use agni::v1::webapi::server_service_client::ServerServiceClient;
 use agni::v1::webapi::snapshot_service_client::SnapshotServiceClient;
@@ -256,6 +259,24 @@ impl Client {
     /// `agni.v1.webapi.RuleSetService`, what to check a design for (agni issue 2451).
     pub fn rule_sets(&self) -> RuleSetServiceClient<Transport> {
         RuleSetServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.RuleSetEdgeClassService`, a rule set's edge classes, edited through its
+    /// drafts (agni issue 2647).
+    pub fn rule_set_edge_classes(&self) -> RuleSetEdgeClassServiceClient<Transport> {
+        RuleSetEdgeClassServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.RuleSetGroupKindService`, a rule set's group kinds, edited through its drafts
+    /// (agni issue 2647).
+    pub fn rule_set_group_kinds(&self) -> RuleSetGroupKindServiceClient<Transport> {
+        RuleSetGroupKindServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.RuleSetAssertService`, a rule set's asserts, edited through its drafts (agni
+    /// issue 2647).
+    pub fn rule_set_asserts(&self) -> RuleSetAssertServiceClient<Transport> {
+        RuleSetAssertServiceClient::new(self.transport())
     }
 
     /// `agni.v1.webapi.PackDraftService`, a library's or rule set's change before it is committed
