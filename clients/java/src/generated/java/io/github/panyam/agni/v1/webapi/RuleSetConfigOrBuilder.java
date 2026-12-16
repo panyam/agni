@@ -141,7 +141,7 @@ public interface RuleSetConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/rulesets.proto;l=86
+   *     See agni/v1/webapi/rulesets.proto;l=76
    * @return A list containing the paramUris.
    */
   @java.lang.Deprecated java.util.List<java.lang.String>
@@ -154,7 +154,7 @@ public interface RuleSetConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/rulesets.proto;l=86
+   *     See agni/v1/webapi/rulesets.proto;l=76
    * @return The count of paramUris.
    */
   @java.lang.Deprecated int getParamUrisCount();
@@ -166,7 +166,7 @@ public interface RuleSetConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/rulesets.proto;l=86
+   *     See agni/v1/webapi/rulesets.proto;l=76
    * @param index The index of the element to return.
    * @return The paramUris at the given index.
    */
@@ -179,7 +179,7 @@ public interface RuleSetConfigOrBuilder extends
    *
    * <code>repeated string param_uris = 4 [json_name = "paramUris", deprecated = true];</code>
    * @deprecated agni.v1.webapi.RuleSetConfig.param_uris is deprecated.
-   *     See agni/v1/webapi/rulesets.proto;l=86
+   *     See agni/v1/webapi/rulesets.proto;l=76
    * @param index The index of the value to return.
    * @return The bytes of the paramUris at the given index.
    */

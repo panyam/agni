@@ -241,7 +241,7 @@ public final class RulesetsProto extends com.google.protobuf.GeneratedFile {
       "en\030\002 \001(\tR\rnextPageToken\"w\n\024RenderRuleSet" +
       "Request\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030\002 " +
       "\001(\0132\035.agni.v1.webapi.RuleSetConfigR\006conf" +
-      "ig\022\024\n\005title\030\003 \001(\tR\005title2\260\013\n\016RuleSetServ" +
+      "ig\022\024\n\005title\030\003 \001(\tR\005title2\307\006\n\016RuleSetServ" +
       "ice\022N\n\rCreateRuleSet\022$.agni.v1.webapi.Cr" +
       "eateRuleSetRequest\032\027.agni.v1.webapi.Rule" +
       "Set\022H\n\nGetRuleSet\022!.agni.v1.webapi.GetRu" +
@@ -260,29 +260,14 @@ public final class RulesetsProto extends com.google.protobuf.GeneratedFile {
       ".webapi.UnlinkRuleSetRequest\032\027.agni.v1.w" +
       "ebapi.RuleSet\022V\n\013SyncRuleSet\022\".agni.v1.w" +
       "ebapi.SyncRuleSetRequest\032#.agni.v1.webap" +
-      "i.SyncRuleSetResponse\022q\n\026ListRuleSetEdge" +
-      "Classes\022\'.agni.v1.webapi.ListRuleSetPart" +
-      "sRequest\032..agni.v1.webapi.ListRuleSetEdg" +
-      "eClassesResponse\022^\n\023GetRuleSetEdgeClass\022" +
-      "%.agni.v1.webapi.GetRuleSetPartRequest\032 " +
-      ".agni.v1.webapi.RuleSetEdgeClass\022o\n\025List" +
-      "RuleSetGroupKinds\022\'.agni.v1.webapi.ListR" +
-      "uleSetPartsRequest\032-.agni.v1.webapi.List" +
-      "RuleSetGroupKindsResponse\022^\n\023GetRuleSetG" +
-      "roupKind\022%.agni.v1.webapi.GetRuleSetPart" +
-      "Request\032 .agni.v1.webapi.RuleSetGroupKin" +
-      "d\022i\n\022ListRuleSetAsserts\022\'.agni.v1.webapi" +
-      ".ListRuleSetPartsRequest\032*.agni.v1.webap" +
-      "i.ListRuleSetAssertsResponse\022X\n\020GetRuleS" +
-      "etAssert\022%.agni.v1.webapi.GetRuleSetPart" +
-      "Request\032\035.agni.v1.webapi.RuleSetAssert\022S" +
-      "\n\rRenderRuleSet\022$.agni.v1.webapi.RenderR" +
-      "uleSetRequest\032\034.agni.v1.webapi.RenderedP" +
-      "ackB\270\001\n\037io.github.panyam.agni.v1.webapiB" +
-      "\rRulesetsProtoP\001Z,github.com/panyam/agni" +
-      "/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.W" +
-      "ebapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\" +
-      "GPBMetadata\352\002\020Agni::V1::Webapib\006proto3"
+      "i.SyncRuleSetResponse\022S\n\rRenderRuleSet\022$" +
+      ".agni.v1.webapi.RenderRuleSetRequest\032\034.a" +
+      "gni.v1.webapi.RenderedPackB\270\001\n\037io.github" +
+      ".panyam.agni.v1.webapiB\rRulesetsProtoP\001Z" +
+      ",github.com/panyam/agni/gen/go/agni/v1/w" +
+      "ebapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\W" +
+      "ebapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agn" +
+      "i::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
