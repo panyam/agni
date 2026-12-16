@@ -490,3 +490,30 @@ func TestPartsSharingAFootprintKeepTheirOwnMPN(t *testing.T) {
 		t.Errorf("the first part type should keep the plain package name and no package attribute: %v", p)
 	}
 }
+
+// A netlist exported before annotation lists placeholder designators. Two parts both called R? are
+// one unfinished name, not two parts claiming one name, so the reader lists them as unannotated and
+// keeps them out of ref_des_collisions (agni issue 2657).
+func TestPlaceholderDesignatorsAreUnannotatedNotCollisions(t *testing.T) {
+	src := "$PACKAGES\n'RES-10K' ! 'RC0603FR-0710KL' ;  R? R? R1\n$NETS\nVCC ;  R?.1 R1.1\n$END\n"
+	d, err := Read(strings.NewReader(src), "p.tel")
+	if err != nil {
+		t.Fatal(err)
+	}
+	diag := d.GetInputDiagnostics()
+	un := diag.GetUnannotatedComponents()
+	if len(un) != 1 || un[0].GetRefDes() != "R?" {
+		t.Fatalf("unannotated = %v, want one entry for R?", un)
+	}
+	if n := len(un[0].GetInstances()); n != 2 {
+		t.Errorf("R? lists %d placements, want 2", n)
+	}
+	for _, c := range diag.GetRefDesCollisions() {
+		if c.GetRefDes() == "R?" {
+			t.Errorf("R? is listed as a ref_des collision, want it only as unannotated")
+		}
+	}
+	if compByRef(d, "R?") == nil || compByRef(d, "R1") == nil {
+		t.Errorf("components = %v, want R? kept beside R1", d.GetComponents())
+	}
+}

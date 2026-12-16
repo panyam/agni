@@ -25,6 +25,7 @@ import (
 	"unicode/utf8"
 
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
+	"github.com/panyam/agni/internal/refdes"
 )
 
 // SourceFormat tags designs this reader produces.
@@ -181,6 +182,9 @@ type builder struct {
 	refSeen  map[string]bool
 	// dupRefs records a ref-des declared under more than one package entry.
 	dupRefs []string
+	// placeholders counts the parts listed under each placeholder designator such as R?. They are
+	// unannotated parts, not collisions (agni issue 2657).
+	placeholders map[string]int
 
 	// unnamedParts records part types identified by MPN because the entry had no part name.
 	unnamedParts map[string]bool
@@ -210,6 +214,7 @@ func newBuilder(source string) *builder {
 		partOf:       map[string]string{},
 		partMPN:      map[string]string{},
 		refSeen:      map[string]bool{},
+		placeholders: map[string]int{},
 		unnamedParts: map[string]bool{},
 		partExtra:    map[string][]string{},
 		partPackage:  map[string]string{},
@@ -380,8 +385,13 @@ func (b *builder) addPackage(e entry) {
 		b.partOrd = append(b.partOrd, part)
 	}
 	for _, ref := range e.targets {
+		if refdes.IsPlaceholder(ref) {
+			b.placeholders[ref]++
+		}
 		if b.refSeen[ref] {
-			b.dupRefs = append(b.dupRefs, ref)
+			if !refdes.IsPlaceholder(ref) {
+				b.dupRefs = append(b.dupRefs, ref)
+			}
 			continue
 		}
 		b.refSeen[ref] = true
@@ -471,6 +481,17 @@ func (b *builder) design() *ir.Design {
 		if attrs := b.compAttrs[ref]; len(attrs) > 0 {
 			c.Attributes = attrs
 		}
+		// Each part listed under a placeholder gets a section of its own, so
+		// refdes.Unannotated counts them. Their pins stay merged, because a net names a pin as
+		// R?.1 and cannot say which R? it means.
+		if n := b.placeholders[ref]; n > 0 {
+			first := c.Sections[0]
+			first.Prov = &ir.Provenance{SourceFile: b.source}
+			for i := 1; i < n; i++ {
+				c.Sections = append(c.Sections, &ir.ComponentSection{PartRef: first.PartRef,
+					LibraryRef: first.LibraryRef, Prov: &ir.Provenance{SourceFile: b.source}})
+			}
+		}
 		d.Components = append(d.Components, c)
 	}
 
@@ -479,6 +500,7 @@ func (b *builder) design() *ir.Design {
 		d.Attributes = map[string]string{UnparsedSectionsAttr: strings.Join(b.unparsed, ",")}
 	}
 	d.InputDiagnostics = b.diagnostics()
+	d.InputDiagnostics.UnannotatedComponents = refdes.Unannotated(d.Components)
 	return d
 }
 
