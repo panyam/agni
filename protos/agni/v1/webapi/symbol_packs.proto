@@ -1,0 +1,202 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/webapi/snapshot.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// A symbol pack answers the key a schematic writes for a symbol with that symbol's definition (agni
+// issue 2644, docsite architecture/read-config.md). The key is the format's own reference: a gEDA or
+// xschem file name such as "resistor-1.sym" or "devices/res.sym", or a KiCad library nickname such
+// as "Device", which names Device.kicad_sym. A design names packs in order, and the first to answer a
+// key wins. A pack's source is its own uploaded files or a folder on a mount.
+//
+// A pack is versioned like a library. Create and Delete act on it at once. Update writes into one of
+// its drafts, "symbolPacks/{pack}/drafts/{draft}", and PackDraftService commits it. Its symbols are
+// items at "symbolPacks/{pack}/symbols/{key}", and a write to one goes into a draft of the pack, as
+// agni issue 2681's naming rule has every list's items do.
+
+// SymbolPackService keeps "symbolPacks/{pack}".
+service SymbolPackService {
+  // CreateSymbolPack keeps a new pack. A source that does not resolve is INVALID_ARGUMENT, naming
+  // what it looked for.
+  rpc CreateSymbolPack(CreateSymbolPackRequest) returns (SymbolPack);
+  // GetSymbolPack returns one pack, as a draft leaves it when one is named.
+  rpc GetSymbolPack(GetSymbolPackRequest) returns (SymbolPack);
+  // ListSymbolPacks lists the server's packs by name.
+  rpc ListSymbolPacks(ListSymbolPacksRequest) returns (ListSymbolPacksResponse);
+  // BatchGetSymbolPacks returns the packs names lists, in that order. A pack the server lacks fails
+  // the batch with NOT_FOUND.
+  rpc BatchGetSymbolPacks(BatchGetSymbolPacksRequest) returns (BatchGetSymbolPacksResponse);
+  // UpdateSymbolPack writes the fields update_mask names into the draft. An empty mask replaces the
+  // whole config. A source that does not resolve is INVALID_ARGUMENT.
+  rpc UpdateSymbolPack(UpdateSymbolPackRequest) returns (SymbolPack);
+  // DeleteSymbolPack removes a pack and its drafts.
+  rpc DeleteSymbolPack(DeleteSymbolPackRequest) returns (google.protobuf.Empty);
+  // ImportSymbolPackFiles makes a pack's own files the ones given, creating the pack when it is
+  // missing. Its source becomes its own files.
+  rpc ImportSymbolPackFiles(ImportSymbolPackFilesRequest) returns (SymbolPack);
+  // GetSymbol answers one key, "symbolPacks/{pack}/symbols/{key}" with the key path-escaped. A key
+  // the pack does not answer is NOT_FOUND.
+  rpc GetSymbol(GetSymbolRequest) returns (Symbol);
+  // BatchGetSymbols answers several keys at once, in order. A key the pack does not answer is left
+  // out of symbols and listed in missing, since a design asks for symbols other packs may answer.
+  rpc BatchGetSymbols(BatchGetSymbolsRequest) returns (BatchGetSymbolsResponse);
+  // ListSymbols lists the keys a pack answers, by key, without their content.
+  rpc ListSymbols(ListSymbolsRequest) returns (ListSymbolsResponse);
+  // CreateSymbol adds a symbol to a pack's own files, in the draft. A key the draft's pack answers
+  // is ALREADY_EXISTS. A pack whose source is a mount folder is FAILED_PRECONDITION, since its
+  // symbols change at the mount.
+  rpc CreateSymbol(CreateSymbolRequest) returns (Symbol);
+  // UpdateSymbol replaces a symbol's content, in the draft. A key the pack does not answer is
+  // NOT_FOUND, unless allow_missing adds it.
+  rpc UpdateSymbol(UpdateSymbolRequest) returns (Symbol);
+  // DeleteSymbol removes a symbol from a pack's own files, in the draft.
+  rpc DeleteSymbol(DeleteSymbolRequest) returns (google.protobuf.Empty);
+  // BatchUpdateSymbols applies several updates to one draft, in order, as one write.
+  rpc BatchUpdateSymbols(BatchUpdateSymbolsRequest) returns (BatchUpdateSymbolsResponse);
+}
+
+// SymbolPackConfig is what a pack's draft edits.
+message SymbolPackConfig {
+  // folder is where the pack's symbols are: "" for its own files, or a mount folder such as
+  // "mount://kicad/symbols".
+  string folder = 1;
+}
+
+// SymbolPack is one pack, "symbolPacks/{pack}".
+message SymbolPack {
+  string name = 1; // "symbolPacks/{pack}"
+  string title = 2;
+  SymbolPackConfig config = 3;
+  // files are the pack's own files, when its source is its own files.
+  repeated SnapshotFile files = 4;
+  string hash = 5;
+  google.protobuf.Timestamp update_time = 6;
+}
+
+// Symbol is one key's answer.
+message Symbol {
+  string name = 1; // "symbolPacks/{pack}/symbols/{key}", the key path-escaped
+  // key is the reference a schematic writes, "devices/res.sym" or "Device".
+  string key = 2;
+  // file is where the pack found it, relative to its source.
+  string file = 3;
+  // content is the symbol file's text, a .sym file or a whole .kicad_sym library.
+  bytes content = 4;
+}
+
+message CreateSymbolPackRequest {
+  // symbol_pack_id names the pack. Empty makes one from its title.
+  string symbol_pack_id = 1;
+  SymbolPack symbol_pack = 2;
+}
+
+message GetSymbolPackRequest {
+  string name = 1; // "symbolPacks/{pack}"
+  // draft reads the pack as this draft leaves it, "symbolPacks/{pack}/drafts/{draft}".
+  string draft = 2;
+}
+
+message ListSymbolPacksRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListSymbolPacksResponse {
+  repeated SymbolPack symbol_packs = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetSymbolPacksRequest {
+  repeated string names = 1;
+}
+
+message BatchGetSymbolPacksResponse {
+  repeated SymbolPack symbol_packs = 1;
+}
+
+message UpdateSymbolPackRequest {
+  // symbol_pack.name names it.
+  SymbolPack symbol_pack = 1;
+  // update_mask names fields of symbol_pack, each "config" or "config.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3; // "symbolPacks/{pack}/drafts/{draft}"
+}
+
+message DeleteSymbolPackRequest {
+  string name = 1; // "symbolPacks/{pack}"
+}
+
+message ImportSymbolPackFilesRequest {
+  string symbol_pack_id = 1;
+  string title = 2;
+  // files are the pack's files, each by its content hash, which UploadBlobs has kept.
+  repeated SnapshotFile files = 3;
+}
+
+message GetSymbolRequest {
+  string name = 1; // "symbolPacks/{pack}/symbols/{key}"
+}
+
+message BatchGetSymbolsRequest {
+  string parent = 1; // "symbolPacks/{pack}"
+  repeated string keys = 2;
+}
+
+message BatchGetSymbolsResponse {
+  repeated Symbol symbols = 1;
+  // missing are the keys the pack does not answer, in the order asked.
+  repeated string missing = 2;
+}
+
+message ListSymbolsRequest {
+  string parent = 1; // "symbolPacks/{pack}"
+  int32 page_size = 2;
+  string page_token = 3;
+}
+
+message ListSymbolsResponse {
+  repeated Symbol symbols = 1;
+  string next_page_token = 2;
+}
+
+message CreateSymbolRequest {
+  string parent = 1; // "symbolPacks/{pack}"
+  Symbol symbol = 2; // key and content; name and file are the server's
+  string draft = 3;  // "symbolPacks/{pack}/drafts/{draft}"
+}
+
+message UpdateSymbolRequest {
+  // symbol.name names it, "symbolPacks/{pack}/symbols/{key}".
+  Symbol symbol = 1;
+  string draft = 2;
+  bool allow_missing = 3;
+}
+
+message DeleteSymbolRequest {
+  string name = 1; // "symbolPacks/{pack}/symbols/{key}"
+  string draft = 2;
+}
+
+message BatchUpdateSymbolsRequest {
+  string parent = 1; // "symbolPacks/{pack}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateSymbolRequest requests = 3;
+}
+
+message BatchUpdateSymbolsResponse {
+  repeated Symbol symbols = 1;
+}
+
+// SymbolFile is one symbol a draft adds or replaces in a pack's own files: its key and content.
+message SymbolFile {
+  string key = 1;
+  bytes content = 2;
+}

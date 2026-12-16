@@ -9,7 +9,9 @@ import "agni/v1/config/naming.proto";
 import "agni/v1/config/packs.proto";
 import "agni/v1/ir/ir.proto";
 import "agni/v1/webapi/config.proto";
+import "agni/v1/webapi/modules.proto";
 import "agni/v1/webapi/operations.proto";
+import "agni/v1/webapi/symbol_packs.proto";
 import "agni/v1/webapi/tables.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
@@ -84,6 +86,13 @@ message PackOperation {
     // removes the one with this id (agni issue 2645).
     agni.v1.ir.ApprovedPart put_approved_part = 12;
     string remove_approved_part = 13;
+    // put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+    // change one of its own files by key (agni issue 2644).
+    SymbolPackConfig put_symbol_pack_config = 14;
+    SymbolFile put_symbol = 15;
+    string remove_symbol = 16;
+    // put_module_config replaces a module's config (agni issue 2644).
+    ModuleConfig put_module_config = 17;
   }
 }
 
