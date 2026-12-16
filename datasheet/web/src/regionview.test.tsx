@@ -41,6 +41,8 @@ const pushed = vi.hoisted(() => ({
 vi.mock("./api.js", () => ({
   datasheetClient: () => client,
   datasheetStoreClient: () => pushed.store,
+  // The corpus lists none of these datasheets, so a new draft cites no revision (agni issue 290).
+  listingClient: () => ({ getDatasheet: async () => Promise.reject(new Error("not listed")) }),
   partFetcher: () => async (ref: { hash: string }) => {
     pushed.fetched.push(ref.hash);
     const b = pushed.parts.get(ref.hash);

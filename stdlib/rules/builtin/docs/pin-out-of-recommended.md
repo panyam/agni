@@ -3,8 +3,10 @@
 ### What it means
 
 A component is joined to a seeded datasheet spec. One of its supply pins is on a rail, and the
-rail's name states a nominal voltage outside **that pin's own** recommended operating range, above
-its maximum or below its minimum.
+rail's voltage falls outside **that pin's own** recommended operating range, above its maximum or
+below its minimum. The rail's voltage is what its claims say: its name, or a voltage the design's
+intent declares. A claimed range is judged at both ends, so `VCC_IN` declared 12 V with a quarter's
+tolerance claims 9 to 15 V and fails a recommended 10 to 24 V at its bottom (agni issue 2614).
 
 ![a supply pin on a rail outside that pin's own recommended range is flagged; each pin inside its own range is fine](images/pin-out-of-recommended.svg)
 
@@ -36,7 +38,8 @@ Every input that cannot be trusted is a skip, never a guess:
 - limit rows that are under-specified or carry text-only conditions are not compared;
 - a bound the datasheet did not state is not invented, so a row with only a maximum is checked only
   above, and a row with only a minimum only below;
-- a rail name with no parseable nominal, or with conflicting nominals, is not compared.
+- a rail whose claims state no voltage, neither by its name nor by the design's intent, is not
+  compared.
 
 ### Query structure
 

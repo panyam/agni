@@ -45,6 +45,10 @@ type Identity struct {
 	// takes a decoded Document and not a path, so it cannot know. Empty means the
 	// corpus records no location.
 	Locator string
+	// Title is the document's literature number and revision, for SourceDoc.title, as
+	// param.DocumentTitle makes it from the corpus listing's row (agni issue 290). Empty
+	// means the corpus records no revision, and the run says so as a gap.
+	Title string
 }
 
 // Run derives a PartSpec from a doc-IR. It attaches titles to untitled tables,
@@ -75,7 +79,9 @@ func Run(d *docpb.Document, recipes []*derivepb.Recipe, patches []*derivepb.Patc
 			// Title is NOT filled from the doc-IR. SourceDoc.title is the vendor's document
 			// number and revision as printed, while producers fill Document.title with the PART
 			// number, so copying it gave a citation that could not name its revision (agni issue
-			// 290). It is left empty, and gapUnidentifiedDocument records the refusal.
+			// 290). It comes from the corpus listing through Identity, and is otherwise left
+			// empty, with gapUnidentifiedDocument recording why.
+			Title:  id.Title,
 			Vendor: id.Manufacturer,
 			// The revision this spec describes. param.VerificationOfIn compares a verification's
 			// pinned hash against this one, so leaving it empty makes staleness "unknown" forever
@@ -84,7 +90,9 @@ func Run(d *docpb.Document, recipes []*derivepb.Recipe, patches []*derivepb.Patc
 			Locator:     id.Locator,
 		}},
 	}
-	gapUnidentifiedDocument(work, manifest)
+	if id.Title == "" {
+		gapUnidentifiedDocument(work, manifest)
+	}
 
 	// matchRecipes reads the doc-IR title. That is the RIGHT use of it, because a recipe
 	// selects documents by the part they describe and not by revision.

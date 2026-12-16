@@ -61,6 +61,20 @@ export const REGION_ATTR = "region";
 // revision a verification can only answer "unknown", and the review layer distrusts that answer. An
 // empty hash is allowed, since an un-extracted datasheet has no doc-IR yet. It means staleness
 // cannot be decided.
+// documentTitle is the citation a listed datasheet earns, as core/param's DocumentTitle makes it:
+// its literature number and revised date, then its title, "74589, revised 27-Aug-2018: SiC431". A row
+// naming neither a number nor a date names no revision, so it gives "", and a citation then says
+// the revision is unrecorded rather than borrowing the part or the file's name (agni issue 290).
+export function documentTitle(row?: { docNumber: string; revised: string; published: string; title: string }): string {
+  if (!row) return "";
+  const id: string[] = [];
+  if (row.docNumber.trim()) id.push(row.docNumber.trim());
+  if (row.revised.trim()) id.push(`revised ${row.revised.trim()}`);
+  else if (row.published.trim()) id.push(`published ${row.published.trim()}`);
+  if (!id.length) return "";
+  return row.title.trim() ? `${id.join(", ")}: ${row.title.trim()}` : id.join(", ");
+}
+
 export function emptySpec(path: string, docTitle: string, contentHash: string): PartSpec {
   return create(PartSpecSchema, {
     docs: [{ id: docId(path), title: docTitle, locator: path, contentHash }],

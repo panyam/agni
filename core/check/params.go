@@ -488,7 +488,12 @@ func (m *irModel) stampClassesFromParams() {
 	// tier in the set, because an EMPTY set tells a consumer to re-derive. So the convention pass
 	// runs first, against this model's own lexicon. A design read through the Loader is already
 	// stamped.
-	if !classify.HasClassTags(m.d) {
+	// A read stamps the datasheet tier from the schematic's part number, before the BOM attaches. A
+	// BOM that orders a different part would then keep the schematic part's datasheet class beside
+	// its own, since tags only accumulate and a tag both tiers raised records the datasheet alone. So
+	// when any part's number differs from its own, the convention pass runs again, which replaces
+	// the set, and the datasheet tier below reads the BOM's part (agni issue 2640).
+	if !classify.HasClassTags(m.d) || m.boughtOtherParts() {
 		m.lexicon().Stamp(m.d)
 	}
 	// The class comes from the part number the checks join on, the BOM's before the schematic's, so a
@@ -1224,6 +1229,17 @@ func CapRatedVoltageLimits(spec *parampb.PartSpec) []*parampb.Parameter {
 		out = append(out, q)
 	}
 	return out
+}
+
+// boughtOtherParts reports whether any part's number, as the checks join on it, differs from the
+// number the schematic gives it, as when a BOM orders a substitute.
+func (m *irModel) boughtOtherParts() bool {
+	for _, c := range m.d.GetComponents() {
+		if n := m.mpn[c.GetRefDes()]; n != "" && param.MPNKey(n) != param.MPNKey(c.GetMpn()) {
+			return true
+		}
+	}
+	return false
 }
 
 // RailMaxVoltage is the "net.max_voltage" fact, the rail voltage that a net declares. A max_voltage

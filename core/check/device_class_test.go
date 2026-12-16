@@ -3,7 +3,9 @@ package check
 import (
 	"testing"
 
+	"github.com/panyam/agni/core/classify"
 	"github.com/panyam/agni/core/param"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 )
 
@@ -75,5 +77,29 @@ func TestEsdRatedRelationAvailability(t *testing.T) {
 	seeded := NewModel(supplyDesign("+5V", false, "TPS2HB16"), WithParamProvider(param.ParamSet{}))
 	if ok, _ := Available(r, seeded); !ok {
 		t.Error("component.esd_rated rule with a params tier attached: want available")
+	}
+}
+
+// A read stamps the datasheet class from the schematic's part, before the BOM attaches. When the BOM
+// orders another part, the model's class set carries that part's class alone, and keeps the
+// convention class (agni issue 2640).
+func TestABomPartReplacesTheSchematicPartsDatasheetClass(t *testing.T) {
+	set := param.ParamSet{
+		"TPS2HB16": efuseSpec("TPS2HB16"),
+		"LOADSW1":  {Mpn: "LOADSW1", Manufacturer: "TI", DeviceClass: "nfet"},
+	}
+	d := supplyDesign("+5V", false, "TPS2HB16")
+	// What the Loader's pass leaves, from the schematic's part.
+	classify.StampClassesFromSpecs(d, nil, func(mpn, _ string) string { return set[mpn].GetDeviceClass() })
+	d.Bom = []*ir.BomLine{{RefDes: []string{"U1"}, Mpn: "LOADSW1", Manufacturer: "TI"}}
+	m := NewModel(d, WithParamProvider(set))
+	if m.HasClass("U1", "efuse") {
+		t.Error("U1 keeps the schematic part's efuse class, though the BOM orders LOADSW1")
+	}
+	if !m.HasClass("U1", "nfet") {
+		t.Error("U1 lacks the BOM part's nfet class")
+	}
+	if !m.HasClass("U1", ClassIC) {
+		t.Error("U1 lost its convention class, ic")
 	}
 }
