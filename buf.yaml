@@ -13,52 +13,11 @@ lint:
 breaking:
   use:
     - FILE
-  # agni 1660 removed ir.Design.stackup and its two messages without a deprecation release, since
-  # agni has no public clients yet. Remove this ignore once a release tag after v0.7.0 exists.
-  # agni 1692 removed webapi.Design.revisions and DesignRevision the same way. Remove its entries at
-  # the first release tag after v0.8.0.
-  # agni 1705 renamed design.proto's DesignService to design_view.proto's DesignViewService, freeing
-  # DesignService for stored designs. Remove its entry at the first release tag after v0.8.0.
-  # agni 1694 moved a design's name to designs/{design} and removed ProjectService's GetDesign and
-  # ListDesigns, which DesignService replaces. buf matches a service and a message by full name, so
-  # designs.proto's DesignService and GetDesignRequest read as changes to v0.8.0's view service and its
-  # request. Remove its entries at the first release tag after v0.8.0.
-  # agni 2430 removed webapi.Design.series_latest, which a series' highest revision replaced, under
-  # the FIELD_NO_DELETE entry for project.proto. Remove that entry at the first release tag after it.
-  # agni 2451 removed packs.proto, Snapshot's, Report's and CreateReportRequest's pack fields, and
-  # renamed LEXICON_SOURCE_PACK to LEXICON_SOURCE_LIBRARY, since libraries and rule sets replace
-  # packs. Remove its entries at the first release tag after v0.18.4.
   # agni 2638 moved LibraryService's assignment and key reads to LibraryAssignmentService and
   # LibraryKeyService, and agni 2647 RuleSetService's part reads to the rule set part services.
-  # Remove their entries at the first release tag after v0.19.7.
-  # agni 1734 removed DatasheetService's ListMounts and ListDir, since agnids now serves the
-  # engine's WorkspaceService. Remove its entry at the first release tag after v0.8.0.
+  # Remove these entries at the first release tag after v0.19.7. Each earlier ignore went once a tag
+  # after its change existed (agni issue 2666).
   ignore_only:
-    FILE_NO_DELETE:
-      - protos/agni/v1/webapi/design.proto
-      - protos/agni/v1/webapi/packs.proto
-    FIELD_NO_DELETE:
-      - protos/agni/v1/ir/ir.proto
-      - protos/agni/v1/webapi/project.proto
-      - protos/agni/v1/webapi/designs.proto
-      - protos/agni/v1/webapi/snapshot.proto
-    MESSAGE_NO_DELETE:
-      - protos/agni/v1/ir/ir.proto
-      - protos/agni/v1/webapi/project.proto
-      - protos/agni/v1/webapi/designs.proto
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/libraries.proto
       - protos/agni/v1/webapi/rulesets.proto
-      - protos/agni/v1/webapi/project.proto
-      - protos/agni/v1/webapi/designs.proto
-      - datasheet/protos/agni/v1/dsapi/datasheet.proto
-    RPC_SAME_RESPONSE_TYPE:
-      - protos/agni/v1/webapi/designs.proto
-    FIELD_SAME_NAME:
-      - protos/agni/v1/webapi/designs.proto
-    FIELD_SAME_JSON_NAME:
-      - protos/agni/v1/webapi/designs.proto
-    RESERVED_MESSAGE_NO_DELETE:
-      - protos/agni/v1/webapi/designs.proto
-    ENUM_VALUE_SAME_NAME:
-      - protos/agni/v1/webapi/lexicon.proto
