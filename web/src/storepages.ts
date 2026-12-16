@@ -99,6 +99,40 @@ export function keptPageOf(name: string): string {
   return `/${kind}${encodeURIComponent(lastSegment(base))}`;
 }
 
+// ConfigRow is one reference a design reads or is checked under, and where it comes from.
+export interface ConfigRow {
+  kind: string;
+  ref: string;
+  from: "design" | "project";
+}
+
+interface Configs {
+  readConfig?: { lexicon: string; bomMapping: string; partList: string; symbolPacks: string[] };
+  checkConfig?: { ruleSets: string[]; modules: string[] };
+}
+
+// resolvedConfig lists what a design reads and is checked under by kind, each field from the design
+// when it sets it, else from its project, as the server resolves a read (agni issue 2678). A
+// repeated field comes whole from one place.
+export function resolvedConfig(design: Configs, project?: Configs): ConfigRow[] {
+  const out: ConfigRow[] = [];
+  const one = (kind: string, own: string | undefined, theirs: string | undefined) => {
+    if (own) out.push({ kind, ref: own, from: "design" });
+    else if (theirs) out.push({ kind, ref: theirs, from: "project" });
+  };
+  const many = (kind: string, own: string[] | undefined, theirs: string[] | undefined) => {
+    const from = own?.length ? "design" : "project";
+    for (const ref of (own?.length ? own : theirs) ?? []) out.push({ kind, ref, from });
+  };
+  one("Lexicon", design.readConfig?.lexicon, project?.readConfig?.lexicon);
+  one("BOM mapping", design.readConfig?.bomMapping, project?.readConfig?.bomMapping);
+  one("Part list", design.readConfig?.partList, project?.readConfig?.partList);
+  many("Symbol pack", design.readConfig?.symbolPacks, project?.readConfig?.symbolPacks);
+  many("Rule set", design.checkConfig?.ruleSets, project?.checkConfig?.ruleSets);
+  many("Module", design.checkConfig?.modules, project?.checkConfig?.modules);
+  return out;
+}
+
 // seriesUrl is one series' page.
 export function seriesUrl(id: string): string {
   return SERIES_PREFIX + encodeURIComponent(id);

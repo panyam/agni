@@ -45,6 +45,7 @@ const fake = vi.hoisted(() => ({
   libs: [] as unknown[],
   removedArtifacts: [] as string[],
   seriesProject: "",
+  project: undefined as unknown,
 }));
 vi.mock("./api.js", () => ({
   designClient: () => ({
@@ -110,6 +111,10 @@ vi.mock("./api.js", () => ({
     listProjects: async () => ({ projects: [], nextPageToken: "" }),
     listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
     getSeries: async (req: { name: string }) => ({ name: req.name, project: fake.seriesProject }),
+    getProject: async () => {
+      if (!fake.project) throw new Error("no project");
+      return fake.project;
+    },
   }),
   uploadsClient: () => ({}),
   operationsClient: () => ({
@@ -163,6 +168,7 @@ beforeEach(() => {
   fake.libs = [];
   fake.removedArtifacts = [];
   fake.seriesProject = "";
+  fake.project = undefined;
   forgetFeatures();
 });
 
@@ -561,6 +567,18 @@ describe("a design's page, read-only with Edit design", () => {
     const el = mount((e) => designIsland(e, null, "d1"));
     await vi.waitFor(() => expect(el.querySelector("[data-testid=reads-under] a[href='/projects/jetson']")).not.toBeNull());
     expect([...el.querySelectorAll("[data-testid=reads-under-own] li")].map((li) => (li as HTMLElement).dataset.library)).toEqual(["libraries/house"]);
+  });
+
+  // agni issue 2678: it lists what the design reads under by kind, each from the design or its project.
+  it("lists each kind it reads under, from the design or its project", async () => {
+    fake.seriesProject = "projects/jetson";
+    fake.project = { name: "projects/jetson", readConfig: { lexicon: "lexicons/house", bomMapping: "bomMappings/team", partList: "", symbolPacks: [] } };
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", series: "series/sdv0", revision: 1, readConfig: { lexicon: "lexicons/board" } });
+    const el = mount((e) => designIsland(e, null, "d1"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=reads-under-config] [data-kind='BOM mapping']")).not.toBeNull());
+    const rows = [...el.querySelectorAll("[data-testid=reads-under-config] tr")].map((tr) => [...tr.children].map((td) => td.textContent).join("|"));
+    expect(rows).toEqual(["Lexicon|lexicons/board|its own", "BOM mapping|bomMappings/team|from its project"]);
+    expect(el.querySelector("[data-testid=reads-under-config] a")?.getAttribute("href")).toBe("/lexicons/board");
   });
 
   it("saves its title and libraries together from Edit design", async () => {

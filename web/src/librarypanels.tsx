@@ -17,7 +17,7 @@ import { designClient, projectClient, uploadsClient } from "./api.js";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type StoreSpace } from "./keptkinds.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { KeptOrder } from "./keptorder.jsx";
-import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
+import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, resolvedConfig, type ConfigRow, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, extendsWords, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
 import { LinkArtifact } from "./linkform.js";
@@ -760,18 +760,53 @@ function DesignModal(props: { design: Design; onClose: () => void; onSaved: (d: 
 }
 
 // ReadsUnder says which libraries a design reads under: its project's defaults first, through its
-// series, then its own (agni issue 2660). Which library supplied each section waits on agni issue 2646.
+// series, then its own (agni issue 2660). Then it lists what the design reads and is checked under by
+// kind, each from the design or its project (agni issue 2678).
 function ReadsUnder(props: { design: Design }) {
   const [project, setProject] = createSignal("");
+  const [rows, setRows] = createSignal<ConfigRow[]>(resolvedConfig(props.design));
   if (props.design.series) {
     void projectClient()
       .getSeries({ name: props.design.series })
-      .then((s) => setProject(s.project))
+      .then(async (s) => {
+        setProject(s.project);
+        if (!s.project) return;
+        // The design's own fields still show when its project cannot be read.
+        try {
+          setRows(resolvedConfig(props.design, await projectClient().getProject({ name: s.project })));
+        } catch {
+          // The rows keep the design's own.
+        }
+      })
       .catch(() => setProject(""));
   }
   return (
     <section data-testid="reads-under">
       <h2>Reads under</h2>
+      <Show
+        when={rows().length}
+        fallback={
+          <p class="lb-note" data-testid="reads-under-config">
+            No lexicon, BOM mapping, part list, symbol pack, rule set or module named by kind. agni designs config sets them.
+          </p>
+        }
+      >
+        <table class="lb-artifacts" data-testid="reads-under-config">
+          <tbody>
+            <For each={rows()}>
+              {(r) => (
+                <tr data-kind={r.kind}>
+                  <td>{r.kind}</td>
+                  <td>
+                    <a href={keptPageOf(r.ref)}>{r.ref}</a>
+                  </td>
+                  <td class="lb-meta">{r.from === "design" ? "its own" : "from its project"}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </Show>
       <Show when={project()}>
         {(p) => (
           <p class="lb-note">
