@@ -106,6 +106,34 @@ func TestALibraryRendersItsBomMappingAndApprovedParts(t *testing.T) {
 	}
 }
 
+// An approved part's id goes into project.yaml only when its part number doesn't already give it, so
+// an export of a part created over the RPC reads as one written by hand (agni issue 2645).
+func TestARenderedApprovedPartNamesOnlyAnIDOfItsOwn(t *testing.T) {
+	ctx := context.Background()
+	libs, _ := libraryAndRuleSets(t, blobs{})
+	cfg := &webapi.LibraryConfig{ApprovedParts: []*ir.ApprovedPart{
+		{Id: "SST26VF064B-104I%2FSM", PartNumber: "SST26VF064B-104I/SM", Sources: []*ir.PartSource{{Mpn: "SST26VF064B-104I/SM"}}},
+		{Id: "cap-100n", PartNumber: "CAP-100N", Sources: []*ir.PartSource{{Mpn: "GRM155R61H104KE14D"}}},
+	}}
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "lab", Library: &webapi.Library{Config: cfg}}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/lab"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(r.GetContent(), []byte("%2F")) || !bytes.Contains(r.GetContent(), []byte("cap-100n")) {
+		t.Errorf("rendered yaml should leave out the flash's default id and keep cap-100n's:\n%s", r.GetContent())
+	}
+	_, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.GetConfig().GetApprovedParts(); len(got) != 2 || got[0].GetId() != "" || got[1].GetId() != "cap-100n" {
+		t.Errorf("read back as %v, want the flash with no id and cap-100n's kept", got)
+	}
+}
+
 // A rule set's edge classes, group kinds and asserts read one by one, and the rule set renders as a
 // project.yaml that reads back to the same parts.
 func TestARuleSetReadsPartByPart(t *testing.T) {
