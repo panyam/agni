@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -26,9 +27,13 @@ conventions:
     assign:
       - {name: a, name_is: SDA, sets: {bus: i2c}}
       - {name: b, name_is: SCL, sets: {zone: io}}
+approved_parts:
+  - {part_number: CAP-100N, sources: [{mpn: GRM155R61H104KE14D, manufacturer: Murata}]}
+  - {part_number: OLD-1, sources: [{mpn: OLD-1}]}
 `
 
-// libV2 changes a, drops b and key zone, adds c, and sets a quantity column.
+// libV2 changes a, drops b and key zone, adds c, and sets a quantity column. It gives CAP-100N a
+// Samsung source, drops OLD-1, and approves a part whose number has a /.
 const libV2 = `name: lab
 title: Lab
 bom_mapping: {ref_des_column: Ref, mpn_column: MPN, quantity_column: Qty}
@@ -39,6 +44,9 @@ conventions:
     assign:
       - {name: c, name_is: MOSI, sets: {bus: spi}}
       - {name: a, name_is: SDA, sets: {bus: i2c-fast}}
+approved_parts:
+  - {part_number: CAP-100N, sources: [{mpn: GRM155R61H104KE14D, manufacturer: Murata}, {mpn: CL05B104KB5NNNC, manufacturer: Samsung}]}
+  - {part_number: SST26VF064B-104I/SM, sources: [{mpn: SST26VF064B-104I/SM}]}
 `
 
 func writeProject(t *testing.T, text string) string {
@@ -92,6 +100,14 @@ func TestLibrariesImportStagesTheYamlAsADraft(t *testing.T) {
 	}
 	if cfg.GetBom().GetQuantityColumn() != "Qty" {
 		t.Errorf("after v2 the quantity column is %q, want Qty", cfg.GetBom().GetQuantityColumn())
+	}
+	var parts []string
+	for _, ap := range cfg.GetApprovedParts() {
+		parts = append(parts, ap.GetId()+"="+strconv.Itoa(len(ap.GetSources())))
+	}
+	// CAP-100N keeps its place with both sources, OLD-1 goes, and the flash is added, its / escaped.
+	if !slices.Equal(parts, []string{"CAP-100N=2", "SST26VF064B-104I%2FSM=1"}) {
+		t.Errorf("after v2 the approved parts are %v, want CAP-100N with 2 sources then SST26VF064B-104I%%2FSM", parts)
 	}
 
 	exported := t.TempDir()

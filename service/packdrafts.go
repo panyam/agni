@@ -543,6 +543,11 @@ func apply(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 			return packConfig{}, err
 		}
 		cfg.Lexicon = conv.GetLexicon()
+		parts, err := applyApprovedPartOps(cfg.GetApprovedParts(), ops)
+		if err != nil {
+			return packConfig{}, err
+		}
+		cfg.ApprovedParts = parts
 		for _, op := range ops {
 			if m := op.GetPutBomMapping(); m != nil {
 				// An empty mapping maps no BOM.
@@ -586,7 +591,7 @@ func orRuleSet(c *webapi.RuleSetConfig) *webapi.RuleSetConfig {
 }
 
 // applyLexiconOps returns conv with a library draft's assignment and key operations applied, passing
-// over its BOM mapping, which the lexicon does not hold. A rule set's operation in a library's draft
+// over its BOM mapping and approved parts, which the lexicon does not hold. A rule set's operation in a library's draft
 // is INVALID_ARGUMENT.
 func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperation) (*configpb.NamingConvention, error) {
 	var assigns []*webapi.AssignmentOperation
@@ -599,7 +604,7 @@ func applyLexiconOps(conv *configpb.NamingConvention, ops []*webapi.PackOperatio
 			assigns = append(assigns, &webapi.AssignmentOperation{Op: &webapi.AssignmentOperation_Remove{Remove: v.RemoveAssignment}})
 		case *webapi.PackOperation_PutKey, *webapi.PackOperation_RemoveKey:
 			keyOps = append(keyOps, op)
-		case *webapi.PackOperation_PutBomMapping:
+		case *webapi.PackOperation_PutBomMapping, *webapi.PackOperation_PutApprovedPart, *webapi.PackOperation_RemoveApprovedPart:
 		default:
 			kind, id := opPart(op)
 			return nil, fmt.Errorf("%w: a library's draft changes assignments and keys, not %s %s", ErrInvalidArgument, kind, id)
@@ -708,6 +713,10 @@ func opPart(op *webapi.PackOperation) (kind, id string) {
 		return "assert", v.RemoveAssert
 	case *webapi.PackOperation_PutBomMapping:
 		return "bom mapping", "bomMapping"
+	case *webapi.PackOperation_PutApprovedPart:
+		return "approved part", approvedPartID(v.PutApprovedPart)
+	case *webapi.PackOperation_RemoveApprovedPart:
+		return "approved part", v.RemoveApprovedPart
 	}
 	return "operation", ""
 }
@@ -730,6 +739,10 @@ func partOf(p packConfig, kind, id string) proto.Message {
 	case "bom mapping":
 		if m := p.library.GetBom(); m != nil {
 			return m
+		}
+	case "approved part":
+		if ap := findApprovedPart(p.library, id); ap != nil {
+			return ap
 		}
 	case "edge class":
 		if e, ok := p.ruleSet.GetEdgeClasses()[id]; ok {

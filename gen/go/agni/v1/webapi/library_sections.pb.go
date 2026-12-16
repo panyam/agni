@@ -8,6 +8,7 @@ package webapi
 
 import (
 	config "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
 	emptypb "google.golang.org/protobuf/types/known/emptypb"
@@ -1080,11 +1081,641 @@ func (x *BatchUpdateLibraryKeysResponse) GetKeys() []*LibraryKey {
 	return nil
 }
 
+// LibraryApprovedPart is one part a library approves, "libraries/{library}/approvedParts/{id}".
+type LibraryApprovedPart struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/approvedParts/{approved_part}"
+	Part          *ir.ApprovedPart       `protobuf:"bytes,2,opt,name=part,proto3" json:"part,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *LibraryApprovedPart) Reset() {
+	*x = LibraryApprovedPart{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *LibraryApprovedPart) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*LibraryApprovedPart) ProtoMessage() {}
+
+func (x *LibraryApprovedPart) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use LibraryApprovedPart.ProtoReflect.Descriptor instead.
+func (*LibraryApprovedPart) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *LibraryApprovedPart) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *LibraryApprovedPart) GetPart() *ir.ApprovedPart {
+	if x != nil {
+		return x.Part
+	}
+	return nil
+}
+
+type GetApprovedPartRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/approvedParts/{approved_part}"
+	// draft reads it as this draft of the library leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetApprovedPartRequest) Reset() {
+	*x = GetApprovedPartRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[20]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetApprovedPartRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetApprovedPartRequest) ProtoMessage() {}
+
+func (x *GetApprovedPartRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[20]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetApprovedPartRequest.ProtoReflect.Descriptor instead.
+func (*GetApprovedPartRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{20}
+}
+
+func (x *GetApprovedPartRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *GetApprovedPartRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListApprovedPartsRequest struct {
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListApprovedPartsRequest) Reset() {
+	*x = ListApprovedPartsRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[21]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListApprovedPartsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListApprovedPartsRequest) ProtoMessage() {}
+
+func (x *ListApprovedPartsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[21]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListApprovedPartsRequest.ProtoReflect.Descriptor instead.
+func (*ListApprovedPartsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{21}
+}
+
+func (x *ListApprovedPartsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *ListApprovedPartsRequest) GetPageSize() int32 {
+	if x != nil {
+		return x.PageSize
+	}
+	return 0
+}
+
+func (x *ListApprovedPartsRequest) GetPageToken() string {
+	if x != nil {
+		return x.PageToken
+	}
+	return ""
+}
+
+func (x *ListApprovedPartsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type ListApprovedPartsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ApprovedParts []*LibraryApprovedPart `protobuf:"bytes,1,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
+	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ListApprovedPartsResponse) Reset() {
+	*x = ListApprovedPartsResponse{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[22]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ListApprovedPartsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ListApprovedPartsResponse) ProtoMessage() {}
+
+func (x *ListApprovedPartsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[22]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ListApprovedPartsResponse.ProtoReflect.Descriptor instead.
+func (*ListApprovedPartsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{22}
+}
+
+func (x *ListApprovedPartsResponse) GetApprovedParts() []*LibraryApprovedPart {
+	if x != nil {
+		return x.ApprovedParts
+	}
+	return nil
+}
+
+func (x *ListApprovedPartsResponse) GetNextPageToken() string {
+	if x != nil {
+		return x.NextPageToken
+	}
+	return ""
+}
+
+type BatchGetApprovedPartsRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	Names         []string               `protobuf:"bytes,2,rep,name=names,proto3" json:"names,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetApprovedPartsRequest) Reset() {
+	*x = BatchGetApprovedPartsRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[23]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetApprovedPartsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetApprovedPartsRequest) ProtoMessage() {}
+
+func (x *BatchGetApprovedPartsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[23]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetApprovedPartsRequest.ProtoReflect.Descriptor instead.
+func (*BatchGetApprovedPartsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{23}
+}
+
+func (x *BatchGetApprovedPartsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchGetApprovedPartsRequest) GetNames() []string {
+	if x != nil {
+		return x.Names
+	}
+	return nil
+}
+
+func (x *BatchGetApprovedPartsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchGetApprovedPartsResponse struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	ApprovedParts []*LibraryApprovedPart `protobuf:"bytes,1,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchGetApprovedPartsResponse) Reset() {
+	*x = BatchGetApprovedPartsResponse{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchGetApprovedPartsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchGetApprovedPartsResponse) ProtoMessage() {}
+
+func (x *BatchGetApprovedPartsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchGetApprovedPartsResponse.ProtoReflect.Descriptor instead.
+func (*BatchGetApprovedPartsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *BatchGetApprovedPartsResponse) GetApprovedParts() []*LibraryApprovedPart {
+	if x != nil {
+		return x.ApprovedParts
+	}
+	return nil
+}
+
+type CreateApprovedPartRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Parent string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	// approved_part_id names the part. Empty takes its part number, path-escaped. One given must have no
+	// "/", and approved_part.part.id may be empty or must equal it.
+	ApprovedPartId string               `protobuf:"bytes,2,opt,name=approved_part_id,json=approvedPartId,proto3" json:"approved_part_id,omitempty"`
+	ApprovedPart   *LibraryApprovedPart `protobuf:"bytes,3,opt,name=approved_part,json=approvedPart,proto3" json:"approved_part,omitempty"`
+	Draft          string               `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
+}
+
+func (x *CreateApprovedPartRequest) Reset() {
+	*x = CreateApprovedPartRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *CreateApprovedPartRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*CreateApprovedPartRequest) ProtoMessage() {}
+
+func (x *CreateApprovedPartRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use CreateApprovedPartRequest.ProtoReflect.Descriptor instead.
+func (*CreateApprovedPartRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *CreateApprovedPartRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *CreateApprovedPartRequest) GetApprovedPartId() string {
+	if x != nil {
+		return x.ApprovedPartId
+	}
+	return ""
+}
+
+func (x *CreateApprovedPartRequest) GetApprovedPart() *LibraryApprovedPart {
+	if x != nil {
+		return x.ApprovedPart
+	}
+	return nil
+}
+
+func (x *CreateApprovedPartRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type UpdateApprovedPartRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// approved_part.name names it, "libraries/{library}/approvedParts/{approved_part}".
+	ApprovedPart *LibraryApprovedPart `protobuf:"bytes,1,opt,name=approved_part,json=approvedPart,proto3" json:"approved_part,omitempty"`
+	// update_mask names fields of approved_part, each "part" or "part.<field>".
+	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
+	Draft         string                 `protobuf:"bytes,3,opt,name=draft,proto3" json:"draft,omitempty"`
+	AllowMissing  bool                   `protobuf:"varint,4,opt,name=allow_missing,json=allowMissing,proto3" json:"allow_missing,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UpdateApprovedPartRequest) Reset() {
+	*x = UpdateApprovedPartRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[26]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UpdateApprovedPartRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UpdateApprovedPartRequest) ProtoMessage() {}
+
+func (x *UpdateApprovedPartRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[26]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UpdateApprovedPartRequest.ProtoReflect.Descriptor instead.
+func (*UpdateApprovedPartRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{26}
+}
+
+func (x *UpdateApprovedPartRequest) GetApprovedPart() *LibraryApprovedPart {
+	if x != nil {
+		return x.ApprovedPart
+	}
+	return nil
+}
+
+func (x *UpdateApprovedPartRequest) GetUpdateMask() *fieldmaskpb.FieldMask {
+	if x != nil {
+		return x.UpdateMask
+	}
+	return nil
+}
+
+func (x *UpdateApprovedPartRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *UpdateApprovedPartRequest) GetAllowMissing() bool {
+	if x != nil {
+		return x.AllowMissing
+	}
+	return false
+}
+
+type DeleteApprovedPartRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/approvedParts/{approved_part}"
+	Draft         string                 `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteApprovedPartRequest) Reset() {
+	*x = DeleteApprovedPartRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[27]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteApprovedPartRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteApprovedPartRequest) ProtoMessage() {}
+
+func (x *DeleteApprovedPartRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[27]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteApprovedPartRequest.ProtoReflect.Descriptor instead.
+func (*DeleteApprovedPartRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{27}
+}
+
+func (x *DeleteApprovedPartRequest) GetName() string {
+	if x != nil {
+		return x.Name
+	}
+	return ""
+}
+
+func (x *DeleteApprovedPartRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+type BatchUpdateApprovedPartsRequest struct {
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Parent string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
+	// draft is the one draft every request writes into. A request's own draft may be empty, or must
+	// equal it.
+	Draft         string                       `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
+	Requests      []*UpdateApprovedPartRequest `protobuf:"bytes,3,rep,name=requests,proto3" json:"requests,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateApprovedPartsRequest) Reset() {
+	*x = BatchUpdateApprovedPartsRequest{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[28]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateApprovedPartsRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateApprovedPartsRequest) ProtoMessage() {}
+
+func (x *BatchUpdateApprovedPartsRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[28]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateApprovedPartsRequest.ProtoReflect.Descriptor instead.
+func (*BatchUpdateApprovedPartsRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{28}
+}
+
+func (x *BatchUpdateApprovedPartsRequest) GetParent() string {
+	if x != nil {
+		return x.Parent
+	}
+	return ""
+}
+
+func (x *BatchUpdateApprovedPartsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
+func (x *BatchUpdateApprovedPartsRequest) GetRequests() []*UpdateApprovedPartRequest {
+	if x != nil {
+		return x.Requests
+	}
+	return nil
+}
+
+type BatchUpdateApprovedPartsResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// approved_parts are the written parts, in the order of the requests.
+	ApprovedParts []*LibraryApprovedPart `protobuf:"bytes,1,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchUpdateApprovedPartsResponse) Reset() {
+	*x = BatchUpdateApprovedPartsResponse{}
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[29]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchUpdateApprovedPartsResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchUpdateApprovedPartsResponse) ProtoMessage() {}
+
+func (x *BatchUpdateApprovedPartsResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_library_sections_proto_msgTypes[29]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchUpdateApprovedPartsResponse.ProtoReflect.Descriptor instead.
+func (*BatchUpdateApprovedPartsResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_library_sections_proto_rawDescGZIP(), []int{29}
+}
+
+func (x *BatchUpdateApprovedPartsResponse) GetApprovedParts() []*LibraryApprovedPart {
+	if x != nil {
+		return x.ApprovedParts
+	}
+	return nil
+}
+
 var File_agni_v1_webapi_library_sections_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_library_sections_proto_rawDesc = "" +
 	"\n" +
-	"%agni/v1/webapi/library_sections.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x1eagni/v1/webapi/libraries.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"]\n" +
+	"%agni/v1/webapi/library_sections.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1eagni/v1/webapi/libraries.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"]\n" +
 	"\x11LibraryBomMapping\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x124\n" +
 	"\amapping\x18\x02 \x01(\v2\x1a.agni.v1.config.BomMappingR\amapping\"@\n" +
@@ -1156,7 +1787,48 @@ const file_agni_v1_webapi_library_sections_proto_rawDesc = "" +
 	"\x05draft\x18\x02 \x01(\tR\x05draft\x12C\n" +
 	"\brequests\x18\x03 \x03(\v2'.agni.v1.webapi.UpdateLibraryKeyRequestR\brequests\"P\n" +
 	"\x1eBatchUpdateLibraryKeysResponse\x12.\n" +
-	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LibraryKeyR\x04keys2\xbd\x02\n" +
+	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LibraryKeyR\x04keys\"W\n" +
+	"\x13LibraryApprovedPart\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12,\n" +
+	"\x04part\x18\x02 \x01(\v2\x18.agni.v1.ir.ApprovedPartR\x04part\"B\n" +
+	"\x16GetApprovedPartRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x84\x01\n" +
+	"\x18ListApprovedPartsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
+	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
+	"\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\x8f\x01\n" +
+	"\x19ListApprovedPartsResponse\x12J\n" +
+	"\x0eapproved_parts\x18\x01 \x03(\v2#.agni.v1.webapi.LibraryApprovedPartR\rapprovedParts\x12&\n" +
+	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"b\n" +
+	"\x1cBatchGetApprovedPartsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05names\x18\x02 \x03(\tR\x05names\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\"k\n" +
+	"\x1dBatchGetApprovedPartsResponse\x12J\n" +
+	"\x0eapproved_parts\x18\x01 \x03(\v2#.agni.v1.webapi.LibraryApprovedPartR\rapprovedParts\"\xbd\x01\n" +
+	"\x19CreateApprovedPartRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12(\n" +
+	"\x10approved_part_id\x18\x02 \x01(\tR\x0eapprovedPartId\x12H\n" +
+	"\rapproved_part\x18\x03 \x01(\v2#.agni.v1.webapi.LibraryApprovedPartR\fapprovedPart\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"\xdd\x01\n" +
+	"\x19UpdateApprovedPartRequest\x12H\n" +
+	"\rapproved_part\x18\x01 \x01(\v2#.agni.v1.webapi.LibraryApprovedPartR\fapprovedPart\x12;\n" +
+	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
+	"updateMask\x12\x14\n" +
+	"\x05draft\x18\x03 \x01(\tR\x05draft\x12#\n" +
+	"\rallow_missing\x18\x04 \x01(\bR\fallowMissing\"E\n" +
+	"\x19DeleteApprovedPartRequest\x12\x12\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x96\x01\n" +
+	"\x1fBatchUpdateApprovedPartsRequest\x12\x16\n" +
+	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\x12E\n" +
+	"\brequests\x18\x03 \x03(\v2).agni.v1.webapi.UpdateApprovedPartRequestR\brequests\"n\n" +
+	" BatchUpdateApprovedPartsResponse\x12J\n" +
+	"\x0eapproved_parts\x18\x01 \x03(\v2#.agni.v1.webapi.LibraryApprovedPartR\rapprovedParts2\xbd\x02\n" +
 	"\x11BomMappingService\x12X\n" +
 	"\rGetBomMapping\x12$.agni.v1.webapi.GetBomMappingRequest\x1a!.agni.v1.webapi.LibraryBomMapping\x12n\n" +
 	"\x13BatchGetBomMappings\x12*.agni.v1.webapi.BatchGetBomMappingsRequest\x1a+.agni.v1.webapi.BatchGetBomMappingsResponse\x12^\n" +
@@ -1176,7 +1848,15 @@ const file_agni_v1_webapi_library_sections_proto_rawDesc = "" +
 	"\x10CreateLibraryKey\x12'.agni.v1.webapi.CreateLibraryKeyRequest\x1a\x1a.agni.v1.webapi.LibraryKey\x12W\n" +
 	"\x10UpdateLibraryKey\x12'.agni.v1.webapi.UpdateLibraryKeyRequest\x1a\x1a.agni.v1.webapi.LibraryKey\x12S\n" +
 	"\x10DeleteLibraryKey\x12'.agni.v1.webapi.DeleteLibraryKeyRequest\x1a\x16.google.protobuf.Empty\x12w\n" +
-	"\x16BatchUpdateLibraryKeys\x12-.agni.v1.webapi.BatchUpdateLibraryKeysRequest\x1a..agni.v1.webapi.BatchUpdateLibraryKeysResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
+	"\x16BatchUpdateLibraryKeys\x12-.agni.v1.webapi.BatchUpdateLibraryKeysRequest\x1a..agni.v1.webapi.BatchUpdateLibraryKeysResponse2\xf9\x05\n" +
+	"\x13ApprovedPartService\x12^\n" +
+	"\x0fGetApprovedPart\x12&.agni.v1.webapi.GetApprovedPartRequest\x1a#.agni.v1.webapi.LibraryApprovedPart\x12h\n" +
+	"\x11ListApprovedParts\x12(.agni.v1.webapi.ListApprovedPartsRequest\x1a).agni.v1.webapi.ListApprovedPartsResponse\x12t\n" +
+	"\x15BatchGetApprovedParts\x12,.agni.v1.webapi.BatchGetApprovedPartsRequest\x1a-.agni.v1.webapi.BatchGetApprovedPartsResponse\x12d\n" +
+	"\x12CreateApprovedPart\x12).agni.v1.webapi.CreateApprovedPartRequest\x1a#.agni.v1.webapi.LibraryApprovedPart\x12d\n" +
+	"\x12UpdateApprovedPart\x12).agni.v1.webapi.UpdateApprovedPartRequest\x1a#.agni.v1.webapi.LibraryApprovedPart\x12W\n" +
+	"\x12DeleteApprovedPart\x12).agni.v1.webapi.DeleteApprovedPartRequest\x1a\x16.google.protobuf.Empty\x12}\n" +
+	"\x18BatchUpdateApprovedParts\x12/.agni.v1.webapi.BatchUpdateApprovedPartsRequest\x1a0.agni.v1.webapi.BatchUpdateApprovedPartsResponseB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
 	file_agni_v1_webapi_library_sections_proto_rawDescOnce sync.Once
@@ -1190,7 +1870,7 @@ func file_agni_v1_webapi_library_sections_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_library_sections_proto_rawDescData
 }
 
-var file_agni_v1_webapi_library_sections_proto_msgTypes = make([]protoimpl.MessageInfo, 19)
+var file_agni_v1_webapi_library_sections_proto_msgTypes = make([]protoimpl.MessageInfo, 30)
 var file_agni_v1_webapi_library_sections_proto_goTypes = []any{
 	(*LibraryBomMapping)(nil),                     // 0: agni.v1.webapi.LibraryBomMapping
 	(*GetBomMappingRequest)(nil),                  // 1: agni.v1.webapi.GetBomMappingRequest
@@ -1211,74 +1891,108 @@ var file_agni_v1_webapi_library_sections_proto_goTypes = []any{
 	(*DeleteLibraryKeyRequest)(nil),               // 16: agni.v1.webapi.DeleteLibraryKeyRequest
 	(*BatchUpdateLibraryKeysRequest)(nil),         // 17: agni.v1.webapi.BatchUpdateLibraryKeysRequest
 	(*BatchUpdateLibraryKeysResponse)(nil),        // 18: agni.v1.webapi.BatchUpdateLibraryKeysResponse
-	(*config.BomMapping)(nil),                     // 19: agni.v1.config.BomMapping
-	(*fieldmaskpb.FieldMask)(nil),                 // 20: google.protobuf.FieldMask
-	(*LibraryAssignment)(nil),                     // 21: agni.v1.webapi.LibraryAssignment
-	(*LibraryKey)(nil),                            // 22: agni.v1.webapi.LibraryKey
-	(*GetLibraryAssignmentRequest)(nil),           // 23: agni.v1.webapi.GetLibraryAssignmentRequest
-	(*ListLibraryAssignmentsRequest)(nil),         // 24: agni.v1.webapi.ListLibraryAssignmentsRequest
-	(*GetLibraryKeyRequest)(nil),                  // 25: agni.v1.webapi.GetLibraryKeyRequest
-	(*ListLibraryKeysRequest)(nil),                // 26: agni.v1.webapi.ListLibraryKeysRequest
-	(*ListLibraryAssignmentsResponse)(nil),        // 27: agni.v1.webapi.ListLibraryAssignmentsResponse
-	(*emptypb.Empty)(nil),                         // 28: google.protobuf.Empty
-	(*ListLibraryKeysResponse)(nil),               // 29: agni.v1.webapi.ListLibraryKeysResponse
+	(*LibraryApprovedPart)(nil),                   // 19: agni.v1.webapi.LibraryApprovedPart
+	(*GetApprovedPartRequest)(nil),                // 20: agni.v1.webapi.GetApprovedPartRequest
+	(*ListApprovedPartsRequest)(nil),              // 21: agni.v1.webapi.ListApprovedPartsRequest
+	(*ListApprovedPartsResponse)(nil),             // 22: agni.v1.webapi.ListApprovedPartsResponse
+	(*BatchGetApprovedPartsRequest)(nil),          // 23: agni.v1.webapi.BatchGetApprovedPartsRequest
+	(*BatchGetApprovedPartsResponse)(nil),         // 24: agni.v1.webapi.BatchGetApprovedPartsResponse
+	(*CreateApprovedPartRequest)(nil),             // 25: agni.v1.webapi.CreateApprovedPartRequest
+	(*UpdateApprovedPartRequest)(nil),             // 26: agni.v1.webapi.UpdateApprovedPartRequest
+	(*DeleteApprovedPartRequest)(nil),             // 27: agni.v1.webapi.DeleteApprovedPartRequest
+	(*BatchUpdateApprovedPartsRequest)(nil),       // 28: agni.v1.webapi.BatchUpdateApprovedPartsRequest
+	(*BatchUpdateApprovedPartsResponse)(nil),      // 29: agni.v1.webapi.BatchUpdateApprovedPartsResponse
+	(*config.BomMapping)(nil),                     // 30: agni.v1.config.BomMapping
+	(*fieldmaskpb.FieldMask)(nil),                 // 31: google.protobuf.FieldMask
+	(*LibraryAssignment)(nil),                     // 32: agni.v1.webapi.LibraryAssignment
+	(*LibraryKey)(nil),                            // 33: agni.v1.webapi.LibraryKey
+	(*ir.ApprovedPart)(nil),                       // 34: agni.v1.ir.ApprovedPart
+	(*GetLibraryAssignmentRequest)(nil),           // 35: agni.v1.webapi.GetLibraryAssignmentRequest
+	(*ListLibraryAssignmentsRequest)(nil),         // 36: agni.v1.webapi.ListLibraryAssignmentsRequest
+	(*GetLibraryKeyRequest)(nil),                  // 37: agni.v1.webapi.GetLibraryKeyRequest
+	(*ListLibraryKeysRequest)(nil),                // 38: agni.v1.webapi.ListLibraryKeysRequest
+	(*ListLibraryAssignmentsResponse)(nil),        // 39: agni.v1.webapi.ListLibraryAssignmentsResponse
+	(*emptypb.Empty)(nil),                         // 40: google.protobuf.Empty
+	(*ListLibraryKeysResponse)(nil),               // 41: agni.v1.webapi.ListLibraryKeysResponse
 }
 var file_agni_v1_webapi_library_sections_proto_depIdxs = []int32{
-	19, // 0: agni.v1.webapi.LibraryBomMapping.mapping:type_name -> agni.v1.config.BomMapping
+	30, // 0: agni.v1.webapi.LibraryBomMapping.mapping:type_name -> agni.v1.config.BomMapping
 	0,  // 1: agni.v1.webapi.BatchGetBomMappingsResponse.bom_mappings:type_name -> agni.v1.webapi.LibraryBomMapping
 	0,  // 2: agni.v1.webapi.UpdateBomMappingRequest.bom_mapping:type_name -> agni.v1.webapi.LibraryBomMapping
-	20, // 3: agni.v1.webapi.UpdateBomMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
-	21, // 4: agni.v1.webapi.BatchGetLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
-	21, // 5: agni.v1.webapi.CreateLibraryAssignmentRequest.assignment:type_name -> agni.v1.webapi.LibraryAssignment
-	21, // 6: agni.v1.webapi.UpdateLibraryAssignmentRequest.assignment:type_name -> agni.v1.webapi.LibraryAssignment
-	20, // 7: agni.v1.webapi.UpdateLibraryAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	31, // 3: agni.v1.webapi.UpdateBomMappingRequest.update_mask:type_name -> google.protobuf.FieldMask
+	32, // 4: agni.v1.webapi.BatchGetLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
+	32, // 5: agni.v1.webapi.CreateLibraryAssignmentRequest.assignment:type_name -> agni.v1.webapi.LibraryAssignment
+	32, // 6: agni.v1.webapi.UpdateLibraryAssignmentRequest.assignment:type_name -> agni.v1.webapi.LibraryAssignment
+	31, // 7: agni.v1.webapi.UpdateLibraryAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
 	8,  // 8: agni.v1.webapi.BatchUpdateLibraryAssignmentsRequest.requests:type_name -> agni.v1.webapi.UpdateLibraryAssignmentRequest
-	21, // 9: agni.v1.webapi.BatchUpdateLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
-	22, // 10: agni.v1.webapi.BatchGetLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
-	22, // 11: agni.v1.webapi.CreateLibraryKeyRequest.key:type_name -> agni.v1.webapi.LibraryKey
-	22, // 12: agni.v1.webapi.UpdateLibraryKeyRequest.key:type_name -> agni.v1.webapi.LibraryKey
-	20, // 13: agni.v1.webapi.UpdateLibraryKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	32, // 9: agni.v1.webapi.BatchUpdateLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
+	33, // 10: agni.v1.webapi.BatchGetLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
+	33, // 11: agni.v1.webapi.CreateLibraryKeyRequest.key:type_name -> agni.v1.webapi.LibraryKey
+	33, // 12: agni.v1.webapi.UpdateLibraryKeyRequest.key:type_name -> agni.v1.webapi.LibraryKey
+	31, // 13: agni.v1.webapi.UpdateLibraryKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
 	15, // 14: agni.v1.webapi.BatchUpdateLibraryKeysRequest.requests:type_name -> agni.v1.webapi.UpdateLibraryKeyRequest
-	22, // 15: agni.v1.webapi.BatchUpdateLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
-	1,  // 16: agni.v1.webapi.BomMappingService.GetBomMapping:input_type -> agni.v1.webapi.GetBomMappingRequest
-	2,  // 17: agni.v1.webapi.BomMappingService.BatchGetBomMappings:input_type -> agni.v1.webapi.BatchGetBomMappingsRequest
-	4,  // 18: agni.v1.webapi.BomMappingService.UpdateBomMapping:input_type -> agni.v1.webapi.UpdateBomMappingRequest
-	23, // 19: agni.v1.webapi.LibraryAssignmentService.GetLibraryAssignment:input_type -> agni.v1.webapi.GetLibraryAssignmentRequest
-	24, // 20: agni.v1.webapi.LibraryAssignmentService.ListLibraryAssignments:input_type -> agni.v1.webapi.ListLibraryAssignmentsRequest
-	5,  // 21: agni.v1.webapi.LibraryAssignmentService.BatchGetLibraryAssignments:input_type -> agni.v1.webapi.BatchGetLibraryAssignmentsRequest
-	7,  // 22: agni.v1.webapi.LibraryAssignmentService.CreateLibraryAssignment:input_type -> agni.v1.webapi.CreateLibraryAssignmentRequest
-	8,  // 23: agni.v1.webapi.LibraryAssignmentService.UpdateLibraryAssignment:input_type -> agni.v1.webapi.UpdateLibraryAssignmentRequest
-	9,  // 24: agni.v1.webapi.LibraryAssignmentService.DeleteLibraryAssignment:input_type -> agni.v1.webapi.DeleteLibraryAssignmentRequest
-	10, // 25: agni.v1.webapi.LibraryAssignmentService.BatchUpdateLibraryAssignments:input_type -> agni.v1.webapi.BatchUpdateLibraryAssignmentsRequest
-	25, // 26: agni.v1.webapi.LibraryKeyService.GetLibraryKey:input_type -> agni.v1.webapi.GetLibraryKeyRequest
-	26, // 27: agni.v1.webapi.LibraryKeyService.ListLibraryKeys:input_type -> agni.v1.webapi.ListLibraryKeysRequest
-	12, // 28: agni.v1.webapi.LibraryKeyService.BatchGetLibraryKeys:input_type -> agni.v1.webapi.BatchGetLibraryKeysRequest
-	14, // 29: agni.v1.webapi.LibraryKeyService.CreateLibraryKey:input_type -> agni.v1.webapi.CreateLibraryKeyRequest
-	15, // 30: agni.v1.webapi.LibraryKeyService.UpdateLibraryKey:input_type -> agni.v1.webapi.UpdateLibraryKeyRequest
-	16, // 31: agni.v1.webapi.LibraryKeyService.DeleteLibraryKey:input_type -> agni.v1.webapi.DeleteLibraryKeyRequest
-	17, // 32: agni.v1.webapi.LibraryKeyService.BatchUpdateLibraryKeys:input_type -> agni.v1.webapi.BatchUpdateLibraryKeysRequest
-	0,  // 33: agni.v1.webapi.BomMappingService.GetBomMapping:output_type -> agni.v1.webapi.LibraryBomMapping
-	3,  // 34: agni.v1.webapi.BomMappingService.BatchGetBomMappings:output_type -> agni.v1.webapi.BatchGetBomMappingsResponse
-	0,  // 35: agni.v1.webapi.BomMappingService.UpdateBomMapping:output_type -> agni.v1.webapi.LibraryBomMapping
-	21, // 36: agni.v1.webapi.LibraryAssignmentService.GetLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
-	27, // 37: agni.v1.webapi.LibraryAssignmentService.ListLibraryAssignments:output_type -> agni.v1.webapi.ListLibraryAssignmentsResponse
-	6,  // 38: agni.v1.webapi.LibraryAssignmentService.BatchGetLibraryAssignments:output_type -> agni.v1.webapi.BatchGetLibraryAssignmentsResponse
-	21, // 39: agni.v1.webapi.LibraryAssignmentService.CreateLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
-	21, // 40: agni.v1.webapi.LibraryAssignmentService.UpdateLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
-	28, // 41: agni.v1.webapi.LibraryAssignmentService.DeleteLibraryAssignment:output_type -> google.protobuf.Empty
-	11, // 42: agni.v1.webapi.LibraryAssignmentService.BatchUpdateLibraryAssignments:output_type -> agni.v1.webapi.BatchUpdateLibraryAssignmentsResponse
-	22, // 43: agni.v1.webapi.LibraryKeyService.GetLibraryKey:output_type -> agni.v1.webapi.LibraryKey
-	29, // 44: agni.v1.webapi.LibraryKeyService.ListLibraryKeys:output_type -> agni.v1.webapi.ListLibraryKeysResponse
-	13, // 45: agni.v1.webapi.LibraryKeyService.BatchGetLibraryKeys:output_type -> agni.v1.webapi.BatchGetLibraryKeysResponse
-	22, // 46: agni.v1.webapi.LibraryKeyService.CreateLibraryKey:output_type -> agni.v1.webapi.LibraryKey
-	22, // 47: agni.v1.webapi.LibraryKeyService.UpdateLibraryKey:output_type -> agni.v1.webapi.LibraryKey
-	28, // 48: agni.v1.webapi.LibraryKeyService.DeleteLibraryKey:output_type -> google.protobuf.Empty
-	18, // 49: agni.v1.webapi.LibraryKeyService.BatchUpdateLibraryKeys:output_type -> agni.v1.webapi.BatchUpdateLibraryKeysResponse
-	33, // [33:50] is the sub-list for method output_type
-	16, // [16:33] is the sub-list for method input_type
-	16, // [16:16] is the sub-list for extension type_name
-	16, // [16:16] is the sub-list for extension extendee
-	0,  // [0:16] is the sub-list for field type_name
+	33, // 15: agni.v1.webapi.BatchUpdateLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
+	34, // 16: agni.v1.webapi.LibraryApprovedPart.part:type_name -> agni.v1.ir.ApprovedPart
+	19, // 17: agni.v1.webapi.ListApprovedPartsResponse.approved_parts:type_name -> agni.v1.webapi.LibraryApprovedPart
+	19, // 18: agni.v1.webapi.BatchGetApprovedPartsResponse.approved_parts:type_name -> agni.v1.webapi.LibraryApprovedPart
+	19, // 19: agni.v1.webapi.CreateApprovedPartRequest.approved_part:type_name -> agni.v1.webapi.LibraryApprovedPart
+	19, // 20: agni.v1.webapi.UpdateApprovedPartRequest.approved_part:type_name -> agni.v1.webapi.LibraryApprovedPart
+	31, // 21: agni.v1.webapi.UpdateApprovedPartRequest.update_mask:type_name -> google.protobuf.FieldMask
+	26, // 22: agni.v1.webapi.BatchUpdateApprovedPartsRequest.requests:type_name -> agni.v1.webapi.UpdateApprovedPartRequest
+	19, // 23: agni.v1.webapi.BatchUpdateApprovedPartsResponse.approved_parts:type_name -> agni.v1.webapi.LibraryApprovedPart
+	1,  // 24: agni.v1.webapi.BomMappingService.GetBomMapping:input_type -> agni.v1.webapi.GetBomMappingRequest
+	2,  // 25: agni.v1.webapi.BomMappingService.BatchGetBomMappings:input_type -> agni.v1.webapi.BatchGetBomMappingsRequest
+	4,  // 26: agni.v1.webapi.BomMappingService.UpdateBomMapping:input_type -> agni.v1.webapi.UpdateBomMappingRequest
+	35, // 27: agni.v1.webapi.LibraryAssignmentService.GetLibraryAssignment:input_type -> agni.v1.webapi.GetLibraryAssignmentRequest
+	36, // 28: agni.v1.webapi.LibraryAssignmentService.ListLibraryAssignments:input_type -> agni.v1.webapi.ListLibraryAssignmentsRequest
+	5,  // 29: agni.v1.webapi.LibraryAssignmentService.BatchGetLibraryAssignments:input_type -> agni.v1.webapi.BatchGetLibraryAssignmentsRequest
+	7,  // 30: agni.v1.webapi.LibraryAssignmentService.CreateLibraryAssignment:input_type -> agni.v1.webapi.CreateLibraryAssignmentRequest
+	8,  // 31: agni.v1.webapi.LibraryAssignmentService.UpdateLibraryAssignment:input_type -> agni.v1.webapi.UpdateLibraryAssignmentRequest
+	9,  // 32: agni.v1.webapi.LibraryAssignmentService.DeleteLibraryAssignment:input_type -> agni.v1.webapi.DeleteLibraryAssignmentRequest
+	10, // 33: agni.v1.webapi.LibraryAssignmentService.BatchUpdateLibraryAssignments:input_type -> agni.v1.webapi.BatchUpdateLibraryAssignmentsRequest
+	37, // 34: agni.v1.webapi.LibraryKeyService.GetLibraryKey:input_type -> agni.v1.webapi.GetLibraryKeyRequest
+	38, // 35: agni.v1.webapi.LibraryKeyService.ListLibraryKeys:input_type -> agni.v1.webapi.ListLibraryKeysRequest
+	12, // 36: agni.v1.webapi.LibraryKeyService.BatchGetLibraryKeys:input_type -> agni.v1.webapi.BatchGetLibraryKeysRequest
+	14, // 37: agni.v1.webapi.LibraryKeyService.CreateLibraryKey:input_type -> agni.v1.webapi.CreateLibraryKeyRequest
+	15, // 38: agni.v1.webapi.LibraryKeyService.UpdateLibraryKey:input_type -> agni.v1.webapi.UpdateLibraryKeyRequest
+	16, // 39: agni.v1.webapi.LibraryKeyService.DeleteLibraryKey:input_type -> agni.v1.webapi.DeleteLibraryKeyRequest
+	17, // 40: agni.v1.webapi.LibraryKeyService.BatchUpdateLibraryKeys:input_type -> agni.v1.webapi.BatchUpdateLibraryKeysRequest
+	20, // 41: agni.v1.webapi.ApprovedPartService.GetApprovedPart:input_type -> agni.v1.webapi.GetApprovedPartRequest
+	21, // 42: agni.v1.webapi.ApprovedPartService.ListApprovedParts:input_type -> agni.v1.webapi.ListApprovedPartsRequest
+	23, // 43: agni.v1.webapi.ApprovedPartService.BatchGetApprovedParts:input_type -> agni.v1.webapi.BatchGetApprovedPartsRequest
+	25, // 44: agni.v1.webapi.ApprovedPartService.CreateApprovedPart:input_type -> agni.v1.webapi.CreateApprovedPartRequest
+	26, // 45: agni.v1.webapi.ApprovedPartService.UpdateApprovedPart:input_type -> agni.v1.webapi.UpdateApprovedPartRequest
+	27, // 46: agni.v1.webapi.ApprovedPartService.DeleteApprovedPart:input_type -> agni.v1.webapi.DeleteApprovedPartRequest
+	28, // 47: agni.v1.webapi.ApprovedPartService.BatchUpdateApprovedParts:input_type -> agni.v1.webapi.BatchUpdateApprovedPartsRequest
+	0,  // 48: agni.v1.webapi.BomMappingService.GetBomMapping:output_type -> agni.v1.webapi.LibraryBomMapping
+	3,  // 49: agni.v1.webapi.BomMappingService.BatchGetBomMappings:output_type -> agni.v1.webapi.BatchGetBomMappingsResponse
+	0,  // 50: agni.v1.webapi.BomMappingService.UpdateBomMapping:output_type -> agni.v1.webapi.LibraryBomMapping
+	32, // 51: agni.v1.webapi.LibraryAssignmentService.GetLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
+	39, // 52: agni.v1.webapi.LibraryAssignmentService.ListLibraryAssignments:output_type -> agni.v1.webapi.ListLibraryAssignmentsResponse
+	6,  // 53: agni.v1.webapi.LibraryAssignmentService.BatchGetLibraryAssignments:output_type -> agni.v1.webapi.BatchGetLibraryAssignmentsResponse
+	32, // 54: agni.v1.webapi.LibraryAssignmentService.CreateLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
+	32, // 55: agni.v1.webapi.LibraryAssignmentService.UpdateLibraryAssignment:output_type -> agni.v1.webapi.LibraryAssignment
+	40, // 56: agni.v1.webapi.LibraryAssignmentService.DeleteLibraryAssignment:output_type -> google.protobuf.Empty
+	11, // 57: agni.v1.webapi.LibraryAssignmentService.BatchUpdateLibraryAssignments:output_type -> agni.v1.webapi.BatchUpdateLibraryAssignmentsResponse
+	33, // 58: agni.v1.webapi.LibraryKeyService.GetLibraryKey:output_type -> agni.v1.webapi.LibraryKey
+	41, // 59: agni.v1.webapi.LibraryKeyService.ListLibraryKeys:output_type -> agni.v1.webapi.ListLibraryKeysResponse
+	13, // 60: agni.v1.webapi.LibraryKeyService.BatchGetLibraryKeys:output_type -> agni.v1.webapi.BatchGetLibraryKeysResponse
+	33, // 61: agni.v1.webapi.LibraryKeyService.CreateLibraryKey:output_type -> agni.v1.webapi.LibraryKey
+	33, // 62: agni.v1.webapi.LibraryKeyService.UpdateLibraryKey:output_type -> agni.v1.webapi.LibraryKey
+	40, // 63: agni.v1.webapi.LibraryKeyService.DeleteLibraryKey:output_type -> google.protobuf.Empty
+	18, // 64: agni.v1.webapi.LibraryKeyService.BatchUpdateLibraryKeys:output_type -> agni.v1.webapi.BatchUpdateLibraryKeysResponse
+	19, // 65: agni.v1.webapi.ApprovedPartService.GetApprovedPart:output_type -> agni.v1.webapi.LibraryApprovedPart
+	22, // 66: agni.v1.webapi.ApprovedPartService.ListApprovedParts:output_type -> agni.v1.webapi.ListApprovedPartsResponse
+	24, // 67: agni.v1.webapi.ApprovedPartService.BatchGetApprovedParts:output_type -> agni.v1.webapi.BatchGetApprovedPartsResponse
+	19, // 68: agni.v1.webapi.ApprovedPartService.CreateApprovedPart:output_type -> agni.v1.webapi.LibraryApprovedPart
+	19, // 69: agni.v1.webapi.ApprovedPartService.UpdateApprovedPart:output_type -> agni.v1.webapi.LibraryApprovedPart
+	40, // 70: agni.v1.webapi.ApprovedPartService.DeleteApprovedPart:output_type -> google.protobuf.Empty
+	29, // 71: agni.v1.webapi.ApprovedPartService.BatchUpdateApprovedParts:output_type -> agni.v1.webapi.BatchUpdateApprovedPartsResponse
+	48, // [48:72] is the sub-list for method output_type
+	24, // [24:48] is the sub-list for method input_type
+	24, // [24:24] is the sub-list for extension type_name
+	24, // [24:24] is the sub-list for extension extendee
+	0,  // [0:24] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_library_sections_proto_init() }
@@ -1293,9 +2007,9 @@ func file_agni_v1_webapi_library_sections_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_library_sections_proto_rawDesc), len(file_agni_v1_webapi_library_sections_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   19,
+			NumMessages:   30,
 			NumExtensions: 0,
-			NumServices:   3,
+			NumServices:   4,
 		},
 		GoTypes:           file_agni_v1_webapi_library_sections_proto_goTypes,
 		DependencyIndexes: file_agni_v1_webapi_library_sections_proto_depIdxs,

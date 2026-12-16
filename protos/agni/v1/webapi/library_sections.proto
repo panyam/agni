@@ -5,6 +5,7 @@ package agni.v1.webapi;
 option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 
 import "agni/v1/config/bom.proto";
+import "agni/v1/ir/ir.proto";
 import "agni/v1/webapi/libraries.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
@@ -86,6 +87,32 @@ service LibraryKeyService {
   rpc DeleteLibraryKey(DeleteLibraryKeyRequest) returns (google.protobuf.Empty);
   // BatchUpdateLibraryKeys applies several updates to one draft, in order, as one write.
   rpc BatchUpdateLibraryKeys(BatchUpdateLibraryKeysRequest) returns (BatchUpdateLibraryKeysResponse);
+}
+
+// ApprovedPartService edits "libraries/{library}/approvedParts/{approved_part}": the parts a team
+// approves, each with every maker part it may be built with (agni issue 2645). A part's id defaults to
+// its part number, path-escaped, so SST26VF064B-104I/SM is "approvedParts/SST26VF064B-104I%2FSM". A
+// list is in the library's order.
+service ApprovedPartService {
+  // GetApprovedPart returns one approved part. One the library does not approve is NOT_FOUND.
+  rpc GetApprovedPart(GetApprovedPartRequest) returns (LibraryApprovedPart);
+  // ListApprovedParts lists a library's approved parts in its order.
+  rpc ListApprovedParts(ListApprovedPartsRequest) returns (ListApprovedPartsResponse);
+  // BatchGetApprovedParts returns the parts names lists, in that order. A part the library does not
+  // approve fails the batch with NOT_FOUND.
+  rpc BatchGetApprovedParts(BatchGetApprovedPartsRequest) returns (BatchGetApprovedPartsResponse);
+  // CreateApprovedPart approves a part, in the draft, at the end of the library's list. An id or a
+  // part number the draft's library already approves is ALREADY_EXISTS.
+  rpc CreateApprovedPart(CreateApprovedPartRequest) returns (LibraryApprovedPart);
+  // UpdateApprovedPart writes the fields update_mask names, in the draft. An empty mask replaces the
+  // whole part. The id stays when the part number changes. A part the draft's library does not
+  // approve is NOT_FOUND, unless allow_missing approves it.
+  rpc UpdateApprovedPart(UpdateApprovedPartRequest) returns (LibraryApprovedPart);
+  // DeleteApprovedPart removes an approved part, in the draft. One the draft's library does not
+  // approve is NOT_FOUND.
+  rpc DeleteApprovedPart(DeleteApprovedPartRequest) returns (google.protobuf.Empty);
+  // BatchUpdateApprovedParts applies several updates to one draft, in order, as one write.
+  rpc BatchUpdateApprovedParts(BatchUpdateApprovedPartsRequest) returns (BatchUpdateApprovedPartsResponse);
 }
 
 // LibraryBomMapping is a library's BOM mapping, "libraries/{library}/bomMapping".
@@ -200,4 +227,75 @@ message BatchUpdateLibraryKeysRequest {
 
 message BatchUpdateLibraryKeysResponse {
   repeated LibraryKey keys = 1;
+}
+
+// LibraryApprovedPart is one part a library approves, "libraries/{library}/approvedParts/{id}".
+message LibraryApprovedPart {
+  string name = 1; // "libraries/{library}/approvedParts/{approved_part}"
+  agni.v1.ir.ApprovedPart part = 2;
+}
+
+message GetApprovedPartRequest {
+  string name = 1; // "libraries/{library}/approvedParts/{approved_part}"
+  // draft reads it as this draft of the library leaves it.
+  string draft = 2;
+}
+
+message ListApprovedPartsRequest {
+  string parent = 1; // "libraries/{library}"
+  int32 page_size = 2;
+  string page_token = 3;
+  // draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+  string draft = 4;
+}
+
+message ListApprovedPartsResponse {
+  repeated LibraryApprovedPart approved_parts = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetApprovedPartsRequest {
+  string parent = 1; // "libraries/{library}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetApprovedPartsResponse {
+  repeated LibraryApprovedPart approved_parts = 1;
+}
+
+message CreateApprovedPartRequest {
+  string parent = 1; // "libraries/{library}"
+  // approved_part_id names the part. Empty takes its part number, path-escaped. One given must have no
+  // "/", and approved_part.part.id may be empty or must equal it.
+  string approved_part_id = 2;
+  LibraryApprovedPart approved_part = 3;
+  string draft = 4;
+}
+
+message UpdateApprovedPartRequest {
+  // approved_part.name names it, "libraries/{library}/approvedParts/{approved_part}".
+  LibraryApprovedPart approved_part = 1;
+  // update_mask names fields of approved_part, each "part" or "part.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteApprovedPartRequest {
+  string name = 1; // "libraries/{library}/approvedParts/{approved_part}"
+  string draft = 2;
+}
+
+message BatchUpdateApprovedPartsRequest {
+  string parent = 1; // "libraries/{library}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateApprovedPartRequest requests = 3;
+}
+
+message BatchUpdateApprovedPartsResponse {
+  // approved_parts are the written parts, in the order of the requests.
+  repeated LibraryApprovedPart approved_parts = 1;
 }

@@ -121,6 +121,61 @@ public final class LibrarySectionsProto extends com.google.protobuf.GeneratedFil
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_BatchUpdateLibraryKeysResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_LibraryApprovedPart_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_LibraryApprovedPart_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_GetApprovedPartRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_GetApprovedPartRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListApprovedPartsRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListApprovedPartsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ListApprovedPartsResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ListApprovedPartsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchGetApprovedPartsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchGetApprovedPartsResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_CreateApprovedPartRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_CreateApprovedPartRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_UpdateApprovedPartRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_UpdateApprovedPartRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_DeleteApprovedPartRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_DeleteApprovedPartRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchUpdateApprovedPartsRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchUpdateApprovedPartsResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -132,123 +187,178 @@ public final class LibrarySectionsProto extends com.google.protobuf.GeneratedFil
     java.lang.String[] descriptorData = {
       "\n%agni/v1/webapi/library_sections.proto\022" +
       "\016agni.v1.webapi\032\030agni/v1/config/bom.prot" +
-      "o\032\036agni/v1/webapi/libraries.proto\032\033googl" +
-      "e/protobuf/empty.proto\032 google/protobuf/" +
-      "field_mask.proto\"]\n\021LibraryBomMapping\022\022\n" +
-      "\004name\030\001 \001(\tR\004name\0224\n\007mapping\030\002 \001(\0132\032.agn" +
-      "i.v1.config.BomMappingR\007mapping\"@\n\024GetBo" +
-      "mMappingRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005d" +
-      "raft\030\002 \001(\tR\005draft\"2\n\032BatchGetBomMappings" +
-      "Request\022\024\n\005names\030\001 \003(\tR\005names\"c\n\033BatchGe" +
-      "tBomMappingsResponse\022D\n\014bom_mappings\030\001 \003" +
-      "(\0132!.agni.v1.webapi.LibraryBomMappingR\013b" +
-      "omMappings\"\260\001\n\027UpdateBomMappingRequest\022B" +
-      "\n\013bom_mapping\030\001 \001(\0132!.agni.v1.webapi.Lib" +
-      "raryBomMappingR\nbomMapping\022;\n\013update_mas" +
-      "k\030\002 \001(\0132\032.google.protobuf.FieldMaskR\nupd" +
-      "ateMask\022\024\n\005draft\030\003 \001(\tR\005draft\"g\n!BatchGe" +
-      "tLibraryAssignmentsRequest\022\026\n\006parent\030\001 \001" +
-      "(\tR\006parent\022\024\n\005names\030\002 \003(\tR\005names\022\024\n\005draf" +
-      "t\030\003 \001(\tR\005draft\"i\n\"BatchGetLibraryAssignm" +
-      "entsResponse\022C\n\013assignments\030\001 \003(\0132!.agni" +
-      ".v1.webapi.LibraryAssignmentR\013assignment" +
-      "s\"\266\001\n\036CreateLibraryAssignmentRequest\022\026\n\006" +
-      "parent\030\001 \001(\tR\006parent\022#\n\rassignment_id\030\002 " +
-      "\001(\tR\014assignmentId\022A\n\nassignment\030\003 \001(\0132!." +
-      "agni.v1.webapi.LibraryAssignmentR\nassign" +
-      "ment\022\024\n\005draft\030\004 \001(\tR\005draft\"\333\001\n\036UpdateLib" +
-      "raryAssignmentRequest\022A\n\nassignment\030\001 \001(" +
-      "\0132!.agni.v1.webapi.LibraryAssignmentR\nas" +
-      "signment\022;\n\013update_mask\030\002 \001(\0132\032.google.p" +
-      "rotobuf.FieldMaskR\nupdateMask\022\024\n\005draft\030\003" +
-      " \001(\tR\005draft\022#\n\rallow_missing\030\004 \001(\010R\014allo" +
-      "wMissing\"J\n\036DeleteLibraryAssignmentReque" +
-      "st\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005d" +
-      "raft\"\240\001\n$BatchUpdateLibraryAssignmentsRe" +
-      "quest\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005draft\030\002" +
-      " \001(\tR\005draft\022J\n\010requests\030\003 \003(\0132..agni.v1." +
-      "webapi.UpdateLibraryAssignmentRequestR\010r" +
-      "equests\"l\n%BatchUpdateLibraryAssignments" +
-      "Response\022C\n\013assignments\030\001 \003(\0132!.agni.v1." +
-      "webapi.LibraryAssignmentR\013assignments\"`\n" +
-      "\032BatchGetLibraryKeysRequest\022\026\n\006parent\030\001 " +
-      "\001(\tR\006parent\022\024\n\005names\030\002 \003(\tR\005names\022\024\n\005dra" +
-      "ft\030\003 \001(\tR\005draft\"M\n\033BatchGetLibraryKeysRe" +
-      "sponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.webapi.Li" +
-      "braryKeyR\004keys\"\214\001\n\027CreateLibraryKeyReque" +
-      "st\022\026\n\006parent\030\001 \001(\tR\006parent\022\025\n\006key_id\030\002 \001" +
-      "(\tR\005keyId\022,\n\003key\030\003 \001(\0132\032.agni.v1.webapi." +
-      "LibraryKeyR\003key\022\024\n\005draft\030\004 \001(\tR\005draft\"\277\001" +
-      "\n\027UpdateLibraryKeyRequest\022,\n\003key\030\001 \001(\0132\032" +
-      ".agni.v1.webapi.LibraryKeyR\003key\022;\n\013updat" +
-      "e_mask\030\002 \001(\0132\032.google.protobuf.FieldMask" +
-      "R\nupdateMask\022\024\n\005draft\030\003 \001(\tR\005draft\022#\n\ral" +
-      "low_missing\030\004 \001(\010R\014allowMissing\"C\n\027Delet" +
-      "eLibraryKeyRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024" +
-      "\n\005draft\030\002 \001(\tR\005draft\"\222\001\n\035BatchUpdateLibr" +
-      "aryKeysRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\024" +
-      "\n\005draft\030\002 \001(\tR\005draft\022C\n\010requests\030\003 \003(\0132\'" +
-      ".agni.v1.webapi.UpdateLibraryKeyRequestR" +
-      "\010requests\"P\n\036BatchUpdateLibraryKeysRespo" +
-      "nse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.webapi.Libra" +
-      "ryKeyR\004keys2\275\002\n\021BomMappingService\022X\n\rGet" +
-      "BomMapping\022$.agni.v1.webapi.GetBomMappin" +
-      "gRequest\032!.agni.v1.webapi.LibraryBomMapp" +
-      "ing\022n\n\023BatchGetBomMappings\022*.agni.v1.web" +
-      "api.BatchGetBomMappingsRequest\032+.agni.v1" +
-      ".webapi.BatchGetBomMappingsResponse\022^\n\020U" +
-      "pdateBomMapping\022\'.agni.v1.webapi.UpdateB" +
-      "omMappingRequest\032!.agni.v1.webapi.Librar" +
-      "yBomMapping2\317\006\n\030LibraryAssignmentService" +
-      "\022f\n\024GetLibraryAssignment\022+.agni.v1.webap" +
-      "i.GetLibraryAssignmentRequest\032!.agni.v1." +
-      "webapi.LibraryAssignment\022w\n\026ListLibraryA" +
-      "ssignments\022-.agni.v1.webapi.ListLibraryA" +
-      "ssignmentsRequest\032..agni.v1.webapi.ListL" +
-      "ibraryAssignmentsResponse\022\203\001\n\032BatchGetLi" +
-      "braryAssignments\0221.agni.v1.webapi.BatchG" +
-      "etLibraryAssignmentsRequest\0322.agni.v1.we" +
-      "bapi.BatchGetLibraryAssignmentsResponse\022" +
-      "l\n\027CreateLibraryAssignment\022..agni.v1.web" +
-      "api.CreateLibraryAssignmentRequest\032!.agn" +
-      "i.v1.webapi.LibraryAssignment\022l\n\027UpdateL" +
-      "ibraryAssignment\022..agni.v1.webapi.Update" +
-      "LibraryAssignmentRequest\032!.agni.v1.webap" +
-      "i.LibraryAssignment\022a\n\027DeleteLibraryAssi" +
-      "gnment\022..agni.v1.webapi.DeleteLibraryAss" +
-      "ignmentRequest\032\026.google.protobuf.Empty\022\214" +
-      "\001\n\035BatchUpdateLibraryAssignments\0224.agni." +
-      "v1.webapi.BatchUpdateLibraryAssignmentsR" +
-      "equest\0325.agni.v1.webapi.BatchUpdateLibra" +
-      "ryAssignmentsResponse2\272\005\n\021LibraryKeyServ" +
-      "ice\022Q\n\rGetLibraryKey\022$.agni.v1.webapi.Ge" +
-      "tLibraryKeyRequest\032\032.agni.v1.webapi.Libr" +
-      "aryKey\022b\n\017ListLibraryKeys\022&.agni.v1.weba" +
-      "pi.ListLibraryKeysRequest\032\'.agni.v1.weba" +
-      "pi.ListLibraryKeysResponse\022n\n\023BatchGetLi" +
-      "braryKeys\022*.agni.v1.webapi.BatchGetLibra" +
-      "ryKeysRequest\032+.agni.v1.webapi.BatchGetL" +
-      "ibraryKeysResponse\022W\n\020CreateLibraryKey\022\'" +
-      ".agni.v1.webapi.CreateLibraryKeyRequest\032" +
-      "\032.agni.v1.webapi.LibraryKey\022W\n\020UpdateLib" +
-      "raryKey\022\'.agni.v1.webapi.UpdateLibraryKe" +
-      "yRequest\032\032.agni.v1.webapi.LibraryKey\022S\n\020" +
-      "DeleteLibraryKey\022\'.agni.v1.webapi.Delete" +
-      "LibraryKeyRequest\032\026.google.protobuf.Empt" +
-      "y\022w\n\026BatchUpdateLibraryKeys\022-.agni.v1.we" +
-      "bapi.BatchUpdateLibraryKeysRequest\032..agn" +
-      "i.v1.webapi.BatchUpdateLibraryKeysRespon" +
-      "seB\277\001\n\037io.github.panyam.agni.v1.webapiB\024" +
-      "LibrarySectionsProtoP\001Z,github.com/panya" +
-      "m/agni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agn" +
-      "i.V1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\W" +
-      "ebapi\\GPBMetadata\352\002\020Agni::V1::Webapib\006pr" +
-      "oto3"
+      "o\032\023agni/v1/ir/ir.proto\032\036agni/v1/webapi/l" +
+      "ibraries.proto\032\033google/protobuf/empty.pr" +
+      "oto\032 google/protobuf/field_mask.proto\"]\n" +
+      "\021LibraryBomMapping\022\022\n\004name\030\001 \001(\tR\004name\0224" +
+      "\n\007mapping\030\002 \001(\0132\032.agni.v1.config.BomMapp" +
+      "ingR\007mapping\"@\n\024GetBomMappingRequest\022\022\n\004" +
+      "name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draft\"2" +
+      "\n\032BatchGetBomMappingsRequest\022\024\n\005names\030\001 " +
+      "\003(\tR\005names\"c\n\033BatchGetBomMappingsRespons" +
+      "e\022D\n\014bom_mappings\030\001 \003(\0132!.agni.v1.webapi" +
+      ".LibraryBomMappingR\013bomMappings\"\260\001\n\027Upda" +
+      "teBomMappingRequest\022B\n\013bom_mapping\030\001 \001(\013" +
+      "2!.agni.v1.webapi.LibraryBomMappingR\nbom" +
+      "Mapping\022;\n\013update_mask\030\002 \001(\0132\032.google.pr" +
+      "otobuf.FieldMaskR\nupdateMask\022\024\n\005draft\030\003 " +
+      "\001(\tR\005draft\"g\n!BatchGetLibraryAssignments" +
+      "Request\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005names" +
+      "\030\002 \003(\tR\005names\022\024\n\005draft\030\003 \001(\tR\005draft\"i\n\"B" +
+      "atchGetLibraryAssignmentsResponse\022C\n\013ass" +
+      "ignments\030\001 \003(\0132!.agni.v1.webapi.LibraryA" +
+      "ssignmentR\013assignments\"\266\001\n\036CreateLibrary" +
+      "AssignmentRequest\022\026\n\006parent\030\001 \001(\tR\006paren" +
+      "t\022#\n\rassignment_id\030\002 \001(\tR\014assignmentId\022A" +
+      "\n\nassignment\030\003 \001(\0132!.agni.v1.webapi.Libr" +
+      "aryAssignmentR\nassignment\022\024\n\005draft\030\004 \001(\t" +
+      "R\005draft\"\333\001\n\036UpdateLibraryAssignmentReque" +
+      "st\022A\n\nassignment\030\001 \001(\0132!.agni.v1.webapi." +
+      "LibraryAssignmentR\nassignment\022;\n\013update_" +
+      "mask\030\002 \001(\0132\032.google.protobuf.FieldMaskR\n" +
+      "updateMask\022\024\n\005draft\030\003 \001(\tR\005draft\022#\n\rallo" +
+      "w_missing\030\004 \001(\010R\014allowMissing\"J\n\036DeleteL" +
+      "ibraryAssignmentRequest\022\022\n\004name\030\001 \001(\tR\004n" +
+      "ame\022\024\n\005draft\030\002 \001(\tR\005draft\"\240\001\n$BatchUpdat" +
+      "eLibraryAssignmentsRequest\022\026\n\006parent\030\001 \001" +
+      "(\tR\006parent\022\024\n\005draft\030\002 \001(\tR\005draft\022J\n\010requ" +
+      "ests\030\003 \003(\0132..agni.v1.webapi.UpdateLibrar" +
+      "yAssignmentRequestR\010requests\"l\n%BatchUpd" +
+      "ateLibraryAssignmentsResponse\022C\n\013assignm" +
+      "ents\030\001 \003(\0132!.agni.v1.webapi.LibraryAssig" +
+      "nmentR\013assignments\"`\n\032BatchGetLibraryKey" +
+      "sRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005name" +
+      "s\030\002 \003(\tR\005names\022\024\n\005draft\030\003 \001(\tR\005draft\"M\n\033" +
+      "BatchGetLibraryKeysResponse\022.\n\004keys\030\001 \003(" +
+      "\0132\032.agni.v1.webapi.LibraryKeyR\004keys\"\214\001\n\027" +
+      "CreateLibraryKeyRequest\022\026\n\006parent\030\001 \001(\tR" +
+      "\006parent\022\025\n\006key_id\030\002 \001(\tR\005keyId\022,\n\003key\030\003 " +
+      "\001(\0132\032.agni.v1.webapi.LibraryKeyR\003key\022\024\n\005" +
+      "draft\030\004 \001(\tR\005draft\"\277\001\n\027UpdateLibraryKeyR" +
+      "equest\022,\n\003key\030\001 \001(\0132\032.agni.v1.webapi.Lib" +
+      "raryKeyR\003key\022;\n\013update_mask\030\002 \001(\0132\032.goog" +
+      "le.protobuf.FieldMaskR\nupdateMask\022\024\n\005dra" +
+      "ft\030\003 \001(\tR\005draft\022#\n\rallow_missing\030\004 \001(\010R\014" +
+      "allowMissing\"C\n\027DeleteLibraryKeyRequest\022" +
+      "\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draf" +
+      "t\"\222\001\n\035BatchUpdateLibraryKeysRequest\022\026\n\006p" +
+      "arent\030\001 \001(\tR\006parent\022\024\n\005draft\030\002 \001(\tR\005draf" +
+      "t\022C\n\010requests\030\003 \003(\0132\'.agni.v1.webapi.Upd" +
+      "ateLibraryKeyRequestR\010requests\"P\n\036BatchU" +
+      "pdateLibraryKeysResponse\022.\n\004keys\030\001 \003(\0132\032" +
+      ".agni.v1.webapi.LibraryKeyR\004keys\"W\n\023Libr" +
+      "aryApprovedPart\022\022\n\004name\030\001 \001(\tR\004name\022,\n\004p" +
+      "art\030\002 \001(\0132\030.agni.v1.ir.ApprovedPartR\004par" +
+      "t\"B\n\026GetApprovedPartRequest\022\022\n\004name\030\001 \001(" +
+      "\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draft\"\204\001\n\030ListAp" +
+      "provedPartsRequest\022\026\n\006parent\030\001 \001(\tR\006pare" +
+      "nt\022\033\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npage_" +
+      "token\030\003 \001(\tR\tpageToken\022\024\n\005draft\030\004 \001(\tR\005d" +
+      "raft\"\217\001\n\031ListApprovedPartsResponse\022J\n\016ap" +
+      "proved_parts\030\001 \003(\0132#.agni.v1.webapi.Libr" +
+      "aryApprovedPartR\rapprovedParts\022&\n\017next_p" +
+      "age_token\030\002 \001(\tR\rnextPageToken\"b\n\034BatchG" +
+      "etApprovedPartsRequest\022\026\n\006parent\030\001 \001(\tR\006" +
+      "parent\022\024\n\005names\030\002 \003(\tR\005names\022\024\n\005draft\030\003 " +
+      "\001(\tR\005draft\"k\n\035BatchGetApprovedPartsRespo" +
+      "nse\022J\n\016approved_parts\030\001 \003(\0132#.agni.v1.we" +
+      "bapi.LibraryApprovedPartR\rapprovedParts\"" +
+      "\275\001\n\031CreateApprovedPartRequest\022\026\n\006parent\030" +
+      "\001 \001(\tR\006parent\022(\n\020approved_part_id\030\002 \001(\tR" +
+      "\016approvedPartId\022H\n\rapproved_part\030\003 \001(\0132#" +
+      ".agni.v1.webapi.LibraryApprovedPartR\014app" +
+      "rovedPart\022\024\n\005draft\030\004 \001(\tR\005draft\"\335\001\n\031Upda" +
+      "teApprovedPartRequest\022H\n\rapproved_part\030\001" +
+      " \001(\0132#.agni.v1.webapi.LibraryApprovedPar" +
+      "tR\014approvedPart\022;\n\013update_mask\030\002 \001(\0132\032.g" +
+      "oogle.protobuf.FieldMaskR\nupdateMask\022\024\n\005" +
+      "draft\030\003 \001(\tR\005draft\022#\n\rallow_missing\030\004 \001(" +
+      "\010R\014allowMissing\"E\n\031DeleteApprovedPartReq" +
+      "uest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR" +
+      "\005draft\"\226\001\n\037BatchUpdateApprovedPartsReque" +
+      "st\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005draft\030\002 \001(" +
+      "\tR\005draft\022E\n\010requests\030\003 \003(\0132).agni.v1.web" +
+      "api.UpdateApprovedPartRequestR\010requests\"" +
+      "n\n BatchUpdateApprovedPartsResponse\022J\n\016a" +
+      "pproved_parts\030\001 \003(\0132#.agni.v1.webapi.Lib" +
+      "raryApprovedPartR\rapprovedParts2\275\002\n\021BomM" +
+      "appingService\022X\n\rGetBomMapping\022$.agni.v1" +
+      ".webapi.GetBomMappingRequest\032!.agni.v1.w" +
+      "ebapi.LibraryBomMapping\022n\n\023BatchGetBomMa" +
+      "ppings\022*.agni.v1.webapi.BatchGetBomMappi" +
+      "ngsRequest\032+.agni.v1.webapi.BatchGetBomM" +
+      "appingsResponse\022^\n\020UpdateBomMapping\022\'.ag" +
+      "ni.v1.webapi.UpdateBomMappingRequest\032!.a" +
+      "gni.v1.webapi.LibraryBomMapping2\317\006\n\030Libr" +
+      "aryAssignmentService\022f\n\024GetLibraryAssign" +
+      "ment\022+.agni.v1.webapi.GetLibraryAssignme" +
+      "ntRequest\032!.agni.v1.webapi.LibraryAssign" +
+      "ment\022w\n\026ListLibraryAssignments\022-.agni.v1" +
+      ".webapi.ListLibraryAssignmentsRequest\032.." +
+      "agni.v1.webapi.ListLibraryAssignmentsRes" +
+      "ponse\022\203\001\n\032BatchGetLibraryAssignments\0221.a" +
+      "gni.v1.webapi.BatchGetLibraryAssignments" +
+      "Request\0322.agni.v1.webapi.BatchGetLibrary" +
+      "AssignmentsResponse\022l\n\027CreateLibraryAssi" +
+      "gnment\022..agni.v1.webapi.CreateLibraryAss" +
+      "ignmentRequest\032!.agni.v1.webapi.LibraryA" +
+      "ssignment\022l\n\027UpdateLibraryAssignment\022..a" +
+      "gni.v1.webapi.UpdateLibraryAssignmentReq" +
+      "uest\032!.agni.v1.webapi.LibraryAssignment\022" +
+      "a\n\027DeleteLibraryAssignment\022..agni.v1.web" +
+      "api.DeleteLibraryAssignmentRequest\032\026.goo" +
+      "gle.protobuf.Empty\022\214\001\n\035BatchUpdateLibrar" +
+      "yAssignments\0224.agni.v1.webapi.BatchUpdat" +
+      "eLibraryAssignmentsRequest\0325.agni.v1.web" +
+      "api.BatchUpdateLibraryAssignmentsRespons" +
+      "e2\272\005\n\021LibraryKeyService\022Q\n\rGetLibraryKey" +
+      "\022$.agni.v1.webapi.GetLibraryKeyRequest\032\032" +
+      ".agni.v1.webapi.LibraryKey\022b\n\017ListLibrar" +
+      "yKeys\022&.agni.v1.webapi.ListLibraryKeysRe" +
+      "quest\032\'.agni.v1.webapi.ListLibraryKeysRe" +
+      "sponse\022n\n\023BatchGetLibraryKeys\022*.agni.v1." +
+      "webapi.BatchGetLibraryKeysRequest\032+.agni" +
+      ".v1.webapi.BatchGetLibraryKeysResponse\022W" +
+      "\n\020CreateLibraryKey\022\'.agni.v1.webapi.Crea" +
+      "teLibraryKeyRequest\032\032.agni.v1.webapi.Lib" +
+      "raryKey\022W\n\020UpdateLibraryKey\022\'.agni.v1.we" +
+      "bapi.UpdateLibraryKeyRequest\032\032.agni.v1.w" +
+      "ebapi.LibraryKey\022S\n\020DeleteLibraryKey\022\'.a" +
+      "gni.v1.webapi.DeleteLibraryKeyRequest\032\026." +
+      "google.protobuf.Empty\022w\n\026BatchUpdateLibr" +
+      "aryKeys\022-.agni.v1.webapi.BatchUpdateLibr" +
+      "aryKeysRequest\032..agni.v1.webapi.BatchUpd" +
+      "ateLibraryKeysResponse2\371\005\n\023ApprovedPartS" +
+      "ervice\022^\n\017GetApprovedPart\022&.agni.v1.weba" +
+      "pi.GetApprovedPartRequest\032#.agni.v1.weba" +
+      "pi.LibraryApprovedPart\022h\n\021ListApprovedPa" +
+      "rts\022(.agni.v1.webapi.ListApprovedPartsRe" +
+      "quest\032).agni.v1.webapi.ListApprovedParts" +
+      "Response\022t\n\025BatchGetApprovedParts\022,.agni" +
+      ".v1.webapi.BatchGetApprovedPartsRequest\032" +
+      "-.agni.v1.webapi.BatchGetApprovedPartsRe" +
+      "sponse\022d\n\022CreateApprovedPart\022).agni.v1.w" +
+      "ebapi.CreateApprovedPartRequest\032#.agni.v" +
+      "1.webapi.LibraryApprovedPart\022d\n\022UpdateAp" +
+      "provedPart\022).agni.v1.webapi.UpdateApprov" +
+      "edPartRequest\032#.agni.v1.webapi.LibraryAp" +
+      "provedPart\022W\n\022DeleteApprovedPart\022).agni." +
+      "v1.webapi.DeleteApprovedPartRequest\032\026.go" +
+      "ogle.protobuf.Empty\022}\n\030BatchUpdateApprov" +
+      "edParts\022/.agni.v1.webapi.BatchUpdateAppr" +
+      "ovedPartsRequest\0320.agni.v1.webapi.BatchU" +
+      "pdateApprovedPartsResponseB\277\001\n\037io.github" +
+      ".panyam.agni.v1.webapiB\024LibrarySectionsP" +
+      "rotoP\001Z,github.com/panyam/agni/gen/go/ag" +
+      "ni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Ag" +
+      "ni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadat" +
+      "a\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
           io.github.panyam.agni.v1.config.BomProto.getDescriptor(),
+          io.github.panyam.agni.v1.ir.IrProto.getDescriptor(),
           io.github.panyam.agni.v1.webapi.LibrariesProto.getDescriptor(),
           com.google.protobuf.EmptyProto.getDescriptor(),
           com.google.protobuf.FieldMaskProto.getDescriptor(),
@@ -367,8 +477,75 @@ public final class LibrarySectionsProto extends com.google.protobuf.GeneratedFil
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchUpdateLibraryKeysResponse_descriptor,
         new java.lang.String[] { "Keys", });
+    internal_static_agni_v1_webapi_LibraryApprovedPart_descriptor =
+      getDescriptor().getMessageType(19);
+    internal_static_agni_v1_webapi_LibraryApprovedPart_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_LibraryApprovedPart_descriptor,
+        new java.lang.String[] { "Name", "Part", });
+    internal_static_agni_v1_webapi_GetApprovedPartRequest_descriptor =
+      getDescriptor().getMessageType(20);
+    internal_static_agni_v1_webapi_GetApprovedPartRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_GetApprovedPartRequest_descriptor,
+        new java.lang.String[] { "Name", "Draft", });
+    internal_static_agni_v1_webapi_ListApprovedPartsRequest_descriptor =
+      getDescriptor().getMessageType(21);
+    internal_static_agni_v1_webapi_ListApprovedPartsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListApprovedPartsRequest_descriptor,
+        new java.lang.String[] { "Parent", "PageSize", "PageToken", "Draft", });
+    internal_static_agni_v1_webapi_ListApprovedPartsResponse_descriptor =
+      getDescriptor().getMessageType(22);
+    internal_static_agni_v1_webapi_ListApprovedPartsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ListApprovedPartsResponse_descriptor,
+        new java.lang.String[] { "ApprovedParts", "NextPageToken", });
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsRequest_descriptor =
+      getDescriptor().getMessageType(23);
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchGetApprovedPartsRequest_descriptor,
+        new java.lang.String[] { "Parent", "Names", "Draft", });
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsResponse_descriptor =
+      getDescriptor().getMessageType(24);
+    internal_static_agni_v1_webapi_BatchGetApprovedPartsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchGetApprovedPartsResponse_descriptor,
+        new java.lang.String[] { "ApprovedParts", });
+    internal_static_agni_v1_webapi_CreateApprovedPartRequest_descriptor =
+      getDescriptor().getMessageType(25);
+    internal_static_agni_v1_webapi_CreateApprovedPartRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_CreateApprovedPartRequest_descriptor,
+        new java.lang.String[] { "Parent", "ApprovedPartId", "ApprovedPart", "Draft", });
+    internal_static_agni_v1_webapi_UpdateApprovedPartRequest_descriptor =
+      getDescriptor().getMessageType(26);
+    internal_static_agni_v1_webapi_UpdateApprovedPartRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_UpdateApprovedPartRequest_descriptor,
+        new java.lang.String[] { "ApprovedPart", "UpdateMask", "Draft", "AllowMissing", });
+    internal_static_agni_v1_webapi_DeleteApprovedPartRequest_descriptor =
+      getDescriptor().getMessageType(27);
+    internal_static_agni_v1_webapi_DeleteApprovedPartRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_DeleteApprovedPartRequest_descriptor,
+        new java.lang.String[] { "Name", "Draft", });
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsRequest_descriptor =
+      getDescriptor().getMessageType(28);
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchUpdateApprovedPartsRequest_descriptor,
+        new java.lang.String[] { "Parent", "Draft", "Requests", });
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsResponse_descriptor =
+      getDescriptor().getMessageType(29);
+    internal_static_agni_v1_webapi_BatchUpdateApprovedPartsResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchUpdateApprovedPartsResponse_descriptor,
+        new java.lang.String[] { "ApprovedParts", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.config.BomProto.getDescriptor();
+    io.github.panyam.agni.v1.ir.IrProto.getDescriptor();
     io.github.panyam.agni.v1.webapi.LibrariesProto.getDescriptor();
     com.google.protobuf.EmptyProto.getDescriptor();
     com.google.protobuf.FieldMaskProto.getDescriptor();

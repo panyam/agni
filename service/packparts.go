@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"fmt"
+	"net/url"
 	"sort"
 	"strings"
 
@@ -12,6 +13,7 @@ import (
 	"gopkg.in/yaml.v3"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
+	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 )
 
@@ -76,8 +78,23 @@ func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLi
 	}
 	return renderPack(id, title, []packSection{
 		{"symbols", cfg.GetSymbolPathUris()}, {"lib", cfg.GetLibraryUris()},
-		{"bom_mapping", cfg.GetBom()}, {"conventions", conv}, {"approved_parts", messages(cfg.GetApprovedParts())},
+		{"bom_mapping", cfg.GetBom()}, {"conventions", conv}, {"approved_parts", messages(yamlApprovedParts(cfg.GetApprovedParts()))},
 	})
+}
+
+// yamlApprovedParts is parts as project.yaml writes them: an id that its part number, path-escaped,
+// already gives is left out (agni issue 2645).
+func yamlApprovedParts(parts []*ir.ApprovedPart) []*ir.ApprovedPart {
+	out := make([]*ir.ApprovedPart, len(parts))
+	for i, ap := range parts {
+		out[i] = ap
+		if ap.GetId() != "" && ap.GetId() == url.PathEscape(ap.GetPartNumber()) {
+			c := proto.Clone(ap).(*ir.ApprovedPart)
+			c.Id = ""
+			out[i] = c
+		}
+	}
+	return out
 }
 
 // messages is each item of list as a proto.Message, for a packSection.

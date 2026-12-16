@@ -499,58 +499,59 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
       "ni.v1.ir.ProvenanceR\004prov\0329\n\013ParamsEntry" +
       "\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value" +
       ":\0028\001\032=\n\017AttributesEntry\022\020\n\003key\030\001 \001(\tR\003ke" +
-      "y\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"a\n\014ApprovedP" +
+      "y\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"q\n\014ApprovedP" +
       "art\022\037\n\013part_number\030\001 \001(\tR\npartNumber\0220\n\007" +
       "sources\030\002 \003(\0132\026.agni.v1.ir.PartSourceR\007s" +
-      "ources\"B\n\nPartSource\022\020\n\003mpn\030\001 \001(\tR\003mpn\022\"" +
-      "\n\014manufacturer\030\002 \001(\tR\014manufacturer\"\305\002\n\007B" +
-      "omLine\022\027\n\007ref_des\030\001 \003(\tR\006refDes\022\020\n\003mpn\030\002" +
-      " \001(\tR\003mpn\022\"\n\014manufacturer\030\003 \001(\tR\014manufac" +
-      "turer\022\032\n\010quantity\030\004 \001(\005R\010quantity\022\037\n\013par" +
-      "t_number\030\005 \001(\tR\npartNumber\022C\n\nattributes" +
-      "\030\016 \003(\0132#.agni.v1.ir.BomLine.AttributesEn" +
-      "tryR\nattributes\022*\n\004prov\030\020 \001(\0132\026.agni.v1." +
-      "ir.ProvenanceR\004prov\032=\n\017AttributesEntry\022\020" +
-      "\n\003key\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\002" +
-      "8\001*\342\002\n\014PinDirection\022\035\n\031PIN_DIRECTION_UNS" +
-      "PECIFIED\020\000\022\027\n\023PIN_DIRECTION_INPUT\020\001\022\030\n\024P" +
-      "IN_DIRECTION_OUTPUT\020\002\022\027\n\023PIN_DIRECTION_I" +
-      "NOUT\020\003\022\031\n\025PIN_DIRECTION_PASSIVE\020\004\022\027\n\023PIN" +
-      "_DIRECTION_POWER\020\005\022\034\n\030PIN_DIRECTION_NO_C" +
-      "ONNECT\020\006\022\032\n\026PIN_DIRECTION_POWER_IN\020\007\022\033\n\027" +
-      "PIN_DIRECTION_POWER_OUT\020\010\022\032\n\026PIN_DIRECTI" +
-      "ON_TRISTATE\020\t\022 \n\034PIN_DIRECTION_OPEN_COLL" +
-      "ECTOR\020\n\022\036\n\032PIN_DIRECTION_OPEN_EMITTER\020\013*" +
-      "\230\001\n\020UnexpandedReason\022!\n\035UNEXPANDED_REASO" +
-      "N_UNSPECIFIED\020\000\022 \n\034UNEXPANDED_REASON_NOT" +
-      "_WALKED\020\001\022\033\n\027UNEXPANDED_REASON_CYCLE\020\002\022\"" +
-      "\n\036UNEXPANDED_REASON_FILE_MISSING\020\003*j\n\013Cl" +
-      "assSource\022\034\n\030CLASS_SOURCE_UNSPECIFIED\020\000\022" +
-      "\033\n\027CLASS_SOURCE_CONVENTION\020\001\022\032\n\026CLASS_SO" +
-      "URCE_DATASHEET\020\003\"\004\010\002\020\002*z\n\nRoleSource\022\033\n\027" +
-      "ROLE_SOURCE_UNSPECIFIED\020\000\022\032\n\026ROLE_SOURCE" +
-      "_CONVENTION\020\001\022\030\n\024ROLE_SOURCE_DECLARED\020\002\022" +
-      "\031\n\025ROLE_SOURCE_DATASHEET\020\003*\212\001\n\004Role\022\024\n\020R" +
-      "OLE_UNSPECIFIED\020\000\022\r\n\tROLE_RAIL\020\001\022\017\n\013ROLE" +
-      "_GROUND\020\002\022\021\n\rROLE_FEEDBACK\020\003\022\022\n\016ROLE_SWI" +
-      "TCHING\020\004\022\020\n\014ROLE_CONTROL\020\005\022\023\n\017ROLE_GATE_" +
-      "DRIVE\020\006*\240\001\n\022PropertySourceKind\022$\n PROPER" +
-      "TY_SOURCE_KIND_UNSPECIFIED\020\000\022\035\n\031PROPERTY" +
-      "_SOURCE_KIND_NAME\020\001\022!\n\035PROPERTY_SOURCE_K" +
-      "IND_DECLARED\020\002\022\"\n\036PROPERTY_SOURCE_KIND_D" +
-      "ATASHEET\020\003*l\n\014NetGroupKind\022\036\n\032NET_GROUP_" +
-      "KIND_UNSPECIFIED\020\000\022\034\n\030NET_GROUP_KIND_DIF" +
-      "F_PAIR\020\001\022\036\n\032NET_GROUP_KIND_MATCH_GROUP\020\002" +
-      "*\334\001\n\rLayerFunction\022\036\n\032LAYER_FUNCTION_UNS" +
-      "PECIFIED\020\000\022\031\n\025LAYER_FUNCTION_SIGNAL\020\001\022\030\n" +
-      "\024LAYER_FUNCTION_PLANE\020\002\022\035\n\031LAYER_FUNCTIO" +
-      "N_DIELECTRIC\020\003\022\036\n\032LAYER_FUNCTION_SOLDER_" +
-      "MASK\020\004\022\035\n\031LAYER_FUNCTION_SILKSCREEN\020\005\022\030\n" +
-      "\024LAYER_FUNCTION_PASTE\020\006B\232\001\n\033io.github.pa" +
-      "nyam.agni.v1.irB\007IrProtoP\001Z(github.com/p" +
-      "anyam/agni/gen/go/agni/v1/ir\242\002\003AVI\252\002\nAgn" +
-      "i.V1.Ir\312\002\nAgni\\V1\\Ir\342\002\026Agni\\V1\\Ir\\GPBMet" +
-      "adata\352\002\014Agni::V1::Irb\006proto3"
+      "ources\022\016\n\002id\030\003 \001(\tR\002id\"B\n\nPartSource\022\020\n\003" +
+      "mpn\030\001 \001(\tR\003mpn\022\"\n\014manufacturer\030\002 \001(\tR\014ma" +
+      "nufacturer\"\305\002\n\007BomLine\022\027\n\007ref_des\030\001 \003(\tR" +
+      "\006refDes\022\020\n\003mpn\030\002 \001(\tR\003mpn\022\"\n\014manufacture" +
+      "r\030\003 \001(\tR\014manufacturer\022\032\n\010quantity\030\004 \001(\005R" +
+      "\010quantity\022\037\n\013part_number\030\005 \001(\tR\npartNumb" +
+      "er\022C\n\nattributes\030\016 \003(\0132#.agni.v1.ir.BomL" +
+      "ine.AttributesEntryR\nattributes\022*\n\004prov\030" +
+      "\020 \001(\0132\026.agni.v1.ir.ProvenanceR\004prov\032=\n\017A" +
+      "ttributesEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005valu" +
+      "e\030\002 \001(\tR\005value:\0028\001*\342\002\n\014PinDirection\022\035\n\031P" +
+      "IN_DIRECTION_UNSPECIFIED\020\000\022\027\n\023PIN_DIRECT" +
+      "ION_INPUT\020\001\022\030\n\024PIN_DIRECTION_OUTPUT\020\002\022\027\n" +
+      "\023PIN_DIRECTION_INOUT\020\003\022\031\n\025PIN_DIRECTION_" +
+      "PASSIVE\020\004\022\027\n\023PIN_DIRECTION_POWER\020\005\022\034\n\030PI" +
+      "N_DIRECTION_NO_CONNECT\020\006\022\032\n\026PIN_DIRECTIO" +
+      "N_POWER_IN\020\007\022\033\n\027PIN_DIRECTION_POWER_OUT\020" +
+      "\010\022\032\n\026PIN_DIRECTION_TRISTATE\020\t\022 \n\034PIN_DIR" +
+      "ECTION_OPEN_COLLECTOR\020\n\022\036\n\032PIN_DIRECTION" +
+      "_OPEN_EMITTER\020\013*\230\001\n\020UnexpandedReason\022!\n\035" +
+      "UNEXPANDED_REASON_UNSPECIFIED\020\000\022 \n\034UNEXP" +
+      "ANDED_REASON_NOT_WALKED\020\001\022\033\n\027UNEXPANDED_" +
+      "REASON_CYCLE\020\002\022\"\n\036UNEXPANDED_REASON_FILE" +
+      "_MISSING\020\003*j\n\013ClassSource\022\034\n\030CLASS_SOURC" +
+      "E_UNSPECIFIED\020\000\022\033\n\027CLASS_SOURCE_CONVENTI" +
+      "ON\020\001\022\032\n\026CLASS_SOURCE_DATASHEET\020\003\"\004\010\002\020\002*z" +
+      "\n\nRoleSource\022\033\n\027ROLE_SOURCE_UNSPECIFIED\020" +
+      "\000\022\032\n\026ROLE_SOURCE_CONVENTION\020\001\022\030\n\024ROLE_SO" +
+      "URCE_DECLARED\020\002\022\031\n\025ROLE_SOURCE_DATASHEET" +
+      "\020\003*\212\001\n\004Role\022\024\n\020ROLE_UNSPECIFIED\020\000\022\r\n\tROL" +
+      "E_RAIL\020\001\022\017\n\013ROLE_GROUND\020\002\022\021\n\rROLE_FEEDBA" +
+      "CK\020\003\022\022\n\016ROLE_SWITCHING\020\004\022\020\n\014ROLE_CONTROL" +
+      "\020\005\022\023\n\017ROLE_GATE_DRIVE\020\006*\240\001\n\022PropertySour" +
+      "ceKind\022$\n PROPERTY_SOURCE_KIND_UNSPECIFI" +
+      "ED\020\000\022\035\n\031PROPERTY_SOURCE_KIND_NAME\020\001\022!\n\035P" +
+      "ROPERTY_SOURCE_KIND_DECLARED\020\002\022\"\n\036PROPER" +
+      "TY_SOURCE_KIND_DATASHEET\020\003*l\n\014NetGroupKi" +
+      "nd\022\036\n\032NET_GROUP_KIND_UNSPECIFIED\020\000\022\034\n\030NE" +
+      "T_GROUP_KIND_DIFF_PAIR\020\001\022\036\n\032NET_GROUP_KI" +
+      "ND_MATCH_GROUP\020\002*\334\001\n\rLayerFunction\022\036\n\032LA" +
+      "YER_FUNCTION_UNSPECIFIED\020\000\022\031\n\025LAYER_FUNC" +
+      "TION_SIGNAL\020\001\022\030\n\024LAYER_FUNCTION_PLANE\020\002\022" +
+      "\035\n\031LAYER_FUNCTION_DIELECTRIC\020\003\022\036\n\032LAYER_" +
+      "FUNCTION_SOLDER_MASK\020\004\022\035\n\031LAYER_FUNCTION" +
+      "_SILKSCREEN\020\005\022\030\n\024LAYER_FUNCTION_PASTE\020\006B" +
+      "\232\001\n\033io.github.panyam.agni.v1.irB\007IrProto" +
+      "P\001Z(github.com/panyam/agni/gen/go/agni/v" +
+      "1/ir\242\002\003AVI\252\002\nAgni.V1.Ir\312\002\nAgni\\V1\\Ir\342\002\026A" +
+      "gni\\V1\\Ir\\GPBMetadata\352\002\014Agni::V1::Irb\006pr" +
+      "oto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -843,7 +844,7 @@ public final class IrProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_ir_ApprovedPart_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_ir_ApprovedPart_descriptor,
-        new java.lang.String[] { "PartNumber", "Sources", });
+        new java.lang.String[] { "PartNumber", "Sources", "Id", });
     internal_static_agni_v1_ir_PartSource_descriptor =
       getDescriptor().getMessageType(35);
     internal_static_agni_v1_ir_PartSource_fieldAccessorTable = new

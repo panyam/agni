@@ -156,6 +156,15 @@ type SpecFunc struct {
 	Fn         func(m Model, ents map[string]any, args []any) any
 }
 
+// Cited is a spec function's text together with the datasheet rows it read. The spec reads Text
+// wherever it reads a string, and the verdict's witness carries Datasheet, pass or fail. So a part
+// judged against several makers' entries cites each one, since the candidate runs keep every
+// citation of an outcome (agni issue 2639).
+type Cited struct {
+	Text      string
+	Datasheet []*DatasheetCitation
+}
+
 // NoData is what a SpecFunc returns when it had nothing to compare, as distinct from finding nothing
 // wrong. A Spec whose Where reads a Let binding that evaluated to NoData gives that subject a verdict
 // with this Outcome and Reason and never a Pass or Fail (agni issue 716).
@@ -553,6 +562,8 @@ type evalEnv struct {
 	spec *Spec
 	ents map[string]any
 	lets map[string]any
+	// cites are the datasheet rows the spec functions said they read, in call order.
+	cites []*DatasheetCitation
 }
 
 // Eval runs the spec over a Model and returns findings with Kind/Subject/Message/Prov set
@@ -621,10 +632,10 @@ func (s *Spec) Verdicts(ctx context.Context, m Model) []Verdict {
 			v.Outcome = Fail
 			f := Finding{Subject: subj, Message: ev.interpolate(s.Message), Prov: over.prov(e)}
 			v.Finding = &f
-			v.Witness = &Witness{Statement: ev.interpolate(s.Message)}
+			v.Witness = &Witness{Statement: ev.interpolate(s.Message), Datasheet: ev.cites}
 		} else {
 			v.Outcome = Pass
-			v.Witness = &Witness{Statement: "passes because " + ev.why(s.Where)}
+			v.Witness = &Witness{Statement: "passes because " + ev.why(s.Where), Datasheet: ev.cites}
 		}
 		out = append(out, v)
 	}
@@ -923,7 +934,16 @@ func (ev *evalEnv) term(t Term) any {
 		for i, a := range x.Args {
 			args[i] = ev.term(a)
 		}
-		return fn.Fn(ev.m, ev.ents, args)
+		v := fn.Fn(ev.m, ev.ents, args)
+		if c, ok := v.(Cited); ok {
+			for _, d := range c.Datasheet {
+				if d != nil && !hasCitation(ev.cites, d) {
+					ev.cites = append(ev.cites, d)
+				}
+			}
+			return c.Text
+		}
+		return v
 	case CountOf:
 		n := 0
 		ev.eachMember(x.Over, func() bool {

@@ -75,6 +75,8 @@ func missingRating(m check.Model, ref string) *check.UnmetDependency {
 //
 //   - a pass statement matching capVoltageClearsPattern, naming the rating, the rail and the margin
 //   - the full violation message, with the datasheet Citation
+//
+// Both come as check.Cited, so the verdict carries the rated-voltage row as a citation too.
 //   - check.NoData when there was nothing to compare
 //
 // The no-data cases follow fet-vdss-below-rail. A part with no seeded datasheet, or one whose
@@ -116,11 +118,12 @@ func capVoltageDetail(m check.Model, c *ir.Component) any {
 		return check.NoData{Outcome: check.NoLimit, Reason: "no net the capacitor sits on states a voltage, by attribute or by name"}
 	}
 	required := worstV * capVoltageDerate
+	cite := []*check.DatasheetCitation{check.DatasheetCitationOf(spec, binding)}
 	if binding.Value.GetMax() >= required {
-		return fmt.Sprintf("rated %gV clears %gV required (rail %q %gV x derate %g), per %s",
-			binding.Value.GetMax(), required, worstNet, worstV, capVoltageDerate, check.Citation(spec, binding))
+		return check.Cited{Text: fmt.Sprintf("rated %gV clears %gV required (rail %q %gV x derate %g), per %s",
+			binding.Value.GetMax(), required, worstNet, worstV, capVoltageDerate, check.Citation(spec, binding)), Datasheet: cite}
 	}
-	return fmt.Sprintf("capacitor %s (MPN %s): rated voltage %s %gV is below %gV required (rail %q %gV x derate %g), per %s",
+	return check.Cited{Text: fmt.Sprintf("capacitor %s (MPN %s): rated voltage %s %gV is below %gV required (rail %q %gV x derate %g), per %s",
 		c.RefDes, m.ComponentMPN(c.RefDes), binding.Symbol, binding.Value.GetMax(),
-		required, worstNet, worstV, capVoltageDerate, check.Citation(spec, binding))
+		required, worstNet, worstV, capVoltageDerate, check.Citation(spec, binding)), Datasheet: cite}
 }

@@ -18,11 +18,11 @@ import (
 // PackDraftService tries and commits it. A read names a draft to see the library as the draft leaves
 // it.
 
-// NewLibrarySectionServices returns BomMappingService, LibraryAssignmentService and
-// LibraryKeyService over drafts, which keeps the libraries' drafts and reads the libraries.
-func NewLibrarySectionServices(drafts *PackDraftService) (*BomMappingService, *LibraryAssignmentService, *LibraryKeyService) {
+// NewLibrarySectionServices returns BomMappingService, LibraryAssignmentService, LibraryKeyService and
+// ApprovedPartService over drafts, which keeps the libraries' drafts and reads the libraries.
+func NewLibrarySectionServices(drafts *PackDraftService) (*BomMappingService, *LibraryAssignmentService, *LibraryKeyService, *ApprovedPartService) {
 	s := newSections(drafts)
-	return &BomMappingService{s: s}, &LibraryAssignmentService{s: s}, &LibraryKeyService{s: s}
+	return &BomMappingService{s: s}, &LibraryAssignmentService{s: s}, &LibraryKeyService{s: s}, &ApprovedPartService{s: s}
 }
 
 // read returns library's config, as draft leaves it when draft is set.

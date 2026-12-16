@@ -5699,7 +5699,7 @@ pub struct PackDraft {
 /// PackOperation puts or removes one named part.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PackOperation {
-    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11")]
+    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13")]
     pub op: ::core::option::Option<pack_operation::Op>,
 }
 /// Nested message and enum types in `PackOperation`.
@@ -5729,6 +5729,12 @@ pub mod pack_operation {
         /// put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
         #[prost(message, tag="11")]
         PutBomMapping(super::super::config::BomMapping),
+        /// put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+        /// removes the one with this id (agni issue 2645).
+        #[prost(message, tag="12")]
+        PutApprovedPart(super::super::ir::ApprovedPart),
+        #[prost(string, tag="13")]
+        RemoveApprovedPart(::prost::alloc::string::String),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
@@ -6445,6 +6451,112 @@ pub struct BatchUpdateLibraryKeysRequest {
 pub struct BatchUpdateLibraryKeysResponse {
     #[prost(message, repeated, tag="1")]
     pub keys: ::prost::alloc::vec::Vec<LibraryKey>,
+}
+/// LibraryApprovedPart is one part a library approves, "libraries/{library}/approvedParts/{id}".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct LibraryApprovedPart {
+    /// "libraries/{library}/approvedParts/{approved_part}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub part: ::core::option::Option<super::ir::ApprovedPart>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetApprovedPartRequest {
+    /// "libraries/{library}/approvedParts/{approved_part}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// draft reads it as this draft of the library leaves it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListApprovedPartsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+    /// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListApprovedPartsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub approved_parts: ::prost::alloc::vec::Vec<LibraryApprovedPart>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetApprovedPartsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetApprovedPartsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub approved_parts: ::prost::alloc::vec::Vec<LibraryApprovedPart>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateApprovedPartRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// approved_part_id names the part. Empty takes its part number, path-escaped. One given must have no
+    /// "/", and approved_part.part.id may be empty or must equal it.
+    #[prost(string, tag="2")]
+    pub approved_part_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub approved_part: ::core::option::Option<LibraryApprovedPart>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateApprovedPartRequest {
+    /// approved_part.name names it, "libraries/{library}/approvedParts/{approved_part}".
+    #[prost(message, optional, tag="1")]
+    pub approved_part: ::core::option::Option<LibraryApprovedPart>,
+    /// update_mask names fields of approved_part, each "part" or "part.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteApprovedPartRequest {
+    /// "libraries/{library}/approvedParts/{approved_part}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateApprovedPartsRequest {
+    /// "libraries/{library}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// draft is the one draft every request writes into. A request's own draft may be empty, or must
+    /// equal it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateApprovedPartRequest>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateApprovedPartsResponse {
+    /// approved_parts are the written parts, in the order of the requests.
+    #[prost(message, repeated, tag="1")]
+    pub approved_parts: ::prost::alloc::vec::Vec<LibraryApprovedPart>,
 }
 /// Mark is a note anchored to one place in a design.
 #[derive(Clone, PartialEq, ::prost::Message)]

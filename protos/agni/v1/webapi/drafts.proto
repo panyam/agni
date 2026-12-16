@@ -7,6 +7,7 @@ option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 import "agni/v1/config/bom.proto";
 import "agni/v1/config/naming.proto";
 import "agni/v1/config/packs.proto";
+import "agni/v1/ir/ir.proto";
 import "agni/v1/webapi/config.proto";
 import "agni/v1/webapi/operations.proto";
 import "agni/v1/webapi/tables.proto";
@@ -79,6 +80,10 @@ message PackOperation {
     string remove_assert = 10;
     // put_bom_mapping replaces a library's BOM mapping whole (agni issue 2638).
     agni.v1.config.BomMapping put_bom_mapping = 11;
+    // put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+    // removes the one with this id (agni issue 2645).
+    agni.v1.ir.ApprovedPart put_approved_part = 12;
+    string remove_approved_part = 13;
   }
 }
 

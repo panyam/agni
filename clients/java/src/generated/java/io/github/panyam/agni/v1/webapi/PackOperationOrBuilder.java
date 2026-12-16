@@ -197,5 +197,52 @@ public interface PackOperationOrBuilder extends
    */
   io.github.panyam.agni.v1.config.BomMappingOrBuilder getPutBomMappingOrBuilder();
 
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   * @return Whether the putApprovedPart field is set.
+   */
+  boolean hasPutApprovedPart();
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   * @return The putApprovedPart.
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPart getPutApprovedPart();
+  /**
+   * <pre>
+   * put_approved_part adds or replaces the approved part with its id, and remove_approved_part
+   * removes the one with this id (agni issue 2645).
+   * </pre>
+   *
+   * <code>.agni.v1.ir.ApprovedPart put_approved_part = 12 [json_name = "putApprovedPart"];</code>
+   */
+  io.github.panyam.agni.v1.ir.ApprovedPartOrBuilder getPutApprovedPartOrBuilder();
+
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return Whether the removeApprovedPart field is set.
+   */
+  boolean hasRemoveApprovedPart();
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return The removeApprovedPart.
+   */
+  java.lang.String getRemoveApprovedPart();
+  /**
+   * <code>string remove_approved_part = 13 [json_name = "removeApprovedPart"];</code>
+   * @return The bytes for removeApprovedPart.
+   */
+  com.google.protobuf.ByteString
+      getRemoveApprovedPartBytes();
+
   io.github.panyam.agni.v1.webapi.PackOperation.OpCase getOpCase();
 }

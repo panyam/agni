@@ -20,7 +20,7 @@ import (
 func TestALibraryReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
 	libs, sets := libraryAndRuleSets(t, blobs{})
-	_, assigns, keyService := service.NewLibrarySectionServices(service.NewPackDraftService(nil, libs, sets))
+	_, assigns, keyService, _ := service.NewLibrarySectionServices(service.NewPackDraftService(nil, libs, sets))
 	lex := &configpb.NamingLexicon{
 		Keys: map[string]*configpb.KeySpec{"zone": {Type: "enum", Values: []string{"pmc", "io"}}, "bank": {Type: "string"}},
 		Assign: []*configpb.Assignment{
@@ -103,6 +103,34 @@ func TestALibraryRendersItsBomMappingAndApprovedParts(t *testing.T) {
 	got := p.GetConfig().GetApprovedParts()
 	if len(got) != 1 || !proto.Equal(got[0], cfg.GetApprovedParts()[0]) {
 		t.Errorf("approved_parts read back as %v, want CAP-100N with Murata and Samsung\n%s", got, r.GetContent())
+	}
+}
+
+// An approved part's id goes into project.yaml only when its part number doesn't already give it, so
+// an export of a part created over the RPC reads as one written by hand (agni issue 2645).
+func TestARenderedApprovedPartNamesOnlyAnIDOfItsOwn(t *testing.T) {
+	ctx := context.Background()
+	libs, _ := libraryAndRuleSets(t, blobs{})
+	cfg := &webapi.LibraryConfig{ApprovedParts: []*ir.ApprovedPart{
+		{Id: "SST26VF064B-104I%2FSM", PartNumber: "SST26VF064B-104I/SM", Sources: []*ir.PartSource{{Mpn: "SST26VF064B-104I/SM"}}},
+		{Id: "cap-100n", PartNumber: "CAP-100N", Sources: []*ir.PartSource{{Mpn: "GRM155R61H104KE14D"}}},
+	}}
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "lab", Library: &webapi.Library{Config: cfg}}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/lab"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if bytes.Contains(r.GetContent(), []byte("%2F")) || !bytes.Contains(r.GetContent(), []byte("cap-100n")) {
+		t.Errorf("rendered yaml should leave out the flash's default id and keep cap-100n's:\n%s", r.GetContent())
+	}
+	_, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := p.GetConfig().GetApprovedParts(); len(got) != 2 || got[0].GetId() != "" || got[1].GetId() != "cap-100n" {
+		t.Errorf("read back as %v, want the flash with no id and cap-100n's kept", got)
 	}
 }
 

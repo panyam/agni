@@ -955,6 +955,10 @@ pub struct ApprovedPart {
     pub part_number: ::prost::alloc::string::String,
     #[prost(message, repeated, tag="2")]
     pub sources: ::prost::alloc::vec::Vec<PartSource>,
+    /// id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+    /// 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
+    #[prost(string, tag="3")]
+    pub id: ::prost::alloc::string::String,
 }
 /// PartSource is one maker's part: its part number and the maker as the team writes it.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]

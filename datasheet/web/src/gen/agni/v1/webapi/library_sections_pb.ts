@@ -6,6 +6,8 @@ import type { GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegen
 import { fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
 import type { BomMapping } from "../config/bom_pb";
 import { file_agni_v1_config_bom } from "../config/bom_pb";
+import type { ApprovedPart } from "../ir/ir_pb";
+import { file_agni_v1_ir_ir } from "../ir/ir_pb";
 import type { GetLibraryAssignmentRequestSchema, GetLibraryKeyRequestSchema, LibraryAssignment, LibraryAssignmentSchema, LibraryKey, LibraryKeySchema, ListLibraryAssignmentsRequestSchema, ListLibraryAssignmentsResponseSchema, ListLibraryKeysRequestSchema, ListLibraryKeysResponseSchema } from "./libraries_pb";
 import { file_agni_v1_webapi_libraries } from "./libraries_pb";
 import type { EmptySchema, FieldMask } from "@bufbuild/protobuf/wkt";
@@ -16,7 +18,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/library_sections.proto.
  */
 export const file_agni_v1_webapi_library_sections: GenFile = /*@__PURE__*/
-  fileDesc("CiVhZ25pL3YxL3dlYmFwaS9saWJyYXJ5X3NlY3Rpb25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSJOChFMaWJyYXJ5Qm9tTWFwcGluZxIMCgRuYW1lGAEgASgJEisKB21hcHBpbmcYAiABKAsyGi5hZ25pLnYxLmNvbmZpZy5Cb21NYXBwaW5nIjMKFEdldEJvbU1hcHBpbmdSZXF1ZXN0EgwKBG5hbWUYASABKAkSDQoFZHJhZnQYAiABKAkiKwoaQmF0Y2hHZXRCb21NYXBwaW5nc1JlcXVlc3QSDQoFbmFtZXMYASADKAkiVgobQmF0Y2hHZXRCb21NYXBwaW5nc1Jlc3BvbnNlEjcKDGJvbV9tYXBwaW5ncxgBIAMoCzIhLmFnbmkudjEud2ViYXBpLkxpYnJhcnlCb21NYXBwaW5nIpEBChdVcGRhdGVCb21NYXBwaW5nUmVxdWVzdBI2Cgtib21fbWFwcGluZxgBIAEoCzIhLmFnbmkudjEud2ViYXBpLkxpYnJhcnlCb21NYXBwaW5nEi8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzaxINCgVkcmFmdBgDIAEoCSJRCiFCYXRjaEdldExpYnJhcnlBc3NpZ25tZW50c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEg0KBW5hbWVzGAIgAygJEg0KBWRyYWZ0GAMgASgJIlwKIkJhdGNoR2V0TGlicmFyeUFzc2lnbm1lbnRzUmVzcG9uc2USNgoLYXNzaWdubWVudHMYASADKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudCKNAQoeQ3JlYXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIVCg1hc3NpZ25tZW50X2lkGAIgASgJEjUKCmFzc2lnbm1lbnQYAyABKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBINCgVkcmFmdBgEIAEoCSKuAQoeVXBkYXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0EjUKCmFzc2lnbm1lbnQYASABKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2sSDQoFZHJhZnQYAyABKAkSFQoNYWxsb3dfbWlzc2luZxgEIAEoCCI9Ch5EZWxldGVMaWJyYXJ5QXNzaWdubWVudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSKHAQokQmF0Y2hVcGRhdGVMaWJyYXJ5QXNzaWdubWVudHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRINCgVkcmFmdBgCIAEoCRJACghyZXF1ZXN0cxgDIAMoCzIuLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50UmVxdWVzdCJfCiVCYXRjaFVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50c1Jlc3BvbnNlEjYKC2Fzc2lnbm1lbnRzGAEgAygLMiEuYWduaS52MS53ZWJhcGkuTGlicmFyeUFzc2lnbm1lbnQiSgoaQmF0Y2hHZXRMaWJyYXJ5S2V5c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEg0KBW5hbWVzGAIgAygJEg0KBWRyYWZ0GAMgASgJIkcKG0JhdGNoR2V0TGlicmFyeUtleXNSZXNwb25zZRIoCgRrZXlzGAEgAygLMhouYWduaS52MS53ZWJhcGkuTGlicmFyeUtleSJxChdDcmVhdGVMaWJyYXJ5S2V5UmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDgoGa2V5X2lkGAIgASgJEicKA2tleRgDIAEoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSDQoFZHJhZnQYBCABKAkimQEKF1VwZGF0ZUxpYnJhcnlLZXlSZXF1ZXN0EicKA2tleRgBIAEoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrEg0KBWRyYWZ0GAMgASgJEhUKDWFsbG93X21pc3NpbmcYBCABKAgiNgoXRGVsZXRlTGlicmFyeUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSJ5Ch1CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDQoFZHJhZnQYAiABKAkSOQoIcmVxdWVzdHMYAyADKAsyJy5hZ25pLnYxLndlYmFwaS5VcGRhdGVMaWJyYXJ5S2V5UmVxdWVzdCJKCh5CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVzcG9uc2USKAoEa2V5cxgBIAMoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkyvQIKEUJvbU1hcHBpbmdTZXJ2aWNlElgKDUdldEJvbU1hcHBpbmcSJC5hZ25pLnYxLndlYmFwaS5HZXRCb21NYXBwaW5nUmVxdWVzdBohLmFnbmkudjEud2ViYXBpLkxpYnJhcnlCb21NYXBwaW5nEm4KE0JhdGNoR2V0Qm9tTWFwcGluZ3MSKi5hZ25pLnYxLndlYmFwaS5CYXRjaEdldEJvbU1hcHBpbmdzUmVxdWVzdBorLmFnbmkudjEud2ViYXBpLkJhdGNoR2V0Qm9tTWFwcGluZ3NSZXNwb25zZRJeChBVcGRhdGVCb21NYXBwaW5nEicuYWduaS52MS53ZWJhcGkuVXBkYXRlQm9tTWFwcGluZ1JlcXVlc3QaIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Qm9tTWFwcGluZzLPBgoYTGlicmFyeUFzc2lnbm1lbnRTZXJ2aWNlEmYKFEdldExpYnJhcnlBc3NpZ25tZW50EisuYWduaS52MS53ZWJhcGkuR2V0TGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlicmFyeUFzc2lnbm1lbnQSdwoWTGlzdExpYnJhcnlBc3NpZ25tZW50cxItLmFnbmkudjEud2ViYXBpLkxpc3RMaWJyYXJ5QXNzaWdubWVudHNSZXF1ZXN0Gi4uYWduaS52MS53ZWJhcGkuTGlzdExpYnJhcnlBc3NpZ25tZW50c1Jlc3BvbnNlEoMBChpCYXRjaEdldExpYnJhcnlBc3NpZ25tZW50cxIxLmFnbmkudjEud2ViYXBpLkJhdGNoR2V0TGlicmFyeUFzc2lnbm1lbnRzUmVxdWVzdBoyLmFnbmkudjEud2ViYXBpLkJhdGNoR2V0TGlicmFyeUFzc2lnbm1lbnRzUmVzcG9uc2USbAoXQ3JlYXRlTGlicmFyeUFzc2lnbm1lbnQSLi5hZ25pLnYxLndlYmFwaS5DcmVhdGVMaWJyYXJ5QXNzaWdubWVudFJlcXVlc3QaIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBJsChdVcGRhdGVMaWJyYXJ5QXNzaWdubWVudBIuLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50UmVxdWVzdBohLmFnbmkudjEud2ViYXBpLkxpYnJhcnlBc3NpZ25tZW50EmEKF0RlbGV0ZUxpYnJhcnlBc3NpZ25tZW50Ei4uYWduaS52MS53ZWJhcGkuRGVsZXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5EowBCh1CYXRjaFVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50cxI0LmFnbmkudjEud2ViYXBpLkJhdGNoVXBkYXRlTGlicmFyeUFzc2lnbm1lbnRzUmVxdWVzdBo1LmFnbmkudjEud2ViYXBpLkJhdGNoVXBkYXRlTGlicmFyeUFzc2lnbm1lbnRzUmVzcG9uc2UyugUKEUxpYnJhcnlLZXlTZXJ2aWNlElEKDUdldExpYnJhcnlLZXkSJC5hZ25pLnYxLndlYmFwaS5HZXRMaWJyYXJ5S2V5UmVxdWVzdBoaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSYgoPTGlzdExpYnJhcnlLZXlzEiYuYWduaS52MS53ZWJhcGkuTGlzdExpYnJhcnlLZXlzUmVxdWVzdBonLmFnbmkudjEud2ViYXBpLkxpc3RMaWJyYXJ5S2V5c1Jlc3BvbnNlEm4KE0JhdGNoR2V0TGlicmFyeUtleXMSKi5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExpYnJhcnlLZXlzUmVxdWVzdBorLmFnbmkudjEud2ViYXBpLkJhdGNoR2V0TGlicmFyeUtleXNSZXNwb25zZRJXChBDcmVhdGVMaWJyYXJ5S2V5EicuYWduaS52MS53ZWJhcGkuQ3JlYXRlTGlicmFyeUtleVJlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5S2V5ElcKEFVwZGF0ZUxpYnJhcnlLZXkSJy5hZ25pLnYxLndlYmFwaS5VcGRhdGVMaWJyYXJ5S2V5UmVxdWVzdBoaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSUwoQRGVsZXRlTGlicmFyeUtleRInLmFnbmkudjEud2ViYXBpLkRlbGV0ZUxpYnJhcnlLZXlSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5EncKFkJhdGNoVXBkYXRlTGlicmFyeUtleXMSLS5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVxdWVzdBouLmFnbmkudjEud2ViYXBpLkJhdGNoVXBkYXRlTGlicmFyeUtleXNSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_config_bom, file_agni_v1_webapi_libraries, file_google_protobuf_empty, file_google_protobuf_field_mask]);
+  fileDesc("CiVhZ25pL3YxL3dlYmFwaS9saWJyYXJ5X3NlY3Rpb25zLnByb3RvEg5hZ25pLnYxLndlYmFwaSJOChFMaWJyYXJ5Qm9tTWFwcGluZxIMCgRuYW1lGAEgASgJEisKB21hcHBpbmcYAiABKAsyGi5hZ25pLnYxLmNvbmZpZy5Cb21NYXBwaW5nIjMKFEdldEJvbU1hcHBpbmdSZXF1ZXN0EgwKBG5hbWUYASABKAkSDQoFZHJhZnQYAiABKAkiKwoaQmF0Y2hHZXRCb21NYXBwaW5nc1JlcXVlc3QSDQoFbmFtZXMYASADKAkiVgobQmF0Y2hHZXRCb21NYXBwaW5nc1Jlc3BvbnNlEjcKDGJvbV9tYXBwaW5ncxgBIAMoCzIhLmFnbmkudjEud2ViYXBpLkxpYnJhcnlCb21NYXBwaW5nIpEBChdVcGRhdGVCb21NYXBwaW5nUmVxdWVzdBI2Cgtib21fbWFwcGluZxgBIAEoCzIhLmFnbmkudjEud2ViYXBpLkxpYnJhcnlCb21NYXBwaW5nEi8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzaxINCgVkcmFmdBgDIAEoCSJRCiFCYXRjaEdldExpYnJhcnlBc3NpZ25tZW50c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEg0KBW5hbWVzGAIgAygJEg0KBWRyYWZ0GAMgASgJIlwKIkJhdGNoR2V0TGlicmFyeUFzc2lnbm1lbnRzUmVzcG9uc2USNgoLYXNzaWdubWVudHMYASADKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudCKNAQoeQ3JlYXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIVCg1hc3NpZ25tZW50X2lkGAIgASgJEjUKCmFzc2lnbm1lbnQYAyABKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBINCgVkcmFmdBgEIAEoCSKuAQoeVXBkYXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0EjUKCmFzc2lnbm1lbnQYASABKAsyIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2sSDQoFZHJhZnQYAyABKAkSFQoNYWxsb3dfbWlzc2luZxgEIAEoCCI9Ch5EZWxldGVMaWJyYXJ5QXNzaWdubWVudFJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSKHAQokQmF0Y2hVcGRhdGVMaWJyYXJ5QXNzaWdubWVudHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRINCgVkcmFmdBgCIAEoCRJACghyZXF1ZXN0cxgDIAMoCzIuLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50UmVxdWVzdCJfCiVCYXRjaFVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50c1Jlc3BvbnNlEjYKC2Fzc2lnbm1lbnRzGAEgAygLMiEuYWduaS52MS53ZWJhcGkuTGlicmFyeUFzc2lnbm1lbnQiSgoaQmF0Y2hHZXRMaWJyYXJ5S2V5c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEg0KBW5hbWVzGAIgAygJEg0KBWRyYWZ0GAMgASgJIkcKG0JhdGNoR2V0TGlicmFyeUtleXNSZXNwb25zZRIoCgRrZXlzGAEgAygLMhouYWduaS52MS53ZWJhcGkuTGlicmFyeUtleSJxChdDcmVhdGVMaWJyYXJ5S2V5UmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDgoGa2V5X2lkGAIgASgJEicKA2tleRgDIAEoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSDQoFZHJhZnQYBCABKAkimQEKF1VwZGF0ZUxpYnJhcnlLZXlSZXF1ZXN0EicKA2tleRgBIAEoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrEg0KBWRyYWZ0GAMgASgJEhUKDWFsbG93X21pc3NpbmcYBCABKAgiNgoXRGVsZXRlTGlicmFyeUtleVJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSJ5Ch1CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDQoFZHJhZnQYAiABKAkSOQoIcmVxdWVzdHMYAyADKAsyJy5hZ25pLnYxLndlYmFwaS5VcGRhdGVMaWJyYXJ5S2V5UmVxdWVzdCJKCh5CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVzcG9uc2USKAoEa2V5cxgBIAMoCzIaLmFnbmkudjEud2ViYXBpLkxpYnJhcnlLZXkiSwoTTGlicmFyeUFwcHJvdmVkUGFydBIMCgRuYW1lGAEgASgJEiYKBHBhcnQYAiABKAsyGC5hZ25pLnYxLmlyLkFwcHJvdmVkUGFydCI1ChZHZXRBcHByb3ZlZFBhcnRSZXF1ZXN0EgwKBG5hbWUYASABKAkSDQoFZHJhZnQYAiABKAkiYAoYTGlzdEFwcHJvdmVkUGFydHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIRCglwYWdlX3NpemUYAiABKAUSEgoKcGFnZV90b2tlbhgDIAEoCRINCgVkcmFmdBgEIAEoCSJxChlMaXN0QXBwcm92ZWRQYXJ0c1Jlc3BvbnNlEjsKDmFwcHJvdmVkX3BhcnRzGAEgAygLMiMuYWduaS52MS53ZWJhcGkuTGlicmFyeUFwcHJvdmVkUGFydBIXCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAkiTAocQmF0Y2hHZXRBcHByb3ZlZFBhcnRzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDQoFbmFtZXMYAiADKAkSDQoFZHJhZnQYAyABKAkiXAodQmF0Y2hHZXRBcHByb3ZlZFBhcnRzUmVzcG9uc2USOwoOYXBwcm92ZWRfcGFydHMYASADKAsyIy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXBwcm92ZWRQYXJ0IpABChlDcmVhdGVBcHByb3ZlZFBhcnRSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIYChBhcHByb3ZlZF9wYXJ0X2lkGAIgASgJEjoKDWFwcHJvdmVkX3BhcnQYAyABKAsyIy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXBwcm92ZWRQYXJ0Eg0KBWRyYWZ0GAQgASgJIq4BChlVcGRhdGVBcHByb3ZlZFBhcnRSZXF1ZXN0EjoKDWFwcHJvdmVkX3BhcnQYASABKAsyIy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXBwcm92ZWRQYXJ0Ei8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzaxINCgVkcmFmdBgDIAEoCRIVCg1hbGxvd19taXNzaW5nGAQgASgIIjgKGURlbGV0ZUFwcHJvdmVkUGFydFJlcXVlc3QSDAoEbmFtZRgBIAEoCRINCgVkcmFmdBgCIAEoCSJ9Ch9CYXRjaFVwZGF0ZUFwcHJvdmVkUGFydHNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRINCgVkcmFmdBgCIAEoCRI7CghyZXF1ZXN0cxgDIAMoCzIpLmFnbmkudjEud2ViYXBpLlVwZGF0ZUFwcHJvdmVkUGFydFJlcXVlc3QiXwogQmF0Y2hVcGRhdGVBcHByb3ZlZFBhcnRzUmVzcG9uc2USOwoOYXBwcm92ZWRfcGFydHMYASADKAsyIy5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXBwcm92ZWRQYXJ0Mr0CChFCb21NYXBwaW5nU2VydmljZRJYCg1HZXRCb21NYXBwaW5nEiQuYWduaS52MS53ZWJhcGkuR2V0Qm9tTWFwcGluZ1JlcXVlc3QaIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5Qm9tTWFwcGluZxJuChNCYXRjaEdldEJvbU1hcHBpbmdzEiouYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRCb21NYXBwaW5nc1JlcXVlc3QaKy5hZ25pLnYxLndlYmFwaS5CYXRjaEdldEJvbU1hcHBpbmdzUmVzcG9uc2USXgoQVXBkYXRlQm9tTWFwcGluZxInLmFnbmkudjEud2ViYXBpLlVwZGF0ZUJvbU1hcHBpbmdSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlicmFyeUJvbU1hcHBpbmcyzwYKGExpYnJhcnlBc3NpZ25tZW50U2VydmljZRJmChRHZXRMaWJyYXJ5QXNzaWdubWVudBIrLmFnbmkudjEud2ViYXBpLkdldExpYnJhcnlBc3NpZ25tZW50UmVxdWVzdBohLmFnbmkudjEud2ViYXBpLkxpYnJhcnlBc3NpZ25tZW50EncKFkxpc3RMaWJyYXJ5QXNzaWdubWVudHMSLS5hZ25pLnYxLndlYmFwaS5MaXN0TGlicmFyeUFzc2lnbm1lbnRzUmVxdWVzdBouLmFnbmkudjEud2ViYXBpLkxpc3RMaWJyYXJ5QXNzaWdubWVudHNSZXNwb25zZRKDAQoaQmF0Y2hHZXRMaWJyYXJ5QXNzaWdubWVudHMSMS5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExpYnJhcnlBc3NpZ25tZW50c1JlcXVlc3QaMi5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExpYnJhcnlBc3NpZ25tZW50c1Jlc3BvbnNlEmwKF0NyZWF0ZUxpYnJhcnlBc3NpZ25tZW50Ei4uYWduaS52MS53ZWJhcGkuQ3JlYXRlTGlicmFyeUFzc2lnbm1lbnRSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlicmFyeUFzc2lnbm1lbnQSbAoXVXBkYXRlTGlicmFyeUFzc2lnbm1lbnQSLi5hZ25pLnYxLndlYmFwaS5VcGRhdGVMaWJyYXJ5QXNzaWdubWVudFJlcXVlc3QaIS5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5QXNzaWdubWVudBJhChdEZWxldGVMaWJyYXJ5QXNzaWdubWVudBIuLmFnbmkudjEud2ViYXBpLkRlbGV0ZUxpYnJhcnlBc3NpZ25tZW50UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRKMAQodQmF0Y2hVcGRhdGVMaWJyYXJ5QXNzaWdubWVudHMSNC5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50c1JlcXVlc3QaNS5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUxpYnJhcnlBc3NpZ25tZW50c1Jlc3BvbnNlMroFChFMaWJyYXJ5S2V5U2VydmljZRJRCg1HZXRMaWJyYXJ5S2V5EiQuYWduaS52MS53ZWJhcGkuR2V0TGlicmFyeUtleVJlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5S2V5EmIKD0xpc3RMaWJyYXJ5S2V5cxImLmFnbmkudjEud2ViYXBpLkxpc3RMaWJyYXJ5S2V5c1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5MaXN0TGlicmFyeUtleXNSZXNwb25zZRJuChNCYXRjaEdldExpYnJhcnlLZXlzEiouYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRMaWJyYXJ5S2V5c1JlcXVlc3QaKy5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExpYnJhcnlLZXlzUmVzcG9uc2USVwoQQ3JlYXRlTGlicmFyeUtleRInLmFnbmkudjEud2ViYXBpLkNyZWF0ZUxpYnJhcnlLZXlSZXF1ZXN0GhouYWduaS52MS53ZWJhcGkuTGlicmFyeUtleRJXChBVcGRhdGVMaWJyYXJ5S2V5EicuYWduaS52MS53ZWJhcGkuVXBkYXRlTGlicmFyeUtleVJlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5MaWJyYXJ5S2V5ElMKEERlbGV0ZUxpYnJhcnlLZXkSJy5hZ25pLnYxLndlYmFwaS5EZWxldGVMaWJyYXJ5S2V5UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJ3ChZCYXRjaFVwZGF0ZUxpYnJhcnlLZXlzEi0uYWduaS52MS53ZWJhcGkuQmF0Y2hVcGRhdGVMaWJyYXJ5S2V5c1JlcXVlc3QaLi5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUxpYnJhcnlLZXlzUmVzcG9uc2Uy+QUKE0FwcHJvdmVkUGFydFNlcnZpY2USXgoPR2V0QXBwcm92ZWRQYXJ0EiYuYWduaS52MS53ZWJhcGkuR2V0QXBwcm92ZWRQYXJ0UmVxdWVzdBojLmFnbmkudjEud2ViYXBpLkxpYnJhcnlBcHByb3ZlZFBhcnQSaAoRTGlzdEFwcHJvdmVkUGFydHMSKC5hZ25pLnYxLndlYmFwaS5MaXN0QXBwcm92ZWRQYXJ0c1JlcXVlc3QaKS5hZ25pLnYxLndlYmFwaS5MaXN0QXBwcm92ZWRQYXJ0c1Jlc3BvbnNlEnQKFUJhdGNoR2V0QXBwcm92ZWRQYXJ0cxIsLmFnbmkudjEud2ViYXBpLkJhdGNoR2V0QXBwcm92ZWRQYXJ0c1JlcXVlc3QaLS5hZ25pLnYxLndlYmFwaS5CYXRjaEdldEFwcHJvdmVkUGFydHNSZXNwb25zZRJkChJDcmVhdGVBcHByb3ZlZFBhcnQSKS5hZ25pLnYxLndlYmFwaS5DcmVhdGVBcHByb3ZlZFBhcnRSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuTGlicmFyeUFwcHJvdmVkUGFydBJkChJVcGRhdGVBcHByb3ZlZFBhcnQSKS5hZ25pLnYxLndlYmFwaS5VcGRhdGVBcHByb3ZlZFBhcnRSZXF1ZXN0GiMuYWduaS52MS53ZWJhcGkuTGlicmFyeUFwcHJvdmVkUGFydBJXChJEZWxldGVBcHByb3ZlZFBhcnQSKS5hZ25pLnYxLndlYmFwaS5EZWxldGVBcHByb3ZlZFBhcnRSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5En0KGEJhdGNoVXBkYXRlQXBwcm92ZWRQYXJ0cxIvLmFnbmkudjEud2ViYXBpLkJhdGNoVXBkYXRlQXBwcm92ZWRQYXJ0c1JlcXVlc3QaMC5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUFwcHJvdmVkUGFydHNSZXNwb25zZUIuWixnaXRodWIuY29tL3BhbnlhbS9hZ25pL2dlbi9nby9hZ25pL3YxL3dlYmFwaWIGcHJvdG8z", [file_agni_v1_config_bom, file_agni_v1_ir_ir, file_agni_v1_webapi_libraries, file_google_protobuf_empty, file_google_protobuf_field_mask]);
 
 /**
  * LibraryBomMapping is a library's BOM mapping, "libraries/{library}/bomMapping".
@@ -518,6 +520,310 @@ export const BatchUpdateLibraryKeysResponseSchema: GenMessage<BatchUpdateLibrary
   messageDesc(file_agni_v1_webapi_library_sections, 18);
 
 /**
+ * LibraryApprovedPart is one part a library approves, "libraries/{library}/approvedParts/{id}".
+ *
+ * @generated from message agni.v1.webapi.LibraryApprovedPart
+ */
+export type LibraryApprovedPart = Message<"agni.v1.webapi.LibraryApprovedPart"> & {
+  /**
+   * "libraries/{library}/approvedParts/{approved_part}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.ir.ApprovedPart part = 2;
+   */
+  part?: ApprovedPart | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.LibraryApprovedPart.
+ * Use `create(LibraryApprovedPartSchema)` to create a new message.
+ */
+export const LibraryApprovedPartSchema: GenMessage<LibraryApprovedPart> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 19);
+
+/**
+ * @generated from message agni.v1.webapi.GetApprovedPartRequest
+ */
+export type GetApprovedPartRequest = Message<"agni.v1.webapi.GetApprovedPartRequest"> & {
+  /**
+   * "libraries/{library}/approvedParts/{approved_part}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * draft reads it as this draft of the library leaves it.
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetApprovedPartRequest.
+ * Use `create(GetApprovedPartRequestSchema)` to create a new message.
+ */
+export const GetApprovedPartRequestSchema: GenMessage<GetApprovedPartRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 20);
+
+/**
+ * @generated from message agni.v1.webapi.ListApprovedPartsRequest
+ */
+export type ListApprovedPartsRequest = Message<"agni.v1.webapi.ListApprovedPartsRequest"> & {
+  /**
+   * "libraries/{library}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+
+  /**
+   * draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
+   *
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListApprovedPartsRequest.
+ * Use `create(ListApprovedPartsRequestSchema)` to create a new message.
+ */
+export const ListApprovedPartsRequestSchema: GenMessage<ListApprovedPartsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 21);
+
+/**
+ * @generated from message agni.v1.webapi.ListApprovedPartsResponse
+ */
+export type ListApprovedPartsResponse = Message<"agni.v1.webapi.ListApprovedPartsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LibraryApprovedPart approved_parts = 1;
+   */
+  approvedParts: LibraryApprovedPart[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListApprovedPartsResponse.
+ * Use `create(ListApprovedPartsResponseSchema)` to create a new message.
+ */
+export const ListApprovedPartsResponseSchema: GenMessage<ListApprovedPartsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 22);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetApprovedPartsRequest
+ */
+export type BatchGetApprovedPartsRequest = Message<"agni.v1.webapi.BatchGetApprovedPartsRequest"> & {
+  /**
+   * "libraries/{library}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: repeated string names = 2;
+   */
+  names: string[];
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetApprovedPartsRequest.
+ * Use `create(BatchGetApprovedPartsRequestSchema)` to create a new message.
+ */
+export const BatchGetApprovedPartsRequestSchema: GenMessage<BatchGetApprovedPartsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 23);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetApprovedPartsResponse
+ */
+export type BatchGetApprovedPartsResponse = Message<"agni.v1.webapi.BatchGetApprovedPartsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LibraryApprovedPart approved_parts = 1;
+   */
+  approvedParts: LibraryApprovedPart[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetApprovedPartsResponse.
+ * Use `create(BatchGetApprovedPartsResponseSchema)` to create a new message.
+ */
+export const BatchGetApprovedPartsResponseSchema: GenMessage<BatchGetApprovedPartsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 24);
+
+/**
+ * @generated from message agni.v1.webapi.CreateApprovedPartRequest
+ */
+export type CreateApprovedPartRequest = Message<"agni.v1.webapi.CreateApprovedPartRequest"> & {
+  /**
+   * "libraries/{library}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * approved_part_id names the part. Empty takes its part number, path-escaped. One given must have no
+   * "/", and approved_part.part.id may be empty or must equal it.
+   *
+   * @generated from field: string approved_part_id = 2;
+   */
+  approvedPartId: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.LibraryApprovedPart approved_part = 3;
+   */
+  approvedPart?: LibraryApprovedPart | undefined;
+
+  /**
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.CreateApprovedPartRequest.
+ * Use `create(CreateApprovedPartRequestSchema)` to create a new message.
+ */
+export const CreateApprovedPartRequestSchema: GenMessage<CreateApprovedPartRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 25);
+
+/**
+ * @generated from message agni.v1.webapi.UpdateApprovedPartRequest
+ */
+export type UpdateApprovedPartRequest = Message<"agni.v1.webapi.UpdateApprovedPartRequest"> & {
+  /**
+   * approved_part.name names it, "libraries/{library}/approvedParts/{approved_part}".
+   *
+   * @generated from field: agni.v1.webapi.LibraryApprovedPart approved_part = 1;
+   */
+  approvedPart?: LibraryApprovedPart | undefined;
+
+  /**
+   * update_mask names fields of approved_part, each "part" or "part.<field>".
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: bool allow_missing = 4;
+   */
+  allowMissing: boolean;
+};
+
+/**
+ * Describes the message agni.v1.webapi.UpdateApprovedPartRequest.
+ * Use `create(UpdateApprovedPartRequestSchema)` to create a new message.
+ */
+export const UpdateApprovedPartRequestSchema: GenMessage<UpdateApprovedPartRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 26);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteApprovedPartRequest
+ */
+export type DeleteApprovedPartRequest = Message<"agni.v1.webapi.DeleteApprovedPartRequest"> & {
+  /**
+   * "libraries/{library}/approvedParts/{approved_part}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteApprovedPartRequest.
+ * Use `create(DeleteApprovedPartRequestSchema)` to create a new message.
+ */
+export const DeleteApprovedPartRequestSchema: GenMessage<DeleteApprovedPartRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 27);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateApprovedPartsRequest
+ */
+export type BatchUpdateApprovedPartsRequest = Message<"agni.v1.webapi.BatchUpdateApprovedPartsRequest"> & {
+  /**
+   * "libraries/{library}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * draft is the one draft every request writes into. A request's own draft may be empty, or must
+   * equal it.
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: repeated agni.v1.webapi.UpdateApprovedPartRequest requests = 3;
+   */
+  requests: UpdateApprovedPartRequest[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateApprovedPartsRequest.
+ * Use `create(BatchUpdateApprovedPartsRequestSchema)` to create a new message.
+ */
+export const BatchUpdateApprovedPartsRequestSchema: GenMessage<BatchUpdateApprovedPartsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 28);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateApprovedPartsResponse
+ */
+export type BatchUpdateApprovedPartsResponse = Message<"agni.v1.webapi.BatchUpdateApprovedPartsResponse"> & {
+  /**
+   * approved_parts are the written parts, in the order of the requests.
+   *
+   * @generated from field: repeated agni.v1.webapi.LibraryApprovedPart approved_parts = 1;
+   */
+  approvedParts: LibraryApprovedPart[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateApprovedPartsResponse.
+ * Use `create(BatchUpdateApprovedPartsResponseSchema)` to create a new message.
+ */
+export const BatchUpdateApprovedPartsResponseSchema: GenMessage<BatchUpdateApprovedPartsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_library_sections, 29);
+
+/**
  * BomMappingService edits the singleton "libraries/{library}/bomMapping": which of a BOM's columns
  * hold the designators, part numbers, maker and quantity.
  *
@@ -730,4 +1036,91 @@ export const LibraryKeyService: GenService<{
   },
 }> = /*@__PURE__*/
   serviceDesc(file_agni_v1_webapi_library_sections, 2);
+
+/**
+ * ApprovedPartService edits "libraries/{library}/approvedParts/{approved_part}": the parts a team
+ * approves, each with every maker part it may be built with (agni issue 2645). A part's id defaults to
+ * its part number, path-escaped, so SST26VF064B-104I/SM is "approvedParts/SST26VF064B-104I%2FSM". A
+ * list is in the library's order.
+ *
+ * @generated from service agni.v1.webapi.ApprovedPartService
+ */
+export const ApprovedPartService: GenService<{
+  /**
+   * GetApprovedPart returns one approved part. One the library does not approve is NOT_FOUND.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.GetApprovedPart
+   */
+  getApprovedPart: {
+    methodKind: "unary";
+    input: typeof GetApprovedPartRequestSchema;
+    output: typeof LibraryApprovedPartSchema;
+  },
+  /**
+   * ListApprovedParts lists a library's approved parts in its order.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.ListApprovedParts
+   */
+  listApprovedParts: {
+    methodKind: "unary";
+    input: typeof ListApprovedPartsRequestSchema;
+    output: typeof ListApprovedPartsResponseSchema;
+  },
+  /**
+   * BatchGetApprovedParts returns the parts names lists, in that order. A part the library does not
+   * approve fails the batch with NOT_FOUND.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.BatchGetApprovedParts
+   */
+  batchGetApprovedParts: {
+    methodKind: "unary";
+    input: typeof BatchGetApprovedPartsRequestSchema;
+    output: typeof BatchGetApprovedPartsResponseSchema;
+  },
+  /**
+   * CreateApprovedPart approves a part, in the draft, at the end of the library's list. An id or a
+   * part number the draft's library already approves is ALREADY_EXISTS.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.CreateApprovedPart
+   */
+  createApprovedPart: {
+    methodKind: "unary";
+    input: typeof CreateApprovedPartRequestSchema;
+    output: typeof LibraryApprovedPartSchema;
+  },
+  /**
+   * UpdateApprovedPart writes the fields update_mask names, in the draft. An empty mask replaces the
+   * whole part. The id stays when the part number changes. A part the draft's library does not
+   * approve is NOT_FOUND, unless allow_missing approves it.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.UpdateApprovedPart
+   */
+  updateApprovedPart: {
+    methodKind: "unary";
+    input: typeof UpdateApprovedPartRequestSchema;
+    output: typeof LibraryApprovedPartSchema;
+  },
+  /**
+   * DeleteApprovedPart removes an approved part, in the draft. One the draft's library does not
+   * approve is NOT_FOUND.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.DeleteApprovedPart
+   */
+  deleteApprovedPart: {
+    methodKind: "unary";
+    input: typeof DeleteApprovedPartRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * BatchUpdateApprovedParts applies several updates to one draft, in order, as one write.
+   *
+   * @generated from rpc agni.v1.webapi.ApprovedPartService.BatchUpdateApprovedParts
+   */
+  batchUpdateApprovedParts: {
+    methodKind: "unary";
+    input: typeof BatchUpdateApprovedPartsRequestSchema;
+    output: typeof BatchUpdateApprovedPartsResponseSchema;
+  },
+}> = /*@__PURE__*/
+  serviceDesc(file_agni_v1_webapi_library_sections, 3);
 

@@ -45,7 +45,7 @@ fi
 pid=
 serve() {
   # From $out, so a checkout's unbuilt web/ is not taken for the viewer. The server answers the API.
-  (cd "$out" && exec "$agni" serve --store "file://$out/store" --uploads "file://$out/uploads" --addr "127.0.0.1:$port") >>"$out/serve.log" 2>&1 &
+  (cd "$out" && exec "$agni" serve --store "file://$out/store" --uploads "file://$out/uploads" --datasheets "$out/params" --addr "127.0.0.1:$port") >>"$out/serve.log" 2>&1 &
   pid=$!
   for _ in $(seq 1 100); do
     curl -fs -o /dev/null "$url/" && return 0
@@ -149,7 +149,8 @@ try_draft() {
 }
 
 # The board's BOM orders R1 and R2 on one line that says 3, and the library reads no quantity column,
-# so nothing compares the count yet.
+# so nothing compares the count yet. C1's line carries the team's number, CAP-100N, in the PN column,
+# which the approved part keys on (agni issue 2645).
 mkdir -p "$out/board" "$out/lib"
 cat >"$out/board/lab.tel" <<'EOF'
 $PACKAGES
@@ -163,14 +164,33 @@ $NETS
 'GND' ;  U1.4 C1.2
 $END
 EOF
-printf 'Ref,MPN,Qty\n"R1,R2",RC0603FR-0710KL,3\nC1,GRM155R61H104KE14D,1\nU1,STM32G0B1,1\n' >"$out/board/bom.csv"
+printf 'Ref,MPN,PN,Qty\n"R1,R2",RC0603FR-0710KL,,3\nC1,GRM155R61H104KE14D,CAP-100N,1\nU1,STM32G0B1,,1\n' >"$out/board/bom.csv"
 printf 'name: lab-board\nbom: bom.csv\n' >"$out/board/design.yaml"
+# Each 100 nF cap's rated voltage, from its maker's reference sheet, so a check judges C1 against
+# whichever makers lab approves (agni issue 2645).
+mkdir -p "$out/params"
+for row in "GRM155R61H104KE14D|Murata|GRM155R61H104KE14-01A Reference Sheet|2" \
+  "CL05B104KB5NNNC|Samsung Electro-Mechanics|CL05B104KB5NNNC Reference Sheet, APR.11.2024|1"; do
+  IFS='|' read -r mpn maker doc page <<<"$row"
+  cat >"$out/params/$mpn.textproto" <<SPEC
+mpn: "$mpn"
+manufacturer: "$maker"
+device_class: "capacitor"
+docs { id: "sheet" title: "$doc" vendor: "$maker" }
+parameters {
+  name: "Rated Voltage" symbol: "VDC" limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING value { max: 50 } unit: "V"
+  condition_coverage: CONDITION_COVERAGE_UNCONDITIONAL
+  prov { doc_ref: "sheet" page: $page table_or_figure: "Rated Value" method: "hand" confidence: 1 }
+}
+SPEC
+done
 cat >"$out/lib/project.yaml" <<'EOF'
 name: lab
 title: Lab libraries
 bom_mapping:
   ref_des_column: Ref
   mpn_column: MPN
+  part_number_column: PN
 conventions:
   name: lab
 EOF
@@ -190,6 +210,7 @@ check - "the board is stored, with its BOM, and reads under lab" \
 # The sanity rows: before any edit, the check compares no quantity and SDA carries no bus claim.
 check - "before the edits, a check of the board finds no BOM quantity to compare" eval 'report && ! found bom-quantity-mismatch'
 check - "before the edits, SDA carries no bus claim" eval 'claims "key = \"bus\"" && ! has "\"SDA\""'
+check - "before the edits, the check judges C1 on Murata's entry alone" eval 'report && has GRM155R61H104KE14-01A && ! has CL05B104KB5NNNC'
 
 step "2. edit the library's sections over their services, into one draft"
 check 2638 "BomMappingService reads lab's BOM mapping" \

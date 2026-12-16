@@ -1,4 +1,5 @@
 from agni.v1.config import bom_pb2 as _bom_pb2
+from agni.v1.ir import ir_pb2 as _ir_pb2
 from agni.v1.webapi import libraries_pb2 as _libraries_pb2
 from google.protobuf import empty_pb2 as _empty_pb2
 from google.protobuf import field_mask_pb2 as _field_mask_pb2
@@ -175,3 +176,103 @@ class BatchUpdateLibraryKeysResponse(_message.Message):
     KEYS_FIELD_NUMBER: _ClassVar[int]
     keys: _containers.RepeatedCompositeFieldContainer[_libraries_pb2.LibraryKey]
     def __init__(self, keys: _Optional[_Iterable[_Union[_libraries_pb2.LibraryKey, _Mapping]]] = ...) -> None: ...
+
+class LibraryApprovedPart(_message.Message):
+    __slots__ = ("name", "part")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    PART_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    part: _ir_pb2.ApprovedPart
+    def __init__(self, name: _Optional[str] = ..., part: _Optional[_Union[_ir_pb2.ApprovedPart, _Mapping]] = ...) -> None: ...
+
+class GetApprovedPartRequest(_message.Message):
+    __slots__ = ("name", "draft")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
+
+class ListApprovedPartsRequest(_message.Message):
+    __slots__ = ("parent", "page_size", "page_token", "draft")
+    PARENT_FIELD_NUMBER: _ClassVar[int]
+    PAGE_SIZE_FIELD_NUMBER: _ClassVar[int]
+    PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    parent: str
+    page_size: int
+    page_token: str
+    draft: str
+    def __init__(self, parent: _Optional[str] = ..., page_size: _Optional[int] = ..., page_token: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
+
+class ListApprovedPartsResponse(_message.Message):
+    __slots__ = ("approved_parts", "next_page_token")
+    APPROVED_PARTS_FIELD_NUMBER: _ClassVar[int]
+    NEXT_PAGE_TOKEN_FIELD_NUMBER: _ClassVar[int]
+    approved_parts: _containers.RepeatedCompositeFieldContainer[LibraryApprovedPart]
+    next_page_token: str
+    def __init__(self, approved_parts: _Optional[_Iterable[_Union[LibraryApprovedPart, _Mapping]]] = ..., next_page_token: _Optional[str] = ...) -> None: ...
+
+class BatchGetApprovedPartsRequest(_message.Message):
+    __slots__ = ("parent", "names", "draft")
+    PARENT_FIELD_NUMBER: _ClassVar[int]
+    NAMES_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    parent: str
+    names: _containers.RepeatedScalarFieldContainer[str]
+    draft: str
+    def __init__(self, parent: _Optional[str] = ..., names: _Optional[_Iterable[str]] = ..., draft: _Optional[str] = ...) -> None: ...
+
+class BatchGetApprovedPartsResponse(_message.Message):
+    __slots__ = ("approved_parts",)
+    APPROVED_PARTS_FIELD_NUMBER: _ClassVar[int]
+    approved_parts: _containers.RepeatedCompositeFieldContainer[LibraryApprovedPart]
+    def __init__(self, approved_parts: _Optional[_Iterable[_Union[LibraryApprovedPart, _Mapping]]] = ...) -> None: ...
+
+class CreateApprovedPartRequest(_message.Message):
+    __slots__ = ("parent", "approved_part_id", "approved_part", "draft")
+    PARENT_FIELD_NUMBER: _ClassVar[int]
+    APPROVED_PART_ID_FIELD_NUMBER: _ClassVar[int]
+    APPROVED_PART_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    parent: str
+    approved_part_id: str
+    approved_part: LibraryApprovedPart
+    draft: str
+    def __init__(self, parent: _Optional[str] = ..., approved_part_id: _Optional[str] = ..., approved_part: _Optional[_Union[LibraryApprovedPart, _Mapping]] = ..., draft: _Optional[str] = ...) -> None: ...
+
+class UpdateApprovedPartRequest(_message.Message):
+    __slots__ = ("approved_part", "update_mask", "draft", "allow_missing")
+    APPROVED_PART_FIELD_NUMBER: _ClassVar[int]
+    UPDATE_MASK_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    ALLOW_MISSING_FIELD_NUMBER: _ClassVar[int]
+    approved_part: LibraryApprovedPart
+    update_mask: _field_mask_pb2.FieldMask
+    draft: str
+    allow_missing: bool
+    def __init__(self, approved_part: _Optional[_Union[LibraryApprovedPart, _Mapping]] = ..., update_mask: _Optional[_Union[_field_mask_pb2.FieldMask, _Mapping]] = ..., draft: _Optional[str] = ..., allow_missing: _Optional[bool] = ...) -> None: ...
+
+class DeleteApprovedPartRequest(_message.Message):
+    __slots__ = ("name", "draft")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
+
+class BatchUpdateApprovedPartsRequest(_message.Message):
+    __slots__ = ("parent", "draft", "requests")
+    PARENT_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    REQUESTS_FIELD_NUMBER: _ClassVar[int]
+    parent: str
+    draft: str
+    requests: _containers.RepeatedCompositeFieldContainer[UpdateApprovedPartRequest]
+    def __init__(self, parent: _Optional[str] = ..., draft: _Optional[str] = ..., requests: _Optional[_Iterable[_Union[UpdateApprovedPartRequest, _Mapping]]] = ...) -> None: ...
+
+class BatchUpdateApprovedPartsResponse(_message.Message):
+    __slots__ = ("approved_parts",)
+    APPROVED_PARTS_FIELD_NUMBER: _ClassVar[int]
+    approved_parts: _containers.RepeatedCompositeFieldContainer[LibraryApprovedPart]
+    def __init__(self, approved_parts: _Optional[_Iterable[_Union[LibraryApprovedPart, _Mapping]]] = ...) -> None: ...

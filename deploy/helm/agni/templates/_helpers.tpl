@@ -67,6 +67,10 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.LibraryKeyService/UpdateLibraryKey
 - /agni.v1.webapi.LibraryKeyService/DeleteLibraryKey
 - /agni.v1.webapi.LibraryKeyService/BatchUpdateLibraryKeys
+- /agni.v1.webapi.ApprovedPartService/CreateApprovedPart
+- /agni.v1.webapi.ApprovedPartService/UpdateApprovedPart
+- /agni.v1.webapi.ApprovedPartService/DeleteApprovedPart
+- /agni.v1.webapi.ApprovedPartService/BatchUpdateApprovedParts
 - /agni.v1.webapi.RuleSetEdgeClassService/CreateRuleSetEdgeClass
 - /agni.v1.webapi.RuleSetEdgeClassService/UpdateRuleSetEdgeClass
 - /agni.v1.webapi.RuleSetEdgeClassService/DeleteRuleSetEdgeClass

@@ -142,10 +142,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	add(webapiconnect.NewPackDraftServiceHandler(drafts, timed))
 	// A library's sections are edited through its drafts, so their services sit over the draft
 	// service (agni issue 2638).
-	bomMapping, libAssignments, libKeys := service.NewLibrarySectionServices(drafts)
+	bomMapping, libAssignments, libKeys, approvedParts := service.NewLibrarySectionServices(drafts)
 	add(webapiconnect.NewBomMappingServiceHandler(bomMapping, timed))
 	add(webapiconnect.NewLibraryAssignmentServiceHandler(libAssignments, timed))
 	add(webapiconnect.NewLibraryKeyServiceHandler(libKeys, timed))
+	add(webapiconnect.NewApprovedPartServiceHandler(approvedParts, timed))
 	// A rule set's parts are edited through its drafts the same way (agni issue 2647).
 	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(drafts)
 	add(webapiconnect.NewRuleSetEdgeClassServiceHandler(edgeClasses, timed))

@@ -26,7 +26,7 @@ func sectionsOver(t *testing.T) (*service.BomMappingService, *service.LibraryAss
 	}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}}); err != nil {
 		t.Fatal(err)
 	}
-	bom, assigns, keys := service.NewLibrarySectionServices(drafts)
+	bom, assigns, keys, _ := service.NewLibrarySectionServices(drafts)
 	return bom, assigns, keys, drafts, libs
 }
 
