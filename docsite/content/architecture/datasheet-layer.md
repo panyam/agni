@@ -608,7 +608,9 @@ and returns a `PartSpec` or nil. agni reads every source as a client of a `PartS
   `--datasheets`. The first service that seeds a part decides it.
 - For a folder, agni starts `agnids params serve` as a child (`internal/datasheets`). That child
   answers at once, so its client fetches on any lookup (`param.Immediate`).
-- A host with no folder to serve, such as the browser engine, leaves the folder out and notes it.
+- The browser engine reads a folder as a snapshot of its service, which the page's host serves at
+  `specs/<mount>/<folder>.json` (agni issue 2542). A folder with no snapshot, such as one in a
+  dropped zip, is left out and noted.
 
 | rpc | Go side |
 |---|---|

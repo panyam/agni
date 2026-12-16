@@ -149,7 +149,7 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 - **Diff is all-or-nothing.** If either side fails to load, the call fails.
 - **Query runs the CLI's evaluator.** It is the dependency-free Go of the `jaala` module, so the
   browser engine runs it unchanged. The datasheet parameter relation returns rows only when the
-  server has a corpus, from `--datasheets <dir>` or the project's `params/`.
+  run has a corpus, from `--datasheets` or the project's `datasheets:`.
 - **A design is named, a checklist is sent.** CreateReview names the design by snapshot and carries
   the checklist as a value. A design is megabytes and read across many calls. A checklist is small,
   and the caller holds it. `ListChecklists` returns a project's checklists as values.
@@ -306,6 +306,22 @@ that only listings and file reads reach the server.
 - Static files carry a strong ETag and `Cache-Control: no-cache`, so a reload gets a 304.
 - A page compiles `agni.wasm` once with `compileWasm` and hands the module to every worker (agni
   issue 2078).
+
+### A project's datasheets
+
+Imagine the tutorial checked with `?engine=wasm`. Its project names `datasheets: file://./params`.
+On a server, agni starts agnids over that folder and reads it as a client. No agnids runs in a
+browser, so the worker asks the host that served the page instead (agni issue 2542).
+
+- The worker GETs `specs/<mount>/<folder>.json` under the app's base. The base is the worker
+  script's address up to its `static/` folder (`wasmengine.AppBase`).
+- `agni serve` answers that route with the folder service's `ListPartSpecs` answer
+  (`cmd/agni/specsroute.go`). `agni site` writes the same answer to the same path.
+- The worker reads the answer through `param.Snapshot`, as a client of the service. The engine
+  reads no folder, so the rule from agni issue 2523 holds in the browser too.
+- A folder with no snapshot is left out and named in `run.datasheets_left_out`. A dropped zip's
+  folder is one, since no host serves it. A service URL is left out too, since a page is never
+  handed the team's token.
 
 ### Dropped files and static hosts
 
