@@ -467,6 +467,33 @@ func (t *Table) Root(m mounts.Mount) string {
 	return p
 }
 
+// Rel names the file at host path abs by its path in the mount that serves it, and reports false
+// when no mount does. It builds and fetches nothing. A runtime mount's view is a folder under
+// <uploads>/mounts/<name>/, one per version, so a file there is named by its path below that
+// version's folder. A folder mount's files sit under its own path, and the longest root wins (agni
+// issues 2691, 2704).
+func (t *Table) Rel(abs string) (string, bool) {
+	var roots []string
+	views := map[string]bool{}
+	for _, m := range t.List() {
+		switch {
+		case m.Kind == mounts.KindFolder:
+			roots = append(roots, m.Source)
+		case snapshotKind(m.Kind):
+			views[m.Name] = true
+		}
+	}
+	if t.uploads != "" && len(views) > 0 {
+		if under, ok := Within([]string{filepath.Join(t.uploads, SnapshotsDir)}, abs); ok {
+			// under is <name>/<version>/<path>.
+			if parts := strings.SplitN(under, "/", 3); len(parts) == 3 && views[parts[0]] {
+				return parts[2], true
+			}
+		}
+	}
+	return Within(roots, abs)
+}
+
 // noMaker is why a table with no store refuses CreateMount and DeleteMount.
 const noMaker = "this server makes no mounts at runtime; start it with --store and --uploads"
 
