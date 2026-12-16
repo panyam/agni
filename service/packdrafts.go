@@ -157,12 +157,12 @@ type PackDraftService struct {
 	// lexicons, bomMappings and partLists join when their services are made over this one (agni
 	// issue 2677).
 	lexicons, bomMappings, partLists *KeptService
-	props       *PropertyService
-	designs     DraftDesigns
-	snapshots   DraftSnapshots
-	ops         OperationStore
-	life        context.Context
-	now         func() time.Time
+	props                            *PropertyService
+	designs                          DraftDesigns
+	snapshots                        DraftSnapshots
+	ops                              OperationStore
+	life                             context.Context
+	now                              func() time.Time
 }
 
 // NewPackDraftService keeps drafts in drafts, of the packs libraries and ruleSets keep. A nil drafts
