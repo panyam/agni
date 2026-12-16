@@ -1,0 +1,34 @@
+<svg viewBox="0 0 640 256" role="img" aria-labelledby="viewer-and-apis-for-properties-stack-bar-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="viewer-and-apis-for-properties-stack-bar-title">A proposed stack bar. Collapsed, it reads default, team at h8, dv1-naming at h3 in one line, and at its right end it says viewing without rulesets/team. Opened, it lists the layers in order, each with a checkbox. default, the engine's pack, is on. team at h8, a library, is on and marked as changed since the revision's ship report. rulesets/team is off, so its findings are absent. dv1-naming at h3, the design's own layer, is on.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">STACK BAR</text>
+    <text x="14" y="88">OPENED</text>
+  </g>
+  <rect x="12" y="28" width="616" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="24" y="48" fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">default · team@h8 · dv1-naming@h3</text>
+  <text x="616" y="48" text-anchor="end" fill="var(--accent-color)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">viewing without rulesets/team</text>
+  <rect x="12" y="96" width="616" height="120" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.25"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
+    <rect x="24" y="106" width="10" height="10" rx="1"/>
+    <rect x="24" y="134" width="10" height="10" rx="1"/>
+    <rect x="24" y="190" width="10" height="10" rx="1"/>
+    <path d="M26,111 L29,114 L33,107 M26,139 L29,142 L33,135 M26,195 L29,198 L33,191"/>
+  </g>
+  <rect x="24" y="162" width="10" height="10" rx="1" fill="none" stroke="var(--accent-color)" stroke-width="1.2"/>
+  <g fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="44" y="115">default</text>
+    <text x="44" y="143">team@h8</text>
+    <text x="44" y="199">dv1-naming@h3</text>
+  </g>
+  <text x="44" y="171" fill="var(--accent-color)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">rulesets/team</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="200" y="115">engine default pack</text>
+    <text x="200" y="143">library</text>
+    <text x="200" y="171">rule set</text>
+    <text x="200" y="199">design layer</text>
+    <text x="360" y="143">changed since the ship report</text>
+  </g>
+  <text x="360" y="171" fill="var(--accent-color)" font-size="10">off, so its findings are absent</text>
+  <text x="320" y="238" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">proposed, and a layer that is off is named in the bar, so a screenshot carries the reason</text>
+  <text x="320" y="252" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each toggle is another snapshot, so the design is read again</text>
+</svg>

@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="viewer-and-apis-for-properties-drafts-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="viewer-and-apis-for-properties-drafts-title">Two lanes for changing a pack. In the top lane, trying a change is a value: operations on named parts go to CompareAssignments, which returns the claims and findings that change and stores nothing. In the bottom lane, keeping a change is a resource: a draft at libraries/{library}/drafts/{draft} holds its base version, operations and owner. TryPackDraft runs it over every design that attaches the pack as a long-running operation. CommitPackDraft writes the pack's next version in one write, or for a linked pack returns YAML for its repo. If the pack moved since the base, the operations apply again, and an operation on a part someone else changed stops the commit.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">TRY, A VALUE</text>
+    <text x="14" y="122">KEEP, A RESOURCE</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="12" y="32" width="140" height="44" rx="3"/>
+    <rect x="180" y="32" width="170" height="44" rx="3"/>
+    <rect x="380" y="32" width="248" height="44" rx="3"/>
+    <rect x="12" y="134" width="140" height="56" rx="3"/>
+    <rect x="180" y="134" width="170" height="56" rx="3"/>
+    <rect x="380" y="134" width="120" height="56" rx="3"/>
+    <rect x="520" y="182" width="108" height="36" rx="3"/>
+  </g>
+  <rect x="520" y="130" width="108" height="36" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+    <text x="22" y="51">operations</text>
+    <text x="390" y="51">claim and finding changes</text>
+    <text x="22" y="152">draft</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="190" y="58">CompareAssignments</text>
+    <text x="22" y="168">drafts/{draft}</text>
+    <text x="190" y="158">TryPackDraft</text>
+    <text x="390" y="158">CommitPackDraft</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="22" y="66">on named parts</text>
+    <text x="390" y="66">stores nothing</text>
+    <text x="22" y="182">base, ops, owner</text>
+    <text x="190" y="174">every design that attaches</text>
+    <text x="190" y="186">the pack, as an operation</text>
+    <text x="390" y="176">one write</text>
+    <text x="530" y="204">YAML, if linked</text>
+  </g>
+  <text x="530" y="152" fill="var(--accent-color)" font-size="10.5">next version</text>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none">
+    <path d="M152,54 L180,54"/>
+    <path d="M350,54 L380,54"/>
+    <path d="M152,162 L180,162"/>
+    <path d="M350,162 L380,162"/>
+    <path d="M500,162 L510,162 L510,200 L520,200"/>
+  </g>
+  <path d="M500,162 L510,162 L510,148 L520,148" stroke="var(--accent-color)" stroke-width="1.4" fill="none"/>
+  <text x="180" y="232" fill="currentColor" font-size="10" opacity="0.6">if the base moved, operations apply again, and a changed part stops the commit</text>
+  <text x="320" y="260" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">trying stores nothing, and keeping gives the change a URL a reviewer can open</text>
+  <text x="320" y="276" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">with no store, the draft lives in local storage and Try calls CompareAssignments</text>
+</svg>
