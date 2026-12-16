@@ -265,7 +265,7 @@ check 2678 "the check judges the 100 nF cap's Samsung alternate too" eval 'repor
 step "5. the report names what the board read, each at its version"
 check 2678 "the report's read_config names lab's lexicon, BOM mapping and part list at their versions" \
   eval 'report && [[ $(get readConfig.lexicon) == $lex@* ]] && [[ $(get readConfig.bomMapping) == $bom@* ]] && [[ $(get readConfig.partList) == $parts@* ]]'
-check 2678 "and lists none of them among its rule sets" eval 'report && ! get ruleSets | grep -q -e lexicons/ -e bomMappings/ -e partLists/'
+check 2678 "and lists none of them among its rule sets" eval 'report && ! grep -q -e lexicons/ -e bomMappings/ -e partLists/ <<<"$(get ruleSets)"'
 check 2677 "BatchGetLexiconAssignments reads assignment i2c by name" \
   eval 'rpc LexiconService/BatchGetLexiconAssignments "{\"parent\":\"$lex\",\"names\":[\"$lex/assignments/i2c\"]}" && is "$(get assignments.0.assignment.nameIs)" SDA'
 
