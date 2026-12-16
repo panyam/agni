@@ -363,6 +363,11 @@ func (w *Witness) Render() string {
 	return b.String()
 }
 
+// CitationLine is one datasheet citation as a reader checks it: the document, page and section, and
+// "(shared corpus)" when someone outside the project transcribed the value. A report prints it under
+// the verdict it backs (agni issue 762).
+func CitationLine(c *DatasheetCitation) string { return citationLine(c) }
+
 func citationLine(c *DatasheetCitation) string {
 	doc := c.Doc
 	if doc == "" {

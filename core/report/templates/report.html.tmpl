@@ -107,6 +107,7 @@
             {{if .Terms}}<div class="terms">
               {{range $i, $t := .Terms}}{{if $i}} · {{end}}{{$t.Label}}: {{$t.Value}}{{end}}
             </div>{{end}}
+            {{range .Cites}}<div class="terms cite">per datasheet {{.}}</div>{{end}}
           </td>
         </tr>
       {{end}}

@@ -115,8 +115,11 @@ type Row struct {
 	Witness  string // the proof behind the outcome
 	Reason   string // why an undecidable subject could not be judged
 	Terms    []Term
-	Context  []string // other entities the proof names
-	URL      string   // empty when the caller supplied no base
+	// Cites are the datasheet rows the proof read, one line each, so a pass says which document and
+	// page it relied on (agni issue 762).
+	Cites   []string
+	Context []string // other entities the proof names
+	URL     string   // empty when the caller supplied no base
 }
 
 // HasLinks says whether any row links into the viewer. A report carries viewerlink.js, the script
@@ -306,6 +309,11 @@ func rowOf(v check.Verdict, meta Report) Row {
 		r.Witness = v.Witness.Statement
 		for _, t := range v.Witness.Terms {
 			r.Terms = append(r.Terms, Term{Label: t.Label, Value: t.Value})
+		}
+		for _, c := range v.Witness.Datasheet {
+			if c != nil {
+				r.Cites = append(r.Cites, check.CitationLine(c))
+			}
 		}
 	}
 	if v.Finding != nil {
