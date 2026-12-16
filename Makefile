@@ -656,9 +656,12 @@ DEMO_SEEDS ?= --seed gateway=examples/tutorial-project \
 seed-triage: samples-oracle
 	AGNI_SEED_TRIAGE_UPDATE=1 $(GO) test ./cmd/agni/ -run TestSeedTriage -count=1
 
-demo-site: ui wasm samples-oracle
+# The gateway seed's project names a file:// datasheet service, which agni serves with agnids, and
+# go run leaves no agnids beside the binary it builds, so the target builds it and names it (agni
+# issue 2701).
+demo-site: ui wasm samples-oracle agnids
 	rm -rf $(DEMO_OUT)
-	$(GO) run ./cmd/agni site $(DEMO_OUT) --base $(DEMO_BASE) $(if $(DEMO_SOCIAL_IMAGE),--social-image $(DEMO_SOCIAL_IMAGE)) $(DEMO_SEEDS)
+	AGNI_AGNIDS=$(CURDIR)/bin/agnids $(GO) run ./cmd/agni site $(DEMO_OUT) --base $(DEMO_BASE) $(if $(DEMO_SOCIAL_IMAGE),--social-image $(DEMO_SOCIAL_IMAGE)) $(DEMO_SEEDS)
 
 # The docs site as Pages serves it: the docsite under /agni/ with the demo at /agni/demo/, then the
 # static demo's browser spec against the files written. docs.yml runs exactly this. Preview it under
