@@ -116,3 +116,21 @@ describe("moveUp", () => {
   });
 });
 
+
+// A lexicon, a BOM mapping and a part list each have a list page and a page per record, at their
+// resources' names (agni issue 2677).
+describe("the read config's kinds' pages", () => {
+  it("routes each kind's list and one record's sections", () => {
+    expect(storeRoute("/lexicons/")).toEqual({ kind: "lexicons" });
+    expect(storeRoute("/lexicons/house/keys")).toEqual({ kind: "lexicon", id: "house", section: "keys" });
+    expect(storeRoute("/bomMappings/team")).toEqual({ kind: "bomMapping", id: "team", section: "" });
+    expect(storeRoute("/partLists/approved/draft")).toEqual({ kind: "partList", id: "approved", section: "draft" });
+  });
+
+  it("links each reference to its kind's page, without its version", () => {
+    expect(keptPageOf("lexicons/house@3f2a9c1b7d0e")).toBe("/lexicons/house");
+    expect(keptPageOf("bomMappings/team")).toBe("/bomMappings/team");
+    expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
+    expect(keptPageOf("rulesets/jetson")).toBe("/rulesets/jetson");
+  });
+});

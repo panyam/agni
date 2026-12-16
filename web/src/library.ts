@@ -6,6 +6,10 @@
 import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { designIsland, libraryIsland } from "./librarypanels.jsx";
 import { keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
+import { BOM_MAPPINGS, LEXICONS, PART_LISTS } from "./keptkinds.js";
+import { lexiconPageIsland } from "./lexiconpage.jsx";
+import { bomMappingPageIsland } from "./bommappingpage.jsx";
+import { partListPageIsland } from "./partlistpage.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { libraryPageIsland } from "./librarypage.jsx";
 import { ruleSetPageIsland } from "./rulesetpage.jsx";
@@ -42,6 +46,24 @@ class LibraryRoot extends BaseComponent {
       case "ruleset":
         document.title = `${route.id} — ${brandName()} rule sets`;
         return [ruleSetPageIsland(el, this._eventBus, route.id, route.section)];
+      case "lexicons":
+        document.title = `${brandName()} lexicons`;
+        return [keptListIsland(el, this._eventBus, LEXICONS)];
+      case "lexicon":
+        document.title = `${route.id} — ${brandName()} lexicons`;
+        return [lexiconPageIsland(el, this._eventBus, route.id, route.section)];
+      case "bomMappings":
+        document.title = `${brandName()} BOM mappings`;
+        return [keptListIsland(el, this._eventBus, BOM_MAPPINGS)];
+      case "bomMapping":
+        document.title = `${route.id} — ${brandName()} BOM mappings`;
+        return [bomMappingPageIsland(el, this._eventBus, route.id, route.section)];
+      case "partLists":
+        document.title = `${brandName()} part lists`;
+        return [keptListIsland(el, this._eventBus, PART_LISTS)];
+      case "partList":
+        document.title = `${route.id} — ${brandName()} part lists`;
+        return [partListPageIsland(el, this._eventBus, route.id, route.section)];
       default:
         return [libraryIsland(el, this._eventBus)];
     }

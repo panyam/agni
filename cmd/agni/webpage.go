@@ -263,6 +263,12 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 		p.Title = p.BrandName + " libraries"
 	case strings.HasPrefix(r.URL.Path, ruleSetsPrefix):
 		p.Title = p.BrandName + " rule sets"
+	case strings.HasPrefix(r.URL.Path, lexiconsPrefix):
+		p.Title = p.BrandName + " lexicons"
+	case strings.HasPrefix(r.URL.Path, bomMappingsPrefix):
+		p.Title = p.BrandName + " BOM mappings"
+	case strings.HasPrefix(r.URL.Path, partListsPrefix):
+		p.Title = p.BrandName + " part lists"
 	case strings.HasPrefix(r.URL.Path, seriesPrefix):
 		p.Title = p.BrandName + " series"
 	default:
@@ -285,6 +291,11 @@ const (
 	projectsPrefix  = "/projects/"
 	librariesPrefix = "/libraries/"
 	ruleSetsPrefix  = "/rulesets/"
+	// lexiconsPrefix, bomMappingsPrefix and partListsPrefix show the kinds a read config names (agni
+	// issue 2677), each at its resources' name. The mirrors are in web/src/storepages.ts.
+	lexiconsPrefix    = "/lexicons/"
+	bomMappingsPrefix = "/bomMappings/"
+	partListsPrefix   = "/partLists/"
 	// seriesPrefix shows one series and its revisions, /series/<id> (agni issue 2442). The mirror is
 	// SERIES_PREFIX in web/src/storepages.ts.
 	seriesPrefix = "/series/"
@@ -449,6 +460,9 @@ func registerPages(app *goal.App[*serveApp], mux *http.ServeMux) {
 	mux.Handle(projectsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(librariesPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(ruleSetsPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(lexiconsPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(bomMappingsPrefix, pageHandler[*LibraryPage](app))
+	mux.Handle(partListsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(seriesPrefix, pageHandler[*LibraryPage](app))
 }
 

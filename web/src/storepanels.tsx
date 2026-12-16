@@ -434,15 +434,27 @@ function KeptList(props: { kind: KeptKind }) {
                 <span class="lb-id">{lastSegment(x.name)}</span>
               </a>
               <span class="lb-when">
-                {x.files.length} files · {when(x)}
+                <Show when={x.files}>{(f) => <>{f().length} files · </>}</Show>
+                {when(x)}
                 <Show when={keptSourceWords(x)}> · from {keptSourceWords(x)}</Show>
               </span>
             </li>
           )}
         </For>
       </ul>
-      <KeptUpload kind={k} label={`New ${k.noun}`} onDone={open} />
-      <KeptLink kind={k} onDone={open} />
+      <Show
+        when={k.calls().importFiles}
+        fallback={
+          <p class="lb-note" data-testid="kept-push-note">
+            agni config push writes a project.yaml's {k.noun} here, and its page edits it.
+          </p>
+        }
+      >
+        <KeptUpload kind={k} label={`New ${k.noun}`} onDone={open} />
+      </Show>
+      <Show when={k.calls().link}>
+        <KeptLink kind={k} onDone={open} />
+      </Show>
     </div>
   );
 }
@@ -459,7 +471,9 @@ export function KeptUpload(props: { kind: KeptKind; label: string; id?: string; 
     setBusy(true);
     setStatus(`Sending the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await importKept(props.kind.calls(), uploadsClient(), { id: props.id ?? "", title: "" }, files));
+      const calls = props.kind.calls();
+      if (!calls.importFiles) throw new Error(`a ${props.kind.noun} is not kept from a project folder`);
+      props.onDone(await importKept({ importFiles: calls.importFiles }, uploadsClient(), { id: props.id ?? "", title: "" }, files));
     } catch (err) {
       setStatus(explain(err));
     } finally {
@@ -512,7 +526,9 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
     setBusy(true);
     setStatus(`Reading the project's ${props.kind.noun}…`);
     try {
-      props.onDone(await linkKept(props.kind.calls(), { id: "", mount: mount(), path: path(), ref: ref() }));
+      const calls = props.kind.calls();
+      if (!calls.link) throw new Error(`a ${props.kind.noun} is not linked to a project folder`);
+      props.onDone(await linkKept({ link: calls.link }, { id: "", mount: mount(), path: path(), ref: ref() }));
     } catch (err) {
       setStatus(explain(err));
     } finally {

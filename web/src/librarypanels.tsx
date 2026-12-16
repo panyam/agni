@@ -14,7 +14,7 @@ import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource,
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, projectClient, uploadsClient } from "./api.js";
-import { LIBRARIES, listKept, RULE_SETS, type Kept } from "./keptkinds.js";
+import { LIBRARIES, listKept, RULE_SETS, type Kept, type StoreSpace } from "./keptkinds.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { KeptOrder } from "./keptorder.jsx";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
@@ -156,8 +156,8 @@ export function offersFiles(): boolean {
 }
 
 // StoreNav links the store's lists, marking the one shown.
-export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "rulesets" }) {
-  const link = (k: "designs" | "projects" | "libraries" | "rulesets", label: string) => (
+export function StoreNav(props: { here: StoreSpace }) {
+  const link = (k: StoreSpace, label: string) => (
     <a class="lb-nav-link" classList={{ "lb-nav-here": props.here === k }} href={`/${k}/`}>
       {label}
     </a>
@@ -168,6 +168,9 @@ export function StoreNav(props: { here: "designs" | "projects" | "libraries" | "
       {link("projects", "Projects")}
       {link("libraries", "Libraries")}
       {link("rulesets", "Rule sets")}
+      {link("lexicons", "Lexicons")}
+      {link("bomMappings", "BOM mappings")}
+      {link("partLists", "Part lists")}
     </nav>
   );
 }

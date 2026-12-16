@@ -19,6 +19,12 @@ export type StoreRoute =
   | { kind: "library"; id: string; section: string }
   | { kind: "rulesets" }
   | { kind: "ruleset"; id: string; section: string }
+  | { kind: "lexicons" }
+  | { kind: "lexicon"; id: string; section: string }
+  | { kind: "bomMappings" }
+  | { kind: "bomMapping"; id: string; section: string }
+  | { kind: "partLists" }
+  | { kind: "partList"; id: string; section: string }
   | { kind: "series"; id: string };
 
 // PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX mirror projectsPrefix, librariesPrefix and
@@ -26,6 +32,12 @@ export type StoreRoute =
 export const PROJECTS_PREFIX = "/projects/";
 export const LIBRARIES_PREFIX = "/libraries/";
 export const RULESETS_PREFIX = "/rulesets/";
+// LEXICONS_PREFIX, BOM_MAPPINGS_PREFIX and PART_LISTS_PREFIX mirror the prefixes of the same names
+// in cmd/agni/webpage.go. Each is its resources' name, so a page's path is its resource's (agni issue
+// 2677).
+export const LEXICONS_PREFIX = "/lexicons/";
+export const BOM_MAPPINGS_PREFIX = "/bomMappings/";
+export const PART_LISTS_PREFIX = "/partLists/";
 // SERIES_PREFIX mirrors seriesPrefix in cmd/agni/webpage.go. A series has a page of its own and no
 // list, since a project's page lists its series (agni issue 2442).
 export const SERIES_PREFIX = "/series/";
@@ -43,13 +55,16 @@ export function storeRoute(pathname: string): StoreRoute {
     [PROJECTS_PREFIX, "projects", "project"],
     [LIBRARIES_PREFIX, "libraries", "library"],
     [RULESETS_PREFIX, "rulesets", "ruleset"],
+    [LEXICONS_PREFIX, "lexicons", "lexicon"],
+    [BOM_MAPPINGS_PREFIX, "bomMappings", "bomMapping"],
+    [PART_LISTS_PREFIX, "partLists", "partList"],
   ] as const) {
     if (!pathname.startsWith(prefix)) continue;
     const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
     if (rest === "") return { kind: list };
     // A library's and a rule set's page has a page per section, /libraries/<id>/<section> (agni
     // issues 2646, 2647).
-    if (one === "library" || one === "ruleset") {
+    if (one !== "design" && one !== "project") {
       const [id, ...section] = rest.split("/");
       return { kind: one, id: decodeURIComponent(id), section: section.join("/") };
     }
@@ -79,8 +94,9 @@ export function librarySectionUrl(id: string, section: string): string {
 
 // keptPageOf is the page of a library or a rule set by its resource name.
 export function keptPageOf(name: string): string {
-  const prefix = name.startsWith("libraries/") ? LIBRARIES_PREFIX : RULESETS_PREFIX;
-  return prefix + encodeURIComponent(lastSegment(name));
+  const base = name.split("@")[0];
+  const kind = base.slice(0, base.indexOf("/") + 1) || "rulesets/";
+  return `/${kind}${encodeURIComponent(lastSegment(base))}`;
 }
 
 // seriesUrl is one series' page.
