@@ -1,0 +1,56 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="semantic-diff-views-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="semantic-diff-views-title">The schematic and the board of one design go through the same matcher. The schematic is the old side. diff.BoardNetlist reads the board's footprints and pad nets as a netlist, and that is the new side. diff.Designs compares them. A part only the schematic places reads as removed, and a footprint only the board places as added. A net only the schematic has reads as deleted, and one only the board has as new. A net with the same name and different pins reads as hard. A net with the same pins under another name reads as renamed, drawn highlighted, and viewRenames in service/viewrenames.go then gives the board net the schematic's name, so the cross-probe joins it by name. Parts, pins and nets each get a tally of matched, schematic and board counts. The near-match pass does not run, and component field changes are dropped.</title>
+  <defs>
+    <marker id="semantic-diff-views-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+    <marker id="semantic-diff-views-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="14" width="180" height="50" rx="4"/>
+    <rect x="230" y="14" width="180" height="50" rx="4"/>
+    <rect x="448" y="14" width="180" height="50" rx="4"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
+    <line x1="192" y1="39" x2="228" y2="39" marker-end="url(#semantic-diff-views-arrow)"/>
+    <line x1="448" y1="39" x2="412" y2="39" marker-end="url(#semantic-diff-views-arrow)"/>
+    <line x1="320" y1="64" x2="320" y2="84" marker-end="url(#semantic-diff-views-arrow)"/>
+  </g>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.85">
+    <text x="22" y="34">schematic</text>
+    <text x="458" y="34">board</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="240" y="34" font-weight="600">diff.Designs</text>
+    <text x="458" y="54">diff.BoardNetlist</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="22" y="54">the old side</text>
+    <text x="240" y="54">no near-match pass</text>
+  </g>
+  <rect x="12" y="88" width="616" height="134" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.8">
+    <text x="24" y="110">removed</text>
+    <text x="24" y="128">added</text>
+    <text x="24" y="146">deleted / new</text>
+    <text x="24" y="164">hard</text>
+    <text x="24" y="214">tallies</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="130" y="110">a part only the schematic places</text>
+    <text x="130" y="128">a footprint only the board places</text>
+    <text x="130" y="146">a net only the schematic has, or only the board has</text>
+    <text x="130" y="164">the same net name, with different pins</text>
+    <text x="130" y="214">parts, pins and nets, each as matched, schematic, board</text>
+  </g>
+  <text x="24" y="186" fill="var(--accent-color)" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">renamed</text>
+  <text x="130" y="186" fill="var(--accent-color)" font-size="10">the same pins under another name</text>
+  <line x1="306" y1="183" x2="384" y2="183" stroke="var(--accent-color)" stroke-width="1.4" marker-end="url(#semantic-diff-views-accent)"/>
+  <text x="392" y="186" fill="var(--accent-color)" font-size="10">viewRenames gives the board net</text>
+  <text x="392" y="200" fill="var(--accent-color)" font-size="10">the schematic's name</text>
+  <text x="320" y="248" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the board holds no part fields, so component field changes are dropped</text>
+  <text x="320" y="264" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a renamed board net then joins the cross-probe by name, like every other net</text>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">agni issue 1590, service/viewrenames.go</text>
+</svg>
