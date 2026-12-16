@@ -42,7 +42,7 @@ func TestConfigResolverRefusesParamsFolders(t *testing.T) {
 func TestConfigResolverOpensDatasheetsThroughTheHost(t *testing.T) {
 	var asked []string
 	want := param.ParamSet{"SYN-LDO": nil}
-	c := &ConfigResolver{Datasheets: func(_ context.Context, uris []string, _ func(string)) (param.ParamProvider, error) {
+	c := &ConfigResolver{Datasheets: func(_ context.Context, _ string, uris []string, _ func(string)) (param.ParamProvider, error) {
 		asked = uris
 		return want, nil
 	}}
@@ -96,7 +96,7 @@ func TestConfigResolverNamesEachLeftOutDatasheetService(t *testing.T) {
 	if !slices.Equal(got.DatasheetsLeftOut, uris) {
 		t.Errorf("with no opener, left out = %q; want every service, %q", got.DatasheetsLeftOut, uris)
 	}
-	some := &ConfigResolver{Datasheets: func(_ context.Context, us []string, note func(string)) (param.ParamProvider, error) {
+	some := &ConfigResolver{Datasheets: func(_ context.Context, _ string, us []string, note func(string)) (param.ParamProvider, error) {
 		for _, u := range us {
 			if strings.HasPrefix(u, "mount://") {
 				note(u)
@@ -111,7 +111,7 @@ func TestConfigResolverNamesEachLeftOutDatasheetService(t *testing.T) {
 	if want := uris[:1]; !slices.Equal(got.DatasheetsLeftOut, want) {
 		t.Errorf("left out = %q; want only the folder, %q", got.DatasheetsLeftOut, want)
 	}
-	all := &ConfigResolver{Datasheets: func(context.Context, []string, func(string)) (param.ParamProvider, error) {
+	all := &ConfigResolver{Datasheets: func(context.Context, string, []string, func(string)) (param.ParamProvider, error) {
 		return param.ParamSet{}, nil
 	}}
 	got, err = all.ResolveConfig(context.Background(), &webapi.AnalysisConfig{DatasheetUris: uris}, "p")

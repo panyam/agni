@@ -27,6 +27,7 @@
 #include <regex>
 #include <sstream>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include <google/protobuf/descriptor.h>
@@ -57,12 +58,24 @@ namespace {
 // Server is one agni serve this test started. It is killed when the Server goes out of scope.
 class Server {
  public:
-  Server(const std::string& agni, const std::string& mount) {
-    work_ = fs::temp_directory_path() / ("agni-cpp-wire-" + std::to_string(getpid()));
+  // name keeps each server's folder apart. extra goes on the command line after the mount, and
+  // "{work}" in it becomes the server's folder.
+  Server(const std::string& agni, const std::string& mount, const std::string& name = "wire",
+         const std::vector<std::string>& extra = {}) {
+    work_ = fs::temp_directory_path() / ("agni-cpp-" + name + "-" + std::to_string(getpid()));
     fs::remove_all(work_);
     fs::create_directories(work_ / "home");
     log_ = work_ / "serve.log";
     addr_ = "127.0.0.1:" + std::to_string(FreePort());
+    // Every request is logged with the routing key it carried, for the routing check.
+    std::vector<std::string> args = {agni, "serve", "--addr", addr_, "--mount", mount, "--slow-request", "1ns"};
+    for (std::string a : extra) {
+      if (auto at = a.find("{work}"); at != std::string::npos) a.replace(at, 6, work_.string());
+      args.push_back(a);
+    }
+    std::vector<char*> argv;
+    for (auto& a : args) argv.push_back(a.data());
+    argv.push_back(nullptr);
     pid_ = fork();
     if (pid_ < 0) Fatal("fork failed");
     if (pid_ == 0) {
@@ -74,9 +87,7 @@ class Server {
       if (chdir(work_.c_str()) != 0) _exit(126);
       setenv("HOME", (work_ / "home").c_str(), 1);
       setenv("XDG_CONFIG_HOME", (work_ / "home").c_str(), 1);
-      // Every request is logged with the routing key it carried, for the routing check.
-      execl(agni.c_str(), agni.c_str(), "serve", "--addr", addr_.c_str(), "--mount", mount.c_str(), "--slow-request",
-            "1ns", static_cast<char*>(nullptr));
+      execv(agni.c_str(), argv.data());
       _exit(127);
     }
   }
@@ -319,23 +330,36 @@ int main(int argc, char** argv) {
   agni::clienttest::FixtureFile file;
   if (auto st = gp::util::JsonStringToMessage(raw.str(), &file); !st.ok()) Fatal(path + ": " + std::string(st.ToString()));
 
-  // The server goes up before any gRPC channel exists, so the fork copies no gRPC threads.
+  // Both servers go up before any gRPC channel exists, so the fork copies no gRPC threads. The second
+  // runs with --role serve over a store and an answers store of its own, so it prepares nothing.
   Server server(agni, mount);
-  // The token goes on every replayed call. This server runs without --auth, so it ignores the token,
-  // and this proves only that a call carrying one still answers as recorded.
+  Server role_server(agni, mount, "wire-serve-role",
+                     {"--role", "serve", "--store", "file://{work}/store", "--answers-store", "file://{work}/answers"});
+  // The token goes on every replayed call. These servers run without --auth, so they ignore the
+  // token, and this proves only that a call carrying one still answers as recorded.
   agni::Client client(server.addr(), "wire-fixtures");
+  agni::Client role_client(role_server.addr(), "wire-fixtures");
   auto deadline = std::chrono::system_clock::now() + std::chrono::seconds(60);
-  while (!client.channel()->WaitForConnected(std::chrono::system_clock::now() + std::chrono::milliseconds(500))) {
-    if (!server.Running() || std::chrono::system_clock::now() > deadline) {
-      Fatal("agni serve did not answer at " + server.addr() + ":\n" + server.Log());
+  for (auto [c, s] : {std::pair{&client, &server}, std::pair{&role_client, &role_server}}) {
+    while (!c->channel()->WaitForConnected(std::chrono::system_clock::now() + std::chrono::milliseconds(500))) {
+      if (!s->Running() || std::chrono::system_clock::now() > deadline) {
+        Fatal("agni serve did not answer at " + s->addr() + ":\n" + s->Log());
+      }
     }
+    if (auto st = c->Connect(); !st.ok()) Fatal("Connect: " + st.error_message());
   }
-  if (auto st = client.Connect(); !st.ok()) Fatal("Connect: " + st.error_message());
   if (!client.HasFeature("grpc")) Fatal("the server does not list the grpc feature");
 
   int replayed = 0, answers = 0, errors = 0, failed = 0;
   for (const auto& f : file.fixtures()) {
-    std::string msg = Replay(client, f);
+    std::string msg;
+    if (f.role().empty()) {
+      msg = Replay(client, f);
+    } else if (f.role() == "serve") {
+      msg = Replay(role_client, f);
+    } else {
+      msg = "names the role " + f.role() + ", which no server here runs";
+    }
     ++replayed;
     f.has_error() ? ++errors : ++answers;
     if (!msg.empty()) {
@@ -352,6 +376,7 @@ int main(int argc, char** argv) {
     std::cout << "ok   routing\n";
   }
   server.Stop();
+  role_server.Stop();
 
   // A file that lost its fixtures, or its errors, would pass a loop over nothing.
   if (replayed != file.fixtures_size() || answers == 0 || errors == 0) {

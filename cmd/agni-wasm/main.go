@@ -54,7 +54,7 @@ import (
 // freed rather than growing past it.
 func main() {
 	debug.SetGCPercent(-1)
-	httphost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true, Specs: pageSpecs()}))
+	httphost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true, Specs: pageSpecs(), Relay: pageRelay()}))
 }
 
 // pageSpecs fetches a datasheet folder's snapshot from the host that served the page, the server or
@@ -67,6 +67,23 @@ func pageSpecs() wasmengine.SpecsFetcher {
 	}
 	return func(ctx context.Context, u mounts.URI) ([]byte, error) {
 		b, err := wasmhost.Fetch(ctx, base+wasmengine.SpecsPath(u))
+		if err != nil && strings.Contains(err.Error(), "status 404") {
+			return nil, wasmengine.ErrNoSpecs
+		}
+		return b, err
+	}
+}
+
+// pageRelay fetches a datasheet service's snapshot through the host that served the page, which
+// relays it for a project naming the service by URL (agni issue 2684). A 404 means the host relays
+// nothing for it, as on a static site, so the run leaves the URL out and says so.
+func pageRelay() wasmengine.RelayFetcher {
+	base := wasmengine.AppBase(js.Global().Get("location").Get("href").String())
+	if base == "" {
+		return nil
+	}
+	return func(ctx context.Context, project, serviceURL string) ([]byte, error) {
+		b, err := wasmhost.Fetch(ctx, base+wasmengine.SpecsRelayPath(project, serviceURL))
 		if err != nil && strings.Contains(err.Error(), "status 404") {
 			return nil, wasmengine.ErrNoSpecs
 		}

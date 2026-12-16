@@ -654,6 +654,60 @@ func TestWasmEngineAnswersAsTheServerDoesForAnAttachedBoard(t *testing.T) {
 	}
 }
 
+// TestWasmEngineReadsADatasheetServiceURLThroughTheRelay checks the tutorial with its datasheets named
+// as a service URL in place of a folder (agni issue 2684). The server reads the service itself, and the
+// browser engine reads it through the server's relay, so both report the datasheet rule alike.
+func TestWasmEngineReadsADatasheetServiceURLThroughTheRelay(t *testing.T) {
+	src, err := filepath.Abs(filepath.Join("..", "..", "examples", "tutorial-project"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(src)); err != nil {
+		t.Fatal(err)
+	}
+	corpus := folderCorpus(t, filepath.Join(src, "params"))
+	desc := filepath.Join(root, "project.yaml")
+	b, err := os.ReadFile(desc)
+	if err != nil {
+		t.Fatal(err)
+	}
+	named := strings.Replace(string(b), "datasheets: [file://./params]", "datasheets: ["+corpus.URL+"]", 1)
+	if named == string(b) {
+		t.Fatal("the tutorial's project.yaml no longer names file://./params, so this test names no URL")
+	}
+	if err := os.WriteFile(desc, []byte(named), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	hostMounts := []mounts.Mount{mountset.Folder("tut", root)}
+	store := projects.NewFSStore(projects.Tree{Mount: "tut", FS: os.DirFS(root)})
+	eng, err := wasmengine.NewWith(wasmengine.Options{Specs: servedSpecs(t, hostMounts), Relay: servedRelay(t, store)}, fshost.Mount{Name: "tut", FS: memCopy(t, root)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := newParityClients(t, servedParityMux(t, hostMounts))
+	wasm := newParityClients(t, eng.Handler)
+	askParity(t, served, wasm, "mount://tut/boards/gateway", "net.has_test_point(?n) => ?n", []string{"gateway-profiles/", "supply-exceeds-abs-max"})
+}
+
+// servedRelay is the browser engine's RelayFetcher against a server over store. It asks the server's
+// relay in process, as the page's worker asks it over the network.
+func servedRelay(t *testing.T, store service.ProjectStore) wasmengine.RelayFetcher {
+	t.Helper()
+	h := specsRelayHandler(store, nil, datasheetPool().Snapshot)
+	return func(ctx context.Context, project, serviceURL string) ([]byte, error) {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/"+wasmengine.SpecsRelayPath(project, serviceURL), nil))
+		switch rec.Code {
+		case http.StatusOK:
+			return rec.Body.Bytes(), nil
+		case http.StatusNotFound:
+			return nil, wasmengine.ErrNoSpecs
+		}
+		return nil, fmt.Errorf("/%s: %d %s", wasmengine.SpecsRelayRoute, rec.Code, rec.Body.String())
+	}
+}
+
 // servedSpecs is the browser engine's SpecsFetcher against a server over ms. It asks the server's
 // /specs/ route in process, as the page's worker asks it over the network.
 func servedSpecs(t *testing.T, ms []mounts.Mount) wasmengine.SpecsFetcher {

@@ -12,16 +12,32 @@ class AgniError(Exception):
     ``"exit_<n>"`` from the CLI, where the process has no finer vocabulary. ``detail`` carries what
     the other side said verbatim: the Connect error body, or the CLI's stderr.
 
-    ``snapshot_unavailable`` is the one detail parsed out of a Connect error, a
-    ``SnapshotUnavailable`` naming a snapshot the server no longer holds or whose files changed,
-    because ``Client`` recovers from it (agni issue 1067). It is None on every other error.
+    Two details are parsed out of a Connect error, and each is None on an error without it.
+
+    ``snapshot_unavailable`` is a ``SnapshotUnavailable`` naming a snapshot the server no longer
+    holds or whose files changed. ``Client`` recovers from it (agni issue 1067).
+
+    ``parts_unprepared`` is a ``PartsUnprepared`` from a ``--role serve`` host, naming a snapshot
+    nobody prepared and the parts it lacked (agni issue 2628). It comes with
+    ``failed_precondition``. A host that lists the ``prepare_on_demand`` feature takes
+    ``SnapshotService.PrepareSnapshot`` for the snapshot, and the call can be asked again once its
+    operation is done.
     """
 
-    def __init__(self, message: str, *, code: str = "unknown", detail: str = "", snapshot_unavailable: Any = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "unknown",
+        detail: str = "",
+        snapshot_unavailable: Any = None,
+        parts_unprepared: Any = None,
+    ) -> None:
         super().__init__(message)
         self.code = code
         self.detail = detail
         self.snapshot_unavailable = snapshot_unavailable
+        self.parts_unprepared = parts_unprepared
 
     def __str__(self) -> str:
         base = super().__str__()

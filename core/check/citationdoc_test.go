@@ -39,6 +39,17 @@ func TestCitationSaysWhenTheRevisionIsUnrecorded(t *testing.T) {
 	}
 }
 
+// A datasheet with no recorded revision, such as one pushed with no listing row, is still pinned:
+// the citation names the content hash of the exact file it read (agni issue 290).
+func TestAnUnrecordedRevisionNamesTheFileItRead(t *testing.T) {
+	spec := specTitled("")
+	spec.Docs[0].ContentHash = "sha256:3f2a91c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f708192a3b4c5d6e7f80"
+	got := Citation(spec, spec.Parameters[0])
+	if !strings.Contains(got, "datasheet for LM1117 (revision unrecorded, sha256:3f2a91c4) page 4") {
+		t.Errorf("citation = %q, want the part, the unrecorded revision and the file's short hash", got)
+	}
+}
+
 func TestCitationPrefersTheRealDocumentIdentity(t *testing.T) {
 	spec := specTitled("SNOS412Q - REVISED JANUARY 2023")
 	got := Citation(spec, spec.Parameters[0])

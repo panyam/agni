@@ -149,7 +149,9 @@ record `false` for tiers the run had, and a clean report would read better found
   not union, since a request's convention has already replaced the deployment's.
 - `run.datasheets_left_out` names each datasheet service the config named and the host could not
   open (agni issue 2536). A server serves no `file://` folder a project names. The browser engine
-  leaves out a service URL and any folder its page's host has no snapshot of (agni issue 2542).
+  leaves out any folder its page's host has no snapshot of (agni issue 2542). It leaves out a service
+  URL its host does not relay, as on a static site, and a URL a design names outside a project (agni
+  issue 2684).
 
 <details>
 <summary>Why the flags travel on the config rather than being derived from the sources</summary>

@@ -71,22 +71,32 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | Workspace | ListMounts | the mount names. `opens` drops each mount holding nothing the client can open and counts the drops. `can_create_mounts` is true with `--store` and `--uploads`. `source_hidden` hides a private mount's root, source, ref and commit from a caller who can't read its repo (agni issue 1772) |
 | Workspace | GetMount | one mount by name; NOT_FOUND for a name the server does not serve |
 | Connection | CreateConnection, GetConnection, ListConnections, DeleteConnection | `connections/{connection}`, a GitHub App installation or a token a private source is read through, naming where its secret is and never the secret. DeleteConnection is FAILED_PRECONDITION while a mount uses it (agni issue 1724) |
+| Connection | RotateConnection | replaces a server connection's sealed secret while mounts keep reading through it. FAILED_PRECONDITION for a connection that names its secret by reference (agni issue 1802) |
 | Workspace | CreateMount | a runtime mount over `github://<owner>/<repo>` at a ref's commit, or an `s3://`, `gs://` or `msgraph://` folder pinned per file (agni issues 1729, 1730), kept in `--uploads` and `--store`. FAILED_PRECONDITION without both flags, ALREADY_EXISTS for a name in use, INVALID_ARGUMENT for `file://`, a ref on a bucket or drive, or a Graph source with no connection |
 | Workspace | CreateMountWebhook | a github mount's push webhook, signed with `--github-webhook-secret` and updated rather than doubled (agni issue 1726), or a SharePoint mount's Graph subscription with `--msgraph-client-state`, renewed by the server (agni issue 1729) |
 | Workspace | DeleteMount | forgets a CreateMount mount; FAILED_PRECONDITION for a flag mount or one an artifact links to |
 | Workspace | ListDir | one directory level, each file with its reader `format` and opening `kind`. Given `opens`, a bounded walk drops each folder with nothing openable beneath it |
 | Workspace | ListDesignFiles | every file a design's analysis reads, with size and hash. Refused over 256 MB |
 | Workspace | ProposeDesigns | the designs in a folder, each with the `design.yaml` that would declare it, and each unread file with the reason. An archive reads as a folder |
+| Workspace | DeclareCompanion | the `design.yaml` that declares a file as one of a design's companions, such as a board a page attached. Writes nothing (agni issue 1367) |
+| Workspace | WriteMountFiles, ListMountWrites | publishes files into a mount's source for a caller holding a write grant, records who wrote what, and lists those writes newest first (agni issue 1910) |
+| Workspace | StatMountFiles | the current version of each file under a mount folder, to pass back as `if_match` on a publish (agni issue 2006) |
 | Snapshot | Ingest | names a design `snapshots/{id}`, by `uri` or `designs/{d}` (agni issue 1695). `read_board` builds the model with its board, except where the server serves the board from parts (agni issue 2297) |
 | Snapshot | UploadBlobs | a manifest's file contents, keyed by SHA-256 |
 | Snapshot | GetSnapshot, ListSnapshots, UpdateSnapshot, DeleteSnapshot | the standard methods; an update reads the design again, whole or by `update_mask` |
+| Snapshot | PrepareSnapshot | builds a snapshot's parts in the background and answers the `prepare-snapshot` operation. A serve replica passes it on to the ingest role (agni issue 2628) |
 | DesignView | GetSummary | the sheet list, effective layout, available layouts and native availability |
 | DesignView | GetSheet | one sheet as PACKED (WebGL), SVG (verification) or NATIVE (the format's own tool) |
 | DesignView | HighlightSheet | highlight layers on one sheet, as primitive-index groups or a same-frame SVG overlay |
 | DesignView | GetLayoutReport | how an auto-layout drew each component |
 | DesignView | GetBoardGeometry, GetBoardMeshes | the board's `BoardGeometry` (agni issue 1634, [Drawing a board](../../build/board-geometry/)) and its parts' 3D meshes fitted to a triangle budget (agni issue 1652), each paged |
+| DesignView | GetBoardCatalog | a board's layer rows and its `geometry_key` and `keys_key`, asked on every open (agni issues 2044, 2048) |
+| DesignView | GetBoardLayers, GetBoardKeys, GetBoardFeatures | a set of layers' geometry, their keys joined with the schematic, and their copper features and courtyards, each by its key and cached as immutable. A stale key is FAILED_PRECONDITION, so the client asks GetBoardCatalog again (agni issues 2027, 2048, 2051) |
+| DesignView | GetParts | the stored parts that hold the board's and the sheets' answers, each fetched at `/parts/{hash}` by SHA-256 (agni issue 2265) |
 | DesignView | LocateSubjects | the sheets drawing each part, pin, net or bus, with a reason for one drawn nowhere (agni issue 1325), and the board's side and layer rows when the board is read (agni issue 1635) |
 | DesignView | TraceDesign, ReachablePins | `agni trace` and `agni trace --reachable` (agni issue 1541) |
+| DesignView | WalkDesign, ListWalkKinds | a walk out from a start, hop by hop, with the parts it crossed and the ones it stopped at, and the walk kinds it takes. `agni walk` prints the same answer (agni issue 1339) |
+| DesignView | MeasureNetLengths | each net's routed length, via count, skew and delay estimate. `agni lengths` prints the same answer (agni issue 2028) |
 | Lexicon | GetEffectiveLexicon, ExplainNet, CompareLexicons, RenderConvention | a snapshot's effective naming lexicon as `agni lexicon` prints it, one net's roles, a candidate convention's `role_changes` and `finding_changes`, and a convention as YAML. ExplainNet is deprecated for ExplainEntity, RenderConvention for RenderLibrary |
 | Property | ExplainEntity, ListClaims | every claim on one entity with its layer and whether it counts, or every claim as a paged row filtered by AIP-160 |
 | Property | CompareAssignments | assignment edits tried over snapshots, returning `claim_changes`, `role_changes` and `finding_changes` |
@@ -99,11 +109,13 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | Check | GetInterfaceCoverage | each detected profile's required signals with matched net and state. A project's profiles replace the built-ins they supersede |
 | Check | GetComponentParams | each component whose MPN resolves to a seeded PartSpec; empty with no corpus |
 | Check | GetNamingConvention | a stored convention config as an OverlayConfig value |
+| Check | RenderCheckReport | a check run the caller holds, written as the file `agni check` writes. It runs no rules (agni issue 127) |
 | Diff | DiffDesigns | the semantic diff of two snapshots, as `agni diff --format json` |
 | Query | RunQuery, RunQueries | one datalog query, or a named set over one read, as `agni query` |
 | Query | ListRelations | the relation catalog, or one `path` in the namespace one level deep |
 | Query | ListQuerySets, ParseQuerySet | the project's `queries/` sets, inherited first, and a set file's text parsed |
 | Review | GetReviewManifest | a checklist file as a validated manifest value |
+| Review | ListChecklists | a design's checklists in its project's order, the first being the default (agni issue 859) |
 | Review | CreateReview, GetReview, ListReviews, DeleteReview | stored checklist runs on a snapshot, newest first, paged |
 | Review | RenderReviewReport | the caller's review as `agni review --format html` writes it; runs and reads nothing |
 | Project | GetProject, ListProjects | declared and stored projects, each listing its designs |
@@ -117,6 +129,10 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | Design | LinkArtifact, UnlinkArtifact, SyncDesign | an artifact followed at a mount path and ref. A put over a linked one is FAILED_PRECONDITION (agni issue 1723). `/hooks/github` or `--poll` runs the sync (agni issue 1726) |
 | Design | CreateReport, GetReport, ListReports, DeleteReport | a stored full check, recording the hashes it read and saying on each read whether one changed (agni issues 1704, 2433, 2451). A listing needs the FULL view for runs (agni issue 1753) |
 | Design | FreezeDesign, GetShipDelta | a shipped revision with its ship report and pinned versions, and the findings changed since (agni issue 2434) |
+| Design | GetPartsManifest, ListParts, GetPart | which version of a design's files its parts were made from, the parts, and one part by name. FAILED_PRECONDITION where the server keeps no parts (agni issue 2265) |
+| Design | ListDesignRevisions | a design's revisions newest first, or with `source` set the linked repo's tags or a branch's commits (agni issue 1725) |
+| Design | ImportDesign | a design from a GitHub repo folder at a ref, pinned at its commit. FAILED_PRECONDITION with a ConnectGitHub detail when no connection reads the repo |
+| Design | ListDatasheetWork | the datasheet facts checks asked for and the corpus lacked, across the designs the caller may read, ordered by how many checks each blocks |
 | Library | CreateLibrary, GetLibrary, ListLibraries, UpdateLibrary, DeleteLibrary, ImportLibraryFiles, LinkLibrary, UnlinkLibrary, SyncLibrary | `libraries/{library}`, how to read a design, with its files and a hash (agni issues 1697, 2451) |
 | Library | RenderLibrary | the library as a project.yaml, approved parts included (agni issues 2421, 2638) |
 | Lexicon | Get, List, BatchGet, Create, Update, Delete; and per assignment and key Get, List, BatchGet, Create, Update, Delete, BatchUpdate | `lexicons/{lexicon}`, a stored naming lexicon, with `.../assignments/{a}` and `.../keys/{k}`; each write goes into the lexicon's draft, which PackDraft tries and commits (agni issues 2638, 2677) |
@@ -128,6 +144,11 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | RuleSet | RenderRuleSet | the rule set as a project.yaml (agni issue 2421) |
 | RuleSetEdgeClass, RuleSetGroupKind, RuleSetAssert | Get, List, BatchGet, Create, Update, Delete, BatchUpdate | a rule set's parts, `rulesets/{rule_set}/edge-classes/{e}`, `.../group-kinds/{g}` and `.../asserts/{a}`, unevaluated yet; each write goes into a named draft, which PackDraft tries and commits (agni issues 2491, 2647) |
 | PackDraft | CreatePackDraft, GetPackDraft, ListPackDrafts, UpdatePackDraft, DeletePackDraft, TryPackDraft, CommitPackDraft | a pack's uncommitted change, tried over stored designs and committed as one version (agni issue 2422) |
+| Mark | CreateMark, GetMark, ListMarks, UpdateMark, DeleteMark | notes anchored to one place in a design and read again on each revision of its series. FAILED_PRECONDITION with no `--store` (agni issue 1613, [design marks](../design-marks/)) |
+| Operation | GetOperation, ListOperations, WaitOperation | the background work a write starts, such as preparing a design, kept in `--store` so any replica answers. WaitOperation returns once it is done or failed, or at its timeout (agni issue 2318) |
+| Table | Tabulate, Encode | an answer the caller holds, as tables, and tables written as the csv the CLI writes. Reads no design (agni issue 956) |
+| ViewerRoom | JoinViewerRoom | the room name for a design and a relay token scoped to it. Served only with `--viewer-rooms` |
+| Server | GetServerInfo | the release, the proto package and the optional features this host has on (agni issue 1629) |
 
 `agnids` serves `DatasheetService`, the datasheet producer's API (`agni.v1.dsapi`), rather than
 `agni serve` (C34, agni issue 744). It covers the doc-IR and the `--pdf2doc` producer
@@ -324,8 +345,15 @@ browser, so the worker asks the host that served the page instead (agni issue 25
 - The worker reads the answer through `param.Snapshot`, as a client of the service. The engine
   reads no folder, so the rule from agni issue 2523 holds in the browser too.
 - A folder with no snapshot is left out and named in `run.datasheets_left_out`. A dropped zip's
-  folder is one, since no host serves it. A service URL is left out too, since a page is never
-  handed the team's token.
+  folder is one, since no host serves it.
+- A page is never handed the team's token, so the worker reads a service URL through the host too
+  (agni issue 2684). It GETs `specs-relay?project=projects/{p}&url={service}`, and `agni serve`
+  answers with the service's `ListPartSpecs` answer (`cmd/agni/specsrelay.go`).
+- The server holds the token, so it dials only a URL that the named project's config names under
+  `datasheets:`, its `extends` chain included. The caller must also be able to read the project's
+  folder. Any other request gets a 400, 403 or 404 and causes no dial.
+- `agni site` writes nothing at `specs-relay`, so a static page reads a 404 and leaves the URL out.
+  A design outside a project has no project to check the URL against, and its URL is left out too.
 
 ### Dropped files and static hosts
 

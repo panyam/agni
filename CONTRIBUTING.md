@@ -105,7 +105,9 @@ reaches main. `make ci-changes BASE=origin/main` prints what your branch would r
 - **From a worktree, run `make -k testall`.** A plain `make` stops at the first failure, and then
   `python-test`, `tutorial-runs-check` and `docsite-images-check` never run. Run
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
-  `protoc-gen-es`. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
+  `protoc-gen-es`. A new worktree has no `tools/samples` either, so a sample-reading test such as
+  `readers/orcad`'s fails with `run make samples-oracle`. Either run that, or symlink the main
+  checkout's gitignored `tools/samples` into the worktree. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
   `_ping`, and CI's `testall-stores` job runs it on postgres instead. `stores-release.yml` runs sqlite and Datastore on a release and on a change to the store code.
 - **An Azurite or Postgres test skips without its URL, and a skip prints `ok`.** Run one by hand
   with `-v` and look for `SKIP`, or set `AZURITE_BLOB_URL` and `AGNI_TEST_POSTGRES` as
@@ -140,6 +142,9 @@ The Makefile pins `STATICCHECK`, `GOSEC`, `GITLEAKS` and `GOVULNCHECK`, and each
   rules (G115, G703, G710, G112, G122) skip silently, and a local run reads clean.
 - G122 flags an `os.Remove` or `os.Open` on a path a `filepath.WalkDir` callback hands it. Walk and
   remove through an `os.Root` instead, as `internal/projects/blobdir.go`'s `Sweep` does (#1741).
+- G703 flags an `os.Stat` or a read on a path built from an HTTP request, even after the mount guard
+  and `Resolve` confine it. Drop a call that adds nothing, as `holdsSpecs` in
+  `cmd/agni/specsroute.go` dropped its `Stat` (PR 2675), or annotate it with the guard as the reason.
 - A narrowing of a count or coordinate goes through `core/num`, which saturates. A design file can
   come from anyone, and a wrapped `int32` reads as a real value.
 - gitleaks installs as `github.com/zricethezav/gitleaks/v8`. That is its module path, whatever its
