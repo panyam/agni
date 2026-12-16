@@ -4,19 +4,20 @@ import { marksPanelIsland } from "./markspanel.jsx";
 import type { MarkRow, MarksState } from "./marks.js";
 
 function row(over: Partial<MarkRow>): MarkRow {
-  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", ...over };
+  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", link: "", madeOn: "", ...over };
 }
 
 function mount(st: MarksState) {
   const onSelect = vi.fn();
   const onDelete = vi.fn();
   const onResolve = vi.fn();
+  const onCopyLink = vi.fn(async (_url: string) => {});
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const p = marksPanelIsland(el, null, { onSelect, onDelete, onResolve });
+  const p = marksPanelIsland(el, null, { onSelect, onDelete, onResolve, onCopyLink });
   p.island.activate();
   p.view.setState(st);
-  return { el, onSelect, onDelete, onResolve };
+  return { el, onSelect, onDelete, onResolve, onCopyLink };
 }
 
 beforeEach(() => document.body.replaceChildren());
@@ -74,6 +75,33 @@ describe("the Marks panel (agni issue 1594)", () => {
   it("offers no hide control while nothing is resolved", () => {
     const { el } = mount({ available: true, error: "", marks: [row({})] });
     expect(el.querySelector('[data-action="hide-resolved"]')).toBeNull();
+  });
+
+  it("copies a mark's link as an absolute URL, without selecting it (agni issue 1614)", async () => {
+    const { el, onSelect, onCopyLink } = mount({ available: true, error: "", marks: [row({ link: "/mounts/probe/b/view?mark=marks%2Fk.m1" })] });
+    const li = el.querySelector<HTMLElement>("[data-mark]")!;
+    expect(li.dataset.markLink).toBe("/mounts/probe/b/view?mark=marks%2Fk.m1");
+    const button = li.querySelector<HTMLElement>('[data-action="copy-mark-link"]')!;
+    button.click();
+    expect(onCopyLink).toHaveBeenCalledWith(new URL("/mounts/probe/b/view?mark=marks%2Fk.m1", window.location.href).href);
+    expect(onSelect).not.toHaveBeenCalled();
+    await vi.waitFor(() => expect(button.textContent).toBe("copied"));
+  });
+
+  it("offers no link for a row that has none", () => {
+    const { el } = mount({ available: true, error: "", marks: [row({})] });
+    expect(el.querySelector("[data-mark-link]")).toBeNull();
+    expect(el.querySelector('[data-action="copy-mark-link"]')).toBeNull();
+  });
+
+  it("highlights the mark a link opened, and keeps it shown when the resolved ones are hidden", () => {
+    const open = row({});
+    const done = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "resolved", resolved: true });
+    const other = row({ name: "marks/k.m3", key: "component:C35", title: "C35", state: "resolved", resolved: true });
+    const { el } = mount({ available: true, error: "", marks: [open, done, other], focused: "marks/k.m2" });
+    expect([...el.querySelectorAll<HTMLElement>("[data-mark-focused]")].map((li) => li.dataset.markKey)).toEqual(["component:C34"]);
+    el.querySelector<HTMLElement>('[data-action="hide-resolved"]')!.click();
+    expect([...el.querySelectorAll<HTMLElement>("[data-mark]")].map((li) => li.dataset.markKey)).toEqual(["component:C38", "component:C34"]);
   });
 
   it("says so on a host that keeps no marks", () => {

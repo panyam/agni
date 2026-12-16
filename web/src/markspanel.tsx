@@ -9,7 +9,13 @@ export interface MarksHandlers {
   onDelete: (name: string) => void;
   // onResolve resolves a mark when resolved is true, and reopens it otherwise (agni issue 1615).
   onResolve: (name: string, resolved: boolean) => void;
+  // onCopyLink puts a mark's link on the clipboard and resolves once it is there (agni issue 1614).
+  // It defaults to the browser's clipboard.
+  onCopyLink?: (url: string) => Promise<void>;
 }
+
+// copyToClipboard writes text to the system clipboard.
+const copyToClipboard = (url: string): Promise<void> => navigator.clipboard.writeText(url);
 
 // The Marks panel lists the marks on the open design's series (agni issue 1594). A click on a row
 // selects its part, pin or net in every linked view and frames it. A row whose anchor is gone says
@@ -21,7 +27,19 @@ function MarksPanel(props: { state: () => MarksState } & MarksHandlers) {
   const s = props.state;
   const [hide, setHide] = createSignal(false);
   const resolvedCount = () => s().marks.filter((m) => m.resolved).length;
-  const shown = () => (hide() ? s().marks.filter((m) => !m.resolved) : s().marks);
+  // A focused mark stays shown while resolved marks are hidden, since a link asked for it.
+  const shown = () => (hide() ? s().marks.filter((m) => !m.resolved || m.name === s().focused) : s().marks);
+  const [copied, setCopied] = createSignal("");
+  const copy = (m: MarkRow) => {
+    const url = new URL(m.link, window.location.href).href;
+    (props.onCopyLink ?? copyToClipboard)(url).then(
+      () => {
+        setCopied(m.name);
+        setTimeout(() => setCopied((c) => (c === m.name ? "" : c)), 1500);
+      },
+      () => setCopied(""),
+    );
+  };
   return (
     <div class="marks">
       <Show when={s().error}>
@@ -42,11 +60,33 @@ function MarksPanel(props: { state: () => MarksState } & MarksHandlers) {
           <ul class="marks-list">
             <For each={shown()}>
               {(m) => (
-                <li class={`marks-row marks-${m.state}`} data-mark data-mark-key={m.key} data-mark-state={m.state} onClick={() => m.reading !== "missing" && props.onSelect(m)} title={m.reading === "missing" ? "nothing in this revision has its name" : `select ${m.title}`}>
+                <li
+                  class={`marks-row marks-${m.state}`}
+                  classList={{ "marks-focused": m.name === s().focused }}
+                  ref={(el) => m.name === s().focused && queueMicrotask(() => el.scrollIntoView?.({ block: "nearest" }))}
+                  data-mark
+                  data-mark-key={m.key}
+                  data-mark-state={m.state}
+                  data-mark-link={m.link || undefined}
+                  data-mark-focused={m.name === s().focused ? "" : undefined} onClick={() => m.reading !== "missing" && props.onSelect(m)} title={m.reading === "missing" ? "nothing in this revision has its name" : `select ${m.title}`}>
                   <span class="marks-title">{m.title}</span>
                   <span class="marks-state">{m.state}</span>
                   <span class="marks-note">{m.note}</span>
                   <span class="marks-actions">
+                    <Show when={m.link}>
+                      <button
+                        type="button"
+                        class="marks-link"
+                        data-action="copy-mark-link"
+                        title="Copy a link that opens the design at this mark"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          copy(m);
+                        }}
+                      >
+                        {copied() === m.name ? "copied" : "link"}
+                      </button>
+                    </Show>
                     <button
                       type="button"
                       class="marks-resolve"

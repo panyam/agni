@@ -36,6 +36,10 @@ export interface MarkRow {
   from: string;
   author: string;
   when: string;
+  // link opens the open design at this mark, root-relative, and madeOn opens the design the mark was
+  // made on, "" when that is this one or has no address (agni issue 1614). The presenter fills both.
+  link: string;
+  madeOn: string;
 }
 
 // MarksState is the Marks panel's state. available is false on a host that keeps no marks, such as
@@ -44,6 +48,8 @@ export interface MarksState {
   marks: MarkRow[];
   available: boolean;
   error: string;
+  // focused names the mark a link opened the page at, "" or absent when none (agni issue 1614).
+  focused?: string;
 }
 
 export interface MarksView {
@@ -87,7 +93,7 @@ export function markRow(m: Mark, design: string): MarkRow | undefined {
   const resolved = m.status === MarkStatus.RESOLVED;
   const state: MarkState = resolved ? "resolved" : reading;
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { name: m.name, key, title, sel, note: m.note, state, reading, resolved, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when };
+  return { name: m.name, key, title, sel, note: m.note, state, reading, resolved, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when, link: "", madeOn: "" };
 }
 
 // sortMarks lists the marks still to check ahead of the resolved ones, so the list shrinks from the

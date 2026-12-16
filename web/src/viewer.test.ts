@@ -145,6 +145,8 @@ function harness() {
   const onOverview = vi.fn();
   const onCompare = vi.fn();
   const onShowPanel = vi.fn();
+  const onOpenMark = vi.fn();
+  const onMarkNote = vi.fn();
   const onCloseSheetViews = vi.fn();
   const presenter = new ViewerPresenter(client, checks, canvas, render, {
     sheetNavs: [navA, navB],
@@ -162,6 +164,8 @@ function harness() {
     location: onLocation,
     compare: onCompare,
     showPanel: onShowPanel,
+    openMark: onOpenMark,
+    markNote: onMarkNote,
     closeSheetViews: onCloseSheetViews,
     overview: { setState: onOverview },
     query: stubQueryView(query),
@@ -171,7 +175,7 @@ function harness() {
   }, { runQuery, runQueries, listQuerySets, listRelations } as any, undefined, undefined, undefined, snaps);
   // The board opens with every layer, as before agni issue 2185. The side-in-view tests clear it.
   presenter.everyLayer = new EveryLayerSetting(null, true);
-  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onMarks, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onCloseSheetViews };
+  return { presenter, runQuery, runQueries, listQuerySets, listRelations, onUndrawnNote, onStaleLinkNote, onHierarchyNote, onDrawingNote, getSummary, getSheet, getBoardCatalog, getBoardLayers, getBoardKeys, getBoardFeatures, checkDesign, readBoard, listRules, getLayoutReport, highlightSheet, getExpectations, canvas, query, navA, navB, render, onControls, onSummary, onFindings, onMarks, onExpectCaption, onRules, onReport, onLocation, onOverview, onCompare, onShowPanel, onOpenMark, onMarkNote, onCloseSheetViews };
 }
 
 // openAndCheck opens a file and then runs the on-demand checks, the two-step the app does when the
@@ -841,6 +845,41 @@ describe("ViewerPresenter", () => {
     expect(listMarks.mock.calls.length).toBe(reads + 1);
     const last = h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
     expect(last.error).toContain("Someone else changed this mark");
+  });
+
+  // A link to a mark opens the design at it (agni issue 1614). The rows carry links back to the open
+  // design, and the arrival selects a mark the revision has or says what became of one it lacks.
+  it("opens a design at the mark a link names, and says so when the revision lacks it or the mark is gone", async () => {
+    const mark = (ref: string, reading: MarkReading, design: string) => ({ name: `marks/k.m${ref.toLowerCase()}`, design, anchor: { kind: { case: "component", value: ref } }, note: `note ${ref}`, reading, readingReason: "" });
+    const listMarks = vi.fn(async () => ({ marks: [mark("C38", MarkReading.CHANGED, "mount://m/board.edn"), mark("C34", MarkReading.MISSING, "mount://m/board-rev-a.edn")] }));
+    const lastMarks = (h: ReturnType<typeof harness>) => h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+
+    const h = harness();
+    h.presenter.useMarks({ listMarks } as never);
+    await h.presenter.restore({ ...emptyLocation(), mount: "m", path: "board.edn", mark: "marks/k.mc38" });
+    expect(lastMarks(h).marks.map((r: { link: string }) => r.link)).toEqual(["/mounts/m/board.edn/view?layout=faithful&mark=marks%2Fk.mc38", "/mounts/m/board.edn/view?layout=faithful&mark=marks%2Fk.mc34"]);
+    expect(lastMarks(h).focused).toBe("marks/k.mc38");
+    expect(h.onShowPanel).toHaveBeenCalledWith("marks");
+    expect(h.onOpenMark).toHaveBeenCalledWith(expect.objectContaining({ title: "C38", sel: { kind: "component", ref: "C38" } }));
+    expect(h.onMarkNote).toHaveBeenLastCalledWith(null);
+
+    const missing = harness();
+    missing.presenter.useMarks({ listMarks } as never);
+    await missing.presenter.restore({ ...emptyLocation(), mount: "m", path: "board.edn", mark: "marks/k.mc34" });
+    expect(missing.onOpenMark).not.toHaveBeenCalled();
+    expect(missing.onShowPanel).not.toHaveBeenCalledWith("marks");
+    expect(lastMarks(missing).focused).toBe("marks/k.mc34");
+    expect(missing.onMarkNote).toHaveBeenLastCalledWith({
+      text: 'C34, marked "note C34", is missing on this revision.',
+      href: "/mounts/m/board-rev-a.edn/view?layout=faithful&mark=marks%2Fk.mc34",
+      label: "Open it on board-rev-a.edn, where it was made",
+    });
+
+    const gone = harness();
+    gone.presenter.useMarks({ listMarks } as never);
+    await gone.presenter.restore({ ...emptyLocation(), mount: "m", path: "board.edn", mark: "marks/k.gone" });
+    expect(gone.onOpenMark).not.toHaveBeenCalled();
+    expect(gone.onMarkNote.mock.calls[gone.onMarkNote.mock.calls.length - 1][0].text).toContain("deleted");
   });
 
   it("offers no acknowledgement when the server keeps no marks", async () => {

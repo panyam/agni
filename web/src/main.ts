@@ -31,6 +31,7 @@ import { reviewPanelIsland } from "./reviewpanel.js";
 import { conventionBarIsland } from "./conventionbar.js";
 import { lexiconPanelIsland } from "./lexiconpanel.js";
 import { marksPanelIsland } from "./markspanel.js";
+import { markNoteView } from "./marklink.js";
 import { LexiconPresenter } from "./lexicon.js";
 import { packPanelIsland } from "./packpanel.js";
 import { lensControlIsland } from "./lenspanel.js";
@@ -214,6 +215,9 @@ class AppRoot extends BaseComponent {
     // The design's back-annotation replaced some drawn designators, and this strip names them in the
     // CLI's wording (agni issue 154).
     const setBackAnnotatedNote = drawingStrip(document.getElementById("back-annotated-note"));
+    // A link to a mark that this revision cannot show says why, and offers where it was made (agni
+    // issue 1614).
+    const setMarkNote = markNoteView(document.getElementById("mark-note"));
     // The hierarchy and back-annotation notes state a fact about the design once, so each shows as a
     // toast the reader can close, per design and tab (agni issue 2608).
     canvasToasts(
@@ -1588,6 +1592,11 @@ class AppRoot extends BaseComponent {
         staleLinkNote: setStaleLinkNote,
         hierarchyNote: setHierarchyNote,
         backAnnotatedNote: setBackAnnotatedNote,
+        markNote: setMarkNote,
+        openMark: (row) => {
+          propertiesPresenter.selectEntity(row.sel);
+          void followOnCanvas(row.sel);
+        },
         drawingNote: (note) => {
           setDrawingNote(note);
           setBoardAbsentNote(null);
