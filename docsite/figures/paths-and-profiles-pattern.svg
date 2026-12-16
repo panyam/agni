@@ -1,0 +1,65 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="paths-and-profiles-pattern-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="paths-and-profiles-pattern-title">The path pattern net(role=i2c) -[resistor]{1,4}-> net(role=rail) !via net(role=ground), split into its parts. net(role=i2c) is the start anchor, a node test. -[resistor] names the edge class. {1,4} is the bound, always a range. net(role=rail) is the end anchor. !via net(role=ground) names nodes the path must not pass. Below, the pattern compiles to an automaton of five states joined by resistor edges. States one to four accept when the node passes net(role=rail). The engine searches the product of the circuit graph and this automaton, at a cost of about nodes plus edges times states, and every match keeps its route.</title>
+  <g font-size="12" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="20" y="40">net(role=i2c)</text>
+    <text x="128" y="40">-[resistor]</text>
+    <text x="213" y="40">{1,4}</text>
+    <text x="253" y="40">-&gt;</text>
+    <text x="280" y="40">net(role=rail)</text>
+    <text x="396" y="40">!via net(role=ground)</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <path d="M 20 50 L 20 56 L 114 56 L 114 50"/>
+    <path d="M 128 50 L 128 56 L 207 56 L 207 50"/>
+    <path d="M 213 50 L 213 56 L 249 56 L 249 50"/>
+    <path d="M 280 50 L 280 56 L 381 56 L 381 50"/>
+    <path d="M 396 50 L 396 56 L 548 56 L 548 50"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.7" text-anchor="middle">
+    <text x="67" y="72">start anchor,</text>
+    <text x="67" y="86">a node test</text>
+    <text x="167" y="72">edge class</text>
+    <text x="231" y="72">bound,</text>
+    <text x="231" y="86">a range</text>
+    <text x="330" y="72">end anchor</text>
+    <text x="472" y="72">nodes the path</text>
+    <text x="472" y="86">must not pass</text>
+  </g>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="122">COMPILED AUTOMATON</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
+    <path d="M 40 158 L 66 158"/>
+    <path d="M 93 158 L 166 158 M 193 158 L 266 158 M 293 158 L 366 158 M 393 158 L 466 158"/>
+    <circle cx="80" cy="158" r="13"/>
+    <circle cx="180" cy="158" r="13"/>
+    <circle cx="180" cy="158" r="9"/>
+    <circle cx="280" cy="158" r="13"/>
+    <circle cx="280" cy="158" r="9"/>
+    <circle cx="380" cy="158" r="13"/>
+    <circle cx="380" cy="158" r="9"/>
+    <circle cx="480" cy="158" r="13"/>
+    <circle cx="480" cy="158" r="9"/>
+  </g>
+  <g fill="currentColor" opacity="0.5">
+    <path d="M 66 154 L 66 162 L 72 158 Z"/>
+    <path d="M 166 154 L 166 162 L 172 158 Z"/>
+    <path d="M 266 154 L 266 162 L 272 158 Z"/>
+    <path d="M 366 154 L 366 162 L 372 158 Z"/>
+    <path d="M 466 154 L 466 162 L 472 158 Z"/>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.7" text-anchor="middle">
+    <text x="80" y="162">0</text>
+    <text x="180" y="162">1</text>
+    <text x="280" y="162">2</text>
+    <text x="380" y="162">3</text>
+    <text x="480" y="162">4</text>
+    <text x="130" y="150">resistor</text>
+    <text x="230" y="150">resistor</text>
+    <text x="330" y="150">resistor</text>
+    <text x="430" y="150">resistor</text>
+  </g>
+  <text x="280" y="196" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.7">a double circle accepts when the node it reached passes net(role=rail)</text>
+  <text x="320" y="232" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the engine searches the product of the circuit graph and this automaton</text>
+  <text x="320" y="248" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the cost is about (nodes + edges) × states, and every match keeps its route</text>
+</svg>
