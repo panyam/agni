@@ -427,6 +427,11 @@ ground rail on purpose left the suite green. The fix is to inflate the thin axis
 width with a floor, so the box covers the ink rather than the path. Two figures had been reported as
 catches of this check and were not; both were found by looking at a screenshot.
 
+**Draw each separate wire as a path of its own.** The check boxes a thin path whole. Imagine one
+path drawing three arrows with `M` moves between them. Its box then spans the gaps, and a label
+sitting in a gap reads as sitting on a wire. PR 2668 split two figures for this. A geometry sweep
+over the figures alone does not catch it, so run `figures.spec.ts` on a figure change.
+
 **Four things about verifying rendering in a browser, all of which produced wrong numbers first.**
 The stylesheet is cached HARD, so a CSS change measured straight after an edit reports the OLD
 layout and looks like the change did nothing. Bust it by rewriting each `link[rel=stylesheet]` href

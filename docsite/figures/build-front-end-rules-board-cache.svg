@@ -1,0 +1,37 @@
+<svg viewBox="0 0 640 236" role="img" aria-labelledby="build-front-end-rules-board-cache-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-front-end-rules-board-cache-title">Fetching a board's chunks by content. The front end first asks GetBoardCatalog, about 1 KB on every open, which answers the rows, a geometry_key and a keys_key. It then asks two calls at once. GetBoardLayers with the geometry_key answers the chunks' geometry and labels, which come from the board file alone. GetBoardKeys with the keys_key answers the keys, which name the part, net and pin each primitive draws and come joined from the schematic. The front end puts each chunk's keys back, merges the chunks and draws. Both content calls go as GETs marked immutable, so a reload reads them from the browser's cache, and a schematic edit changes only the keys_key.</title>
+  <defs>
+    <marker id="build-front-end-rules-board-cache-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
+    <rect x="14" y="62" width="170" height="62" rx="4"/>
+    <rect x="236" y="30" width="220" height="50" rx="4"/>
+    <rect x="490" y="62" width="136" height="62" rx="4"/>
+  </g>
+  <rect x="236" y="106" width="220" height="50" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.85">
+    <text x="24" y="82">GetBoardCatalog</text>
+    <text x="246" y="50">GetBoardLayers</text>
+  </g>
+  <text x="246" y="126" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">GetBoardKeys</text>
+  <g font-size="10" fill="currentColor" opacity="0.6">
+    <text x="24" y="98">about 1 KB, every open</text>
+    <text x="24" y="112">rows and both keys</text>
+    <text x="246" y="68">by geometry_key, board file alone</text>
+    <text x="246" y="144">by keys_key, joined from schematic</text>
+    <text x="500" y="82">put keys back</text>
+    <text x="500" y="98">in each chunk,</text>
+    <text x="500" y="112">merge, draw</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#build-front-end-rules-board-cache-arrow)">
+    <path d="M184,86 L234,58"/>
+    <path d="M184,100 L234,128"/>
+    <path d="M456,58 L488,84"/>
+    <path d="M456,128 L488,102"/>
+  </g>
+  <path d="M236,170 L236,178 L456,178 L456,170" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5"/>
+  <text x="346" y="194" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.6">GETs by content, immutable, read from the cache</text>
+  <text x="320" y="218" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a schematic edit changes keys_key alone, so only the keys come again</text>
+</svg>

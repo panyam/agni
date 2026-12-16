@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 264" role="img" aria-labelledby="nodes-scope-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="nodes-scope-title">Four rules hold a call from Bob's page to the one design it asked for. First, the team server picks the node by the design's routing key and checks that the caller may read the design, which stops a call about another design. Second, it forwards only an allow-list of procedures, which stops WorkspaceService, the upload calls and every write. Third, the node serves one mount table per design, holding only that design's folder, which stops a path outside the folder because such a URI fails to parse. Fourth, snapshots live on the resolver that made them, one per design, which stops a guessed snapshot name of another design.</title>
+  <defs>
+    <marker id="nodes-scope-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <text x="14" y="20" fill="var(--accent-color)" font-size="9.5" letter-spacing="0.08em">A CALL FROM BOB'S PAGE PASSES</text>
+  <text x="362" y="20" fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">WHAT EACH RULE STOPS</text>
+  <path d="M6,30 L6,200" fill="none" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#nodes-scope-accent)"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="14" y="30" width="330" height="34" rx="3"/>
+    <rect x="14" y="76" width="330" height="34" rx="3"/>
+    <rect x="14" y="122" width="330" height="34" rx="3"/>
+    <rect x="14" y="168" width="330" height="34" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.6">
+    <text x="24" y="51">1</text>
+    <text x="24" y="97">2</text>
+    <text x="24" y="143">3</text>
+    <text x="24" y="189">4</text>
+  </g>
+  <g fill="currentColor" font-size="11">
+    <text x="40" y="51">team server picks the node by routing key</text>
+    <text x="40" y="97">team server forwards an allow-list of rpcs</text>
+    <text x="40" y="143">node keeps one mount table per design</text>
+    <text x="40" y="189">a snapshot lives on the resolver that made it</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="362" y="45">a call about another design, or a</text>
+    <text x="362" y="59">caller who may not read this one</text>
+    <text x="362" y="97">WorkspaceService, uploads, every write</text>
+    <text x="362" y="137">a path outside the design's folder,</text>
+    <text x="362" y="151">since its URI fails to parse (C22)</text>
+    <text x="362" y="183">a guessed snapshot name from</text>
+    <text x="362" y="197">another design finds nothing</text>
+  </g>
+  <text x="320" y="234" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">rules 1 and 2 run on the team server, and rules 3 and 4 run on the node</text>
+  <text x="320" y="250" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a page reaches only the design it asked for, never another file in Alice's folder</text>
+</svg>

@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 214" role="img" aria-labelledby="stack-schema-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="stack-schema-title">One schema and the code generated from it. On the left, the .proto files under protos/ are the source of truth. Arrows run to six languages. Go goes to gen/go, TypeScript to clients/ts for the viewer and its client, Python to clients/python, Java to clients/java and Rust to clients/rust, and these five commit their generated code. make proto-check holds that code current. C++ in clients/cpp generates at build time. Unknown fields survive a round trip through any of them.</title>
+  <rect x="20" y="72" width="150" height="52" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="95" y="94" text-anchor="middle" fill="var(--accent-color)" font-size="12" font-weight="600">one .proto schema</text>
+  <text x="95" y="112" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.7">protos/</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <path d="M 170 98 L 240 26 M 170 98 L 240 56 M 170 98 L 240 86 M 170 98 L 240 116 M 170 98 L 240 146"/>
+    <path d="M 170 98 L 240 176" stroke-dasharray="4 3"/>
+    <rect x="244" y="14" width="90" height="24" rx="3"/>
+    <rect x="244" y="44" width="90" height="24" rx="3"/>
+    <rect x="244" y="74" width="90" height="24" rx="3"/>
+    <rect x="244" y="104" width="90" height="24" rx="3"/>
+    <rect x="244" y="134" width="90" height="24" rx="3"/>
+    <rect x="244" y="164" width="90" height="24" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <g fill="currentColor" font-size="11" text-anchor="middle">
+    <text x="289" y="30">Go</text>
+    <text x="289" y="60">TypeScript</text>
+    <text x="289" y="90">Python</text>
+    <text x="289" y="120">Java</text>
+    <text x="289" y="150">Rust</text>
+    <text x="289" y="180">C++</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.65">
+    <text x="348" y="30">gen/go</text>
+    <text x="348" y="60">clients/ts, the viewer imports it</text>
+    <text x="348" y="90">clients/python</text>
+    <text x="348" y="120">clients/java</text>
+    <text x="348" y="150">clients/rust</text>
+    <text x="348" y="180">clients/cpp, at build time</text>
+  </g>
+  <text x="320" y="206" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">committed code is held current by make proto-check, and unknown fields survive a round trip</text>
+</svg>

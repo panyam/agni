@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="build-evidence-memory-readings-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-evidence-memory-readings-title">Three pairs of memory readings, each pair taken from the same code. Build: on Jetson after an open, a plain go build held 24 MB because it warmed no browser-engine seed, and make agni, which stamps a version as a release does, held 214 MB (agni issue 2123). Servers started in one process: with only the listener closed, keep-alive connections kept a stopped server's caches live and the restored row on the pour board read 733 to 757 MiB, and once each server was stopped with viewerOpts.stop it read 392 to 423 MiB (agni issue 2317). Diagnostics: the highest live-heap interval reading ran from 121 to 207 MiB because a collection mid-build read short-lived data, and the last quiet interval read 30.1 to 30.2 MiB over the same twelve runs (agni issue 2325). In each pair the outlined bar reflects the instrument and the filled bar reflects the server.</title>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.7">
+    <text x="20" y="40">build, Jetson after an open (agni issue 2123)</text>
+    <text x="20" y="118">servers started in one process, restored row on the pour board (agni issue 2317)</text>
+    <text x="20" y="196">--diagnostics live heap over twelve runs (agni issue 2325)</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="20" y="63">plain go build</text>
+    <text x="20" y="85">make agni, version stamped</text>
+    <text x="20" y="141">listener closed only</text>
+    <text x="20" y="163">stopped with viewerOpts.stop</text>
+    <text x="20" y="219">highest interval reading</text>
+    <text x="20" y="241">last quiet interval</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5">
+    <rect x="230" y="52" width="10" height="14"/>
+    <rect x="230" y="130" width="303" height="14"/>
+    <rect x="230" y="208" width="83" height="14"/>
+  </g>
+  <g fill="var(--accent-color)" fill-opacity="0.25" stroke="var(--accent-color)" stroke-width="1.2">
+    <rect x="230" y="74" width="86" height="14"/>
+    <rect x="230" y="152" width="169" height="14"/>
+    <rect x="230" y="230" width="12" height="14"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.65">
+    <text x="246" y="63">24 MB, no seed warmed</text>
+    <text x="322" y="85">214 MB, as a release runs</text>
+    <text x="539" y="141">733 to 757 MiB</text>
+    <text x="405" y="163">392 to 423 MiB</text>
+    <text x="319" y="219">121 to 207 MiB, mid-build garbage</text>
+    <text x="248" y="241">30.1 to 30.2 MiB</text>
+  </g>
+  <text x="320" y="274" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each pair comes from the same code, and the outlined bar measures the instrument</text>
+  <text x="320" y="290" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">name the build, stop each server, and take the steady reading</text>
+</svg>

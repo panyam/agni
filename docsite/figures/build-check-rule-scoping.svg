@@ -1,0 +1,64 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="build-check-rule-scoping-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-check-rule-scoping-title">One scoped question, agni check with a subject, sent to three kinds of rule. A ScopeFiltered rule, the zero value, walks the whole design, and check.Run narrows its answer afterwards, which is correct and no faster. A ScopeSubjects rule walks only the scoped subjects through ScopedNets, ScopedComponents or ScopedPins, so it gives the same answer faster. A ScopeDesignWide rule does not run under a scope and is named in skipped, because its subject is a symbol file, a drawn bus or a wire end. Every mode gives the full run's answer for the subject.</title>
+  <defs>
+    <marker id="bcrs-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <rect x="220" y="12" width="200" height="30" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="320" y="31" text-anchor="middle" fill="currentColor" font-family="monospace" font-size="10.5" opacity="0.85">agni check --subject SDA</text>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#bcrs-arrow)">
+    <line x1="260" y1="42" x2="112" y2="66"/>
+    <line x1="320" y1="42" x2="320" y2="66"/>
+    <line x1="380" y1="42" x2="528" y2="66"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5">
+    <rect x="16" y="70" width="192" height="146" rx="3"/>
+    <rect x="432" y="70" width="192" height="146" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <rect x="224" y="70" width="192" height="146" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <g font-family="monospace" font-size="11" font-weight="600">
+    <text x="28" y="90" fill="currentColor" opacity="0.85">ScopeFiltered</text>
+    <text x="236" y="90" fill="var(--accent-color)">ScopeSubjects</text>
+    <text x="444" y="90" fill="currentColor" opacity="0.85">ScopeDesignWide</text>
+  </g>
+  <g fill="currentColor" opacity="0.7">
+    <circle cx="36" cy="114" r="4"/>
+    <circle cx="56" cy="114" r="4"/>
+    <circle cx="76" cy="114" r="4"/>
+    <circle cx="96" cy="114" r="4"/>
+    <circle cx="116" cy="114" r="4"/>
+    <circle cx="136" cy="114" r="4"/>
+    <circle cx="156" cy="114" r="4"/>
+    <circle cx="176" cy="114" r="4"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <circle cx="244" cy="114" r="4"/>
+    <circle cx="264" cy="114" r="4"/>
+    <circle cx="324" cy="114" r="4"/>
+    <circle cx="344" cy="114" r="4"/>
+    <circle cx="364" cy="114" r="4"/>
+    <circle cx="384" cy="114" r="4"/>
+  </g>
+  <g fill="var(--accent-color)">
+    <circle cx="284" cy="114" r="4"/>
+    <circle cx="304" cy="114" r="4"/>
+  </g>
+  <text x="444" y="118" fill="currentColor" font-size="10" opacity="0.6">not run under a scope</text>
+  <g fill="currentColor" font-size="10" opacity="0.75">
+    <text x="28" y="146">walks the whole design</text>
+    <text x="28" y="162">check.Run narrows the</text>
+    <text x="28" y="176">answer afterwards</text>
+    <text x="236" y="146">walks only the scoped subjects</text>
+    <text x="236" y="162">ScopedNets, ScopedComponents</text>
+    <text x="236" y="176">or ScopedPins</text>
+    <text x="444" y="146">named in skipped</text>
+    <text x="444" y="162">its subject is a symbol file,</text>
+    <text x="444" y="176">a drawn bus or a wire end</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.55">
+    <text x="28" y="202">the zero value, no faster</text>
+    <text x="236" y="202">same answer, faster</text>
+  </g>
+  <text x="320" y="248" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">every mode gives the full run's answer for the subject, and Rule.Scoping decides who narrows it</text>
+</svg>

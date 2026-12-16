@@ -1,0 +1,73 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="series-and-revisions-model-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="series-and-revisions-model-title">One project, MotherBoard, holds three series. Series DV0 holds revisions at 1 through 19, each one design, each pointing back to the revision before it. Series DV1 holds revisions at 1 to 3. DV1 at 1 names DV0 at 17 as its predecessor, drawn as the highlighted arrow, so the link records the branch point. DV0 at 18 and at 19 were saved after DV1 started, and DV1 never saw them. Series RAM controller V1 holds revisions at 1 through 29, titled rev2 through rev30. Each at-n number is assigned by the server and never reused, and each design also has its own designs id.</title>
+  <defs>
+    <marker id="series-and-revisions-model-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+    <marker id="series-and-revisions-model-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <rect x="10" y="10" width="620" height="236" rx="6" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35"/>
+  <text x="24" y="32" fill="currentColor" font-size="12" font-weight="600" opacity="0.85">project "MotherBoard"</text>
+  <text x="180" y="32" fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.6">projects/p7k2qdwx</text>
+  <g fill="currentColor" font-size="12" font-weight="600" opacity="0.85">
+    <text x="24" y="72">DV0</text>
+    <text x="24" y="142">DV1</text>
+    <text x="24" y="212">RAM controller V1</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.55">
+    <text x="24" y="88">series/s4qd2m7x</text>
+    <text x="24" y="158">series/s5mn6t2a</text>
+    <text x="24" y="228">series/s6tt4r2b</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5">
+    <line x1="276" y1="70" x2="256" y2="70" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="376" y1="70" x2="356" y2="70" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="426" y1="70" x2="406" y2="70" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="476" y1="70" x2="456" y2="70" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="526" y1="70" x2="506" y2="70" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="526" y1="140" x2="506" y2="140" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="576" y1="140" x2="556" y2="140" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="276" y1="210" x2="256" y2="210" marker-end="url(#series-and-revisions-model-arrow)"/>
+    <line x1="376" y1="210" x2="356" y2="210" marker-end="url(#series-and-revisions-model-arrow)"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
+    <circle cx="240" cy="70" r="14"/>
+    <circle cx="290" cy="70" r="14"/>
+    <circle cx="390" cy="70" r="14"/>
+    <circle cx="490" cy="70" r="14"/>
+    <circle cx="540" cy="70" r="14"/>
+    <circle cx="540" cy="140" r="14"/>
+    <circle cx="590" cy="140" r="14"/>
+    <circle cx="240" cy="210" r="14"/>
+    <circle cx="290" cy="210" r="14"/>
+    <circle cx="390" cy="210" r="14"/>
+  </g>
+  <circle cx="440" cy="70" r="14" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <circle cx="490" cy="140" r="14" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <line x1="480" y1="128" x2="451" y2="83" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#series-and-revisions-model-accent)"/>
+  <g fill="currentColor" font-size="9.5" text-anchor="middle" opacity="0.85">
+    <text x="240" y="73">@1</text>
+    <text x="290" y="73">@2</text>
+    <text x="340" y="73">…</text>
+    <text x="390" y="73">@16</text>
+    <text x="440" y="73">@17</text>
+    <text x="490" y="73">@18</text>
+    <text x="540" y="73">@19</text>
+    <text x="490" y="143">@1</text>
+    <text x="540" y="143">@2</text>
+    <text x="590" y="143">@3</text>
+    <text x="240" y="213">@1</text>
+    <text x="290" y="213">@2</text>
+    <text x="340" y="213">…</text>
+    <text x="390" y="213">@29</text>
+  </g>
+  <text x="404" y="112" fill="var(--accent-color)" font-size="10.5" text-anchor="end">predecessor: DV0 @17</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="515" y="49" text-anchor="middle">saved after DV1 started</text>
+    <text x="240" y="238">titles rev2 … rev30</text>
+  </g>
+  <text x="320" y="266" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each @n is one design, numbered by the server and never reused</text>
+  <text x="320" y="282" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a cross-series predecessor records where DV1 branched, so a diff never picks DV0 @19</text>
+</svg>

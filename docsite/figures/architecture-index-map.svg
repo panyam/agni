@@ -1,0 +1,71 @@
+<svg viewBox="0 0 640 338" role="img" aria-labelledby="architecture-index-map-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="architecture-index-map-title">A map of the architecture pages in four columns, in the order a design moves through Agni. Stored designs holds Projects and designs, Series and revisions, Marks and acknowledgements, and A design as parts. Reading holds Ingestion and IR, Net solving and hierarchy, and Reading a design through its parts. Analysis holds Rules and checks, Checks contract, Datasheet layer, Semantic diff, and Geometry and rendering. Services and viewer holds Web service contract, Web app and presenter, Picking and querying, Working in the web client, and Questions, links and the live page. Arrows run from each column to the next. Below, a dashed band holds the proposals, Names, intent and properties, Paths, interfaces and profiles, Properties in the viewer, and Nodes. Stack and platform sits under everything.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="12" y="20">STORED DESIGNS</text>
+    <text x="170" y="20">READING</text>
+    <text x="328" y="20">ANALYSIS</text>
+    <text x="486" y="20">SERVICES, VIEWER</text>
+    <text x="24" y="242">PROPOSALS</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="30" width="140" height="24" rx="3"/>
+    <rect x="12" y="60" width="140" height="24" rx="3"/>
+    <rect x="12" y="90" width="140" height="36" rx="3"/>
+    <rect x="12" y="132" width="140" height="24" rx="3"/>
+    <rect x="170" y="30" width="140" height="24" rx="3"/>
+    <rect x="170" y="60" width="140" height="36" rx="3"/>
+    <rect x="170" y="102" width="140" height="36" rx="3"/>
+    <rect x="328" y="30" width="140" height="24" rx="3"/>
+    <rect x="328" y="60" width="140" height="24" rx="3"/>
+    <rect x="328" y="90" width="140" height="24" rx="3"/>
+    <rect x="328" y="120" width="140" height="24" rx="3"/>
+    <rect x="328" y="150" width="140" height="24" rx="3"/>
+    <rect x="486" y="30" width="142" height="24" rx="3"/>
+    <rect x="486" y="60" width="142" height="24" rx="3"/>
+    <rect x="486" y="90" width="142" height="24" rx="3"/>
+    <rect x="486" y="120" width="142" height="36" rx="3"/>
+    <rect x="486" y="162" width="142" height="36" rx="3"/>
+    <rect x="12" y="282" width="616" height="26" rx="3"/>
+  </g>
+  <rect x="12" y="226" width="616" height="44" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.35" stroke-dasharray="5 3"/>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
+    <path d="M 154 42 L 166 42"/>
+    <path d="M 312 42 L 324 42"/>
+    <path d="M 470 42 L 482 42"/>
+  </g>
+  <g fill="var(--accent-color)">
+    <path d="M 168 42 L 162 38 L 162 46 Z"/>
+    <path d="M 326 42 L 320 38 L 320 46 Z"/>
+    <path d="M 484 42 L 478 38 L 478 46 Z"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.85">
+    <text x="20" y="46">Projects and designs</text>
+    <text x="20" y="76">Series and revisions</text>
+    <text x="20" y="105">Marks and</text>
+    <text x="20" y="119">acknowledgements</text>
+    <text x="20" y="148">A design as parts</text>
+    <text x="178" y="46">Ingestion and IR</text>
+    <text x="178" y="75">Net solving and</text>
+    <text x="178" y="89">hierarchy</text>
+    <text x="178" y="117">Reading a design</text>
+    <text x="178" y="131">through its parts</text>
+    <text x="336" y="46">Rules and checks</text>
+    <text x="336" y="76">Checks contract</text>
+    <text x="336" y="106">Datasheet layer</text>
+    <text x="336" y="136">Semantic diff</text>
+    <text x="336" y="166">Geometry and rendering</text>
+    <text x="494" y="46">Web service contract</text>
+    <text x="494" y="76">Web app and presenter</text>
+    <text x="494" y="106">Picking and querying</text>
+    <text x="494" y="135">Working in the</text>
+    <text x="494" y="149">web client</text>
+    <text x="494" y="177">Questions, links and</text>
+    <text x="494" y="191">the live page</text>
+    <text x="24" y="260">Names, intent and properties</text>
+    <text x="196" y="260">Paths, interfaces and profiles</text>
+    <text x="378" y="260">Properties in the viewer</text>
+    <text x="530" y="260">Nodes</text>
+    <text x="24" y="299">Stack and platform, under every column</text>
+  </g>
+  <text x="320" y="330" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a design moves left to right, and each box is a page in this section</text>
+</svg>

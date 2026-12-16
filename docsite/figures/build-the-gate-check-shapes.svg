@@ -1,0 +1,31 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="build-the-gate-check-shapes-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-the-gate-check-shapes-title">Three columns compare how the gate's checks on generated trees read the working tree, and whether each forces you to commit before the gate. The first column, highlighted, regenerates in place and reads git status: catalog-docs-check. A regenerated file that is not yet committed reads as stale, so commit first. The second column snapshots the tree, regenerates, diffs and restores, whether it passes or fails: tutorial-runs-check, docsite-images-check and tidyall-check. It has no ordering rule. The third column generates into a throwaway directory and diffs it with the tree: proto-check. It also has no ordering rule. fixture-copies-check, which compares declared copies and reads unstaged files too, has no ordering rule either.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="224" y="24" width="190" height="168" rx="3"/>
+    <rect x="430" y="24" width="190" height="168" rx="3"/>
+  </g>
+  <rect x="20" y="24" width="190" height="168" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="115" y="46" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">regenerate, read git status</text>
+  <g fill="currentColor" font-size="11" font-weight="600" text-anchor="middle" opacity="0.8">
+    <text x="319" y="46">snapshot, regenerate,</text>
+    <text x="319" y="60">diff, restore</text>
+    <text x="525" y="46">generate into a</text>
+    <text x="525" y="60">throwaway tree, diff</text>
+  </g>
+  <g fill="currentColor" font-family="monospace" font-size="10.5" opacity="0.8">
+    <text x="32" y="90">catalog-docs-check</text>
+    <text x="236" y="90">tutorial-runs-check</text>
+    <text x="236" y="106">docsite-images-check</text>
+    <text x="236" y="122">tidyall-check</text>
+    <text x="442" y="90">proto-check</text>
+  </g>
+  <line x1="20" y1="150" x2="620" y2="150" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+  <text x="115" y="176" text-anchor="middle" fill="var(--accent-color)" font-size="10.5">commit, THEN run the gate</text>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity="0.75">
+    <text x="319" y="168">no ordering rule; leaves the</text>
+    <text x="319" y="182">tree as it found it</text>
+    <text x="525" y="176">no ordering rule</text>
+  </g>
+  <text x="320" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">an uncommitted regeneration reads as stale only to the first shape</text>
+  <text x="320" y="238" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">fixture-copies-check reads unstaged files too, so it has no ordering rule either</text>
+</svg>

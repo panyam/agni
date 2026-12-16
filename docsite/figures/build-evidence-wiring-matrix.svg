@@ -1,0 +1,57 @@
+<svg viewBox="0 0 640 256" role="img" aria-labelledby="build-evidence-wiring-matrix-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-evidence-wiring-matrix-title">A grid of four perturbations against four groups of tests, one perturbation per run. Neutering the datasheet class pass fails the pass, loader and CLI tests. Cutting the read option out of Overlay.ReadOptions fails only the CLI test. Replacing the shared ordering with set order fails only the glyph tests. A fourth row, a wiring point no test guards, fails nothing, and that empty row means the point has no test.</title>
+  <g fill="currentColor" font-size="10.5" font-weight="600" text-anchor="middle" opacity="0.7">
+    <text x="305" y="40">pass tests</text>
+    <text x="395" y="40">loader tests</text>
+    <text x="485" y="40">CLI test</text>
+    <text x="575" y="40">glyph tests</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="20" y="70">neuter the datasheet class pass</text>
+    <text x="20" y="106">cut the option from Overlay.ReadOptions</text>
+    <text x="20" y="142">set order for the shared ordering</text>
+    <text x="20" y="178">a wiring point no test guards</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="538" y="54" width="74" height="24" rx="3"/>
+    <rect x="268" y="90" width="74" height="24" rx="3"/>
+    <rect x="358" y="90" width="74" height="24" rx="3"/>
+    <rect x="538" y="90" width="74" height="24" rx="3"/>
+    <rect x="268" y="126" width="74" height="24" rx="3"/>
+    <rect x="358" y="126" width="74" height="24" rx="3"/>
+    <rect x="448" y="126" width="74" height="24" rx="3"/>
+    <rect x="268" y="162" width="74" height="24" rx="3"/>
+    <rect x="358" y="162" width="74" height="24" rx="3"/>
+    <rect x="448" y="162" width="74" height="24" rx="3"/>
+    <rect x="538" y="162" width="74" height="24" rx="3"/>
+  </g>
+  <g fill="var(--accent-color)" fill-opacity="0.2" stroke="var(--accent-color)" stroke-width="1.2">
+    <rect x="268" y="54" width="74" height="24" rx="3"/>
+    <rect x="358" y="54" width="74" height="24" rx="3"/>
+    <rect x="448" y="54" width="74" height="24" rx="3"/>
+    <rect x="448" y="90" width="74" height="24" rx="3"/>
+    <rect x="538" y="126" width="74" height="24" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="10" text-anchor="middle" opacity="0.5">
+    <text x="575" y="70">passes</text>
+    <text x="305" y="106">passes</text>
+    <text x="395" y="106">passes</text>
+    <text x="575" y="106">passes</text>
+    <text x="305" y="142">passes</text>
+    <text x="395" y="142">passes</text>
+    <text x="485" y="142">passes</text>
+    <text x="305" y="178">passes</text>
+    <text x="395" y="178">passes</text>
+    <text x="485" y="178">passes</text>
+    <text x="575" y="178">passes</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10" font-weight="600" text-anchor="middle">
+    <text x="305" y="70">fails</text>
+    <text x="395" y="70">fails</text>
+    <text x="485" y="70">fails</text>
+    <text x="485" y="106">fails</text>
+    <text x="575" y="142">fails</text>
+  </g>
+  <text x="320" y="230" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">one perturbation per run maps each wiring point to the tests that guard it</text>
+  <text x="320" y="246" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a row with no failing cell is a point with no test</text>
+</svg>

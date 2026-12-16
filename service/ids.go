@@ -23,7 +23,7 @@ const idAlphabet = "abcdefghijklmnopqrstuvwxyz234567"
 const assignAttempts = 8
 
 // NewID returns a fresh id of kind, the kind's letter and seven random characters, such as
-// "p7k2qd9x".
+// "p7k2qdwx".
 func NewID(kind byte) string {
 	b := make([]byte, 8)
 	b[0] = kind
