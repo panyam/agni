@@ -1,7 +1,12 @@
 <svg viewBox="0 0 640 268" role="img" aria-labelledby="net-solving-series-radii-title" style="width:100%;height:auto;font-family:inherit">
   <title id="net-solving-series-radii-title">A chain of nets joined by series parts, starting at a connector pin. The walk crosses a resistor, a ferrite bead, a fuse and two more resistors, and each crossing is one hop. Brackets under the chain mark the radius each question asks at. One hop is supply compatibility, two hops is a protection guard, and three hops is the power-entry walk and the pull-up default. At the right end the chain meets a rail with dozens of pins, and the walk does not enter it, as it does not enter a ground, a global net or any net with more than 16 connections.</title>
   <g stroke="currentColor" stroke-width="1.6" opacity="0.8">
-    <line x1="48" y1="80" x2="512" y2="80"/>
+    <line x1="48" y1="80" x2="74" y2="80"/>
+    <line x1="110" y1="80" x2="162" y2="80"/>
+    <line x1="198" y1="80" x2="250" y2="80"/>
+    <line x1="286" y1="80" x2="338" y2="80"/>
+    <line x1="374" y1="80" x2="426" y2="80"/>
+    <line x1="462" y1="80" x2="512" y2="80"/>
   </g>
   <g fill="var(--bg-color, none)" stroke="currentColor" stroke-width="1.2" opacity="0.85">
     <rect x="74" y="71" width="36" height="18" rx="2"/>
