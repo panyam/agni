@@ -82,7 +82,7 @@ A pack stays one versioned document. Most packs are written in git and pushed or
 linked pack is a mirror of its repo, so editing parts of it on the server would fight the next sync.
 One document also keeps one hash per version.
 
-Each part has a stable id within the pack, and read-only child resources address it.
+Each part has a stable id within the pack, and child resources address it.
 
 - `libraries/{library}/assignments/{assignment}`
 - `libraries/{library}/keys/{key}`
@@ -97,8 +97,15 @@ layer it is defined in and the layer of each pattern. The link is scoped to the 
 claim's assignment may come from the default pack, a project's descriptor or a request, none of which
 is a stored library. `RenderLibrary` and `RenderRuleSet` write a pack as a project.yaml, and
 `RenderConvention` is deprecated in favour of the first. Edge classes, group kinds and asserts load
-and are checked, and nothing evaluates them yet. There are no child mutators, since five kinds with five methods each would be 25 rpcs in four
-languages, and five single edits would make five pack versions.
+and are checked, and nothing evaluates them yet.
+
+Since agni issues 2638 and 2647 each kind of part has a service of its own, with Get, List, BatchGet,
+Create, Update, Delete and BatchUpdate: `LibraryAssignmentService`, `LibraryKeyService`,
+`RuleSetEdgeClassService`, `RuleSetGroupKindService` and `RuleSetAssertService`, plus
+`BomMappingService` for a library's one mapping. A write names a draft of the pack and adds an
+operation to it, so five single edits still make one pack version when the draft commits. A write the
+pack would not load with is refused where it is made. A linked pack's page edits nothing, since the
+next sync would overwrite the edit, and a commit of a linked pack's draft returns YAML for its repo.
 
 ## Pack drafts
 
