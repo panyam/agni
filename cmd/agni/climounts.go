@@ -247,7 +247,7 @@ func projectRootAbove(abs string) (root, id string, err error) {
 //
 // It is package-level like the flag variables, because a CLI process serves exactly one invocation
 // and "the mounts for this run" is process state. Nothing mutates it after the first call. A
-// server's loader reads it only for a file outside the server's folder mounts (servedLoader).
+// server's loader reads it only for a file outside the server's mounts (servedLoader).
 // CONSTRAINTS C22 allows that startup-default shape.
 var (
 	cliWSOnce sync.Once
