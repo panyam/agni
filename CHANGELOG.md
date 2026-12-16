@@ -8,6 +8,19 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.19.9] - 2026-12-16
+
+Ships what v0.19.8 described: its release workflows failed before building its binaries, agnids image, Python package and docs. Marks can be resolved and linked. Full write-up in [`RELEASES/v0.19.9.md`](RELEASES/v0.19.9.md).
+
+### Added
+
+- Resolving marks, hiding the resolved ones, and a link to a mark (PR 2685).
+
+### Fixed
+
+- An `agnids serve` role starts on a store it cannot write, so the agnids image starts (PR 2702).
+- The docs site's demo builds agnids for its datasheet service (PR 2702).
+
 ## [v0.19.8] - 2026-12-16
 
 A team edits its libraries and rule sets on the server through drafts it tries and commits, and in the browser on the library, rule set, project, series and design pages. Symbol packs and Datalog modules are resources of their own. A datasheet citation names its revision. Full write-up in [`RELEASES/v0.19.8.md`](RELEASES/v0.19.8.md).
