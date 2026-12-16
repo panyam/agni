@@ -116,26 +116,9 @@ type Service interface {
 	Refresh(ctx context.Context) (bool, error)
 }
 
-// onMachine is the client of an agnids the pool started. Its Lookup fetches a part it was not told to
-// prefetch, since the service answers at once from this machine, so a read classes the part as it did
-// when agni read the folder itself.
-type onMachine struct{ *param.Remote }
-
-func (l onMachine) AnswersOnLookup() {}
-
-func (l onMachine) Lookup(mpn string) *parampb.PartSpec {
-	// A failed fetch answers nil here. The model's own Prefetch asks again and reports it.
-	_ = l.Prefetch(context.Background(), []string{mpn})
-	return l.Remote.Lookup(mpn)
-}
-
-// Candidates fetches as Lookup does, then answers every maker's entry for the part number (agni issue
-// 2503). Without it the embedded Remote's would answer only what was prefetched, and a read would
-// find no entry for a part Lookup finds.
-func (l onMachine) Candidates(mpn string) []*parampb.PartSpec {
-	_ = l.Prefetch(context.Background(), []string{mpn})
-	return l.Remote.Candidates(mpn)
-}
+// onMachine is the client of an agnids the pool started. It answers on lookup, since the service
+// answers at once from this machine.
+type onMachine = param.OnLookup
 
 // Pool opens datasheet services and keeps one client per service, so every project and request that
 // names the same URI shares one cache and, for a folder, one child process. Close stops the children.
@@ -186,7 +169,7 @@ func (p *Pool) Open(ctx context.Context, uri string) (Service, error) {
 	}
 	var r Service = param.NewRemote(client, p.opts.MaxAge)
 	if local != "" {
-		r = onMachine{r.(*param.Remote)}
+		r = onMachine{Remote: r.(*param.Remote)}
 	}
 	p.remotes[key] = r
 	p.clients[key] = client
