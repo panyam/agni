@@ -202,10 +202,14 @@ message ListRuleSetPartsRequest {
   string parent = 1; // "rulesets/{rule_set}"
   int32 page_size = 2;
   string page_token = 3;
+  // draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+  string draft = 4;
 }
 
 message GetRuleSetPartRequest {
   string name = 1; // such as "rulesets/{rule_set}/group-kinds/{kind}"
+  // draft reads it as this draft of the rule set leaves it.
+  string draft = 2;
 }
 
 message RuleSetEdgeClass {
