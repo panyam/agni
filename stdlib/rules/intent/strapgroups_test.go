@@ -497,7 +497,7 @@ func TestStrapCollisionSameDeviceIsNotASubject(t *testing.T) {
 	}
 }
 
-// TestStrapCollisionPassNamesBothAddresses is the witness check (build/evidence.md). "These two do not
+// TestStrapCollisionPassNamesBothAddresses is the witness check (build/check-rule.md). "These two do not
 // clash" restates the outcome and reads the same on every clean pair on the board. A reviewer checks
 // BOTH decoded addresses against the datasheet, so the witness names them. Asserting that two
 // different pairs read differently catches a witness holding a constant.

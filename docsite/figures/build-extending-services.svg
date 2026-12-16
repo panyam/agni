@@ -1,0 +1,41 @@
+<svg viewBox="0 0 640 270" role="img" aria-labelledby="build-extending-services-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-extending-services-title">Serving your own catalog. agni.New composes one catalog from the registered sources and the options, such as WithProfiles, WithSources and WithFSProjectStore. engine.RuleServices takes the I/O ports, a Loader, a ReviewStore and Specs, and returns a CheckService and a ReviewService together over that one catalog. The catalog is not a parameter, so the two surfaces cannot disagree. CheckService.ListRules maps the catalog to the wire, and the web console resolves its filters against that answer.</title>
+  <defs>
+    <marker id="build-extending-services-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.4">
+  <rect x="16" y="40" width="150" height="112" rx="3"/>
+  <rect x="16" y="168" width="150" height="56" rx="3"/>
+  <rect x="440" y="40" width="184" height="50" rx="3"/>
+  <rect x="440" y="106" width="184" height="50" rx="3"/></g>
+  <text x="28" y="60" fill="currentColor" font-size="10.5" font-family="monospace" opacity="0.85">agni.New(...)</text>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+  <text x="28" y="80">WithProfiles</text>
+  <text x="28" y="96">WithSources</text>
+  <text x="28" y="112">WithFSProjectStore</text>
+  <text x="28" y="128">WithConfigResolver</text></g>
+  <text x="28" y="188" fill="currentColor" font-size="10.5" opacity="0.8">your ports</text>
+  <text x="28" y="206" fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">Loader, ReviewStore,</text>
+  <text x="28" y="220" fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">Specs</text>
+  <rect x="210" y="70" width="190" height="96" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <text x="222" y="92" fill="var(--accent-color)" font-size="10.5" font-family="monospace">engine.RuleServices</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+  <text x="222" y="114">one catalog for both,</text>
+  <text x="222" y="130">and the catalog is not</text>
+  <text x="222" y="146">a parameter</text></g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+  <text x="452" y="60">CheckService</text>
+  <text x="452" y="126">ReviewService</text></g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+  <text x="452" y="78">ListRules feeds the web console</text>
+  <text x="452" y="144">runs a checklist's review</text></g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#build-extending-services-arrow)" fill="none">
+  <line x1="168" y1="96" x2="206" y2="108"/>
+  <line x1="168" y1="190" x2="206" y2="150"/>
+  <line x1="402" y1="104" x2="436" y2="70"/>
+  <line x1="402" y1="132" x2="436" y2="132"/></g>
+  <text x="320" y="244" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the two surfaces come back together, so a rule cannot run on one and be missing from the other</text>
+  <text x="320" y="260" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">every I/O concern arrives as a port, and the service impls carry plain protobuf signatures</text>
+</svg>

@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 318" role="img" aria-labelledby="build-the-gate-capture-stamp-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-the-gate-capture-stamp-title">What a capture's freshness stamp hashes, and what it leaves out. Three inputs feed the stamp: the capture's spec, the files git tracks in its fixture directory together with their list, and for a fixture under tools/samples the samples pin and the fixture's path. The stamp is written into the capture's output file. The agni engine also writes that output, but nothing about the engine reaches the stamp, so an engine change leaves every stamp valid. Below, two fixture cases. A file git neither tracks nor ignores makes the stamp refuse to compute and say to commit first, agni issue 588. A file git ignores is left out of the stamp, agni issue 357. Only tutorial-runs-check, which deletes and regenerates every output, sees an engine change.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="24" width="190" height="34" rx="3"/>
+    <rect x="20" y="68" width="190" height="34" rx="3"/>
+    <rect x="20" y="112" width="190" height="34" rx="3"/>
+    <rect x="440" y="68" width="180" height="34" rx="3"/>
+  </g>
+  <rect x="20" y="168" width="190" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>
+  <rect x="262" y="68" width="130" height="34" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="30" y="45">the spec, runs/*.yaml</text>
+    <text x="30" y="89">tracked files in the fixture</text>
+    <text x="30" y="133">hack/samples.pin and the path</text>
+    <text x="30" y="189">agni, the engine</text>
+    <text x="450" y="89">runs/*.output</text>
+  </g>
+  <text x="327" y="89" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">the stamp</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.55">
+    <path d="M210,41 L240,41 L240,85 L260,85"/>
+    <path d="M210,85 L260,85"/>
+    <path d="M210,129 L240,129 L240,85"/>
+    <path d="M392,85 L438,85"/>
+  </g>
+  <path d="M210,185 L530,185 L530,104" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.55"/>
+  <g fill="currentColor" font-size="9.5" opacity="0.6">
+    <text x="218" y="155">a fetched board under tools/samples</text>
+    <text x="405" y="80">into</text>
+    <text x="250" y="198">changes the output, never the stamp</text>
+  </g>
+  <line x1="20" y1="222" x2="620" y2="222" stroke="currentColor" stroke-width="0.6" opacity="0.35"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="20" y="242">a fixture file git neither tracks nor ignores</text>
+    <text x="330" y="242">refused, commit first (agni 588)</text>
+    <text x="20" y="260">a fixture file git ignores</text>
+    <text x="330" y="260">left out of the stamp (agni 357)</text>
+  </g>
+  <text x="320" y="290" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">an engine change leaves every stamp valid, so only regenerating sees it</text>
+  <text x="320" y="306" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">tutorial-runs-check deletes every capture, rebuilds it and diffs</text>
+</svg>

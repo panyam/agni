@@ -1,0 +1,35 @@
+<svg viewBox="0 0 640 214" role="img" aria-labelledby="build-the-gate-wrapper-status-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-the-gate-wrapper-status-title">Two ways to read the gate's exit status. In the top row, make testall exits 2, its output is piped into tail, and tail exits 0, so the shell reports 0 and a red gate reads green. A task runner, a CI step or an agent harness that reports its own completion makes the same mistake. In the bottom row, make testall writes to a log, and echo appends EXIT=2 to the same log, so the status you read came from make.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="30" width="150" height="40" rx="3"/>
+    <rect x="230" y="30" width="150" height="40" rx="3"/>
+    <rect x="20" y="118" width="150" height="40" rx="3"/>
+    <rect x="230" y="118" width="150" height="40" rx="3"/>
+  </g>
+  <rect x="440" y="118" width="180" height="40" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <rect x="440" y="30" width="180" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.6"/>
+  <g stroke="currentColor" stroke-width="1" opacity="0.55" fill="none">
+    <path d="M170,50 L228,50"/>
+    <path d="M380,50 L438,50"/>
+    <path d="M170,138 L228,138"/>
+    <path d="M380,138 L438,138"/>
+  </g>
+  <g fill="currentColor" font-family="monospace" font-size="10.5" opacity="0.85">
+    <text x="32" y="47">make testall</text>
+    <text x="242" y="47">| tail</text>
+    <text x="452" y="47">$? is 0</text>
+    <text x="32" y="135">make testall</text>
+    <text x="242" y="135">&gt; /tmp/t.log</text>
+    <text x="242" y="149">echo "EXIT=$?"</text>
+  </g>
+  <text x="452" y="140" fill="var(--accent-color)" font-family="monospace" font-size="10.5">EXIT=2 in the log</text>
+  <g fill="currentColor" font-size="9.5" opacity="0.6">
+    <text x="32" y="61">exits 2</text>
+    <text x="242" y="61">exits 0</text>
+    <text x="452" y="61">a red gate reads green</text>
+    <text x="32" y="149">exits 2</text>
+    <text x="20" y="96">the same with a task runner, a CI step or an agent harness that reports its own completion</text>
+  </g>
+  <text x="320" y="186" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">read the status out of the log, so the number came from make</text>
+  <text x="320" y="202" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and never from whatever ran make on your behalf</text>
+</svg>
