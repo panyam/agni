@@ -666,10 +666,10 @@ function ApprovedPartModal(props: { current?: { id: string; part: ApprovedPart }
               {(s, i) => (
                 <tr data-source={i()}>
                   <td>
-                    <input name={`mpn-${i()}`} value={s.mpn} placeholder="GRM155R61H104KE14D" onInput={(e) => setSource(i(), "mpn", e.currentTarget.value)} />
+                    <input name={`mpn-${i()}`} size={24} value={s.mpn} placeholder="GRM155R61H104KE14D" onInput={(e) => setSource(i(), "mpn", e.currentTarget.value)} />
                   </td>
                   <td>
-                    <input name={`manufacturer-${i()}`} value={s.manufacturer} placeholder="Murata" onInput={(e) => setSource(i(), "manufacturer", e.currentTarget.value)} />
+                    <input name={`manufacturer-${i()}`} size={16} value={s.manufacturer} placeholder="Murata" onInput={(e) => setSource(i(), "manufacturer", e.currentTarget.value)} />
                   </td>
                   <td>
                     <button type="button" class="lb-btn" data-action="remove-source" disabled={sources().length === 1} onClick={() => setSources(sources().filter((_, j) => j !== i()))}>
