@@ -104,7 +104,7 @@ Each read resolves each field from the nearest place that sets it:
 1. the request, for one run
 2. the design
 3. the design's project
-4. the server's defaults, `agni serve --default-lexicon` and alike
+4. the server's default `ReadConfig`, whose lexicon is `lexicons/default`
 
 A repeated field resolves the same way, as a whole list. A design that lists symbol packs replaces
 its project's list rather than adding to it. A design that wants its project's packs plus one of its
