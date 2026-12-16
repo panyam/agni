@@ -157,12 +157,12 @@ type PackDraftService struct {
 	// lexicons, bomMappings and partLists join when their services are made over this one (agni
 	// issue 2677).
 	lexicons, bomMappings, partLists *KeptService
-	props       *PropertyService
-	designs     DraftDesigns
-	snapshots   DraftSnapshots
-	ops         OperationStore
-	life        context.Context
-	now         func() time.Time
+	props                            *PropertyService
+	designs                          DraftDesigns
+	snapshots                        DraftSnapshots
+	ops                              OperationStore
+	life                             context.Context
+	now                              func() time.Time
 }
 
 // NewPackDraftService keeps drafts in drafts, of the packs libraries and ruleSets keep. A nil drafts
@@ -580,7 +580,11 @@ func (s *PackDraftService) tryDesigns(ctx context.Context, packName string, d *w
 		progress(len(attached), len(attached))
 		return result, nil
 	}
-	var tables [3]*webapi.Table
+	tables := make([]*webapi.Table, 3, 4)
+	mapping, putsMapping := draftBomMapping(d.GetOperations())
+	if putsMapping {
+		tables = append(tables, &webapi.Table{Name: "bom", Columns: append([]*webapi.TableColumn{{Name: "snapshot"}}, bomTableColumns...)})
+	}
 	for i, design := range attached {
 		snap, err := s.snapshots.Ingest(ctx, &webapi.IngestRequest{Snapshot: &webapi.Snapshot{Design: design}, SnapshotId: DesignSnapshotID(design)})
 		if err != nil {
@@ -602,10 +606,15 @@ func (s *PackDraftService) tryDesigns(ctx context.Context, packName string, d *w
 		for j, t := range []*webapi.Table{cmp.claims, cmp.roles, cmp.findings} {
 			tables[j] = underSnapshot(tables[j], t, snap.GetName())
 		}
+		if putsMapping {
+			if bt := compareBom(sctx, LoaderOr(sn, s.props.checks.loader), sn, packName, mapping); bt != nil {
+				tables[3] = underSnapshot(tables[3], bt, snap.GetName())
+			}
+		}
 		progress(i+1, len(attached))
 	}
 	if tables[0] != nil {
-		result.Tables = tables[:]
+		result.Tables = tables
 	}
 	return result, nil
 }

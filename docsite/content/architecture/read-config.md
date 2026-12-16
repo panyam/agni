@@ -74,6 +74,13 @@ The part rpcs #2638 and #2647 built keep their shapes and change parent. For exa
 `LexiconService` serves `lexicons/{lexicon}/assignments/{assignment}`. Try on a draft reads every
 design whose resolved config names that resource.
 
+Imagine a draft that sets `quantity_column: Qty`. A try of it reads each design's BOM twice, under
+the mapping the design reads under now and under the draft's. The draft's `bom` table lists each
+designator whose line changed, as `R1 quantity "" → 3`. A design that takes its mapping from its own
+descriptor or from another resource adds no rows, since the draft changes nothing it reads. A draft
+mapping that names a column the BOM lacks gives one `read` row with the error, and the try goes on
+with the other designs. A library's draft that puts a mapping gets the same table (agni 2648).
+
 A lexicon's assignments set only keys it declares, and both sit in one resource. Approved parts look
 up a BOM line by the mapping's `part_number_column`, which crosses two resources. A read with an
 approved-parts list and a mapping that names no team part number column fails, naming both.
