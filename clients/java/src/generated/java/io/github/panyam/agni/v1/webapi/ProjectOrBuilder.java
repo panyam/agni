@@ -248,4 +248,49 @@ public interface ProjectOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDefaultLibrariesBytes(int index);
+
+  /**
+   * <pre>
+   * read_config and check_config are the defaults every design in this project reads and is checked
+   * under, field by field, unless the design sets its own (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 14 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  boolean hasReadConfig();
+  /**
+   * <pre>
+   * read_config and check_config are the defaults every design in this project reads and is checked
+   * under, field by field, unless the design sets its own (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 14 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig();
+  /**
+   * <pre>
+   * read_config and check_config are the defaults every design in this project reads and is checked
+   * under, field by field, unless the design sets its own (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 14 [json_name = "readConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder();
+
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
+   * @return Whether the checkConfig field is set.
+   */
+  boolean hasCheckConfig();
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
+   * @return The checkConfig.
+   */
+  io.github.panyam.agni.v1.webapi.CheckConfig getCheckConfig();
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder getCheckConfigOrBuilder();
 }

@@ -7336,6 +7336,115 @@ impl<'de> serde::Deserialize<'de> for CacheLookup {
         deserializer.deserialize_struct("agni.v1.webapi.CacheLookup", FIELDS, GeneratedVisitor)
     }
 }
+impl serde::Serialize for CheckConfig {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.rule_sets.is_empty() {
+            len += 1;
+        }
+        if !self.modules.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.CheckConfig", len)?;
+        if !self.rule_sets.is_empty() {
+            struct_ser.serialize_field("ruleSets", &self.rule_sets)?;
+        }
+        if !self.modules.is_empty() {
+            struct_ser.serialize_field("modules", &self.modules)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for CheckConfig {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "rule_sets",
+            "ruleSets",
+            "modules",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            RuleSets,
+            Modules,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "ruleSets" | "rule_sets" => Ok(GeneratedField::RuleSets),
+                            "modules" => Ok(GeneratedField::Modules),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = CheckConfig;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.CheckConfig")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<CheckConfig, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut rule_sets__ = None;
+                let mut modules__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::RuleSets => {
+                            if rule_sets__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("ruleSets"));
+                            }
+                            rule_sets__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::Modules => {
+                            if modules__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("modules"));
+                            }
+                            modules__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(CheckConfig {
+                    rule_sets: rule_sets__.unwrap_or_default(),
+                    modules: modules__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.CheckConfig", FIELDS, GeneratedVisitor)
+    }
+}
 impl serde::Serialize for CheckDesignRequest {
     #[allow(deprecated)]
     fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
@@ -16182,6 +16291,12 @@ impl serde::Serialize for Design {
         if !self.pinned_rule_sets.is_empty() {
             len += 1;
         }
+        if self.read_config.is_some() {
+            len += 1;
+        }
+        if self.check_config.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Design", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -16266,6 +16381,12 @@ impl serde::Serialize for Design {
         if !self.pinned_rule_sets.is_empty() {
             struct_ser.serialize_field("pinnedRuleSets", &self.pinned_rule_sets)?;
         }
+        if let Some(v) = self.read_config.as_ref() {
+            struct_ser.serialize_field("readConfig", v)?;
+        }
+        if let Some(v) = self.check_config.as_ref() {
+            struct_ser.serialize_field("checkConfig", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -16319,6 +16440,10 @@ impl<'de> serde::Deserialize<'de> for Design {
             "freezeTime",
             "pinned_rule_sets",
             "pinnedRuleSets",
+            "read_config",
+            "readConfig",
+            "check_config",
+            "checkConfig",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -16350,6 +16475,8 @@ impl<'de> serde::Deserialize<'de> for Design {
             ShipReport,
             FreezeTime,
             PinnedRuleSets,
+            ReadConfig,
+            CheckConfig,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -16398,6 +16525,8 @@ impl<'de> serde::Deserialize<'de> for Design {
                             "shipReport" | "ship_report" => Ok(GeneratedField::ShipReport),
                             "freezeTime" | "freeze_time" => Ok(GeneratedField::FreezeTime),
                             "pinnedRuleSets" | "pinned_rule_sets" => Ok(GeneratedField::PinnedRuleSets),
+                            "readConfig" | "read_config" => Ok(GeneratedField::ReadConfig),
+                            "checkConfig" | "check_config" => Ok(GeneratedField::CheckConfig),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -16444,6 +16573,8 @@ impl<'de> serde::Deserialize<'de> for Design {
                 let mut ship_report__ = None;
                 let mut freeze_time__ = None;
                 let mut pinned_rule_sets__ = None;
+                let mut read_config__ = None;
+                let mut check_config__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -16610,6 +16741,18 @@ impl<'de> serde::Deserialize<'de> for Design {
                             }
                             pinned_rule_sets__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ReadConfig => {
+                            if read_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("readConfig"));
+                            }
+                            read_config__ = map_.next_value()?;
+                        }
+                        GeneratedField::CheckConfig => {
+                            if check_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkConfig"));
+                            }
+                            check_config__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Design {
@@ -16640,6 +16783,8 @@ impl<'de> serde::Deserialize<'de> for Design {
                     ship_report: ship_report__.unwrap_or_default(),
                     freeze_time: freeze_time__,
                     pinned_rule_sets: pinned_rule_sets__.unwrap_or_default(),
+                    read_config: read_config__,
+                    check_config: check_config__,
                 })
             }
         }
@@ -48691,6 +48836,12 @@ impl serde::Serialize for Project {
         if !self.default_libraries.is_empty() {
             len += 1;
         }
+        if self.read_config.is_some() {
+            len += 1;
+        }
+        if self.check_config.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Project", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -48710,6 +48861,12 @@ impl serde::Serialize for Project {
         if !self.default_libraries.is_empty() {
             struct_ser.serialize_field("defaultLibraries", &self.default_libraries)?;
         }
+        if let Some(v) = self.read_config.as_ref() {
+            struct_ser.serialize_field("readConfig", v)?;
+        }
+        if let Some(v) = self.check_config.as_ref() {
+            struct_ser.serialize_field("checkConfig", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -48728,6 +48885,10 @@ impl<'de> serde::Deserialize<'de> for Project {
             "defaultRuleSets",
             "default_libraries",
             "defaultLibraries",
+            "read_config",
+            "readConfig",
+            "check_config",
+            "checkConfig",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -48738,6 +48899,8 @@ impl<'de> serde::Deserialize<'de> for Project {
             Config,
             DefaultRuleSets,
             DefaultLibraries,
+            ReadConfig,
+            CheckConfig,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -48765,6 +48928,8 @@ impl<'de> serde::Deserialize<'de> for Project {
                             "config" => Ok(GeneratedField::Config),
                             "defaultRuleSets" | "default_rule_sets" => Ok(GeneratedField::DefaultRuleSets),
                             "defaultLibraries" | "default_libraries" => Ok(GeneratedField::DefaultLibraries),
+                            "readConfig" | "read_config" => Ok(GeneratedField::ReadConfig),
+                            "checkConfig" | "check_config" => Ok(GeneratedField::CheckConfig),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -48790,6 +48955,8 @@ impl<'de> serde::Deserialize<'de> for Project {
                 let mut config__ = None;
                 let mut default_rule_sets__ = None;
                 let mut default_libraries__ = None;
+                let mut read_config__ = None;
+                let mut check_config__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -48828,6 +48995,18 @@ impl<'de> serde::Deserialize<'de> for Project {
                             }
                             default_libraries__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ReadConfig => {
+                            if read_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("readConfig"));
+                            }
+                            read_config__ = map_.next_value()?;
+                        }
+                        GeneratedField::CheckConfig => {
+                            if check_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("checkConfig"));
+                            }
+                            check_config__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Project {
@@ -48837,6 +49016,8 @@ impl<'de> serde::Deserialize<'de> for Project {
                     config: config__,
                     default_rule_sets: default_rule_sets__.unwrap_or_default(),
                     default_libraries: default_libraries__.unwrap_or_default(),
+                    read_config: read_config__,
+                    check_config: check_config__,
                 })
             }
         }
@@ -50718,6 +50899,151 @@ impl<'de> serde::Deserialize<'de> for ReachedRail {
             }
         }
         deserializer.deserialize_struct("agni.v1.webapi.ReachedRail", FIELDS, GeneratedVisitor)
+    }
+}
+impl serde::Serialize for ReadConfig {
+    #[allow(deprecated)]
+    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
+    where
+        S: serde::Serializer,
+    {
+        use serde::ser::SerializeStruct;
+        let mut len = 0;
+        if !self.lexicon.is_empty() {
+            len += 1;
+        }
+        if !self.bom_mapping.is_empty() {
+            len += 1;
+        }
+        if !self.part_list.is_empty() {
+            len += 1;
+        }
+        if !self.symbol_packs.is_empty() {
+            len += 1;
+        }
+        let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.ReadConfig", len)?;
+        if !self.lexicon.is_empty() {
+            struct_ser.serialize_field("lexicon", &self.lexicon)?;
+        }
+        if !self.bom_mapping.is_empty() {
+            struct_ser.serialize_field("bomMapping", &self.bom_mapping)?;
+        }
+        if !self.part_list.is_empty() {
+            struct_ser.serialize_field("partList", &self.part_list)?;
+        }
+        if !self.symbol_packs.is_empty() {
+            struct_ser.serialize_field("symbolPacks", &self.symbol_packs)?;
+        }
+        struct_ser.end()
+    }
+}
+impl<'de> serde::Deserialize<'de> for ReadConfig {
+    #[allow(deprecated)]
+    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
+    where
+        D: serde::Deserializer<'de>,
+    {
+        const FIELDS: &[&str] = &[
+            "lexicon",
+            "bom_mapping",
+            "bomMapping",
+            "part_list",
+            "partList",
+            "symbol_packs",
+            "symbolPacks",
+        ];
+
+        #[allow(clippy::enum_variant_names)]
+        enum GeneratedField {
+            Lexicon,
+            BomMapping,
+            PartList,
+            SymbolPacks,
+        }
+        impl<'de> serde::Deserialize<'de> for GeneratedField {
+            fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
+            where
+                D: serde::Deserializer<'de>,
+            {
+                struct GeneratedVisitor;
+
+                impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+                    type Value = GeneratedField;
+
+                    fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                        write!(formatter, "expected one of: {:?}", &FIELDS)
+                    }
+
+                    #[allow(unused_variables)]
+                    fn visit_str<E>(self, value: &str) -> std::result::Result<GeneratedField, E>
+                    where
+                        E: serde::de::Error,
+                    {
+                        match value {
+                            "lexicon" => Ok(GeneratedField::Lexicon),
+                            "bomMapping" | "bom_mapping" => Ok(GeneratedField::BomMapping),
+                            "partList" | "part_list" => Ok(GeneratedField::PartList),
+                            "symbolPacks" | "symbol_packs" => Ok(GeneratedField::SymbolPacks),
+                            _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
+                        }
+                    }
+                }
+                deserializer.deserialize_identifier(GeneratedVisitor)
+            }
+        }
+        struct GeneratedVisitor;
+        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
+            type Value = ReadConfig;
+
+            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+                formatter.write_str("struct agni.v1.webapi.ReadConfig")
+            }
+
+            fn visit_map<V>(self, mut map_: V) -> std::result::Result<ReadConfig, V::Error>
+                where
+                    V: serde::de::MapAccess<'de>,
+            {
+                let mut lexicon__ = None;
+                let mut bom_mapping__ = None;
+                let mut part_list__ = None;
+                let mut symbol_packs__ = None;
+                while let Some(k) = map_.next_key()? {
+                    match k {
+                        GeneratedField::Lexicon => {
+                            if lexicon__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lexicon"));
+                            }
+                            lexicon__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::BomMapping => {
+                            if bom_mapping__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("bomMapping"));
+                            }
+                            bom_mapping__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::PartList => {
+                            if part_list__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("partList"));
+                            }
+                            part_list__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::SymbolPacks => {
+                            if symbol_packs__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("symbolPacks"));
+                            }
+                            symbol_packs__ = Some(map_.next_value()?);
+                        }
+                    }
+                }
+                Ok(ReadConfig {
+                    lexicon: lexicon__.unwrap_or_default(),
+                    bom_mapping: bom_mapping__.unwrap_or_default(),
+                    part_list: part_list__.unwrap_or_default(),
+                    symbol_packs: symbol_packs__.unwrap_or_default(),
+                })
+            }
+        }
+        deserializer.deserialize_struct("agni.v1.webapi.ReadConfig", FIELDS, GeneratedVisitor)
     }
 }
 impl serde::Serialize for RelatedDesign {
@@ -52712,6 +53038,9 @@ impl serde::Serialize for Report {
         if !self.rule_set_versions.is_empty() {
             len += 1;
         }
+        if self.read_config.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Report", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -52764,6 +53093,9 @@ impl serde::Serialize for Report {
         if !self.rule_set_versions.is_empty() {
             struct_ser.serialize_field("ruleSetVersions", &self.rule_set_versions)?;
         }
+        if let Some(v) = self.read_config.as_ref() {
+            struct_ser.serialize_field("readConfig", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -52803,6 +53135,8 @@ impl<'de> serde::Deserialize<'de> for Report {
             "ruleSetsChanged",
             "rule_set_versions",
             "ruleSetVersions",
+            "read_config",
+            "readConfig",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -52824,6 +53158,7 @@ impl<'de> serde::Deserialize<'de> for Report {
             RuleSetHashes,
             RuleSetsChanged,
             RuleSetVersions,
+            ReadConfig,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -52862,6 +53197,7 @@ impl<'de> serde::Deserialize<'de> for Report {
                             "ruleSetHashes" | "rule_set_hashes" => Ok(GeneratedField::RuleSetHashes),
                             "ruleSetsChanged" | "rule_sets_changed" => Ok(GeneratedField::RuleSetsChanged),
                             "ruleSetVersions" | "rule_set_versions" => Ok(GeneratedField::RuleSetVersions),
+                            "readConfig" | "read_config" => Ok(GeneratedField::ReadConfig),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -52898,6 +53234,7 @@ impl<'de> serde::Deserialize<'de> for Report {
                 let mut rule_set_hashes__ = None;
                 let mut rule_sets_changed__ = None;
                 let mut rule_set_versions__ = None;
+                let mut read_config__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -53010,6 +53347,12 @@ impl<'de> serde::Deserialize<'de> for Report {
                                 map_.next_value::<std::collections::HashMap<_, _>>()?
                             );
                         }
+                        GeneratedField::ReadConfig => {
+                            if read_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("readConfig"));
+                            }
+                            read_config__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Report {
@@ -53030,6 +53373,7 @@ impl<'de> serde::Deserialize<'de> for Report {
                     rule_set_hashes: rule_set_hashes__.unwrap_or_default(),
                     rule_sets_changed: rule_sets_changed__.unwrap_or_default(),
                     rule_set_versions: rule_set_versions__.unwrap_or_default(),
+                    read_config: read_config__,
                 })
             }
         }
@@ -58090,6 +58434,9 @@ impl serde::Serialize for Snapshot {
         if !self.routing_key.is_empty() {
             len += 1;
         }
+        if self.read_config.is_some() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Snapshot", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -58142,6 +58489,9 @@ impl serde::Serialize for Snapshot {
         if !self.routing_key.is_empty() {
             struct_ser.serialize_field("routingKey", &self.routing_key)?;
         }
+        if let Some(v) = self.read_config.as_ref() {
+            struct_ser.serialize_field("readConfig", v)?;
+        }
         struct_ser.end()
     }
 }
@@ -58177,6 +58527,8 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             "ignoreDefaultRuleSets",
             "routing_key",
             "routingKey",
+            "read_config",
+            "readConfig",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -58198,6 +58550,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
             RuleSets,
             IgnoreDefaultRuleSets,
             RoutingKey,
+            ReadConfig,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -58236,6 +58589,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             "ruleSets" | "rule_sets" => Ok(GeneratedField::RuleSets),
                             "ignoreDefaultRuleSets" | "ignore_default_rule_sets" => Ok(GeneratedField::IgnoreDefaultRuleSets),
                             "routingKey" | "routing_key" => Ok(GeneratedField::RoutingKey),
+                            "readConfig" | "read_config" => Ok(GeneratedField::ReadConfig),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -58272,6 +58626,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                 let mut rule_sets__ = None;
                 let mut ignore_default_rule_sets__ = None;
                 let mut routing_key__ = None;
+                let mut read_config__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -58376,6 +58731,12 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                             }
                             routing_key__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::ReadConfig => {
+                            if read_config__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("readConfig"));
+                            }
+                            read_config__ = map_.next_value()?;
+                        }
                     }
                 }
                 Ok(Snapshot {
@@ -58396,6 +58757,7 @@ impl<'de> serde::Deserialize<'de> for Snapshot {
                     rule_sets: rule_sets__.unwrap_or_default(),
                     ignore_default_rule_sets: ignore_default_rule_sets__.unwrap_or_default(),
                     routing_key: routing_key__.unwrap_or_default(),
+                    read_config: read_config__,
                 })
             }
         }

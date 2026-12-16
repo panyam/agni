@@ -2914,6 +2914,45 @@ impl TraceOutcome {
         }
     }
 }
+// What a design reads under, named by kind (agni issues 2677, 2678, docsite
+// architecture/read-config.md). A project, a design and a request each carry a ReadConfig and a
+// CheckConfig, and none of their fields is required.
+//
+// A read resolves each field from the nearest place that sets it: the request, then the design,
+// then its project, then the server's defaults. A repeated field resolves as a whole list, so a
+// design that lists symbol packs replaces its project's list. A reference names a resource, or a
+// version of it as "{name}@{version}". The read records each resolved reference at its version, a
+// report keeps them, and freezing a design pins them.
+
+/// ReadConfig names the artifacts that change the model a read builds. A read applies them in a fixed
+/// order: it parses the design through its symbol packs, derives roles and properties under its
+/// lexicon, attaches its BOM under its BOM mapping, then stamps its approved parts.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ReadConfig {
+    /// "lexicons/{lexicon}"
+    #[prost(string, tag="1")]
+    pub lexicon: ::prost::alloc::string::String,
+    /// "bomMappings/{mapping}"
+    #[prost(string, tag="2")]
+    pub bom_mapping: ::prost::alloc::string::String,
+    /// "partLists/{list}"
+    #[prost(string, tag="3")]
+    pub part_list: ::prost::alloc::string::String,
+    /// each "symbolPacks/{pack}"; the first to answer a key wins
+    #[prost(string, repeated, tag="4")]
+    pub symbol_packs: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+/// CheckConfig names the artifacts that calculate over a finished model. They change nothing a read
+/// builds, so a check's results are keyed by the snapshot and their versions.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CheckConfig {
+    /// each "rulesets/{rule_set}"
+    #[prost(string, repeated, tag="1")]
+    pub rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// each "modules/{module}"
+    #[prost(string, repeated, tag="2")]
+    pub modules: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
 /// Project groups designs. One declared in a mounted folder also carries the configuration its
 /// designs extend.
 ///
@@ -2970,6 +3009,12 @@ pub struct Project {
     /// frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
     #[prost(string, repeated, tag="13")]
     pub default_libraries: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// read_config and check_config are the defaults every design in this project reads and is checked
+    /// under, field by field, unless the design sets its own (agni issue 2678).
+    #[prost(message, optional, tag="14")]
+    pub read_config: ::core::option::Option<ReadConfig>,
+    #[prost(message, optional, tag="15")]
+    pub check_config: ::core::option::Option<CheckConfig>,
 }
 /// Design is one declared design: an identity, an entry file, and its companion views.
 ///
@@ -3119,6 +3164,12 @@ pub struct Design {
     /// "rulesets/{rule_set}@{version}". Output only.
     #[prost(string, repeated, tag="42")]
     pub pinned_rule_sets: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    /// read_config and check_config are what this design reads and is checked under, each field
+    /// replacing its project's when set (agni issue 2678).
+    #[prost(message, optional, tag="43")]
+    pub read_config: ::core::option::Option<ReadConfig>,
+    #[prost(message, optional, tag="44")]
+    pub check_config: ::core::option::Option<CheckConfig>,
 }
 /// RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3636,6 +3687,10 @@ pub struct Snapshot {
     /// the snapshot. Output only.
     #[prost(string, tag="16")]
     pub routing_key: ::prost::alloc::string::String,
+    /// read_config replaces, field by field, what the design reads under for this read alone (agni
+    /// issue 2678). The rule sets the read is checked under are rule_sets.
+    #[prost(message, optional, tag="20")]
+    pub read_config: ::core::option::Option<ReadConfig>,
 }
 /// SnapshotFile is one file of a design that a client sends, named within its mount.
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -3897,6 +3952,10 @@ pub struct Report {
     /// Output only.
     #[prost(map="string, string", tag="21")]
     pub rule_set_versions: ::std::collections::HashMap<::prost::alloc::string::String, ::prost::alloc::string::String>,
+    /// read_config is what the run read the design under by kind, each reference at the version it
+    /// read, "{name}@{version}" (agni issue 2678). Output only.
+    #[prost(message, optional, tag="22")]
+    pub read_config: ::core::option::Option<ReadConfig>,
 }
 /// DesignRevision is a design's files as of one version of each linked source (agni issue 1725). Its
 /// name reads anywhere a design's name does: a snapshot's design, `agni check`, `agni diff`.

@@ -449,6 +449,12 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	if err != nil {
 		return nil, err
 	}
+	if err := checkReadConfig(req.GetProject().GetReadConfig()); err != nil {
+		return nil, err
+	}
+	if err := checkCheckConfig(req.GetProject().GetCheckConfig()); err != nil {
+		return nil, err
+	}
 	var p *webapi.Project
 	_, err = CreateWithID(given, ProjectKind, func(id string) error {
 		name := ProjectName(id)
@@ -457,7 +463,8 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 		} else if !errors.Is(err, ErrNotFound) {
 			return err
 		}
-		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), DefaultRuleSets: packs, DefaultLibraries: libs}
+		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), DefaultRuleSets: packs, DefaultLibraries: libs,
+			ReadConfig: nilIfEmptyRead(req.GetProject().GetReadConfig()), CheckConfig: nilIfEmptyCheck(req.GetProject().GetCheckConfig())}
 		return s.records.Create(ctx, id, p)
 	})
 	if err != nil {
@@ -466,8 +473,8 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	return p, nil
 }
 
-// UpdateProject changes a stored project's title, default rule sets or default libraries, the
-// fields update_mask names.
+// UpdateProject changes a stored project's title, default rule sets, default libraries, read_config
+// or check_config, the fields update_mask names.
 func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdateProjectRequest) (*webapi.Project, error) {
 	id, _, err := s.stored(ctx, req.GetProject().GetName())
 	if err != nil {
@@ -491,8 +498,18 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 				if p.DefaultLibraries, err = keptNames(librariesKind, req.GetProject().GetDefaultLibraries()); err != nil {
 					return err
 				}
+			case "read_config":
+				if err := checkReadConfig(req.GetProject().GetReadConfig()); err != nil {
+					return err
+				}
+				p.ReadConfig = nilIfEmptyRead(req.GetProject().GetReadConfig())
+			case "check_config":
+				if err := checkCheckConfig(req.GetProject().GetCheckConfig()); err != nil {
+					return err
+				}
+				p.CheckConfig = nilIfEmptyCheck(req.GetProject().GetCheckConfig())
 			default:
-				return fmt.Errorf("%w: update_mask names %q; a stored project's title, default_rule_sets and default_libraries can change", ErrInvalidArgument, f)
+				return fmt.Errorf("%w: update_mask names %q; a stored project's title, default_rule_sets, default_libraries, read_config and check_config can change", ErrInvalidArgument, f)
 			}
 		}
 		return nil

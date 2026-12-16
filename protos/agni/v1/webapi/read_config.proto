@@ -1,0 +1,32 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+// What a design reads under, named by kind (agni issues 2677, 2678, docsite
+// architecture/read-config.md). A project, a design and a request each carry a ReadConfig and a
+// CheckConfig, and none of their fields is required.
+//
+// A read resolves each field from the nearest place that sets it: the request, then the design,
+// then its project, then the server's defaults. A repeated field resolves as a whole list, so a
+// design that lists symbol packs replaces its project's list. A reference names a resource, or a
+// version of it as "{name}@{version}". The read records each resolved reference at its version, a
+// report keeps them, and freezing a design pins them.
+
+// ReadConfig names the artifacts that change the model a read builds. A read applies them in a fixed
+// order: it parses the design through its symbol packs, derives roles and properties under its
+// lexicon, attaches its BOM under its BOM mapping, then stamps its approved parts.
+message ReadConfig {
+  string lexicon = 1;                // "lexicons/{lexicon}"
+  string bom_mapping = 2;            // "bomMappings/{mapping}"
+  string part_list = 3;              // "partLists/{list}"
+  repeated string symbol_packs = 4;  // each "symbolPacks/{pack}"; the first to answer a key wins
+}
+
+// CheckConfig names the artifacts that calculate over a finished model. They change nothing a read
+// builds, so a check's results are keyed by the snapshot and their versions.
+message CheckConfig {
+  repeated string rule_sets = 1;  // each "rulesets/{rule_set}"
+  repeated string modules = 2;    // each "modules/{module}"
+}

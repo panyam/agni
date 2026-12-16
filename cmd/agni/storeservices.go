@@ -230,7 +230,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		designSvc.WithReports(reportStore, checks, kept.lookup())
 		// A frozen revision pins the libraries its ship report read, and its rule sets when asked
 		// (agni issue 2434).
-		designSvc.WithShipping(kept.libraries, kept.ruleSets)
+		designSvc.WithShipping(kept.lookup(), kept.ruleSets)
 	}
 	// AddDesigns proposes a mounted folder's designs and reads their files (agni issue 1736).
 	designSvc.WithMountFiles(service.NewWorkspaceService(osWorkspace(ms)).WithDesignFiles(resolver, osFiles(ms)), osFiles(ms))

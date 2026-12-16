@@ -89,6 +89,7 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 		Design:    designSvc,
 		Library:   libs,
 		RuleSet:   sets,
+		Lexicons:  packSvc.lexicons,
 		PackDraft: service.NewPackDraftService(nil, libs, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops),
 		Operation: service.NewOperationService(ops),
 		Snapshot:  checkSvc.Snapshots(),

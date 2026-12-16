@@ -8,6 +8,7 @@ import "agni/v1/webapi/config.proto";
 import "agni/v1/webapi/operations.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
+import "agni/v1/webapi/read_config.proto";
 
 // This file defines SnapshotService. A snapshot is a design loaded once and asked many questions
 // (agni issue 1061).
@@ -161,6 +162,9 @@ message Snapshot {
   string routing_key = 16;
   reserved 15, 17;
   reserved "packs", "ignore_attached_packs";
+  // read_config replaces, field by field, what the design reads under for this read alone (agni
+  // issue 2678). The rule sets the read is checked under are rule_sets.
+  ReadConfig read_config = 20;
 }
 
 // SnapshotFile is one file of a design that a client sends, named within its mount.

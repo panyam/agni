@@ -8,6 +8,7 @@ from agni.v1.webapi import snapshot_pb2 as _snapshot_pb2
 from google.protobuf import empty_pb2 as _empty_pb2
 from google.protobuf import field_mask_pb2 as _field_mask_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
+from agni.v1.webapi import read_config_pb2 as _read_config_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -92,7 +93,7 @@ PARTS_STATE_DONE: PartsState
 PARTS_STATE_FAILED: PartsState
 
 class Report(_message.Message):
-    __slots__ = ("name", "project", "design_hash", "results", "create_time", "design_changed", "finding_count", "source_versions", "revision", "libraries", "library_hashes", "libraries_changed", "library_versions", "rule_sets", "rule_set_hashes", "rule_sets_changed", "rule_set_versions")
+    __slots__ = ("name", "project", "design_hash", "results", "create_time", "design_changed", "finding_count", "source_versions", "revision", "libraries", "library_hashes", "libraries_changed", "library_versions", "rule_sets", "rule_set_hashes", "rule_sets_changed", "rule_set_versions", "read_config")
     class SourceVersionsEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -131,6 +132,7 @@ class Report(_message.Message):
     RULE_SET_HASHES_FIELD_NUMBER: _ClassVar[int]
     RULE_SETS_CHANGED_FIELD_NUMBER: _ClassVar[int]
     RULE_SET_VERSIONS_FIELD_NUMBER: _ClassVar[int]
+    READ_CONFIG_FIELD_NUMBER: _ClassVar[int]
     name: str
     project: str
     design_hash: str
@@ -148,7 +150,8 @@ class Report(_message.Message):
     rule_set_hashes: _containers.RepeatedScalarFieldContainer[str]
     rule_sets_changed: _containers.RepeatedScalarFieldContainer[str]
     rule_set_versions: _containers.ScalarMap[str, str]
-    def __init__(self, name: _Optional[str] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., results: _Optional[_Union[_checks_pb2_1.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., libraries: _Optional[_Iterable[str]] = ..., library_hashes: _Optional[_Iterable[str]] = ..., libraries_changed: _Optional[_Iterable[str]] = ..., library_versions: _Optional[_Mapping[str, str]] = ..., rule_sets: _Optional[_Iterable[str]] = ..., rule_set_hashes: _Optional[_Iterable[str]] = ..., rule_sets_changed: _Optional[_Iterable[str]] = ..., rule_set_versions: _Optional[_Mapping[str, str]] = ...) -> None: ...
+    read_config: _read_config_pb2.ReadConfig
+    def __init__(self, name: _Optional[str] = ..., project: _Optional[str] = ..., design_hash: _Optional[str] = ..., results: _Optional[_Union[_checks_pb2_1.CheckDesignResponse, _Mapping]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., design_changed: _Optional[bool] = ..., finding_count: _Optional[int] = ..., source_versions: _Optional[_Mapping[str, str]] = ..., revision: _Optional[str] = ..., libraries: _Optional[_Iterable[str]] = ..., library_hashes: _Optional[_Iterable[str]] = ..., libraries_changed: _Optional[_Iterable[str]] = ..., library_versions: _Optional[_Mapping[str, str]] = ..., rule_sets: _Optional[_Iterable[str]] = ..., rule_set_hashes: _Optional[_Iterable[str]] = ..., rule_sets_changed: _Optional[_Iterable[str]] = ..., rule_set_versions: _Optional[_Mapping[str, str]] = ..., read_config: _Optional[_Union[_read_config_pb2.ReadConfig, _Mapping]] = ...) -> None: ...
 
 class DesignRevision(_message.Message):
     __slots__ = ("name", "revision_id", "refs", "source_versions", "create_time", "current", "commit_time", "message", "imports")

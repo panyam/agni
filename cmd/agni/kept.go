@@ -33,7 +33,7 @@ type keepers struct {
 }
 
 func (k *keepers) all() []*service.KeptService {
-	return []*service.KeptService{k.libraries, k.ruleSets, k.symbolPacks, k.modules}
+	return []*service.KeptService{k.libraries, k.ruleSets, k.symbolPacks, k.modules, k.lexicons, k.bomMappings, k.partLists}
 }
 
 // lookup finds a library or a rule set by its name.

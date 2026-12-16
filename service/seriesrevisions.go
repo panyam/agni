@@ -183,6 +183,9 @@ func (s *DesignService) copyForward(ctx context.Context, design, from string) (*
 // as it gets the predecessor's artifacts (agni issues 2433, 2451), and stamps when its libraries were
 // set.
 func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
+	if err := s.inheritReadConfig(ctx, rec); err != nil {
+		return err
+	}
 	if rec.Predecessor != "" && (len(rec.Libraries) == 0 || rec.Intent == nil) {
 		pred, err := s.catalog.Design(ctx, rec.Predecessor)
 		if err != nil {
@@ -307,4 +310,66 @@ func (s *DesignService) projectLibraries(ctx context.Context, d *webapi.Design) 
 		}
 	}
 	return s.projects.LibrariesFor(p), nil
+}
+
+// inheritReadConfig starts a new revision naming no read_config with its predecessor's, as it starts
+// with its libraries (agni issue 2678). A frozen predecessor pinned what its project named too, and
+// the next revision follows the latest versions again, leaving the project's fields to the project.
+func (s *DesignService) inheritReadConfig(ctx context.Context, rec *DesignRecord) error {
+	if rec.Predecessor == "" || rec.ReadConfig != nil {
+		return nil
+	}
+	pred, err := s.catalog.Design(ctx, rec.Predecessor)
+	if err != nil {
+		return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
+	}
+	c := pred.GetReadConfig()
+	if c == nil {
+		return nil
+	}
+	if pred.GetShipReport() == "" {
+		rec.ReadConfig = c
+		return nil
+	}
+	project, err := s.projectReadConfig(ctx, pred)
+	if err != nil {
+		return err
+	}
+	own := func(ref, projects string) string {
+		base, _ := SplitVersion(ref)
+		if base == projects {
+			return ""
+		}
+		return base
+	}
+	out := &webapi.ReadConfig{
+		Lexicon:    own(c.GetLexicon(), project.GetLexicon()),
+		BomMapping: own(c.GetBomMapping(), project.GetBomMapping()),
+		PartList:   own(c.GetPartList(), project.GetPartList()),
+	}
+	if packs := unpinned(c.GetSymbolPacks()); !slices.Equal(packs, project.GetSymbolPacks()) {
+		out.SymbolPacks = packs
+	}
+	rec.ReadConfig = nilIfEmptyRead(out)
+	return nil
+}
+
+// projectReadConfig is the read_config d's project names, nil when it names none or d is in no
+// project.
+func (s *DesignService) projectReadConfig(ctx context.Context, d *webapi.Design) (*webapi.ReadConfig, error) {
+	if s.projects == nil {
+		return nil, nil
+	}
+	project, err := s.projectOf(ctx, d)
+	if err != nil || project == "" {
+		return nil, err
+	}
+	p, err := s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project})
+	if errors.Is(err, ErrNotFound) {
+		return nil, nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	return p.GetReadConfig(), nil
 }

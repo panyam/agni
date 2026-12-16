@@ -169,6 +169,51 @@ type recordYAML struct {
 	BomMapping yaml.Node `yaml:"bom_mapping,omitempty"`
 	// Ship is service.DesignRecord's (agni issue 2434).
 	Ship *shipYAML `yaml:"ship,omitempty"`
+	// ReadConfig and CheckConfig are service.DesignRecord's (agni issue 2678).
+	ReadConfig  *readConfigYAML  `yaml:"read_config,omitempty"`
+	CheckConfig *checkConfigYAML `yaml:"check_config,omitempty"`
+}
+
+// readConfigYAML is a webapi.ReadConfig as a record keeps it.
+type readConfigYAML struct {
+	Lexicon     string   `yaml:"lexicon,omitempty"`
+	BomMapping  string   `yaml:"bom_mapping,omitempty"`
+	PartList    string   `yaml:"part_list,omitempty"`
+	SymbolPacks []string `yaml:"symbol_packs,omitempty"`
+}
+
+// checkConfigYAML is a webapi.CheckConfig as a record keeps it.
+type checkConfigYAML struct {
+	RuleSets []string `yaml:"rule_sets,omitempty"`
+	Modules  []string `yaml:"modules,omitempty"`
+}
+
+func readConfigToYAML(c *webapi.ReadConfig) *readConfigYAML {
+	if c == nil {
+		return nil
+	}
+	return &readConfigYAML{Lexicon: c.GetLexicon(), BomMapping: c.GetBomMapping(), PartList: c.GetPartList(), SymbolPacks: c.GetSymbolPacks()}
+}
+
+func readConfigFromYAML(y *readConfigYAML) *webapi.ReadConfig {
+	if y == nil {
+		return nil
+	}
+	return &webapi.ReadConfig{Lexicon: y.Lexicon, BomMapping: y.BomMapping, PartList: y.PartList, SymbolPacks: y.SymbolPacks}
+}
+
+func checkConfigToYAML(c *webapi.CheckConfig) *checkConfigYAML {
+	if c == nil {
+		return nil
+	}
+	return &checkConfigYAML{RuleSets: c.GetRuleSets(), Modules: c.GetModules()}
+}
+
+func checkConfigFromYAML(y *checkConfigYAML) *webapi.CheckConfig {
+	if y == nil {
+		return nil
+	}
+	return &webapi.CheckConfig{RuleSets: y.RuleSets, Modules: y.Modules}
 }
 
 type shipYAML struct {
@@ -489,6 +534,7 @@ func (s *DirStore) designOf(id string, rec recordYAML) (*webapi.Design, error) {
 		}
 	}
 	d.Libraries = rec.Libraries
+	d.ReadConfig, d.CheckConfig = readConfigFromYAML(rec.ReadConfig), checkConfigFromYAML(rec.CheckConfig)
 	d.OnSourceChange = webapi.SourceChange(webapi.SourceChange_value[rec.OnSourceChange])
 	d.Name = service.StandaloneDesignName(id)
 	d.Revision, d.Predecessor = rec.Revision, rec.Predecessor
@@ -591,7 +637,8 @@ func (s *DirStore) CreateDesign(ctx context.Context, id string, rec service.Desi
 	defer s.mu.Unlock()
 	_, r, err := s.change(ctx, id, true, func(r *recordYAML) error {
 		*r = recordYAML{Title: rec.Title, Series: rec.Series, Revision: rec.Revision, Predecessor: rec.Predecessor, Related: relatedToYAML(rec.Related), ArchiveTime: rec.ArchiveTime, LibrariesUpdateTime: rec.LibrariesUpdateTime,
-			FlattenHierarchy: rec.FlattenHierarchy, Libraries: rec.Libraries, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping}
+			FlattenHierarchy: rec.FlattenHierarchy, Libraries: rec.Libraries, Intent: intent, Entry: rec.Entry, BomMapping: bomMapping,
+			ReadConfig: readConfigToYAML(rec.ReadConfig), CheckConfig: checkConfigToYAML(rec.CheckConfig)}
 		return nil
 	})
 	if err != nil {
@@ -617,6 +664,7 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	var err error
 	rec := service.DesignRecord{Title: r.Title, Series: r.Series, Revision: r.Revision, Predecessor: r.Predecessor, Related: relatedFromYAML(r.Related), ArchiveTime: r.ArchiveTime, LibrariesUpdateTime: r.LibrariesUpdateTime, RemovedRelated: removedListFromYAML(r.RemovedRelated),
 		FlattenHierarchy: r.FlattenHierarchy, Libraries: r.Libraries, Entry: r.Entry,
+		ReadConfig: readConfigFromYAML(r.ReadConfig), CheckConfig: checkConfigFromYAML(r.CheckConfig),
 		OnSourceChange: webapi.SourceChange(webapi.SourceChange_value[r.OnSourceChange]), Newer: map[string]service.NewerVersion{}}
 	if rec.BomMapping, err = decodeBomMapping(r.BomMapping); err != nil {
 		return err
@@ -640,6 +688,7 @@ func applyUpdate(r *recordYAML, update func(*service.DesignRecord)) error {
 	r.Revision, r.Predecessor, r.Related = rec.Revision, rec.Predecessor, relatedToYAML(rec.Related)
 	r.ArchiveTime = rec.ArchiveTime
 	r.LibrariesUpdateTime = rec.LibrariesUpdateTime
+	r.ReadConfig, r.CheckConfig = readConfigToYAML(rec.ReadConfig), checkConfigToYAML(rec.CheckConfig)
 	r.RemovedPredecessor, r.RemovedRelated = nil, nil
 	if rec.RemovedPredecessor != nil {
 		y := removedToYAML(*rec.RemovedPredecessor)

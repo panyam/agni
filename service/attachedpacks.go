@@ -59,10 +59,29 @@ func (s *DesignService) attachedPacks(ctx context.Context, name, project string,
 		out = withoutLibraries(s.projects.LibrariesFor(p), d.GetLibraries())
 	}
 	out = appendNew(out, d.GetLibraries()...)
+	// What the project and the design name by kind layers after their libraries, the design's field
+	// by field over its project's (agni issue 2678). A frozen design names its pinned versions itself.
+	rc := d.GetReadConfig()
+	if d.GetShipReport() == "" {
+		rc = layerReadConfig(p.GetReadConfig(), rc)
+	}
+	out = appendNew(out, readConfigRefs(rc)...)
 	if defaults {
-		out = appendNew(out, p.GetDefaultRuleSets()...)
+		out = appendNew(out, checkRuleSets(p, d)...)
 	}
 	return out, nil
+}
+
+// checkRuleSets is the rule sets a check of d applies before a request's: d's own when it names
+// any, else its project's check_config's, else its project's default rule sets.
+func checkRuleSets(p *webapi.Project, d *webapi.Design) []string {
+	if sets := d.GetCheckConfig().GetRuleSets(); len(sets) > 0 {
+		return sets
+	}
+	if sets := p.GetCheckConfig().GetRuleSets(); len(sets) > 0 {
+		return sets
+	}
+	return p.GetDefaultRuleSets()
 }
 
 // withoutLibraries drops from libs each library own names, at any version.
