@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 268" role="img" aria-labelledby="rules-and-checks-authoring-shapes-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="rules-and-checks-authoring-shapes-title">Five authoring shapes on the left, each with the function that compiles it: Go builds a check.Rule value directly, datalog goes through query.RuleFromQuery, a project rule file through rulefiles.Compile, an interface profile through profiles.Compile, and a design-intent declaration through intent.Compile. All five arrows meet one box, check.Rule, drawn in the accent colour. From there one arrow reaches a check.RuleSource and the catalog. A note below says core/check imports no authoring shape, per C30, and the root deps_test.go fails the build if it does.</title>
+  <defs>
+    <marker id="rules-and-checks-authoring-shapes-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="20" width="260" height="30" rx="3"/>
+    <rect x="20" y="58" width="260" height="30" rx="3"/>
+    <rect x="20" y="96" width="260" height="30" rx="3"/>
+    <rect x="20" y="134" width="260" height="30" rx="3"/>
+    <rect x="20" y="172" width="260" height="30" rx="3"/>
+    <rect x="470" y="88" width="150" height="46" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.85">
+    <text x="30" y="39">Go</text>
+    <text x="30" y="77">Datalog</text>
+    <text x="30" y="115">Project rule file</text>
+    <text x="30" y="153">Interface profile</text>
+    <text x="30" y="191">Design intent</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6" text-anchor="end">
+    <text x="272" y="39">a check.Rule value</text>
+    <text x="272" y="77">query.RuleFromQuery</text>
+    <text x="272" y="115">rulefiles.Compile</text>
+    <text x="272" y="153">profiles.Compile</text>
+    <text x="272" y="191">intent.Compile</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#rules-and-checks-authoring-shapes-arrow)">
+    <path d="M280,35 L320,104"/>
+    <path d="M280,73 L320,108"/>
+    <path d="M280,111 L320,111"/>
+    <path d="M280,149 L320,114"/>
+    <path d="M280,187 L320,118"/>
+    <path d="M436,111 L468,111"/>
+  </g>
+  <rect x="322" y="91" width="112" height="40" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="378" y="116" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-family="monospace" font-weight="600">check.Rule</text>
+  <text x="545" y="107" text-anchor="middle" fill="currentColor" font-size="10" font-family="monospace" opacity="0.75">check.RuleSource</text>
+  <text x="545" y="124" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">the catalog</text>
+  <text x="20" y="226" fill="currentColor" font-size="10.5" opacity="0.7">core/check imports no shape (C30), and the root deps_test.go fails the build if it does</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">once a rule has run, the catalog cannot tell which shape wrote it</text>
+</svg>

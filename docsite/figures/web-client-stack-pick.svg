@@ -1,0 +1,52 @@
+<svg viewBox="0 0 640 270" role="img" aria-labelledby="web-client-stack-pick-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-client-stack-pick-title">A board's stack drawn apart, seen edge on. Four copper planes, F.Cu, In1.Cu, In2.Cu and B.Cu, sit at the depths the engine serves, spread by the explode control. A part body stands on the top face at its true height, and another hangs off the bottom face. A via barrel runs between the planes. An orthographic camera turns a click into one straight ray. The ray meets the near side's part first, then each plane from the nearest, then the far side's part, in the order numbered one to six. At each plane stackpick.ts asks the flat board's pick index. A barrel nearer than the plane under the pointer picks its net through hitBarrel.</title>
+  <defs>
+    <marker id="web-client-stack-pick-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.6">
+    <path d="M 80 84 L 480 84"/>
+    <path d="M 80 118 L 480 118"/>
+    <path d="M 80 152 L 480 152"/>
+    <path d="M 80 186 L 480 186"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.8">
+    <text x="492" y="88">F.Cu</text>
+    <text x="492" y="122">In1.Cu</text>
+    <text x="492" y="156">In2.Cu</text>
+    <text x="492" y="190">B.Cu</text>
+    <text x="100" y="140">hitBarrel</text>
+  </g>
+  <g fill="currentColor" opacity="0.15" stroke="currentColor" stroke-width="1">
+    <rect x="270" y="62" width="80" height="22"/>
+    <rect x="270" y="186" width="80" height="18"/>
+    <rect x="170" y="84" width="8" height="102"/>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="362" y="72">part at true height</text>
+    <text x="362" y="200">far side's part</text>
+    <text x="560" y="88">top face</text>
+    <text x="560" y="190">bottom face</text>
+  </g>
+  <path d="M 300 20 L 300 226" fill="none" stroke="var(--accent-color)" stroke-width="1.4" stroke-dasharray="5 3" marker-end="url(#web-client-stack-pick-arrow)"/>
+  <text x="310" y="28" font-size="10" fill="var(--accent-color)">a click, one ray from the orthographic camera</text>
+  <g fill="var(--accent-color)">
+    <circle cx="300" cy="62" r="3"/>
+    <circle cx="300" cy="84" r="3"/>
+    <circle cx="300" cy="118" r="3"/>
+    <circle cx="300" cy="152" r="3"/>
+    <circle cx="300" cy="186" r="3"/>
+    <circle cx="300" cy="204" r="3"/>
+  </g>
+  <g fill="var(--accent-color)" font-size="10" font-weight="600" text-anchor="end">
+    <text x="292" y="58">1</text>
+    <text x="292" y="80">2</text>
+    <text x="292" y="114">3</text>
+    <text x="292" y="148">4</text>
+    <text x="262" y="182">5</text>
+    <text x="262" y="216">6</text>
+  </g>
+  <text x="320" y="246" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">A click meets the near side's parts, then each plane from the nearest, then the far side's parts.</text>
+  <text x="320" y="262" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">On each plane stackpick.ts asks the flat pick index, so a pick keys a net as the flat board does.</text>
+</svg>

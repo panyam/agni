@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 282" role="img" aria-labelledby="web-picking-board-stack-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-picking-board-stack-title">What a click on the board view picks, drawn as the paint stack from the top down. Silkscreen and designators pass the click through and carry no key. Pads, tracks and vias pick their pin or net, and the topmost wins. A pour is copper drawn with its layer, and it yields to a footprint body below it, since pickAt looks under a pour. The footprint body is an invisible rect over the pads' bounds, drawn above the zones and under the copper, and it picks the part. A zone at the bottom picks its net. The body rects split into picks-front and picks-back, so a part hides with its side's copper, and a hidden layer picks nothing.</title>
+  <defs>
+    <marker id="web-picking-board-stack-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="20" y="20">CLICK</text>
+    <text x="150" y="20">PAINT ORDER, TOP FIRST</text>
+    <text x="466" y="20">WHAT IT PICKS</text>
+  </g>
+  <path d="M60,36 L60,226" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55" marker-end="url(#web-picking-board-stack-arrow)"/>
+  <circle cx="60" cy="36" r="3.4" fill="currentColor" opacity="0.6"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="150" y="34" width="296" height="32" rx="3" stroke-dasharray="4 3"/>
+    <rect x="150" y="74" width="296" height="32" rx="3"/>
+    <rect x="150" y="114" width="296" height="32" rx="3"/>
+    <rect x="150" y="194" width="296" height="32" rx="3"/>
+  </g>
+  <rect x="150" y="154" width="296" height="32" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g fill="currentColor" font-size="11" opacity="0.85" text-anchor="middle">
+    <text x="298" y="54">silkscreen, designators</text>
+    <text x="298" y="94">pads, tracks, vias</text>
+    <text x="298" y="134">pour, copper drawn with its layer</text>
+    <text x="298" y="214">zone, a faint filled polygon</text>
+  </g>
+  <text x="298" y="174" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">footprint body, invisible rect over pads</text>
+  <g fill="currentColor" font-size="11" opacity="0.75">
+    <text x="466" y="54">passes through, no key</text>
+    <text x="466" y="94">pin or net, topmost wins</text>
+    <text x="466" y="134">pickAt looks for a body</text>
+    <text x="466" y="148">below, else its net</text>
+    <text x="466" y="214">its net</text>
+  </g>
+  <text x="466" y="174" fill="var(--accent-color)" font-size="11">the part</text>
+  <path d="M446,140 C460,148 460,162 448,168" fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" marker-end="url(#web-picking-board-stack-arrow)"/>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">body rects split into picks-front and picks-back, so a part hides with its side's copper</text>
+  <text x="320" y="272" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a hidden layer is display: none, and elementFromPoint skips it</text>
+</svg>

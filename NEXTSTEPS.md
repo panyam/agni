@@ -22,28 +22,13 @@ Last pruned 2026-12-15, at `45318ba58`.
   Marks panel, and `agni open` keeping them in a per-user folder. `make -C exercises markup` works
   at ab208f6, and its steps left wait on #2398, #1615 and #1614. Next is #1615, then #1614. #2512
   carries marks into the browser engine, and the demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (9 of 17, active). PR 2556 (114064fa1) closed #2551 and #2553: a part
-  whose maker matches no entry for its part number says so in its needs-data cell, and `agni
-  lexicon --makers` prints the `manufacturer` entry that joins the two names. agni's image carries
-  `agnids`. The same PR closed #2554 (datasheet pods under a platform chart) and #2555 (EDIF
-  back-annotation in the top cell's `viewMap`). PR 2530 (7952c879f) closed #261 and #2531: the
-  workbench opens at `/datasheets/resolve/<mpn>/<symbol>`, finds the part's document through the
-  listing, proposes cited values, and Accept drafts the row verified, keeping the proposer's method.
-  `make -C exercises datasheets` passes whole at `00ca79c5e`: blocked, proposed, accepted and
-  published, then judged. It needs `make setup` and `make samples-oracle`.
-- **Datasheet upload (#2577, P1, under #2505 and #1711).** PR 2579 (6e2829576) did part 1:
-  `agnids datasheets create <pdf>` makes a datasheet (`CreateDatasheet`, id is the PDF's sha256) and
-  prints its URL. `agnids push <url> <pdf> --pages A-B` extracts the range with pdf2doc in 20-page
-  runs on the laptop and stores one part per page in the shared parts store, one record per page, so
-  ranges push in parallel and gaps are normal. `blobrefs` keeps pushed pages and PDFs from both
-  sweeps. #2578 closed: PRs 2589, 2592 and 2596 give the workbench a landing page (search, the
-  parts boards need data for from agni's `ListDatasheetWork`, create with no upload, a datasheet's
-  page with gaps and Upload pages printing the push commands). Next: #2595 (transcribe on a pushed
-  datasheet) and #2577 PR 2 (the same Uploader as `agnids serve --role prepare`, not in the chart).
-  #2537 closed by PRs 2610 (211c0c6f8) and 2615 (c7449b0fc): the corpus is records in `--store`
-  (`datasheet/corpusdb`), `agnids corpus import|export|delete`, and a chart on Postgres keeps it
-  there, loading `datasheets.corpus` once with `--import-corpus`. A doc-IR is a part in
-  `--answers-store`, never a record. The in-memory doc-IR shard for shared editing is #2617.
+- **#1711, datasheets** (15 of 24, active). PR 2636 (5d677798a) closed #2595, #2507 and #2617:
+  a pushed datasheet is transcribed at `/datasheets/<sha>/transcribe` with no mount (requests take
+  `datasheet` in place of `uri`), every datasheet rule names the part it could not judge
+  (`check.NoData.Missing`), the viewer's review panel links those parts to the workbench, and the
+  workbench caches parsed doc-IRs by content (`--cache-doc-bytes`). `make -C exercises datasheets`
+  passes whole at 5d677798a. Next ready: #195, which pushed datasheets may already cover (asked the
+  user whether to close it). Follow-ups are #2640.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
@@ -52,22 +37,12 @@ Last pruned 2026-12-15, at `45318ba58`.
   that folder, push files a new series in the project its project.yaml declares, refuses a new series
   into a project that doesn't apply the rule set and warns on such an append. `agni designs add` is
   #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
-- **#2505, shared datasheet corpus** (11 of 13, active). PR 2613 (2b32624e7) closed #2612: a rail
-  voltage declared in intent reaches `pin-exceeds-abs-max`, and agni-samples 48 declares Jetson's
-  `VCC_IN` at 24 V and adds the NTS0102/NTS0104 specs. The corpus exercise passes 25, waits 1
-  (#2503's alternates), fails 0 on PR 2615's branch. Left: #2503, #2577 PR 2, #2542. PR 2527 (401dfe96a) closed #2523: agni
-  reads datasheet facts only through a datasheet service (`datasheets:`, `agnids` beside `agni`).
-  PR 2532 (cb21a7cf6) closed #2534 and #2503's first half: a part's maker is a field, the corpus
-  holds an entry per maker, and a part is judged against its maker's entry or each maker's. The
-  corpus exercise passed 24, waited 1, failed 0 on it. Next: #2503's second half, approved
-  alternates and one source for a part's MPN. PR 2538 (4a6cfedd3) closed #2536: the folder
-  readers live in `datasheet/folder`, `agnids index` checks `index.yaml`, a run names the datasheet
-  folders it left out, and `datasheets.url` and `--workbench-url` replace the old names. Main's
-  browser shards 1 and 5 fail on #2542. The records-store corpus is #2537. PR 2547 (593fa2aca) closed
-  #2546: `team-up` keeps its files in `TEAM_DATA/node/blobs` by default through the chart's
-  `sharedFiles`, with no SeaweedFS; `TEAM_BLOBS=s3` and the exercises keep the bucket. PR 2550
-  (b0e57fbb8) closed #2549: `team-up` records the mode in `state/blobs.mode` and refuses a switch
-  that would leave the designs' files behind. Follow-ups are on #2515.
+- **#2505, shared datasheet corpus** (13 of 15, active). PR 2636 (5d677798a) closed #2577 (`agnids
+  serve --role prepare` reads an attached PDF's pages as a `prepare-datasheet` operation; the chart
+  runs the default `serve` role), #2503 (`approved_parts` judges a placement against every
+  alternate, and checks and the model's class pass read one part number) and #2515. The corpus
+  exercise passes 25, waits 1 (#2639) at 5d677798a; a first run flaked two checks, noted on #2639.
+  Next ready: #2639 (agni-samples approves DV0's 100 nF alternate). Left: #2639, #2542.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
@@ -77,8 +52,10 @@ Last pruned 2026-12-15, at `45318ba58`.
 - **Docs readability pass** (no mission). Merged: PR 2618 (code blocks scroll past ~25 lines), 2619
   (querying), 2620 (naming conventions), 2623 (ten guide pages), 2632 (running-the-server split into four
   pages, 19k to 13k words), 2635 (`reference/cli/` generated from the help; `cli-reference.md`
-  17k to 2k words), each shorter with figures. Next: the architecture, build, learn and tutorial
-  sections in waves.
+  17k to 2k words), 2642 (architecture wave 1: geometry-and-rendering, datasheet-layer, web-services,
+  projects-and-designs, 35-47% shorter, 29 figures), each shorter with figures. Next: architecture
+  wave 2 (web-client, ingestion-and-ir, rules-and-checks, web-picking, net-solving, checks-contract),
+  then build, learn and tutorial. A wave keeps `<details>` text whole (DECISIONS.md).
 - **The docsite deploys on a release or `make docs-deploy`.** Runs from 2026-12-11 to 12-15 were
   cancelled on gitlab.com 429s (#2625). PR 2626 (97250d01e) fixed it with agni-samples v0.1.27's
   `kicad-models` tarball, and the 2026-12-15 `make docs-deploy` run passed. The 2026-12-15 deploy
@@ -122,11 +99,7 @@ Last pruned 2026-12-15, at `45318ba58`.
   using each, and a new output-only field recording the `project.yaml` a push or upload read it from.
   Whether `Parts` on a cell's view states a part number is still asked on #2584.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
-  Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631. The
-  datasheet resolve page's message for a pushed datasheet is on #2595.
-- Datasheets (#1711, 11 of 23): PR 2634 (66a0cacaf) closed #2633: a workbench draft started with no
-  maker takes the maker a later save names, publishing refuses a spec naming none, and Start draft
-  asks for the maker. `make -C exercises datasheets` passes whole at 66a0cacaf. Not released yet.
+  Follow-ups (other clients' `PartsUnprepared` reader, a wire fixture, a kind step) are #2631.
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.

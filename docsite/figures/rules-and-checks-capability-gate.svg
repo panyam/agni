@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 268" role="img" aria-labelledby="rules-and-checks-capability-gate-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="rules-and-checks-capability-gate-title">Three kinds of source-format capability feed one gate. The first kind comes from the format's grammar, design.types_power_out. The second comes from the design's content, nc_channel, netclass, netclass_defs and named_rails. The third is declared by the reader on each read in InputDiagnostics.supplied, ref_des_collisions, junction_taps, wire_endpoints, range_labels, dnp and bom. The gate, drawn in the accent colour, compares them with Rule.RequiresCapability. When every capability is present the rule runs. When one is missing the review item reads not-applicable with a reason, instead of a silent pass.</title>
+  <defs>
+    <marker id="rules-and-checks-capability-gate-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="20" y="20" width="250" height="44" rx="3"/>
+    <rect x="20" y="74" width="250" height="58" rx="3"/>
+    <rect x="20" y="142" width="250" height="72" rx="3"/>
+    <rect x="500" y="56" width="120" height="36" rx="3"/>
+    <rect x="500" y="132" width="120" height="44" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.8">
+    <text x="30" y="37">the format's grammar</text>
+    <text x="30" y="91">the design's content</text>
+    <text x="30" y="159">the reader, per read</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="30" y="54">design.types_power_out</text>
+    <text x="30" y="108">nc_channel, netclass,</text>
+    <text x="30" y="122">netclass_defs, named_rails</text>
+    <text x="30" y="176">ref_des_collisions, junction_taps,</text>
+    <text x="30" y="190">wire_endpoints, range_labels,</text>
+    <text x="30" y="204">dnp, bom</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#rules-and-checks-capability-gate-arrow)">
+    <path d="M270,42 L318,106"/>
+    <path d="M270,103 L318,114"/>
+    <path d="M270,178 L318,122"/>
+    <path d="M466,106 L498,76"/>
+    <path d="M466,122 L498,150"/>
+  </g>
+  <rect x="320" y="92" width="144" height="44" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="392" y="110" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">the gate</text>
+  <text x="392" y="126" text-anchor="middle" fill="var(--accent-color)" font-size="9" font-family="monospace">RequiresCapability</text>
+  <g text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="560" y="78">the rule runs</text>
+    <text x="560" y="151">not-applicable</text>
+    <text x="560" y="166">with a reason</text>
+  </g>
+  <text x="482" y="80" text-anchor="end" fill="currentColor" font-size="9.5" opacity="0.55">all present</text>
+  <text x="482" y="160" text-anchor="end" fill="currentColor" font-size="9.5" opacity="0.55">one missing</text>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">without the gate, a rule that cannot see its subject finds nothing</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and a report cannot tell that from a clean pass</text>
+</svg>

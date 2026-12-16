@@ -1,0 +1,46 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="net-solving-name-priority-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="net-solving-name-priority-title">A ladder of KiCad anchor ranks, lowest first, and the lowest rank names the net. Rank 0 is a global label or a power symbol, such as VCC. Rank 50 is a member of a bus crossing a bare parent bus, such as /Debugger/SWD_TRG.~{RESET}. Rank 100 plus sheet depth is a local label, such as /SIG. Rank 200 plus depth is a hierarchical label. Rank 300 plus depth is a parent's sheet pin, such as /amp1/CTRL. Rank 900 is a join anchor, which names nothing. Below the ladder, at equal rank the alphabetically first name wins, a net with no label takes a pin's name such as Net-(D1-C) or Net-(R6-Pad2), and a net with one pin or a no-connect flag is unconnected-(...).</title>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.7">
+    <text x="28" y="30">rank</text>
+    <text x="128" y="30">anchor</text>
+    <text x="400" y="30">example net name</text>
+  </g>
+  <rect x="16" y="40" width="608" height="26" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="16" y="68" width="608" height="26" rx="3"/>
+    <rect x="16" y="96" width="608" height="26" rx="3"/>
+    <rect x="16" y="124" width="608" height="26" rx="3"/>
+    <rect x="16" y="152" width="608" height="26" rx="3"/>
+    <rect x="16" y="180" width="608" height="26" rx="3"/>
+  </g>
+  <g font-family="ui-monospace,monospace" font-size="10.5">
+    <text x="28" y="57" fill="var(--accent-color)" font-weight="600">0</text>
+    <g fill="currentColor" opacity="0.8">
+      <text x="28" y="85">50</text>
+      <text x="28" y="113">100 + depth</text>
+      <text x="28" y="141">200 + depth</text>
+      <text x="28" y="169">300 + depth</text>
+      <text x="28" y="197">900</text>
+      <text x="400" y="57">VCC</text>
+      <text x="400" y="85">/Debugger/SWD_TRG.~{RESET}</text>
+      <text x="400" y="113">/SIG, /amp1/SIG</text>
+      <text x="400" y="141">/Mid/X.SDA</text>
+      <text x="400" y="169">/amp1/CTRL</text>
+      <text x="400" y="197">names nothing</text>
+    </g>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+    <text x="128" y="57">global label, power symbol</text>
+    <text x="128" y="85">member of a bus on a bare parent bus</text>
+    <text x="128" y="113">local label</text>
+    <text x="128" y="141">hierarchical label</text>
+    <text x="128" y="169">parent's sheet pin</text>
+    <text x="128" y="197">join anchor (rankJoin)</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="28" y="232">at equal rank the alphabetically first name wins, so +3.3V beats +3V3</text>
+    <text x="28" y="250">a net with no label takes a pin's name, Net-(D1-C) or Net-(R6-Pad2)</text>
+    <text x="28" y="268">a net with one pin, or with a no-connect flag, is unconnected-(...)</text>
+  </g>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the lowest rank names the net, and depth makes the name nearer the root win</text>
+</svg>

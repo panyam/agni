@@ -1,0 +1,46 @@
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="ingestion-and-ir-readers-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="ingestion-and-ir-readers-title">Ten format readers on the left, EDIF, KiCad, IPC-2581, ODB++, Allegro, Altium, OrCAD, xschem, gEDA and Telesis, all feed one neutral IR in the middle. On the right, diff, rules, queries, stats and the viewer read only the IR, and writers emit IPC-2581 and EDIF netlists from it for native tools to import.</title>
+  <defs>
+    <marker id="ingestion-and-ir-readers-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <rect x="16" y="30" width="170" height="176" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+  <text x="30" y="52" fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">one reader per format</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="30" y="78">EDIF</text>
+    <text x="30" y="96">KiCad</text>
+    <text x="30" y="114">IPC-2581</text>
+    <text x="30" y="132">ODB++</text>
+    <text x="30" y="150">Allegro</text>
+    <text x="108" y="78">Altium</text>
+    <text x="108" y="96">OrCAD</text>
+    <text x="108" y="114">xschem</text>
+    <text x="108" y="132">gEDA</text>
+    <text x="108" y="150">Telesis</text>
+  </g>
+  <text x="30" y="190" fill="currentColor" font-size="9.5" opacity="0.55">readers/&lt;format&gt;</text>
+  <line x1="190" y1="118" x2="252" y2="118" stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#ingestion-and-ir-readers-arrow)"/>
+  <text x="196" y="110" fill="currentColor" font-size="10" opacity="0.6">normalize</text>
+  <rect x="258" y="70" width="140" height="96" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="328" y="100" text-anchor="middle" fill="var(--accent-color)" font-size="11.5" font-weight="600">one neutral IR</text>
+  <text x="328" y="124" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.8">ir.Design</text>
+  <text x="328" y="146" text-anchor="middle" fill="currentColor" font-size="9.5" opacity="0.55">protos/agni/v1/ir</text>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#ingestion-and-ir-readers-arrow)">
+    <line x1="402" y1="100" x2="454" y2="72"/>
+    <line x1="402" y1="136" x2="454" y2="164"/>
+  </g>
+  <rect x="460" y="30" width="164" height="80" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+  <text x="474" y="52" fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">read the IR only</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="474" y="76">diff, rules, queries,</text>
+    <text x="474" y="94">stats, the viewer</text>
+  </g>
+  <rect x="460" y="126" width="164" height="80" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35"/>
+  <text x="474" y="148" fill="currentColor" font-size="11.5" font-weight="600" opacity="0.85">writers</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="474" y="172">IPC-2581, EDIF netlist</text>
+    <text x="474" y="190">native tools import them</text>
+  </g>
+  <text x="320" y="238" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a new reader makes every existing analysis work on its format</text>
+</svg>

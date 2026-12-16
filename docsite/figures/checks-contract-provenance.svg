@@ -1,0 +1,55 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="checks-contract-provenance-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="checks-contract-provenance-title">Where a results document's run field comes from. Three configs compose into service.Overlay, the resolved overlay: the deployment's own flags, the project's config in agni.yaml, and the request's own config. Overlay.Provenance reads the overlay and unions the deployment's tiers into it, except the naming convention, where the overlay's convention replaces the deployment's. RunConfigProto alone turns that provenance into the run message. The caller's flags on their own are never read, because they miss every tier the project supplied.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="12" y="52" width="150" height="36" rx="4"/>
+    <rect x="12" y="96" width="150" height="36" rx="4"/>
+    <rect x="12" y="140" width="150" height="36" rx="4"/>
+    <rect x="360" y="90" width="130" height="40" rx="4"/>
+    <rect x="510" y="90" width="118" height="40" rx="4"/>
+    <rect x="510" y="160" width="118" height="40" rx="4"/>
+  </g>
+  <rect x="12" y="206" width="150" height="30" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.4"/>
+  <rect x="196" y="80" width="134" height="60" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g font-size="11" fill="currentColor" opacity="0.85">
+    <text x="22" y="67">deployment</text>
+    <text x="22" y="111">project config</text>
+    <text x="22" y="155">request config</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.6">
+    <text x="22" y="81">--profile-path</text>
+    <text x="22" y="125">agni.yaml</text>
+    <text x="22" y="169">the RPC's own</text>
+    <text x="520" y="177">run</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="208" y="106" fill="var(--accent-color)">service.Overlay</text>
+    <text x="370" y="114">Overlay.Provenance</text>
+    <text x="520" y="114">RunConfigProto</text>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.6">
+    <text x="208" y="124">the resolved tiers</text>
+    <text x="520" y="192">what the run had</text>
+    <text x="22" y="225">the caller's flags alone</text>
+    <text x="176" y="225">never read</text>
+    <text x="180" y="40">unioned with the overlay, except the convention</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" fill="none">
+    <path d="M162,70 L192,96"/>
+    <path d="M162,114 L192,110"/>
+    <path d="M162,158 L192,124"/>
+    <path d="M330,110 L356,110"/>
+    <path d="M490,110 L506,110"/>
+    <path d="M569,130 L569,156"/>
+    <path d="M162,58 L170,58 L170,48 L425,48 L425,86" stroke-dasharray="3 3"/>
+  </g>
+  <g fill="currentColor" opacity="0.6">
+    <path d="M189,92 L193,97 L187,99 Z"/>
+    <path d="M188,107 L193,110 L189,114 Z"/>
+    <path d="M187,121 L193,123 L190,128 Z"/>
+    <path d="M356,106 L360,110 L356,114 Z"/>
+    <path d="M506,106 L510,110 L506,114 Z"/>
+    <path d="M565,156 L569,160 L573,156 Z"/>
+    <path d="M421,86 L425,90 L429,86 Z"/>
+  </g>
+  <text x="320" y="252" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a project can supply profiles, params and a convention with no flags at all</text>
+</svg>

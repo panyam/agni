@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="web-services-upload-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-services-upload-title">A client sending a design as files. The client sends Ingest with a manifest listing each file's path, SHA-256 and size. The host lacks some contents and answers FAILED_PRECONDITION with a BlobsMissing detail. The client sends the contents with UploadBlobs, keyed by SHA-256, then sends Ingest again, and the host answers with snapshots/{id}. The host reads each manifest through a host of its own, which sees only the manifest's files and has a small cache, shared by every snapshot of the same files. Uploads are kept up to --upload-max-bytes, 1 GB by default, least recently used dropped first.</title>
+  <defs>
+    <marker id="web-services-upload-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+    <marker id="web-services-upload-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="100" y="20" text-anchor="middle">CLIENT, agni --remote</text>
+    <text x="520" y="20" text-anchor="middle">AGNI SERVE</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.3">
+    <path d="M 100 28 L 100 212"/>
+    <path d="M 520 28 L 520 212"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#web-services-upload-arrow)">
+    <path d="M 102 56 L 518 56"/>
+    <path d="M 102 136 L 518 136"/>
+    <path d="M 102 172 L 518 172"/>
+    <path d="M 518 204 L 102 204"/>
+  </g>
+  <path d="M 518 96 L 102 96" stroke="var(--accent-color)" stroke-width="1.4" fill="none" marker-end="url(#web-services-upload-accent)"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" text-anchor="middle">
+    <text x="310" y="48">Ingest(manifest of path, sha256, size)</text>
+    <text x="310" y="128">UploadBlobs(contents by SHA-256)</text>
+    <text x="310" y="164">Ingest again</text>
+    <text x="310" y="196">snapshots/{id}</text>
+  </g>
+  <text x="310" y="88" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">FAILED_PRECONDITION + BlobsMissing</text>
+  <rect x="12" y="226" width="616" height="40" rx="4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="243">each manifest gets a host of its own, seeing only its files, with a small cache</text>
+    <text x="24" y="258">every snapshot of the same files shares that host; --upload-max-bytes (1 GB) drops the least recently used</text>
+  </g>
+  <text x="14" y="290" fill="currentColor" font-size="11" opacity="0.65">The client asks once, uploads what the host lacks, and asks again (agni issue 1061, step 4b).</text>
+</svg>

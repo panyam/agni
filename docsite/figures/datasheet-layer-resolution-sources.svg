@@ -1,0 +1,57 @@
+<svg viewBox="0 0 640 348" role="img" aria-labelledby="datasheet-layer-resolution-sources-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="datasheet-layer-resolution-sources-title">A run's model build prefetches every part on the design. That prefetch becomes one ResolvePartSpecs call for every part and every symbol the catalog declares. Each part and symbol pair comes back with one of four sources. CACHE means a published spec states the symbol. RECIPE means derive proved the row's conditions, at confidence 0.9. UNRESOLVED means the corpus knows no datasheet for the part. NEEDS_PERSON means the part has a datasheet and nothing automatic produced a comparable value. A highlighted loop runs from NEEDS_PERSON to the workbench, where a person accepts a candidate and publishes it. The publish moves the corpus generation, and the next run reads the pair as CACHE.</title>
+  <defs>
+    <marker id="datasheet-layer-resolution-sources-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+    <marker id="datasheet-layer-resolution-sources-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="14" y="110" width="140" height="50" rx="3"/>
+    <rect x="186" y="100" width="150" height="70" rx="3"/>
+    <rect x="370" y="20" width="250" height="42" rx="3"/>
+    <rect x="370" y="72" width="250" height="42" rx="3"/>
+    <rect x="370" y="124" width="250" height="42" rx="3"/>
+    <rect x="370" y="176" width="250" height="42" rx="3"/>
+  </g>
+  <rect x="370" y="250" width="250" height="50" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" marker-end="url(#datasheet-layer-resolution-sources-arrow)">
+    <line x1="154" y1="135" x2="184" y2="135"/>
+    <line x1="336" y1="135" x2="368" y2="41"/>
+    <line x1="336" y1="135" x2="368" y2="93"/>
+    <line x1="336" y1="135" x2="368" y2="145"/>
+    <line x1="336" y1="135" x2="368" y2="197"/>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
+    <line x1="495" y1="218" x2="495" y2="247" marker-end="url(#datasheet-layer-resolution-sources-accent)"/>
+    <path d="M620,275 L632,275 L632,41 L623,41" marker-end="url(#datasheet-layer-resolution-sources-accent)"/>
+  </g>
+  <g fill="currentColor" font-size="11" text-anchor="middle" opacity="0.8">
+    <text x="84" y="131">a run's model build</text>
+    <text x="84" y="147">prefetches every part</text>
+    <text x="261" y="142">one batch, every part</text>
+    <text x="261" y="158">and declared symbol</text>
+  </g>
+  <text x="261" y="124" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="monospace" opacity="0.85">ResolvePartSpecs</text>
+  <g fill="currentColor" font-size="10.5" font-family="monospace" font-weight="600" opacity="0.85">
+    <text x="380" y="37">CACHE</text>
+    <text x="380" y="89">RECIPE</text>
+    <text x="380" y="141">UNRESOLVED</text>
+    <text x="380" y="193">NEEDS_PERSON</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.65">
+    <text x="380" y="53">a published spec states the symbol</text>
+    <text x="380" y="105">derive proved the conditions, confidence 0.9</text>
+    <text x="380" y="157">the corpus knows no datasheet for the part</text>
+    <text x="380" y="209">a datasheet, and no comparable value</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5" text-anchor="middle">
+    <text x="495" y="268" font-weight="600">a person confirms in the workbench</text>
+    <text x="495" y="284">Accept a candidate, then Publish</text>
+    <text x="626" y="236" text-anchor="end">next generation</text>
+  </g>
+  <text x="320" y="322" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a run never waits on a person, and it reports each NEEDS_PERSON pair with its document</text>
+  <text x="320" y="338" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a RECIPE value has confidence below 1, so a finding over it is provisional</text>
+</svg>

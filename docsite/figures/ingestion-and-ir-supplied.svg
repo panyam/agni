@@ -1,0 +1,40 @@
+<svg viewBox="0 0 640 238" role="img" aria-labelledby="ingestion-and-ir-supplied-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="ingestion-and-ir-supplied-title">Three rows map what a reader recorded in InputDiagnostics to what a rule gated on CapRefDesCollisions reports. A reader that found a collision and declared ref_des_collisions in supplied gives a fail. A reader that found none and declared the field gives a pass. A reader that never looked, with nothing in supplied, gives not-applicable with a reason, and this third row is highlighted.</title>
+  <defs>
+    <marker id="ingestion-and-ir-supplied-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="10.5" font-weight="600" opacity="0.7">
+    <text x="24" y="24">what the reader recorded</text>
+    <text x="360" y="24">what the rule reports</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35">
+    <rect x="24" y="36" width="270" height="44" rx="3"/>
+    <rect x="24" y="92" width="270" height="44" rx="3"/>
+    <rect x="360" y="36" width="256" height="44" rx="3"/>
+    <rect x="360" y="92" width="256" height="44" rx="3"/>
+  </g>
+  <rect x="24" y="148" width="270" height="44" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <rect x="360" y="148" width="256" height="44" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.8">
+    <text x="36" y="54">RefDesCollisions: [U3]</text>
+    <text x="36" y="70">Supplied: [ref_des_collisions]</text>
+    <text x="36" y="110">RefDesCollisions: nil</text>
+    <text x="36" y="126">Supplied: [ref_des_collisions]</text>
+    <text x="36" y="166">RefDesCollisions: nil</text>
+    <text x="36" y="182">Supplied: nil</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#ingestion-and-ir-supplied-arrow)">
+    <line x1="298" y1="58" x2="354" y2="58"/>
+    <line x1="298" y1="114" x2="354" y2="114"/>
+    <line x1="298" y1="170" x2="354" y2="170"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="372" y="62">fail, one finding per collision</text>
+    <text x="372" y="118">pass, the reader looked and found none</text>
+  </g>
+  <text x="372" y="174" fill="var(--accent-color)" font-size="10.5" font-weight="600">not-applicable, with a reason</text>
+  <text x="320" y="214" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a reader declares every field it computed, found or not</text>
+  <text x="320" y="230" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">so a clean read is a pass, and a read that never looked is not</text>
+</svg>

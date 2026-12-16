@@ -1,0 +1,61 @@
+<svg viewBox="0 0 640 324" role="img" aria-labelledby="web-services-snapshot-recovery-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-services-snapshot-recovery-title">What happens to a snapshot after Ingest. The client mints the id snapshots/{id} and keeps the definition. The host keeps the definition in its SnapshotStore and the reads in its DesignCache. Five cases follow. A file the snapshot read changed, so the host refuses with FAILED_PRECONDITION as stale, and the client calls UpdateSnapshot and asks again. The definition sets refresh, so the host reads again and answers with an Agni-Snapshot-Refreshed header naming the tiers that changed. The host evicted the snapshot, so it ingests it again from the store and the client does nothing. The definition is gone too, so the host answers NOT_FOUND, and the client sends Ingest under the same id and asks again. A repeat Ingest with the same definition gets the existing snapshot back.</title>
+  <defs>
+    <marker id="web-services-snapshot-recovery-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">CLIENT</text>
+    <text x="244" y="20">HOST</text>
+    <text x="14" y="108">WHAT HAPPENED</text>
+    <text x="224" y="108">THE HOST ANSWERS</text>
+  </g>
+  <text x="434" y="108" font-size="9.5" letter-spacing="0.08em" fill="var(--accent-color)">THE CLIENT DOES</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="180" height="50" rx="4"/>
+    <rect x="242" y="30" width="386" height="50" rx="4"/>
+    <path d="M 432 36 L 432 74"/>
+    <rect x="12" y="116" width="616" height="28" rx="3"/>
+    <rect x="12" y="150" width="616" height="28" rx="3"/>
+    <rect x="12" y="184" width="616" height="28" rx="3"/>
+    <rect x="12" y="218" width="616" height="28" rx="3"/>
+    <rect x="12" y="252" width="616" height="28" rx="3"/>
+    <path d="M 218 116 L 218 280 M 428 116 L 428 280"/>
+  </g>
+  <path d="M 192 55 L 240 55" stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#web-services-snapshot-recovery-arrow)"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="52">snapshots/{id}</text>
+    <text x="198" y="48">Ingest</text>
+    <text x="254" y="52">SnapshotStore</text>
+    <text x="444" y="52">DesignCache</text>
+    <text x="224" y="134">FAILED_PRECONDITION</text>
+    <text x="224" y="236">NOT_FOUND</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="70">mints id, keeps definition</text>
+    <text x="254" y="70">keeps the definition</text>
+    <text x="444" y="70">keeps the reads</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.8">
+    <text x="22" y="134">a file the snapshot read changed</text>
+    <text x="22" y="168">the definition sets refresh</text>
+    <text x="22" y="202">the host evicted the snapshot</text>
+    <text x="22" y="236">the definition is gone too</text>
+    <text x="22" y="270">a repeat Ingest, same definition</text>
+    <text x="224" y="168">reads again, adds a header</text>
+    <text x="224" y="202">ingests it again from the store</text>
+    <text x="224" y="270">the existing snapshot</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="436" y="134">UpdateSnapshot, asks again</text>
+    <text x="436" y="168" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">Agni-Snapshot-Refreshed</text>
+    <text x="436" y="202">nothing</text>
+    <text x="436" y="236">Ingest, same id, asks again</text>
+    <text x="436" y="270">nothing</text>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.65">
+    <text x="14" y="302">Both errors carry a SnapshotUnavailable detail. The viewer recovers from either on its own,</text>
+    <text x="14" y="316">since it minted the id and kept the definition (web/src/snapshots.ts).</text>
+  </g>
+</svg>

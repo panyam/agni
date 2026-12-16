@@ -1,0 +1,45 @@
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="rules-and-checks-rule-value-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="rules-and-checks-rule-value-title">On the left, a check.Rule. Its upper part holds the typed fields the engine acts on, such as Name, Severity, Reads, RequiresCapability and Eval. Its lower part is the open Tags map, which holds category, tier, source and any axis a provider adds. Eval comes from one of two bodies on the right. One is a Go closure. The other, drawn in the accent colour, is a value: a tree of query primitives with forEach over select at the root, exists and traverse below, and a call node that invokes a registered Go function by name. Both bodies read every fact through the Model interface, drawn as a bar under them, so an indexed fact base could replace the naive one without a rule noticing.</title>
+  <defs>
+    <marker id="rules-and-checks-rule-value-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <rect x="20" y="20" width="190" height="196" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <line x1="20" y1="150" x2="210" y2="150" stroke="currentColor" stroke-width="1" opacity="0.35" stroke-dasharray="4 3"/>
+  <text x="30" y="40" fill="currentColor" font-size="11" font-family="monospace" font-weight="600" opacity="0.85">check.Rule</text>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.7">
+    <text x="30" y="62">Name, Severity</text>
+    <text x="30" y="78">Summary, Impact, Remedy</text>
+    <text x="30" y="94">Reads, Primitives</text>
+    <text x="30" y="110">RequiresCapability</text>
+    <text x="30" y="126">Eval</text>
+    <text x="30" y="170">Tags map</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.55">
+    <text x="30" y="142">typed, the engine acts on them</text>
+    <text x="30" y="186">category, tier, source, and any</text>
+    <text x="30" y="200">axis a provider adds</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none" marker-end="url(#rules-and-checks-rule-value-arrow)">
+    <path d="M276,47 L212,120"/>
+    <path d="M300,124 L212,124"/>
+  </g>
+  <rect x="276" y="30" width="110" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+  <text x="331" y="51" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">a Go closure</text>
+  <rect x="302" y="80" width="318" height="120" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="314" y="98" fill="var(--accent-color)" font-size="10.5" font-weight="600">a value, a tree of primitives</text>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.75">
+    <text x="330" y="120">forEach(select nets)</text>
+    <text x="350" y="138">exists(traverse pins)</text>
+    <text x="370" y="156">count(...)</text>
+    <text x="370" y="174">call "registered Go fn"</text>
+  </g>
+  <rect x="276" y="216" width="344" height="26" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+  <text x="448" y="233" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.75">every fact read goes through the Model interface</text>
+  <g stroke="currentColor" stroke-width="1" opacity="0.35">
+    <line x1="461" y1="200" x2="461" y2="216"/>
+  </g>
+  <text x="320" y="264" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the value form derives Reads and Primitives from the tree, so they cannot drift</text>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and an indexed fact base can replace the naive one without a rule noticing</text>
+</svg>

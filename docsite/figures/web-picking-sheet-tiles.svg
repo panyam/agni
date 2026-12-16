@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 266" role="img" aria-labelledby="web-picking-sheet-tiles-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-picking-sheet-tiles-title">Three sheet tiles, Power, IO and MCU, each counting two defects. Finding F1 is on net GND, which is drawn on all three sheets, so it counts on every tile. F2 is on part U1, drawn on Power alone. F3 is on net SPI, drawn on IO and MCU. Each tile's red pill shows 2, and its hover splits the number. Power has 1 drawn there alone, and IO and MCU have none. A ground-net defect counted on one sheet alone would count on no tile and read as a clean design.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="20" y="30" width="180" height="90" rx="4"/>
+    <rect x="230" y="30" width="180" height="90" rx="4"/>
+    <rect x="440" y="30" width="180" height="90" rx="4"/>
+    <rect x="20" y="180" width="180" height="30" rx="4"/>
+    <rect x="230" y="180" width="180" height="30" rx="4"/>
+    <rect x="440" y="180" width="180" height="30" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.85">
+    <text x="30" y="50">Power</text>
+    <text x="240" y="50">IO</text>
+    <text x="450" y="50">MCU</text>
+  </g>
+  <g fill="none" stroke="var(--accent-color)" stroke-width="1.4">
+    <rect x="30" y="60" width="28" height="18" rx="9"/>
+    <rect x="240" y="60" width="28" height="18" rx="9"/>
+    <rect x="450" y="60" width="28" height="18" rx="9"/>
+  </g>
+  <g fill="var(--accent-color)" font-size="11" text-anchor="middle">
+    <text x="44" y="73">2</text>
+    <text x="254" y="73">2</text>
+    <text x="464" y="73">2</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.6">
+    <text x="30" y="96">hover, 2 on this sheet,</text>
+    <text x="30" y="110">1 drawn here alone</text>
+    <text x="240" y="96">hover, 2 on this sheet,</text>
+    <text x="240" y="110">0 drawn here alone</text>
+    <text x="450" y="96">hover, 2 on this sheet,</text>
+    <text x="450" y="110">0 drawn here alone</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="monospace" opacity="0.75">
+    <text x="30" y="199">F1 on net GND</text>
+    <text x="240" y="199">F2 on part U1</text>
+    <text x="450" y="199">F3 on net SPI</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.45">
+    <path d="M110,180 L110,120"/>
+    <path d="M110,180 L320,120"/>
+    <path d="M110,180 L530,120"/>
+    <path d="M320,180 L140,120"/>
+    <path d="M530,180 L350,120"/>
+    <path d="M530,180 L560,120"/>
+  </g>
+  <text x="320" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a finding counts on every sheet its subject is drawn on, and the hover splits it</text>
+  <text x="320" y="256" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">counted on one sheet alone, a ground-net defect would show on no tile</text>
+</svg>

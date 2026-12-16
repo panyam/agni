@@ -1,0 +1,49 @@
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="checks-contract-verdict-link-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="checks-contract-verdict-link-title">A verdict and the finding projected from it. The verdict copper-clearance between net CLK_OUT and net GND has the id copper-clearance:(net:CLK_OUT,net:GND), its subjects are the tuple of both nets in the rule's order, its outcome is FAIL, and its witness carries the statement. The finding names one subject, net CLK_OUT, the entity a reader changes, lists net GND in its context, and carries the verdict's id in verdict_ids. Below, the id is broken into its parts: the rule name, then for each subject its kind and the kind's own ref. The id is built from those parts and never from run order, the message text, or the outcome.</title>
+  <g font-size="9.5" letter-spacing="0.08em" fill="currentColor" opacity="0.45">
+    <text x="14" y="20">VERDICT</text>
+    <text x="364" y="20">FINDING</text>
+    <text x="14" y="176">THE ID</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="12" y="28" width="320" height="116" rx="4"/>
+    <rect x="362" y="28" width="266" height="116" rx="4"/>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.55">
+    <text x="24" y="50">id</text>
+    <text x="24" y="76">subjects</text>
+    <text x="24" y="100">outcome</text>
+    <text x="24" y="124">witness</text>
+    <text x="374" y="50">subject</text>
+    <text x="374" y="76">context</text>
+    <text x="374" y="100">verdict_ids</text>
+    <text x="374" y="124">message</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.85">
+    <text x="84" y="76">net:CLK_OUT, net:GND</text>
+    <text x="84" y="100">FAIL</text>
+    <text x="84" y="124">statement, terms</text>
+    <text x="446" y="50">net:CLK_OUT</text>
+    <text x="446" y="76">net:GND</text>
+    <text x="446" y="124">one sentence</text>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
+    <text x="84" y="50">copper-clearance:(…)</text>
+    <text x="446" y="100">[copper-clearance:(…)]</text>
+  </g>
+  <text x="60" y="206" font-size="11" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">copper-clearance:(net:CLK_OUT,net:GND)</text>
+  <g stroke="currentColor" stroke-width="1" opacity="0.5">
+    <path d="M60,214 L164,214"/>
+    <path d="M180,214 L198,214"/>
+    <path d="M207,214 L251,214"/>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.6">
+    <text x="60" y="230">rule</text>
+    <text x="180" y="230">kind</text>
+    <text x="207" y="244">the kind's ref</text>
+    <text x="410" y="200">never from run order,</text>
+    <text x="410" y="214">message text, or outcome</text>
+  </g>
+  <text x="320" y="260" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the verdict names every entity in the relation; the finding names the one a reader changes</text>
+  <text x="320" y="276" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the run stamps the id on the finding, so a consumer holding only findings reaches the proof</text>
+</svg>

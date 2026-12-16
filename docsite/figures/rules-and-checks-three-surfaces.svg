@@ -1,0 +1,42 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="rules-and-checks-three-surfaces-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="rules-and-checks-three-surfaces-title">Three surfaces read the same IR and its facts. On the left, a rule asserts a bound and emits findings that pass or fail. In the middle, analysis computes a quantity such as a peak current or a rail maximum. On the right, a query reports a table with no verdict. An arrow labelled named fact runs from analysis to the rule, because a rule may assert over a quantity analysis computed without computing it itself.</title>
+  <defs>
+    <marker id="rules-and-checks-three-surfaces-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <rect x="30" y="20" width="580" height="34" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>
+  <text x="320" y="42" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" opacity="0.8">the netlist IR and its facts</text>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#rules-and-checks-three-surfaces-arrow)">
+    <line x1="105" y1="54" x2="105" y2="88"/>
+    <line x1="325" y1="54" x2="325" y2="88"/>
+    <line x1="545" y1="54" x2="545" y2="88"/>
+    <line x1="105" y1="140" x2="105" y2="166"/>
+    <line x1="325" y1="140" x2="325" y2="166"/>
+    <line x1="545" y1="140" x2="545" y2="166"/>
+  </g>
+  <rect x="30" y="90" width="150" height="50" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+    <rect x="250" y="90" width="150" height="50" rx="3"/>
+    <rect x="470" y="90" width="150" height="50" rx="3"/>
+    <rect x="30" y="168" width="150" height="34" rx="3" stroke-dasharray="4 3"/>
+    <rect x="250" y="168" width="150" height="34" rx="3" stroke-dasharray="4 3"/>
+    <rect x="470" y="168" width="150" height="34" rx="3" stroke-dasharray="4 3"/>
+  </g>
+  <text x="105" y="111" text-anchor="middle" fill="var(--accent-color)" font-size="12" font-weight="600">rule</text>
+  <text x="325" y="111" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" opacity="0.8">analysis</text>
+  <text x="545" y="111" text-anchor="middle" fill="currentColor" font-size="12" font-weight="600" opacity="0.8">query</text>
+  <g text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="105" y="128">asserts a bound</text>
+    <text x="325" y="128">computes a quantity</text>
+    <text x="545" y="128">reports, no verdict</text>
+    <text x="105" y="189">findings, pass or fail</text>
+    <text x="325" y="189">peak current, rail max</text>
+    <text x="545" y="189">a table</text>
+  </g>
+  <line x1="248" y1="115" x2="184" y2="115" stroke="var(--accent-color)" stroke-width="1.4" marker-end="url(#rules-and-checks-three-surfaces-arrow)"/>
+  <text x="215" y="107" text-anchor="middle" fill="var(--accent-color)" font-size="10">named</text>
+  <text x="215" y="130" text-anchor="middle" fill="var(--accent-color)" font-size="10">fact</text>
+  <text x="320" y="232" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">analysis fills a named fact, and a rule reads it and still only asserts</text>
+  <text x="320" y="248" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a query uses the rule primitives and emits rows instead of findings</text>
+</svg>
