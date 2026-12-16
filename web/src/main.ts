@@ -1438,6 +1438,7 @@ class AppRoot extends BaseComponent {
         void followOnCanvas(row.sel);
       },
       onDelete: (name) => void presenter.deleteMark(name),
+      onResolve: (name, resolved) => void presenter.setMarkResolved(name, resolved),
     });
     const lexicon = lexiconPanelIsland(lexiconEl as HTMLElement, this._eventBus, {
       onAdd: (vocabulary, kind, value) => void lexiconPresenter.add(vocabulary, kind, value),

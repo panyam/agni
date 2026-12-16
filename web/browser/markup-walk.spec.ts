@@ -295,10 +295,16 @@ for (const name of chosen) {
           return `${found.map((m) => m.title).join(", ")} each selected from its mark`;
         });
 
-        await step("resolve two marks and hide them", { needs: ["each mark reads what changed"], waitsOn: ["#1615"] }, async () => {
+        await step("resolve two marks and hide them", { needs: ["each mark reads what changed"] }, async () => {
           for (const key of walk.resolve) {
             await markRow(page, key).locator('[data-action="resolve"]').click({ timeout: 5_000 });
-            if ((await markRow(page, key).getAttribute("data-mark-state")) !== "resolved") throw new Error(`${key} did not resolve`);
+            // The server keeps the status, so the row turns resolved once it answers.
+            await page
+              .locator(`[data-dock-panel="marks"] [data-mark][data-mark-key="${key.replace(/"/g, '\\"')}"][data-mark-state="resolved"]`)
+              .waitFor({ state: "attached", timeout: 10_000 })
+              .catch(() => {
+                throw new Error(`${key} did not resolve`);
+              });
           }
           await page.locator('[data-dock-panel="marks"] [data-action="hide-resolved"]').click({ timeout: 5_000 });
           for (const key of walk.resolve) if (await markRow(page, key).isVisible()) throw new Error(`${key} is resolved and still shown`);

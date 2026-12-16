@@ -10,12 +10,13 @@ function row(over: Partial<MarkRow>): MarkRow {
 function mount(st: MarksState) {
   const onSelect = vi.fn();
   const onDelete = vi.fn();
+  const onResolve = vi.fn();
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const p = marksPanelIsland(el, null, { onSelect, onDelete });
+  const p = marksPanelIsland(el, null, { onSelect, onDelete, onResolve });
   p.island.activate();
   p.view.setState(st);
-  return { el, onSelect, onDelete };
+  return { el, onSelect, onDelete, onResolve };
 }
 
 beforeEach(() => document.body.replaceChildren());
@@ -45,6 +46,34 @@ describe("the Marks panel (agni issue 1594)", () => {
     el.querySelector<HTMLElement>('[data-action="delete-mark"]')!.click();
     expect(onDelete).toHaveBeenCalledWith("marks/k.m1");
     expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("resolves an open mark and reopens a resolved one, without selecting either (agni issue 1615)", () => {
+    const open = row({});
+    const done = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "resolved", resolved: true });
+    const { el, onSelect, onResolve } = mount({ available: true, error: "", marks: [open, done] });
+    el.querySelector<HTMLElement>('[data-mark-key="component:C38"] [data-action="resolve"]')!.click();
+    el.querySelector<HTMLElement>('[data-mark-key="component:C34"] [data-action="reopen"]')!.click();
+    expect(onResolve.mock.calls).toEqual([["marks/k.m1", true], ["marks/k.m2", false]]);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
+
+  it("hides the resolved marks and shows them again", () => {
+    const open = row({});
+    const done = row({ name: "marks/k.m2", key: "component:C34", title: "C34", state: "resolved", resolved: true });
+    const { el } = mount({ available: true, error: "", marks: [open, done] });
+    const toggle = el.querySelector<HTMLElement>('[data-action="hide-resolved"]')!;
+    expect(toggle.textContent).toContain("hide 1 resolved");
+    toggle.click();
+    expect([...el.querySelectorAll<HTMLElement>("[data-mark]")].map((li) => li.dataset.markKey)).toEqual(["component:C38"]);
+    expect(toggle.textContent).toContain("show 1 resolved");
+    toggle.click();
+    expect(el.querySelectorAll("[data-mark]")).toHaveLength(2);
+  });
+
+  it("offers no hide control while nothing is resolved", () => {
+    const { el } = mount({ available: true, error: "", marks: [row({})] });
+    expect(el.querySelector('[data-action="hide-resolved"]')).toBeNull();
   });
 
   it("says so on a host that keeps no marks", () => {

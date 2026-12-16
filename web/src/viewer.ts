@@ -15,7 +15,7 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
-import { MarkService, MarkReading, MarkScope, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { anchorOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
@@ -515,6 +515,20 @@ export class ViewerPresenter {
   async deleteMark(name: string): Promise<void> {
     if (!this.marks) return;
     await this.marks.deleteMark({ name });
+    await this.loadMarks();
+  }
+
+  // setMarkResolved resolves a mark, or reopens it, on every revision of the series (agni issue
+  // 1615). Someone else's change in between answers ABORTED, and the panel reloads and says so.
+  async setMarkResolved(name: string, resolved: boolean): Promise<void> {
+    if (!this.marks) return;
+    try {
+      await this.marks.updateMark({ mark: { name, status: resolved ? MarkStatus.RESOLVED : MarkStatus.OPEN }, updateMask: { paths: ["status"] } });
+    } catch (e) {
+      await this.loadMarks();
+      const aborted = e instanceof ConnectError && e.code === Code.Aborted;
+      return this.pushMarks(aborted ? "Someone else changed this mark at the same time. The list is reloaded, so try again." : `The mark was not changed: ${e instanceof Error ? e.message : String(e)}`);
+    }
     await this.loadMarks();
   }
 

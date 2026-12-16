@@ -835,7 +835,11 @@
     .marks-missing .marks-state { color: var(--fg-b91c1c); }
     .marks-reason, .marks-from, .marks-by { grid-column: 1 / -1; font-size: 11px; color: var(--fg-8b93a0); }
     .marks-changed .marks-reason { color: var(--fg-6b5400); }
-    .marks-delete { font: inherit; font-size: 10px; border: none; background: none; color: var(--fg-8b93a0); cursor: pointer; }
+    .marks-actions { display: flex; gap: 6px; }
+    .marks-delete, .marks-resolve, .marks-hide { font: inherit; font-size: 10px; border: none; background: none; color: var(--fg-8b93a0); cursor: pointer; }
+    .marks-bar { display: flex; justify-content: flex-end; padding: 3px 8px; border-bottom: 1px solid var(--line-d7dbe0); }
+    .marks-resolved { opacity: 0.6; }
+    .marks-resolved .marks-note { text-decoration: line-through; }
     .check-context:hover { border-color: var(--line-2563eb); text-decoration: underline; }
     .check-context-role { color: var(--fg-8b93a0); margin-right: 4px; }
     /* An inconclusive result is not a defect (agni issue 350). It takes a "?" in the severity column

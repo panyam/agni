@@ -1,5 +1,5 @@
 import { EveryLayerSetting } from "./boardlayers.js";
-import { MarkReading } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { MarkReading, MarkStatus } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import type { FindingItem } from "./findings.js";
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
@@ -820,6 +820,27 @@ describe("ViewerPresenter", () => {
     await h.presenter.markSelection({ kind: "area", refs: ["R1"] }, "x");
     expect(createMark).toHaveBeenCalledTimes(1);
     expect(last().error).toContain("one part, pin or net");
+  });
+
+  // Resolving changes only the status, so a reader's note and the anchor stay as made (agni issue 1615).
+  it("resolves and reopens a mark under a status mask, and says so when someone else got there first", async () => {
+    const h = harness();
+    const listMarks = vi.fn(async () => ({ marks: [] }));
+    const updateMark = vi.fn(async () => ({}));
+    h.presenter.useMarks({ listMarks, updateMark } as never);
+    await h.presenter.openFile("m", "board.edn");
+    await h.presenter.setMarkResolved("marks/k.m1", true);
+    await h.presenter.setMarkResolved("marks/k.m1", false);
+    expect(updateMark.mock.calls.map((c) => (c as unknown[])[0])).toEqual([
+      { mark: { name: "marks/k.m1", status: MarkStatus.RESOLVED }, updateMask: { paths: ["status"] } },
+      { mark: { name: "marks/k.m1", status: MarkStatus.OPEN }, updateMask: { paths: ["status"] } },
+    ]);
+    const reads = listMarks.mock.calls.length;
+    updateMark.mockRejectedValueOnce(new ConnectError("raced", Code.Aborted));
+    await h.presenter.setMarkResolved("marks/k.m1", true);
+    expect(listMarks.mock.calls.length).toBe(reads + 1);
+    const last = h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+    expect(last.error).toContain("Someone else changed this mark");
   });
 
   it("offers no acknowledgement when the server keeps no marks", async () => {
