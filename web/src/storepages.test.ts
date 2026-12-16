@@ -5,7 +5,7 @@ import { BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/a
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
-import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
+import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptUrl, librarySectionUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
 import { LIBRARIES, RULE_SETS } from "./keptkinds.js";
 import { moveUp } from "./storepanels.jsx";
 
@@ -23,7 +23,9 @@ describe("storeRoute", () => {
     expect(storeRoute("/packs/jetson")).toEqual({ kind: "designs" });
     expect(storeRoute("/rulesets/")).toEqual({ kind: "rulesets" });
     expect(storeRoute(keptUrl(RULE_SETS, "jetson"))).toEqual({ kind: "ruleset", id: "jetson" });
-    expect(storeRoute(keptUrl(LIBRARIES, "jetson"))).toEqual({ kind: "library", id: "jetson" });
+    expect(storeRoute(keptUrl(LIBRARIES, "jetson"))).toEqual({ kind: "library", id: "jetson", section: "" });
+    expect(storeRoute(librarySectionUrl("jetson", "keys"))).toEqual({ kind: "library", id: "jetson", section: "keys" });
+    expect(librarySectionUrl("jetson", "overview")).toBe("/libraries/jetson");
     expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
     expect(keptPageOf("rulesets/team")).toBe("/rulesets/team");
   });

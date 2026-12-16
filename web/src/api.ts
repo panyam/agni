@@ -17,7 +17,7 @@ import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
+import { BomMappingService, LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
@@ -228,6 +228,12 @@ export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
 // assignments, "libraries/{library}/assignments/{assignment}" (agni issue 2638).
 export function libraryAssignmentClient(baseUrl?: string): Client<typeof LibraryAssignmentService> {
   return createClient(LibraryAssignmentService, newTransport(baseUrl));
+}
+
+// bomMappingClient returns a typed client for BomMappingService, a library's BOM mapping,
+// "libraries/{library}/bomMapping" (agni issue 2638).
+export function bomMappingClient(baseUrl?: string): Client<typeof BomMappingService> {
+  return createClient(BomMappingService, newTransport(baseUrl));
 }
 
 // libraryKeyClient returns a typed client for LibraryKeyService, the keys a library declares,

@@ -16,7 +16,7 @@ export type StoreRoute =
   | { kind: "projects" }
   | { kind: "project"; id: string }
   | { kind: "libraries" }
-  | { kind: "library"; id: string }
+  | { kind: "library"; id: string; section: string }
   | { kind: "rulesets" }
   | { kind: "ruleset"; id: string }
   | { kind: "series"; id: string };
@@ -46,7 +46,13 @@ export function storeRoute(pathname: string): StoreRoute {
   ] as const) {
     if (!pathname.startsWith(prefix)) continue;
     const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
-    return rest === "" ? { kind: list } : { kind: one, id: decodeURIComponent(rest) };
+    if (rest === "") return { kind: list };
+    // A library's page has a page per section, /libraries/<id>/<section> (agni issue 2646).
+    if (one === "library") {
+      const [id, ...section] = rest.split("/");
+      return { kind: one, id: decodeURIComponent(id), section: section.join("/") };
+    }
+    return { kind: one, id: decodeURIComponent(rest) };
   }
   return { kind: "designs" };
 }
@@ -58,6 +64,11 @@ export function projectUrl(id: string): string {
 
 export function keptUrl(k: KeptKind, id: string): string {
   return k.page + encodeURIComponent(id);
+}
+
+// librarySectionUrl is one section of a library's page, the overview for "overview".
+export function librarySectionUrl(id: string, section: string): string {
+  return LIBRARIES_PREFIX + encodeURIComponent(id) + (section && section !== "overview" ? `/${section}` : "");
 }
 
 // keptPageOf is the page of a library or a rule set by its resource name.
