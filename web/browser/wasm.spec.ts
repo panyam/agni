@@ -1,14 +1,15 @@
 // One design, one URL, either engine (agni issues 178 and 853).
 //
-// The tutorial gateway is opened at its own `/mounts/tutbare/...` URL twice: once on the server engine,
+// The tutorial gateway is opened at its own `/mounts/tut/...` URL twice: once on the server engine,
 // once with `?engine=wasm`, where the page loads agni.wasm into a Web Worker, brings the design's
 // files over from the server, and routes every analysis client to the worker. Both runs must find
 // the same thing. On wasm, the request log checks directly that the analysis happened in the page.
 // The only API calls reaching the network are WorkspaceService's, which list the design's files, and
 // the bytes come from /raw/.
 //
-// tutbare is the tutorial without its datasheets line. The browser engine leaves a datasheets folder
-// out (agni issue 2523), so both engines read the project without one, and agree.
+// The tutorial names its params folder under datasheets. The server reads it through the agnids it
+// starts, and the page's worker reads the snapshot the server answers at /specs/ (agni issue 2542),
+// so both engines read the datasheet tier and agree on its findings.
 //
 // TestWasmEngineAnswersAsTheServerDoes in Go holds the engine's answers to the server's, rule by
 // rule. This spec asserts that the page drives the engine.
@@ -28,13 +29,13 @@ afterAll(async () => {
   await browser?.close();
 });
 
-const gateway = "/mounts/tutbare/boards/gateway/view";
+const gateway = "/mounts/tut/boards/gateway/view";
 const apiPrefix = "/agni.v1.webapi.";
 const workspacePrefix = "/agni.v1.webapi.WorkspaceService/";
 
 // openAndCheck opens the gateway, runs every rule and a query, and returns the finding rows and every
 // path the page requested.
-async function openAndCheck(page: Page, query: string): Promise<{ rows: string[]; network: string[] }> {
+async function openAndCheck(page: Page, query: string): Promise<{ rows: string[]; table: string; network: string[] }> {
   const network: string[] = [];
   page.on("request", (r) => network.push(new URL(r.url()).pathname));
   const errors: string[] = [];
@@ -48,6 +49,7 @@ async function openAndCheck(page: Page, query: string): Promise<{ rows: string[]
   await page.click(".checks-run", { timeout: 60_000 });
   await page.waitForSelector(".check-locate", { timeout: 60_000 });
   const rows = await page.locator(".check-locate").allTextContents();
+  const table = (await page.locator(".checks-table").textContent()) ?? "";
   await hideDrawers(page);
 
   await page.fill("textarea.query-text", "net.has_test_point(?n) => ?n");
@@ -55,12 +57,12 @@ async function openAndCheck(page: Page, query: string): Promise<{ rows: string[]
   await page.waitForSelector(".query-row", { timeout: 60_000 });
 
   expect(errors).toEqual([]);
-  return { rows, network };
+  return { rows, table, network };
 }
 
 describe("one design under both engines", () => {
   it("finds the same thing on the server and in the browser, and on wasm sends only listings and files", async () => {
-    let server: { rows: string[]; network: string[] } = { rows: [], network: [] };
+    let server: { rows: string[]; table: string; network: string[] } = { rows: [], table: "", network: [] };
     await withPage(browser, async (page) => {
       server = await openAndCheck(page, "");
     });
@@ -69,12 +71,15 @@ describe("one design under both engines", () => {
 
       expect(server.rows.length, "the server run found nothing, so agreeing with it proves nothing").toBeGreaterThan(0);
       expect([...wasm.rows].sort()).toEqual([...server.rows].sort());
+      // Both runs read the datasheet tier, so agreeing covers its findings too (agni issue 2542).
+      expect(server.table).toContain("supply-exceeds-abs-max");
+      expect(wasm.table).toContain("supply-exceeds-abs-max");
 
       // Positive controls: the server run did reach the network for its analysis, and the wasm run
       // fetched the engine and the design's files, so the log is recording this page.
       expect(server.network.some((p) => p.startsWith(`${apiPrefix}CheckService/`))).toBe(true);
       expect(wasm.network.some((p) => p.endsWith("/agni.wasm"))).toBe(true);
-      expect(wasm.network.some((p) => p === "/raw/tutbare/boards/gateway/gateway.edn")).toBe(true);
+      expect(wasm.network.some((p) => p === "/raw/tut/boards/gateway/gateway.edn")).toBe(true);
       expect(wasm.network.some((p) => p === `${workspacePrefix}ListDesignFiles`)).toBe(true);
 
       const analysis = wasm.network.filter((p) => p.startsWith(apiPrefix) && !p.startsWith(workspacePrefix));
@@ -85,13 +90,13 @@ describe("one design under both engines", () => {
       // it opened (agni issues 1072, 2080), its drawing on the serve worker and its board on a prepare
       // worker that ended, so the files were fetched three times and two workers are left.
       expect(page.workers().filter((w) => new URL(w.url()).pathname.endsWith("/agni-worker.js"))).toHaveLength(2);
-      expect(wasm.network.filter((p) => p === "/raw/tutbare/boards/gateway/gateway.edn")).toHaveLength(3);
+      expect(wasm.network.filter((p) => p === "/raw/tut/boards/gateway/gateway.edn")).toHaveLength(3);
       // The serve worker was given a placeholder for the board, since opening the design and asking a
       // query read none (agni issue 992). The page put the server's seed into the store first (agni
       // issue 1525), so the prepare worker restored the board from a placeholder too. Only the jobs
       // worker fetched the board.
-      expect(wasm.network.filter((p) => p === "/seed/tutbare/boards/gateway")).toHaveLength(1);
-      expect(wasm.network.filter((p) => p === "/raw/tutbare/boards/gateway/gateway.kicad_pcb")).toHaveLength(1);
+      expect(wasm.network.filter((p) => p === "/seed/tut/boards/gateway")).toHaveLength(1);
+      expect(wasm.network.filter((p) => p === "/raw/tut/boards/gateway/gateway.kicad_pcb")).toHaveLength(1);
     });
   });
 
