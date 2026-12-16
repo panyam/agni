@@ -447,8 +447,14 @@ Producers set that title to the PART number, so every citation named the part an
 revision, identically before and after a reissue.
 
 That refusal is now an `unidentified-document` gap carrying the cover page's opening prose. A
-citation with no recorded identity reads `datasheet for LM1117 (revision unrecorded)` rather than
-borrowing the part name.
+citation with no recorded identity reads `datasheet for LM1117 (revision unrecorded,
+sha256:3f2a91c4)` rather than borrowing the part name. The short content hash pins the exact file
+read, such as a datasheet pushed with no listing row.
+
+A datasheet the corpus listing names is cited by its row: the literature number, the revised date
+and the title, `74589, revised 27-Aug-2018: SiC431 ...`. `param.DocumentTitle` makes it, the
+deriving store passes it through `derive.Identity.Title`, and the workbench starts a draft citing
+it the same way (agni issue 290).
 
 `param.Validate` does report one wrong state, a title that repeats the MPN, because that title is an
 assertion rather than an absence. The check is deliberately equality, not a guess at what a part
