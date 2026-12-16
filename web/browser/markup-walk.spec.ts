@@ -341,7 +341,12 @@ for (const name of chosen) {
           try {
             const p = await ctx.newPage();
             await p.goto(new URL(href, base()).toString(), { waitUntil: "networkidle" });
-            return await body(p);
+            try {
+              return await body(p);
+            } finally {
+              // The step's own screenshot is of the reviewer's page, so the teammate's gets its own.
+              if (out) await p.screenshot({ path: join(out, `markup-${n}-link.png`) }).catch(() => {});
+            }
           } finally {
             await ctx.close();
           }
@@ -367,6 +372,7 @@ for (const name of chosen) {
             await note.waitFor({ state: "visible", timeout: 30_000 });
             const said = ((await note.textContent()) ?? "").trim();
             if (!said.includes("missing")) throw new Error(`the toast says "${said}"`);
+            if (out) await p.screenshot({ path: join(out, `markup-${n}-missing.png`) }).catch(() => {});
             await note.locator('[data-action="open-made-on"]').click({ timeout: 5_000 });
             await p.waitForURL((u) => u.pathname.includes(`/${walk.path}/view`), { timeout: 30_000 });
             await picked(p, lost.title);
