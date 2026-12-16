@@ -122,7 +122,8 @@ func TestARuleSetDraftAndAStaleOne(t *testing.T) {
 	if _, err := drafts.CommitPackDraft(ctx, &webapi.CommitPackDraftRequest{Name: "rulesets/can/drafts/old"}); err != nil {
 		t.Fatal(err)
 	}
-	gk, err := sets.GetRuleSetGroupKind(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/group-kinds/can-line"})
+	_, groupKinds, _ := service.NewRuleSetPartServices(drafts)
+	gk, err := groupKinds.GetRuleSetGroupKind(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/group-kinds/can-line"})
 	if err != nil || gk.GetGroupKind().GetKey() != "bus" {
 		t.Errorf("committed group kind = %v, %v", gk, err)
 	}

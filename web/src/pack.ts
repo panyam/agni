@@ -89,10 +89,16 @@ export interface PackClients {
   };
   ruleSet?: {
     listRuleSets(req: { pageSize?: number }): Promise<{ ruleSets: { name: string; title: string }[] }>;
-    listRuleSetEdgeClasses(req: { parent: string }): Promise<{ edgeClasses: { name: string }[] }>;
-    listRuleSetGroupKinds(req: { parent: string }): Promise<{ groupKinds: { name: string; groupKind?: { key: string; roles: string[] } }[] }>;
-    listRuleSetAsserts(req: { parent: string }): Promise<{ asserts: { name: string; assertion?: { template: string; params?: { kind: string } } }[] }>;
     renderRuleSet(req: { name: string }): Promise<RenderedPack>;
+  };
+  ruleSetEdgeClass?: {
+    listRuleSetEdgeClasses(req: { parent: string }): Promise<{ edgeClasses: { name: string }[] }>;
+  };
+  ruleSetGroupKind?: {
+    listRuleSetGroupKinds(req: { parent: string }): Promise<{ groupKinds: { name: string; groupKind?: { key: string; roles: string[] } }[] }>;
+  };
+  ruleSetAssert?: {
+    listRuleSetAsserts(req: { parent: string }): Promise<{ asserts: { name: string; assertion?: { template: string; params?: { kind: string } } }[] }>;
   };
   drafts?: {
     createPackDraft(req: { parent: string; draftId: string; draft: { operations: PackOperation[] } }): Promise<PackDraft>;
@@ -226,9 +232,9 @@ export class PackPresenter {
         return rows;
       }
       case "ruleset": {
-        const rs = this.clients.ruleSet;
-        if (!rs) return [];
-        const [ec, gk, as] = await Promise.all([rs.listRuleSetEdgeClasses({ parent: pack.name }), rs.listRuleSetGroupKinds({ parent: pack.name }), rs.listRuleSetAsserts({ parent: pack.name })]);
+        const { ruleSetEdgeClass: ecs, ruleSetGroupKind: gks, ruleSetAssert: ass } = this.clients;
+        if (!ecs || !gks || !ass) return [];
+        const [ec, gk, as] = await Promise.all([ecs.listRuleSetEdgeClasses({ parent: pack.name }), gks.listRuleSetGroupKinds({ parent: pack.name }), ass.listRuleSetAsserts({ parent: pack.name })]);
         const last = (n: string) => n.split("/").pop() ?? n;
         return [
           ...ec.edgeClasses.map((e) => row("edge class", last(e.name), "")),

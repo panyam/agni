@@ -19,6 +19,7 @@ import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_p
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { BomMappingService, LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
+import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "@panyam/agni-client/gen/agni/v1/webapi/rule_set_sections_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { QueryService } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import { ReviewService } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
@@ -258,6 +259,20 @@ export function packDraftClient(baseUrl?: string): Client<typeof PackDraftServic
 // check a design for, "rulesets/{rule_set}" (agni issue 2451).
 export function ruleSetClient(baseUrl?: string): Client<typeof RuleSetService> {
   return createClient(RuleSetService, newTransport(baseUrl));
+}
+
+// ruleSetEdgeClassClient, ruleSetGroupKindClient and ruleSetAssertClient return typed clients for a
+// rule set's part services, "rulesets/{rule_set}/edge-classes/{class}" and alike (agni issue 2647).
+export function ruleSetEdgeClassClient(baseUrl?: string): Client<typeof RuleSetEdgeClassService> {
+  return createClient(RuleSetEdgeClassService, newTransport(baseUrl));
+}
+
+export function ruleSetGroupKindClient(baseUrl?: string): Client<typeof RuleSetGroupKindService> {
+  return createClient(RuleSetGroupKindService, newTransport(baseUrl));
+}
+
+export function ruleSetAssertClient(baseUrl?: string): Client<typeof RuleSetAssertService> {
+  return createClient(RuleSetAssertService, newTransport(baseUrl));
 }
 
 // operationsClient returns a typed client for OperationService, the work a server does on its

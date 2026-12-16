@@ -47,4 +47,24 @@ public interface ListRuleSetPartsRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPageTokenBytes();
+
+  /**
+   * <pre>
+   * draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+   * </pre>
+   *
+   * <code>string draft = 4 [json_name = "draft"];</code>
+   * @return The draft.
+   */
+  java.lang.String getDraft();
+  /**
+   * <pre>
+   * draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+   * </pre>
+   *
+   * <code>string draft = 4 [json_name = "draft"];</code>
+   * @return The bytes for draft.
+   */
+  com.google.protobuf.ByteString
+      getDraftBytes();
 }

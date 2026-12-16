@@ -72,8 +72,8 @@ in a library, `libraries/{library}`. Edge classes, group kinds and asserts say w
 they live in a rule set, `rulesets/{rule_set}`. On this page "pack" means either kind.
 
 A pack is one versioned document with one hash per version. A linked pack mirrors its git repo, so a
-server-side edit to one part would fight the next sync. Read-only child resources address each part
-by its name.
+server-side edit to one part would fight the next sync, so a linked pack's page edits nothing. Child
+resources address each part by its name.
 
 - `libraries/{library}/assignments/{assignment}`
 - `libraries/{library}/keys/{key}`
@@ -81,14 +81,18 @@ by its name.
 - `rulesets/{rule_set}/group-kinds/{kind}`
 - `rulesets/{rule_set}/asserts/{assert}`
 
-Each has `Get` and `List`, ten rpcs in all (agni 2421, 2491).
+Each has its own service (agni 2421, 2491, 2638, 2647): `LibraryAssignmentService`,
+`LibraryKeyService`, `RuleSetEdgeClassService`, `RuleSetGroupKindService` and
+`RuleSetAssertService`, plus `BomMappingService` for a library's one mapping.
 
+- Each has Get, List, BatchGet, Create, Update, Delete and BatchUpdate.
+- A write names a draft of the pack and adds an operation to it, so five single edits still make one
+  pack version when the draft commits. A write the pack would not load with is refused where it is
+  made.
 - `Claim.assignment` names a claim's assignment. `PropertyService.GetAssignment` returns it per
   snapshot, since it may come from the default pack, a descriptor or a request.
 - `RenderLibrary` and `RenderRuleSet` write a pack as a project.yaml.
 - Edge classes, group kinds and asserts load and are checked. Nothing evaluates them yet.
-- There are no child mutators. Five kinds with five methods each would be 25 rpcs in four
-  languages, and five single edits would make five pack versions.
 
 ## Pack drafts
 

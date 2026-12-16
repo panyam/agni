@@ -58,16 +58,6 @@ service RuleSetService {
   // whose source hasn't moved, is left as it is. An uploaded rule set is INVALID_ARGUMENT.
   rpc SyncRuleSet(SyncRuleSetRequest) returns (SyncRuleSetResponse);
 
-  // The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
-  // (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
-  // ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
-  // one the rule set does not have is NOT_FOUND. An edit goes through a draft.
-  rpc ListRuleSetEdgeClasses(ListRuleSetPartsRequest) returns (ListRuleSetEdgeClassesResponse);
-  rpc GetRuleSetEdgeClass(GetRuleSetPartRequest) returns (RuleSetEdgeClass);
-  rpc ListRuleSetGroupKinds(ListRuleSetPartsRequest) returns (ListRuleSetGroupKindsResponse);
-  rpc GetRuleSetGroupKind(GetRuleSetPartRequest) returns (RuleSetGroupKind);
-  rpc ListRuleSetAsserts(ListRuleSetPartsRequest) returns (ListRuleSetAssertsResponse);
-  rpc GetRuleSetAssert(GetRuleSetPartRequest) returns (RuleSetAssert);
   // RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
   // config given as a value.
   rpc RenderRuleSet(RenderRuleSetRequest) returns (RenderedPack);
@@ -202,10 +192,14 @@ message ListRuleSetPartsRequest {
   string parent = 1; // "rulesets/{rule_set}"
   int32 page_size = 2;
   string page_token = 3;
+  // draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+  string draft = 4;
 }
 
 message GetRuleSetPartRequest {
   string name = 1; // such as "rulesets/{rule_set}/group-kinds/{kind}"
+  // draft reads it as this draft of the rule set leaves it.
+  string draft = 2;
 }
 
 message RuleSetEdgeClass {

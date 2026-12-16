@@ -29,4 +29,24 @@ public interface GetRuleSetPartRequestOrBuilder extends
    */
   com.google.protobuf.ByteString
       getNameBytes();
+
+  /**
+   * <pre>
+   * draft reads it as this draft of the rule set leaves it.
+   * </pre>
+   *
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The draft.
+   */
+  java.lang.String getDraft();
+  /**
+   * <pre>
+   * draft reads it as this draft of the rule set leaves it.
+   * </pre>
+   *
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The bytes for draft.
+   */
+  com.google.protobuf.ByteString
+      getDraftBytes();
 }

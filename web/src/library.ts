@@ -5,9 +5,10 @@
 
 import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { designIsland, libraryIsland } from "./librarypanels.jsx";
-import { keptIsland, keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
+import { keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { libraryPageIsland } from "./librarypage.jsx";
+import { ruleSetPageIsland } from "./rulesetpage.jsx";
 import { storeRoute } from "./storepages.js";
 import { brandName } from "./brand.js";
 
@@ -40,7 +41,7 @@ class LibraryRoot extends BaseComponent {
         return [libraryPageIsland(el, this._eventBus, route.id, route.section)];
       case "ruleset":
         document.title = `${route.id} — ${brandName()} rule sets`;
-        return [keptIsland(el, this._eventBus, RULE_SETS, route.id)];
+        return [ruleSetPageIsland(el, this._eventBus, route.id, route.section)];
       default:
         return [libraryIsland(el, this._eventBus)];
     }

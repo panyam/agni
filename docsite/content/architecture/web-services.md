@@ -121,7 +121,8 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | Library | RenderLibrary | the library as a project.yaml, approved parts included (agni issues 2421, 2638) |
 | BomMapping, LibraryAssignment, LibraryKey | Get, List, BatchGet, Create, Update, Delete, BatchUpdate | a library's sections, `libraries/{library}/bomMapping`, `.../assignments/{a}` and `.../keys/{k}`; each write goes into a named draft, which PackDraft tries and commits (agni issue 2638) |
 | RuleSet | CreateRuleSet, GetRuleSet, ListRuleSets, UpdateRuleSet, DeleteRuleSet, ImportRuleSetFiles, LinkRuleSet, UnlinkRuleSet, SyncRuleSet | `rulesets/{rule_set}`, what to check a design for, with its files and a hash (agni issue 2451) |
-| RuleSet | ListRuleSetEdgeClasses, GetRuleSetEdgeClass, ListRuleSetGroupKinds, GetRuleSetGroupKind, ListRuleSetAsserts, GetRuleSetAssert, RenderRuleSet | a rule set's edge classes, group kinds and asserts as children, unevaluated yet (agni issues 2421, 2491) |
+| RuleSet | RenderRuleSet | the rule set as a project.yaml (agni issue 2421) |
+| RuleSetEdgeClass, RuleSetGroupKind, RuleSetAssert | Get, List, BatchGet, Create, Update, Delete, BatchUpdate | a rule set's parts, `rulesets/{rule_set}/edge-classes/{e}`, `.../group-kinds/{g}` and `.../asserts/{a}`, unevaluated yet; each write goes into a named draft, which PackDraft tries and commits (agni issues 2491, 2647) |
 | PackDraft | CreatePackDraft, GetPackDraft, ListPackDrafts, UpdatePackDraft, DeletePackDraft, TryPackDraft, CommitPackDraft | a pack's uncommitted change, tried over stored designs and committed as one version (agni issue 2422) |
 
 `agnids` serves `DatasheetService`, the datasheet producer's API (`agni.v1.dsapi`), rather than

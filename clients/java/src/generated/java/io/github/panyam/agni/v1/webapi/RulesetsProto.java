@@ -216,72 +216,58 @@ public final class RulesetsProto extends com.google.protobuf.GeneratedFile {
       "agni.v1.webapi.RuleSetR\007ruleSet\022!\n\014from_" +
       "version\030\002 \001(\tR\013fromVersion\022\035\n\nto_version" +
       "\030\003 \001(\tR\ttoVersion\022\030\n\007changed\030\004 \001(\010R\007chan" +
-      "ged\"m\n\027ListRuleSetPartsRequest\022\026\n\006parent" +
-      "\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010pageS" +
-      "ize\022\035\n\npage_token\030\003 \001(\tR\tpageToken\"+\n\025Ge" +
-      "tRuleSetPartRequest\022\022\n\004name\030\001 \001(\tR\004name\"" +
-      "`\n\020RuleSetEdgeClass\022\022\n\004name\030\001 \001(\tR\004name\022" +
-      "8\n\nedge_class\030\002 \001(\0132\031.agni.v1.config.Edg" +
-      "eClassR\tedgeClass\"`\n\020RuleSetGroupKind\022\022\n" +
-      "\004name\030\001 \001(\tR\004name\0228\n\ngroup_kind\030\002 \001(\0132\031." +
-      "agni.v1.config.GroupKindR\tgroupKind\"Y\n\rR" +
-      "uleSetAssert\022\022\n\004name\030\001 \001(\tR\004name\0224\n\tasse" +
-      "rtion\030\002 \001(\0132\026.agni.v1.config.AssertR\tass" +
-      "ertion\"\215\001\n\036ListRuleSetEdgeClassesRespons" +
-      "e\022C\n\014edge_classes\030\001 \003(\0132 .agni.v1.webapi" +
-      ".RuleSetEdgeClassR\013edgeClasses\022&\n\017next_p" +
-      "age_token\030\002 \001(\tR\rnextPageToken\"\212\001\n\035ListR" +
-      "uleSetGroupKindsResponse\022A\n\013group_kinds\030" +
-      "\001 \003(\0132 .agni.v1.webapi.RuleSetGroupKindR" +
-      "\ngroupKinds\022&\n\017next_page_token\030\002 \001(\tR\rne" +
-      "xtPageToken\"}\n\032ListRuleSetAssertsRespons" +
-      "e\0227\n\007asserts\030\001 \003(\0132\035.agni.v1.webapi.Rule" +
-      "SetAssertR\007asserts\022&\n\017next_page_token\030\002 " +
-      "\001(\tR\rnextPageToken\"w\n\024RenderRuleSetReque" +
-      "st\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030\002 \001(\0132\035" +
-      ".agni.v1.webapi.RuleSetConfigR\006config\022\024\n" +
-      "\005title\030\003 \001(\tR\005title2\260\013\n\016RuleSetService\022N" +
-      "\n\rCreateRuleSet\022$.agni.v1.webapi.CreateR" +
-      "uleSetRequest\032\027.agni.v1.webapi.RuleSet\022H" +
-      "\n\nGetRuleSet\022!.agni.v1.webapi.GetRuleSet" +
-      "Request\032\027.agni.v1.webapi.RuleSet\022Y\n\014List" +
-      "RuleSets\022#.agni.v1.webapi.ListRuleSetsRe" +
-      "quest\032$.agni.v1.webapi.ListRuleSetsRespo" +
-      "nse\022N\n\rUpdateRuleSet\022$.agni.v1.webapi.Up" +
-      "dateRuleSetRequest\032\027.agni.v1.webapi.Rule" +
-      "Set\022M\n\rDeleteRuleSet\022$.agni.v1.webapi.De" +
-      "leteRuleSetRequest\032\026.google.protobuf.Emp" +
-      "ty\022X\n\022ImportRuleSetFiles\022).agni.v1.webap" +
-      "i.ImportRuleSetFilesRequest\032\027.agni.v1.we" +
-      "bapi.RuleSet\022J\n\013LinkRuleSet\022\".agni.v1.we" +
-      "bapi.LinkRuleSetRequest\032\027.agni.v1.webapi" +
-      ".RuleSet\022N\n\rUnlinkRuleSet\022$.agni.v1.weba" +
-      "pi.UnlinkRuleSetRequest\032\027.agni.v1.webapi" +
-      ".RuleSet\022V\n\013SyncRuleSet\022\".agni.v1.webapi" +
-      ".SyncRuleSetRequest\032#.agni.v1.webapi.Syn" +
-      "cRuleSetResponse\022q\n\026ListRuleSetEdgeClass" +
-      "es\022\'.agni.v1.webapi.ListRuleSetPartsRequ" +
-      "est\032..agni.v1.webapi.ListRuleSetEdgeClas" +
-      "sesResponse\022^\n\023GetRuleSetEdgeClass\022%.agn" +
-      "i.v1.webapi.GetRuleSetPartRequest\032 .agni" +
-      ".v1.webapi.RuleSetEdgeClass\022o\n\025ListRuleS" +
-      "etGroupKinds\022\'.agni.v1.webapi.ListRuleSe" +
-      "tPartsRequest\032-.agni.v1.webapi.ListRuleS" +
-      "etGroupKindsResponse\022^\n\023GetRuleSetGroupK" +
-      "ind\022%.agni.v1.webapi.GetRuleSetPartReque" +
-      "st\032 .agni.v1.webapi.RuleSetGroupKind\022i\n\022" +
-      "ListRuleSetAsserts\022\'.agni.v1.webapi.List" +
-      "RuleSetPartsRequest\032*.agni.v1.webapi.Lis" +
-      "tRuleSetAssertsResponse\022X\n\020GetRuleSetAss" +
-      "ert\022%.agni.v1.webapi.GetRuleSetPartReque" +
-      "st\032\035.agni.v1.webapi.RuleSetAssert\022S\n\rRen" +
-      "derRuleSet\022$.agni.v1.webapi.RenderRuleSe" +
-      "tRequest\032\034.agni.v1.webapi.RenderedPackB\270" +
-      "\001\n\037io.github.panyam.agni.v1.webapiB\rRule" +
-      "setsProtoP\001Z,github.com/panyam/agni/gen/" +
-      "go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi" +
-      "\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMe" +
-      "tadata\352\002\020Agni::V1::Webapib\006proto3"
+      "ged\"\203\001\n\027ListRuleSetPartsRequest\022\026\n\006paren" +
+      "t\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010page" +
+      "Size\022\035\n\npage_token\030\003 \001(\tR\tpageToken\022\024\n\005d" +
+      "raft\030\004 \001(\tR\005draft\"A\n\025GetRuleSetPartReque" +
+      "st\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005d" +
+      "raft\"`\n\020RuleSetEdgeClass\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\0228\n\nedge_class\030\002 \001(\0132\031.agni.v1.confi" +
+      "g.EdgeClassR\tedgeClass\"`\n\020RuleSetGroupKi" +
+      "nd\022\022\n\004name\030\001 \001(\tR\004name\0228\n\ngroup_kind\030\002 \001" +
+      "(\0132\031.agni.v1.config.GroupKindR\tgroupKind" +
+      "\"Y\n\rRuleSetAssert\022\022\n\004name\030\001 \001(\tR\004name\0224\n" +
+      "\tassertion\030\002 \001(\0132\026.agni.v1.config.Assert" +
+      "R\tassertion\"\215\001\n\036ListRuleSetEdgeClassesRe" +
+      "sponse\022C\n\014edge_classes\030\001 \003(\0132 .agni.v1.w" +
+      "ebapi.RuleSetEdgeClassR\013edgeClasses\022&\n\017n" +
+      "ext_page_token\030\002 \001(\tR\rnextPageToken\"\212\001\n\035" +
+      "ListRuleSetGroupKindsResponse\022A\n\013group_k" +
+      "inds\030\001 \003(\0132 .agni.v1.webapi.RuleSetGroup" +
+      "KindR\ngroupKinds\022&\n\017next_page_token\030\002 \001(" +
+      "\tR\rnextPageToken\"}\n\032ListRuleSetAssertsRe" +
+      "sponse\0227\n\007asserts\030\001 \003(\0132\035.agni.v1.webapi" +
+      ".RuleSetAssertR\007asserts\022&\n\017next_page_tok" +
+      "en\030\002 \001(\tR\rnextPageToken\"w\n\024RenderRuleSet" +
+      "Request\022\022\n\004name\030\001 \001(\tR\004name\0225\n\006config\030\002 " +
+      "\001(\0132\035.agni.v1.webapi.RuleSetConfigR\006conf" +
+      "ig\022\024\n\005title\030\003 \001(\tR\005title2\307\006\n\016RuleSetServ" +
+      "ice\022N\n\rCreateRuleSet\022$.agni.v1.webapi.Cr" +
+      "eateRuleSetRequest\032\027.agni.v1.webapi.Rule" +
+      "Set\022H\n\nGetRuleSet\022!.agni.v1.webapi.GetRu" +
+      "leSetRequest\032\027.agni.v1.webapi.RuleSet\022Y\n" +
+      "\014ListRuleSets\022#.agni.v1.webapi.ListRuleS" +
+      "etsRequest\032$.agni.v1.webapi.ListRuleSets" +
+      "Response\022N\n\rUpdateRuleSet\022$.agni.v1.weba" +
+      "pi.UpdateRuleSetRequest\032\027.agni.v1.webapi" +
+      ".RuleSet\022M\n\rDeleteRuleSet\022$.agni.v1.weba" +
+      "pi.DeleteRuleSetRequest\032\026.google.protobu" +
+      "f.Empty\022X\n\022ImportRuleSetFiles\022).agni.v1." +
+      "webapi.ImportRuleSetFilesRequest\032\027.agni." +
+      "v1.webapi.RuleSet\022J\n\013LinkRuleSet\022\".agni." +
+      "v1.webapi.LinkRuleSetRequest\032\027.agni.v1.w" +
+      "ebapi.RuleSet\022N\n\rUnlinkRuleSet\022$.agni.v1" +
+      ".webapi.UnlinkRuleSetRequest\032\027.agni.v1.w" +
+      "ebapi.RuleSet\022V\n\013SyncRuleSet\022\".agni.v1.w" +
+      "ebapi.SyncRuleSetRequest\032#.agni.v1.webap" +
+      "i.SyncRuleSetResponse\022S\n\rRenderRuleSet\022$" +
+      ".agni.v1.webapi.RenderRuleSetRequest\032\034.a" +
+      "gni.v1.webapi.RenderedPackB\270\001\n\037io.github" +
+      ".panyam.agni.v1.webapiB\rRulesetsProtoP\001Z" +
+      ",github.com/panyam/agni/gen/go/agni/v1/w" +
+      "ebapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\W" +
+      "ebapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agn" +
+      "i::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -390,13 +376,13 @@ public final class RulesetsProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_ListRuleSetPartsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListRuleSetPartsRequest_descriptor,
-        new java.lang.String[] { "Parent", "PageSize", "PageToken", });
+        new java.lang.String[] { "Parent", "PageSize", "PageToken", "Draft", });
     internal_static_agni_v1_webapi_GetRuleSetPartRequest_descriptor =
       getDescriptor().getMessageType(14);
     internal_static_agni_v1_webapi_GetRuleSetPartRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetRuleSetPartRequest_descriptor,
-        new java.lang.String[] { "Name", });
+        new java.lang.String[] { "Name", "Draft", });
     internal_static_agni_v1_webapi_RuleSetEdgeClass_descriptor =
       getDescriptor().getMessageType(15);
     internal_static_agni_v1_webapi_RuleSetEdgeClass_fieldAccessorTable = new

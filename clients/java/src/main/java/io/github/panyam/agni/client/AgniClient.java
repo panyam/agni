@@ -8,6 +8,9 @@ import io.github.panyam.agni.v1.webapi.LibraryAssignmentServiceGrpc;
 import io.github.panyam.agni.v1.webapi.LibraryKeyServiceGrpc;
 import io.github.panyam.agni.v1.webapi.LibraryServiceGrpc;
 import io.github.panyam.agni.v1.webapi.PackDraftServiceGrpc;
+import io.github.panyam.agni.v1.webapi.RuleSetAssertServiceGrpc;
+import io.github.panyam.agni.v1.webapi.RuleSetEdgeClassServiceGrpc;
+import io.github.panyam.agni.v1.webapi.RuleSetGroupKindServiceGrpc;
 import io.github.panyam.agni.v1.webapi.RuleSetServiceGrpc;
 import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
 import io.github.panyam.agni.v1.webapi.DesignViewServiceGrpc;
@@ -215,6 +218,21 @@ public final class AgniClient implements AutoCloseable {
   /** The rule sets a server keeps, what to check a design for, by name (agni issue 2451). */
   public RuleSetServiceGrpc.RuleSetServiceBlockingStub ruleSets() {
     return RuleSetServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** A rule set's edge classes, edited through its drafts (agni issue 2647). */
+  public RuleSetEdgeClassServiceGrpc.RuleSetEdgeClassServiceBlockingStub ruleSetEdgeClasses() {
+    return RuleSetEdgeClassServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** A rule set's group kinds, edited through its drafts (agni issue 2647). */
+  public RuleSetGroupKindServiceGrpc.RuleSetGroupKindServiceBlockingStub ruleSetGroupKinds() {
+    return RuleSetGroupKindServiceGrpc.newBlockingStub(channel);
+  }
+
+  /** A rule set's asserts, edited through its drafts (agni issue 2647). */
+  public RuleSetAssertServiceGrpc.RuleSetAssertServiceBlockingStub ruleSetAsserts() {
+    return RuleSetAssertServiceGrpc.newBlockingStub(channel);
   }
 
   /** PackDraftService, a library's or rule set's change before it is committed (agni issue 2422). */

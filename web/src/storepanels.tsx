@@ -464,118 +464,8 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
   );
 }
 
-// KeptPage shows what one library or rule set holds, and replaces or deletes it.
-function KeptPage(props: { kind: KeptKind; id: string }) {
-  const k = props.kind;
-  const name = k.prefix + props.id;
-  const calls = k.calls();
-  const [kept, setKept] = createSignal<Kept | null>(null);
-  const [status, setStatus] = createSignal("Loading…");
-  void calls
-    .get(name)
-    .then((x) => {
-      setKept(x);
-      setStatus("");
-    })
-    .catch((err) => setStatus(explain(err)));
-  return (
-    <div class="lb-design" data-testid="kept-page">
-      <StoreNav here={k.list} />
-      <Show when={kept()}>
-        {(x) => (
-          <>
-            <h2 class="lb-title">{x().title || props.id}</h2>
-            <p class="lb-meta">
-              {name} · {x().hash.slice(0, 19)}… · updated {when(x())}
-            </p>
-            <Show when={keptSourceWords(x())}>
-              <p class="lb-meta" data-testid="kept-source">
-                From {keptSourceWords(x())}{" "}
-                <Show when={x().source?.follow}>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      void calls
-                        .sync(name)
-                        .then((r) => {
-                          if (r.kept) setKept(r.kept);
-                          setStatus(r.changed ? `Moved to ${r.toVersion.slice(0, 12)}.` : "Already at the source's version.");
-                        })
-                        .catch((err) => setStatus(explain(err)))
-                    }
-                  >
-                    Sync
-                  </button>{" "}
-                </Show>
-                <button
-                  type="button"
-                  onClick={() =>
-                    void calls
-                      .unlink(name)
-                      .then((next) => {
-                        setKept(next);
-                        setStatus(`Unlinked. The ${k.noun} keeps what it holds, and no push moves it.`);
-                      })
-                      .catch((err) => setStatus(explain(err)))
-                  }
-                >
-                  Unlink
-                </button>
-              </p>
-            </Show>
-            <table class="lb-artifacts" data-testid="kept-sections">
-              <tbody>
-                <For each={k.sections(x())}>
-                  {(row) => (
-                    <tr>
-                      <th>{row.label}</th>
-                      <td>{row.value}</td>
-                    </tr>
-                  )}
-                </For>
-              </tbody>
-            </table>
-            <details>
-              <summary>{x().files.length} files</summary>
-              <ul class="lb-files">
-                <For each={x().files}>{(f) => <li>{f.path}</li>}</For>
-              </ul>
-            </details>
-            <Show when={!keptSourceWords(x())}>
-              <KeptUpload
-                kind={k}
-                label="Replace from a project folder"
-                id={props.id}
-                onDone={(next) => {
-                  setKept(next);
-                  setStatus("Replaced.");
-                }}
-              />
-            </Show>
-            <button
-              type="button"
-              class="lb-delete"
-              onClick={() =>
-                void calls
-                  .remove(name)
-                  .then(() => window.location.assign(k.page))
-                  .catch((err) => setStatus(explain(err)))
-              }
-            >
-              Delete {k.noun}
-            </button>
-          </>
-        )}
-      </Show>
-      <p class="lb-status" data-testid="kept-status">
-        {status()}
-      </p>
-    </div>
-  );
-}
-
-// projectsIsland, projectIsland, keptListIsland and keptIsland mount the store's pages beyond
-// designs.
+// projectsIsland, projectIsland and keptListIsland mount the store's pages beyond designs. A
+// library's and a rule set's own page is librarypage.tsx and rulesetpage.tsx.
 export function projectsIsland(el: HTMLElement, eventBus: EventBus | null): SolidIsland {
   return new SolidIsland("projects", el, () => <Projects />, eventBus);
 }
@@ -587,11 +477,6 @@ export function projectIsland(el: HTMLElement, eventBus: EventBus | null, id: st
 // keptListIsland mounts the list of libraries or of rule sets.
 export function keptListIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind): SolidIsland {
   return new SolidIsland(kind.list, el, () => <KeptList kind={kind} />, eventBus);
-}
-
-// keptIsland mounts one library's or one rule set's page.
-export function keptIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind, id: string): SolidIsland {
-  return new SolidIsland(kind.one, el, () => <KeptPage kind={kind} id={id} />, eventBus);
 }
 
 export { LIBRARIES, RULE_SETS };

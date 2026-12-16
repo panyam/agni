@@ -12,12 +12,10 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Assignment, AssignmentSchema, KeySpec, KeySpecSchema } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import type { BomMapping, BomMappingSchema } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import type { Library } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import type { PackDraft } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
-import { OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { bomMappingClient, libraryAssignmentClient, libraryClient, libraryKeyClient, operationsClient, packDraftClient } from "./api.js";
-import { ConfirmRemove, EntityModal, EntityPage } from "./entity.jsx";
-import { explain, listProjects, when } from "./librarypanels.jsx";
+import { bomMappingClient, libraryAssignmentClient, libraryClient, libraryKeyClient } from "./api.js";
+import { ConfirmRemove, EntityModal } from "./entity.jsx";
+import { listProjects } from "./librarypanels.jsx";
 import {
   BOM_FIELDS,
   bomSummary,
@@ -25,7 +23,6 @@ import {
   commaList,
   keySummary,
   lines,
-  linkedWhy,
   marked,
   opRow,
   overviewRows,
@@ -35,114 +32,22 @@ import {
   SECTIONS,
   setBy,
   setsText,
-  type RowMark,
   type Section,
 } from "./libraryedit.js";
 import { summaryOf } from "./pack.js";
-import { KeptUpload } from "./storepanels.jsx";
+import { DraftSection, Mark, PackFrame, packPage, PackSource, SectionHead, type PackPage } from "./packpage.jsx";
 import { LIBRARIES } from "./keptkinds.js";
-import { keptSourceWords, lastSegment, librarySectionUrl, projectUrl } from "./storepages.js";
+import { lastSegment, librarySectionUrl, projectUrl } from "./storepages.js";
 
-// Page is what every section reads: the library, its draft, and how to change either.
-interface Page {
-  id: string;
-  name: string;
-  lib: () => Library | undefined;
-  draft: () => PackDraft | null;
-  // draftName is the draft a write goes into: the library's draft, or a new name when it has none,
-  // which the first write makes.
-  draftName: () => string;
-  // readOnly is why the sections take no edit, "" when they do.
-  readOnly: () => string;
-  // reload reads the library and its draft again, after a write.
-  reload: () => Promise<void>;
-  status: (s: string) => void;
-}
+// Page is what every library section reads.
+type Page = PackPage<Library>;
 
 function LibraryPage(props: { id: string; section: Section }) {
-  const name = `libraries/${props.id}`;
-  const [lib, setLib] = createSignal<Library>();
-  const [draft, setDraft] = createSignal<PackDraft | null>(null);
-  const [status, setStatus] = createSignal("Loading…");
-  // A library with no draft yet gets a name for one, and the first write makes it under that name.
-  const fresh = `${name}/drafts/d${Date.now().toString(36)}`;
-  const reload = async () => {
-    const [l, ds] = await Promise.all([libraryClient().getLibrary({ name }), packDraftClient().listPackDrafts({ parent: name, pageSize: 50 })]);
-    setLib(l);
-    setDraft(ds.drafts[0] ?? null);
-  };
-  void reload()
-    .then(() => setStatus(""))
-    .catch((err) => setStatus(explain(err)));
-  const page: Page = {
-    id: props.id,
-    name,
-    lib,
-    draft,
-    draftName: () => draft()?.name ?? fresh,
-    readOnly: () => {
-      const l = lib();
-      return l && keptSourceWords(l) ? linkedWhy(keptSourceWords(l)) : "";
-    },
-    reload: async () => {
-      try {
-        await reload();
-      } catch (err) {
-        setStatus(explain(err));
-      }
-    },
-    status: setStatus,
-  };
-  const changes = () => changesBySection(draft()?.operations ?? []);
-  const exportYaml = async () => {
-    try {
-      const r = await libraryClient().renderLibrary({ name });
-      const url = URL.createObjectURL(new Blob([new Uint8Array(r.content)], { type: r.contentType || "application/yaml" }));
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = r.filename || "project.yaml";
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (err) {
-      setStatus(explain(err));
-    }
-  };
+  const page = packPage(LIBRARIES, props.id, (name) => libraryClient().getLibrary({ name }));
   return (
-    <Show when={lib()} fallback={<p class="lb-status" data-testid="library-status">{status()}</p>}>
-      {(l) => (
-        <EntityPage
-          here="libraries"
-          trail={{ label: "Libraries", href: LIBRARIES.page }}
-          title={l().title || props.id}
-          meta={
-            <>
-              {name} · {l().hash.slice(0, 19)}… · updated {when(l())}
-            </>
-          }
-          actions={
-            <button type="button" class="lb-btn" data-action="export" onClick={() => void exportYaml()}>
-              Export yaml
-            </button>
-          }
-          sections={SECTIONS.map((s) => {
-            const n = s.id === "draft" ? (draft()?.operations.length ?? 0) : (changes().get(s.id) ?? 0);
-            return { id: s.id, label: s.label, href: librarySectionUrl(props.id, s.id), badge: n ? String(n) : undefined };
-          })}
-          current={props.section}
-          bar={<DraftBar page={page} />}
-        >
-          <Show when={page.readOnly()}>
-            <p class="lb-refused" data-testid="library-linked">
-              {page.readOnly()}
-            </p>
-          </Show>
-          <p class="lb-status" data-testid="library-status">
-            {status()}
-          </p>
-          {sectionView(props.section, page)}
-        </EntityPage>
-      )}
-    </Show>
+    <PackFrame page={page} sections={SECTIONS} changes={changesBySection} current={props.section} render={() => libraryClient().renderLibrary({ name: page.name })}>
+      {sectionView(props.section, page)}
+    </PackFrame>
   );
 }
 
@@ -155,79 +60,10 @@ function sectionView(s: Section, page: Page): JSX.Element {
     case "keys":
       return <KeysSection page={page} />;
     case "draft":
-      return <DraftSection page={page} />;
+      return <LibraryDraft page={page} />;
     default:
       return <Overview page={page} />;
   }
-}
-
-// DraftBar sits on every section. It says how many changes the draft holds, and tries, commits or
-// discards it.
-function DraftBar(props: { page: Page }) {
-  const p = props.page;
-  const [busy, setBusy] = createSignal("");
-  const [discarding, setDiscarding] = createSignal(false);
-  const n = () => p.draft()?.operations.length ?? 0;
-  const run = async (what: string, f: () => Promise<string>) => {
-    setBusy(what);
-    p.status(`${what}…`);
-    try {
-      p.status(await f());
-      await p.reload();
-    } catch (err) {
-      p.status(explain(err));
-    } finally {
-      setBusy("");
-    }
-  };
-  const tryIt = () =>
-    run("Trying the draft on every design", async () => {
-      const name = p.draftName();
-      let op = await packDraftClient().tryPackDraft({ name });
-      while (op.state === OperationState.QUEUED || op.state === OperationState.RUNNING) {
-        op = await operationsClient().waitOperation({ name: op.name });
-      }
-      if (op.state !== OperationState.DONE) throw new Error(op.error || "the try did not finish");
-      window.location.assign(librarySectionUrl(p.id, "draft"));
-      return "";
-    });
-  const commit = () =>
-    run("Committing", async () => {
-      const r = await packDraftClient().commitPackDraft({ name: p.draftName() });
-      return `Committed as ${r.hash.slice(0, 19)}…`;
-    });
-  return (
-    <div class="lb-draft-bar" data-testid="draft-bar">
-      <Show when={n()} fallback={<span class="lb-note">No draft. The first edit starts one, and nothing reaches the library until it commits.</span>}>
-        <span>
-          <b>Draft {lastSegment(p.draftName())}</b>: {n() === 1 ? "1 change" : `${n()} changes`}, not yet in the library
-        </span>
-        <a class="lb-btn" href={librarySectionUrl(p.id, "draft")} data-action="review">
-          Review
-        </a>
-        <button type="button" class="lb-btn" data-action="try" disabled={!!busy()} onClick={() => void tryIt()}>
-          Try on every design
-        </button>
-        <button type="button" class="lb-btn lb-view" data-action="commit" disabled={!!busy() || !!p.readOnly()} title={p.readOnly()} onClick={() => void commit()}>
-          Commit
-        </button>
-        <button type="button" class="lb-btn" data-action="discard" disabled={!!busy()} onClick={() => setDiscarding(true)}>
-          Discard
-        </button>
-      </Show>
-      <Show when={discarding()}>
-        <ConfirmRemove
-          what={`draft ${lastSegment(p.draftName())}`}
-          note="Its changes go with it. The library is left as it is."
-          onClose={() => setDiscarding(false)}
-          onRemove={async () => {
-            await packDraftClient().deletePackDraft({ name: p.draftName() });
-            await p.reload();
-          }}
-        />
-      </Show>
-    </div>
-  );
 }
 
 // Overview lists each section with what it holds and what the draft changes, the projects that read
@@ -235,27 +71,7 @@ function DraftBar(props: { page: Page }) {
 function Overview(props: { page: Page }) {
   const p = props.page;
   const [projects] = createResource(async () => (await listProjects()).filter((pr: Project) => pr.defaultLibraries.some((l) => l === p.name || l.startsWith(`${p.name}@`))));
-  const [syncNote, setSyncNote] = createSignal("");
-  const lib = () => p.lib()!;
-  const sync = async () => {
-    try {
-      const r = await libraryClient().syncLibrary({ name: p.name });
-      setSyncNote(r.changed ? `Moved to ${r.toVersion.slice(0, 12)}.` : "Already at the source's version.");
-      await p.reload();
-    } catch (err) {
-      setSyncNote(explain(err));
-    }
-  };
-  const unlink = async () => {
-    try {
-      await libraryClient().unlinkLibrary({ name: p.name });
-      setSyncNote("Unlinked. The library keeps what it holds, and its sections are editable here.");
-      await p.reload();
-    } catch (err) {
-      setSyncNote(explain(err));
-    }
-  };
-  const [deleting, setDeleting] = createSignal(false);
+  const lib = () => p.pack()!;
   return (
     <>
       <p class="lb-note">The library is one versioned unit. Every section's edits go into one draft, Try shows what it changes, and Commit makes it the library's next version.</p>
@@ -299,73 +115,8 @@ function Overview(props: { page: Page }) {
           </Show>
         </Show>
       </p>
-      <h2>Source</h2>
-      <Show when={keptSourceWords(lib())} fallback={<p class="lb-meta">Kept on this server. {lib().files.length ? `${lib().files.length} files of its own.` : ""}</p>}>
-        <p class="lb-meta" data-testid="kept-source">
-          From {keptSourceWords(lib())}{" "}
-          <Show when={lib().source?.follow}>
-            <button type="button" class="lb-btn" onClick={() => void sync()}>
-              Sync
-            </button>{" "}
-          </Show>
-          <button type="button" class="lb-btn" onClick={() => void unlink()}>
-            Unlink
-          </button>
-        </p>
-      </Show>
-      <p class="lb-status">{syncNote()}</p>
-      <Show when={!keptSourceWords(lib())}>
-        <KeptUpload
-          kind={LIBRARIES}
-          label="Replace from a project folder"
-          id={p.id}
-          onDone={() => {
-            void p.reload();
-            p.status("Replaced.");
-          }}
-        />
-      </Show>
-      <button type="button" class="lb-btn lb-delete" data-action="delete-library" onClick={() => setDeleting(true)}>
-        Delete library
-      </button>
-      <Show when={deleting()}>
-        <ConfirmRemove
-          what={`library ${p.id}`}
-          note="A design that names it then fails to read, naming the library."
-          onClose={() => setDeleting(false)}
-          onRemove={async () => {
-            await libraryClient().deleteLibrary({ name: p.name });
-            window.location.assign(LIBRARIES.page);
-          }}
-        />
-      </Show>
+      <PackSource page={p} deleteNote="A design that names it then fails to read, naming the library." />
     </>
-  );
-}
-
-// Mark shows how the draft changes a row.
-function Mark(props: { mark: RowMark }) {
-  return (
-    <Show when={props.mark}>
-      <span class="lb-mark" data-mark={props.mark}>
-        {props.mark}
-      </span>
-    </Show>
-  );
-}
-
-// SectionHead is a section's heading, what it does, and its one New or Edit action.
-function SectionHead(props: { title: string; about: string; action: string; testid: string; off: string; onAction: () => void }) {
-  return (
-    <div class="lb-section-head">
-      <div>
-        <h2 class="lb-title">{props.title}</h2>
-        <p class="lb-note">{props.about}</p>
-      </div>
-      <button type="button" class="lb-btn lb-view" data-action={props.testid} disabled={!!props.off} title={props.off} onClick={() => props.onAction()}>
-        {props.action}
-      </button>
-    </div>
   );
 }
 
@@ -378,10 +129,10 @@ function BomSection(props: { page: Page }) {
   const p = props.page;
   const [editing, setEditing] = createSignal(false);
   const [m, { refetch }] = createResource(
-    () => [p.draft()?.name ?? "", p.lib()?.hash ?? ""] as const,
+    () => [p.draft()?.name ?? "", p.pack()?.hash ?? ""] as const,
     async ([draft]) => (await bomMappingClient().getBomMapping({ name: `${p.name}/bomMapping`, draft })).mapping,
   );
-  const base = () => p.lib()?.config?.bom;
+  const base = () => p.pack()?.config?.bom;
   const changed = (f: (typeof BOM_FIELDS)[number]["field"]) => (base()?.[f] ?? "") !== (m()?.[f] ?? "");
   return (
     <>
@@ -485,10 +236,10 @@ function AssignmentsSection(props: { page: Page }) {
   const [editing, setEditing] = createSignal<Assignment | "new" | null>(null);
   const [removing, setRemoving] = createSignal("");
   const [rows] = createResource(
-    () => [p.draft()?.name ?? "", p.draft()?.operations.length ?? 0, p.lib()?.hash ?? ""] as const,
+    () => [p.draft()?.name ?? "", p.draft()?.operations.length ?? 0, p.pack()?.hash ?? ""] as const,
     async ([draft]) => {
       const r = await libraryAssignmentClient().listLibraryAssignments({ parent: p.name, draft, pageSize: 1000 });
-      const base = new Map((p.lib()?.config?.lexicon?.assign ?? []).map((a) => [a.name, a]));
+      const base = new Map((p.pack()?.config?.lexicon?.assign ?? []).map((a) => [a.name, a]));
       const sameA = (a: Assignment, b: Assignment) => JSON.stringify(a) === JSON.stringify(b);
       return marked(base, r.assignments.filter((x) => x.assignment).map((x) => ({ name: x.assignment!.name, value: x.assignment! })), sameA);
     },
@@ -639,13 +390,13 @@ function KeysSection(props: { page: Page }) {
   const [editing, setEditing] = createSignal<{ name: string; spec?: KeySpec } | "new" | null>(null);
   const [removing, setRemoving] = createSignal("");
   const [data] = createResource(
-    () => [p.draft()?.name ?? "", p.draft()?.operations.length ?? 0, p.lib()?.hash ?? ""] as const,
+    () => [p.draft()?.name ?? "", p.draft()?.operations.length ?? 0, p.pack()?.hash ?? ""] as const,
     async ([draft]) => {
       const [ks, as] = await Promise.all([
         libraryKeyClient().listLibraryKeys({ parent: p.name, draft, pageSize: 1000 }),
         libraryAssignmentClient().listLibraryAssignments({ parent: p.name, draft, pageSize: 1000 }),
       ]);
-      const base = new Map(Object.entries(p.lib()?.config?.lexicon?.keys ?? {}));
+      const base = new Map(Object.entries(p.pack()?.config?.lexicon?.keys ?? {}));
       const sameK = (a: KeySpec, b: KeySpec) => JSON.stringify(a) === JSON.stringify(b);
       const rows = marked(
         base,
@@ -778,87 +529,15 @@ function KeyModal(props: { current?: { name: string; spec?: KeySpec }; onClose: 
   );
 }
 
-// DraftSection lists the draft's operations, each with Undo, and what the last Try found.
-function DraftSection(props: { page: Page }) {
-  const p = props.page;
-  const undo = async (i: number) => {
-    const d = p.draft();
-    if (!d) return;
-    try {
-      await packDraftClient().updatePackDraft({ draft: { name: d.name, operations: d.operations.filter((_, j) => j !== i) }, updateMask: { paths: ["operations"] } });
-      await p.reload();
-    } catch (err) {
-      p.status(explain(err));
-    }
-  };
+// LibraryDraft lists the library draft's operations and what the last Try found.
+function LibraryDraft(props: { page: Page }) {
   return (
-    <Show when={p.draft()?.operations.length} fallback={<p class="lb-meta" data-testid="draft-empty">No draft. An edit on any section starts one.</p>}>
-      <p class="lb-note">Every section's edits wait here as operations. Try runs them on the designs that read under the library, and Commit makes them the library's next version.</p>
-      <table class="lb-artifacts" data-testid="draft-ops">
-        <thead>
-          <tr>
-            <th />
-            <th>Section</th>
-            <th>Change</th>
-            <th />
-          </tr>
-        </thead>
-        <tbody>
-          <For each={p.draft()!.operations}>
-            {(op, i) => {
-              const r = opRow(op, p.lib()?.config);
-              return (
-                <tr data-section={r.section}>
-                  <td>{r.verb}</td>
-                  <td>
-                    <a href={librarySectionUrl(p.id, r.section)}>{SECTIONS.find((s) => s.id === r.section)?.label}</a>
-                  </td>
-                  <td class="lb-subject">{r.what}</td>
-                  <td>
-                    <button type="button" class="lb-btn" data-action="undo" onClick={() => void undo(i())}>
-                      Undo
-                    </button>
-                  </td>
-                </tr>
-              );
-            }}
-          </For>
-        </tbody>
-      </table>
-      <h2>Last try</h2>
-      <Show when={p.draft()!.lastTry} fallback={<p class="lb-meta" data-testid="draft-untried">Not tried yet. Try on every design reads each design that reads under the library, with and without the draft.</p>}>
-        {(t) => (
-          <div data-testid="draft-try">
-            <p class="lb-meta">
-              Read {t().designs.length ? t().designs.map(lastSegment).join(", ") : "no design: none reads under this library"}. It compares the naming lexicon; a BOM mapping change shows in a check after commit (agni issue 2648).
-            </p>
-            <For each={t().tables}>
-              {(tab) => (
-                <Show when={tab.rows.length} fallback={<p class="lb-meta">{tab.name.replace(/_/g, " ")}: none</p>}>
-                  <h3 class="lb-meta">{tab.name.replace(/_/g, " ")}</h3>
-                  <table class="lb-artifacts" data-table={tab.name}>
-                    <thead>
-                      <tr>
-                        <For each={tab.columns}>{(c) => <th>{c.name}</th>}</For>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      <For each={tab.rows.slice(0, 200)}>
-                        {(row) => (
-                          <tr>
-                            <For each={row.cells}>{(c) => <td>{c}</td>}</For>
-                          </tr>
-                        )}
-                      </For>
-                    </tbody>
-                  </table>
-                </Show>
-              )}
-            </For>
-          </div>
-        )}
-      </Show>
-    </Show>
+    <DraftSection
+      page={props.page}
+      rowOf={(op) => opRow(op, props.page.pack()?.config)}
+      labelOf={(id) => SECTIONS.find((s) => s.id === id)?.label ?? id}
+      tryNote="It compares the naming lexicon; a BOM mapping change shows in a check after commit (agni issue 2648)."
+    />
   );
 }
 
