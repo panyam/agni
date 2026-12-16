@@ -50,6 +50,8 @@ var docFlagExceptions = map[string]string{
 
 	"--prepare-every":   "agnids serve --role prepare: how often it looks for uploaded PDFs to read into pages (agni issue 2577)",
 	"--cache-doc-bytes": "agnids serve: the byte budget of the parsed doc-IRs the workbench keeps in memory (agni issue 2617)",
+
+	"--default-lexicon": "proposed by architecture/read-config.md for the server's default ReadConfig, not built yet (agni issue 2679)",
 }
 
 // TestDocsNameNoFlagTheCLILacks is issue 636's guard. It covers the half that
