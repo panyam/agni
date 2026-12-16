@@ -135,10 +135,7 @@ func wireServer(t *testing.T) string {
 }
 
 // wireServers are the servers a run's fixtures go to, by role. The --role serve server starts when
-// the first fixture naming it comes. Two servers in this one process share package state, and a run
-// that started the second before the first answered recorded other sourceFile paths for the first,
-// which a real `agni serve` does not answer. The serve-role fixtures come last, so a client's two
-// processes answer as this test does.
+// the first fixture naming it comes.
 type wireServers struct {
 	t     *testing.T
 	addrs map[string]string

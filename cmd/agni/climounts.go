@@ -246,8 +246,9 @@ func projectRootAbove(abs string) (root, id string, err error) {
 // cliWS is the workspace for this run, built once on first use.
 //
 // It is package-level like the flag variables, because a CLI process serves exactly one invocation
-// and "the mounts for this run" is process state. Nothing mutates it after the first call and no
-// request path reads it. CONSTRAINTS C22 allows that startup-default shape.
+// and "the mounts for this run" is process state. Nothing mutates it after the first call. A
+// server's loader reads it only for a file outside the server's folder mounts (servedLoader).
+// CONSTRAINTS C22 allows that startup-default shape.
 var (
 	cliWSOnce sync.Once
 	cliWSVal  *cliWorkspace

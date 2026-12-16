@@ -32,6 +32,32 @@ type osLoader struct {
 	guard *service.AccessGuard
 }
 
+// servedLoader is newLoader for a server that reads through table. A file is named by its path in
+// the table's folder mount that holds it, the longest root winning, and otherwise as newLoader
+// names it. Imagine agni serve --mount-root finding a boards folder. No --mount flag declared it, so
+// the CLI's workspace does not hold it, and naming through the workspace alone gave each finding
+// its file's base name (agni issue 2691). A GitHub mount's view is left to newLoader, since asking
+// the table for its folder can build the view.
+func servedLoader(table *mountset.Table) *formats.Loader {
+	l := newLoader()
+	cli := l.SourceName
+	l.SourceName = func(path string) string {
+		if filepath.IsAbs(path) {
+			var roots []string
+			for _, m := range table.List() {
+				if m.Kind == mounts.KindFolder {
+					roots = append(roots, m.Source)
+				}
+			}
+			if rel, ok := relIn(roots, path); ok {
+				return rel
+			}
+		}
+		return cli(path)
+	}
+	return l
+}
+
 // resolve is the mount table's Resolve, after the guard lets the caller read uri.
 func (l *osLoader) resolve(ctx context.Context, uri mounts.URI) (string, error) {
 	if err := l.guard.URI(ctx, uri); err != nil {
