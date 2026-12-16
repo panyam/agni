@@ -322,7 +322,8 @@ carries over as the figure shows.
 - A design stored with an `ARTIFACT_TYPE_PARAMS` artifact is refused by name (agni issue 2523).
   `TestVerdictAuditServerParity` holds a stored design's verdicts on Glasgow and Jetson to the CLI's.
 - A CSV has no format that marks it as a BOM, so only `bom:` types the artifact (agni issue 2106).
-  With no `bom_mapping:`, the BOM reads under its libraries' mapping.
+  With no `bom_mapping:`, the BOM reads under the last of its libraries that maps one, and a BOM
+  that fails to read under it names that library (agni issue 2646).
 
 `agni check <folder>` still reads a folder by its path. The browser engine and the static demo have
 no store, so they list their seeded boards.
