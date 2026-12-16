@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-16, at `3213fb1e0`.
+Last pruned 2026-12-16, at `90bf528c1`.
 
 ## At a glance
 
@@ -38,10 +38,10 @@ Last pruned 2026-12-16, at `3213fb1e0`.
   #2603, closed by PR 2606 (f880cf85c). v0.19.5 released with all of it.
 - Mission #2505 (shared datasheet corpus) closed 2026-12-15: `make -C exercises corpus` passes 26
   of 26 at e9ab4c91f, after PR 2675 closed #2542. PR 2689 (fcee5a286) closed #2684: `agni serve`
-  relays a datasheet service URL its project names to the browser engine. A URL a design names
-  outside its project is #2696 (P3, waiting). Datasheets in `ReadConfig` and the browser side of
+  relays a datasheet service URL its project names to the browser engine. PR 2698 (90bf528c1)
+  closed #2696: `/specs-relay?design=` relays a URL a design names in its own config. Datasheets in `ReadConfig` and the browser side of
   #2637 are raised on #2637.
-- **#2637, libraries** (10 of 14, active). PR 2687 (046ca7d2) closed #2677 and #2678: a lexicon, a
+- **#2637, libraries** (11 of 14, active). PR 2687 (046ca7d2) closed #2677 and #2678: a lexicon, a
   BOM mapping and a part list are each a resource with drafts. A project, a design and a request
   name what a read uses in a `ReadConfig` and a `CheckConfig`, and reports record each at its
   version. `agni config push`, `agni projects config` and `agni designs config` write and set them,
@@ -110,7 +110,9 @@ Last pruned 2026-12-16, at `3213fb1e0`.
   PR 2616's CI fix for the canvas bar, are in v0.19.6.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
   PR 2690 (cdc84fa92) closed #2631: every client reads `PartsUnprepared`, and the wire fixtures
-  replay a `--role serve` refusal. The kind step is #2691 (P3, waiting, on mission #2161).
+  replay a `--role serve` refusal. PR 2698 (90bf528c1) closed #2691 and #2704: the multi-replica
+  exercise's last step prepares a refused revision through ingest on kind, and a served file in a
+  `--mount-root` or GitHub mount is named by its path in the mount (`mountset.Table.Rel`).
 - Earlier (makers, image, chart, EDIF): PR 2556 merged (#2551, #2553, #2554, #2555), and v0.19.1 tagged. Earlier (team): PR 2550 merged (#2549). Earlier (CI): PR 2548 merged (#2544 step 1); devloop v0.8.16 released for ciaffected. Earlier (corpus): PR 2527 merged (#2523); agni-samples 46 and 47 merged, v0.1.25 and v0.1.26 released. Earlier (datasheets): PR 2530 merged (#261, #2531). Earlier: PRs 2517, 2520 and 2522 merged; agni-samples 43, 44 and 45 merged and
   v0.1.23 and v0.1.24 released. The samples fetch now has a stall timeout: #2520's two cold-cache
   CI jobs hung in `curl` until cancelled.
