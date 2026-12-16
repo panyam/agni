@@ -3,17 +3,17 @@ title: "The seven levels"
 description: "What each level of hardware knowledge means, how to tell you have it, and which sections of the course operate there."
 ---
 
-The [course](../) is organised by topic, because each chapter is about one topic. A chapter takes one subject up the ladder. That lets [chapter 3](../03-why-every-chip-needs-capacitors/) show the same capacitor as a role, a failure mode, a number and a layout problem in one sitting.
+The [course](../) is organised by topic, and each chapter takes one subject up the ladder. [Chapter 3](../03-why-every-chip-needs-capacitors/) shows one capacitor as a role, a failure mode, a number and a layout problem. This page is the other axis. It defines each level, gives a test for whether you have it, and maps every course section that operates there.
 
-This page is the other axis. Each level is defined here, with a test for whether you have it and a map of every section in the course that operates there. Read the course by topic, or read one level across the whole course.
+{{ includeFile "figures/learn-levels-map.svg" }}
 
-**The levels are a difficulty scale, not a syllabus.** Nobody climbs them uniformly. A working engineer is at EE7 on the two subsystems they own and EE3 on the rest of the board. That is the ordinary shape of the job rather than a gap in it. Their purpose is to calibrate an explanation: "explain `output-output-conflict` at EE4" asks for the bench symptom rather than the definition, in the same way ELI15 asks for a register.
+**The levels are a difficulty scale, not a syllabus.** A working engineer is at EE7 on the two subsystems they own and at EE3 on the rest of the board, and that is the ordinary shape of the job. The levels calibrate an explanation. "Explain `output-output-conflict` at EE4" asks for the bench symptom rather than the definition, as ELI15 asks for a register.
 
 ## Parts (EE1)
 
 This level answers *what is that component?*
 
-It takes Ohm's law, and what a resistor, capacitor, inductor, diode and transistor each do on their own. The course assumes this floor rather than teaching it, and most people arriving from software already have it.
+It takes Ohm's law, and what a resistor, capacitor, inductor, diode and transistor each do on their own. The course assumes this floor, and most people arriving from software have it.
 
 - [A board is a few kinds of thing](../01-what-a-board-is-made-of/#a-board-is-a-few-kinds-of-thing-ee1), the whole vocabulary, and how short it is
 
@@ -21,7 +21,7 @@ It takes Ohm's law, and what a resistor, capacitor, inductor, diode and transist
 
 At EE2 you can answer *are these two pins connected?*
 
-The drawing is not the circuit. A schematic is a rendering of a netlist, several things that look like connections are not, and several connections are invisible. Checked by the structural half of `connectivity`, plus reader checks such as `symbol-unresolved`.
+The drawing is not the circuit. A schematic is a rendering of a netlist. Some things that look like connections are not, and some connections are invisible. The structural half of `connectivity` checks it, with reader checks such as `symbol-unresolved`.
 
 - [The same part, different jobs](../01-what-a-board-is-made-of/#the-same-part-different-jobs-ee2), reading a part from what it connects to
 - [The drawing is a rendering](../02-the-drawing-is-not-the-circuit/#the-drawing-is-a-rendering-ee2), what actually gets built
@@ -56,7 +56,7 @@ Every part has a job, and there are about twenty recurring ones. Most of `connec
 
 This level answers *how does this break, and what does the bench see?*
 
-A defect has a symptom, not just a state. Some faults never appear at power-on, and that makes them expensive. At this level, severity, the `Impact` field and triage become readable.
+A defect has a symptom, not just a state. Some faults never appear at power-on, and that makes them expensive. Severity, the `Impact` field and triage become readable here.
 
 - [The failure mode](../03-why-every-chip-needs-capacitors/#the-failure-mode-ee4), why missing decoupling is a warning
 - [Why this one is an error](../04-pull-ups-and-undefined-states/#why-this-one-is-an-error-ee4), and why the other is not
@@ -72,7 +72,7 @@ A defect has a symptom, not just a state. Some faults never appear at power-on, 
 
 At EE5 you can answer *is this within spec, and which datasheet row says so?*
 
-It covers absolute maximum against recommended operating, derating, tolerance and worst case. A claim you cannot trace to a row in a document is an opinion. Checked by the `datasheet` category over the parameter layer.
+It covers absolute maximum against recommended operating, derating, tolerance and worst case. A claim you cannot trace to a row in a document is an opinion. The `datasheet` category checks it over the parameter layer.
 
 - [The numbers](../03-why-every-chip-needs-capacitors/#the-numbers-ee5), voltage rating, derating, and DC bias
 - [Choosing the resistor](../04-pull-ups-and-undefined-states/#choosing-the-resistor-ee5), which way a pull-up can be wrong, in both directions
@@ -116,4 +116,4 @@ Where a part physically sits changes what it does electrically. The `board` cate
 - [A fourth kind of authority](../12-when-the-copper-matters/#a-fourth-kind-of-authority-ee7), where a fabrication limit comes from
 - [The netlist did not change](../12-when-the-copper-matters/#the-netlist-did-not-change-ee7), why a connectivity rule cannot see the gap between two nets
 
-[Chapter 12](../12-when-the-copper-matters/) is properly about this level.
+[Chapter 12](../12-when-the-copper-matters/) is wholly about this level.
