@@ -56,7 +56,7 @@ a BOM mapping and an approved-parts list are one value each, so no order arises.
 | `symbolPacks/{pack}` | symbols by the key a schematic writes, from its own files or a mount folder | changes |
 | `lexicons/{lexicon}` | vocabulary patterns, keys and assignments | changes |
 | `bomMappings/{mapping}` | which BOM column holds what | changes |
-| `approvedParts/{list}` | each team part number with the maker parts it may be built with | changes |
+| `partLists/{list}` | each team part number with the maker parts it may be built with, at `partLists/{list}/parts/{part_number}` | changes |
 | `rulesets/{rule_set}` | asserts, edge classes, group kinds, rules, profiles, params, checklists | calculates |
 | `modules/{module}` | Datalog files of derived relations | calculates |
 
@@ -77,7 +77,7 @@ A project, a design and a request each carry the same record:
 message ReadConfig {
   string lexicon = 1;                // "lexicons/{lexicon}", or "lexicons/{lexicon}@{version}"
   string bom_mapping = 2;
-  string approved_parts = 3;
+  string part_list = 3;              // "partLists/{list}"
   repeated string symbol_packs = 4;  // the first to answer a key wins
 }
 
@@ -101,7 +101,10 @@ Each read resolves each field from the nearest place that sets it:
 4. the server's defaults, `agni serve --default-lexicon` and alike
 
 A repeated field resolves the same way, as a whole list. A design that lists symbol packs replaces
-its project's list rather than adding to it.
+its project's list rather than adding to it. A design that wants its project's packs plus one of its
+own copies the project's list and edits the copy, and the design page offers to start from the
+project's list. There is no marker that means "the project's list here", since that came from
+layering files on a file system.
 
 The read records each resolved reference at its version. A snapshot's identity is the design's
 content and those versions. A check's results are keyed by the snapshot and the versions of its
@@ -136,10 +139,13 @@ from.
 
 ## Open questions
 
-- **Resource names.** `approvedParts/{list}` reads oddly next to `approvedParts/{part_number}` inside
-  a list. `partLists/{list}` is one alternative.
-- **One list replacing another.** A design that wants its project's symbol packs plus one of its own
-  must repeat the project's. An `inherit` marker in the list would avoid that, at the cost of a
-  second rule.
 - **The built-in lexicon.** Today a design with no lexicon reads under the default pack. Under this
   proposal the server's default `ReadConfig` names it, so a team can replace it.
+
+## Decided
+
+- **A part list's name.** `partLists/{list}`, with its parts at `partLists/{list}/parts/{part_number}`.
+  A list is a resource a `ReadConfig` names, and one a person opens to see its parts. The
+  `ApprovedPartService` shapes from agni issue 2645 move under it unchanged.
+- **No inherit marker.** A design's list replaces its project's whole, as "A read resolves each
+  field" says.
