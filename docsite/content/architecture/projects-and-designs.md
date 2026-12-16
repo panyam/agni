@@ -444,19 +444,25 @@ under the library, and commits it. The next check reads both changes (agni issue
 
 Each section is a resource under its library with a service of its own. `BomMappingService` holds
 `libraries/{library}/bomMapping`, `LibraryAssignmentService` holds
-`libraries/{library}/assignments/{assignment}`, and `LibraryKeyService` holds
-`libraries/{library}/keys/{key}`. The library is still the versioned unit, since its sections depend on
+`libraries/{library}/assignments/{assignment}`, `LibraryKeyService` holds
+`libraries/{library}/keys/{key}`, and `ApprovedPartService` holds
+`libraries/{library}/approvedParts/{approved_part}` (agni issue 2645). The library is still the versioned unit, since its sections depend on
 each other. The approved parts read a BOM line by the mapping's `part_number_column`, and an
 assignment may set only a key the lexicon declares. So every write names a draft of the library and
 adds an operation to it, and `PackDraftService` tries the draft and commits it as one new version. A
 read that names the draft shows the library as the draft leaves it. Each collection has BatchGet and
 BatchUpdate, and a batch goes into its draft whole or not at all.
 
+An approved part is named by its part number, path-escaped, so `SST26VF064B-104I/SM` is
+`approvedParts/SST26VF064B-104I%2FSM`. Create takes `approved_part_id` for a caller who wants a slug
+instead. The part keeps its id when its part number changes, and `project.yaml` writes `id:` only
+when it differs from the escaped part number.
+
 Yaml is how a library comes in from a repo or goes out to one. `agni libraries export` writes a
-stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys
-and assignments into a draft through the batch RPCs, and `--commit` commits it. `agni libraries
-push` still replaces a library whole, and it is the only way in for symbol folders, derived
-relations and approved parts until their services exist (agni issues 2644, 2645). The library page
+stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys,
+assignments and approved parts into a draft through the batch RPCs, and `--commit` commits it. `agni
+libraries push` still replaces a library whole, and it is the only way in for symbol folders and
+derived relations until their services exist (agni issue 2644). The library page
 edits through the same services in agni issue 2646.
 
 Both kinds share one store and service kernel, `service/keptservice.go`. A `KeptRecord`
