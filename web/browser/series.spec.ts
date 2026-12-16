@@ -44,10 +44,12 @@ async function shot(page: Page, name: string): Promise<void> {
 // makeSeries makes a series from a project's page and returns its page's path.
 async function makeSeries(page: Page, project: string, title: string): Promise<string> {
   await page.goto(project);
+  await page.locator("[data-action=new-series]").click();
   const form = page.getByTestId("new-series");
   await form.locator('input[name="title"]').fill(title);
-  await form.locator("button").click();
-  const row = page.locator("[data-testid=project-series] li", { hasText: title });
+  await form.locator("input[value=later]").check();
+  await form.locator("[data-action=save]").click();
+  const row = page.locator("[data-testid=project-series] tbody tr", { hasText: title });
   await row.waitFor({ timeout: 30_000 });
   return (await row.locator("a").getAttribute("href")) ?? "";
 }
@@ -90,9 +92,10 @@ describe("a board's revisions on the library pages", () => {
     await withPage(browser, async (page) => {
       const base = server.base;
       await page.goto(`${base}/projects/`);
+      await page.locator("[data-action=new-project]").click();
       const made = page.getByTestId("new-project");
       await made.locator('input[name="title"]').fill("MotherBoard");
-      await made.locator("button.lb-submit").click();
+      await made.locator("[data-action=save]").click();
       await page.waitForURL(/\/projects\/p[a-z2-7]{7}$/, { timeout: 30_000 });
       const project = page.url();
 

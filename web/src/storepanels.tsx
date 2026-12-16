@@ -10,98 +10,155 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { MountKind, type Mount } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { projectClient, uploadsClient, workspaceClient } from "./api.js";
+import { EntityModal, SectionHead } from "./entity.jsx";
 import { explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, when } from "./librarypanels.jsx";
 import { designId, libraryUrl, type Picked } from "./libraryupload.js";
 import { byRevision } from "./seriespanels.jsx";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
-import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, projectUrl, seriesUrl } from "./storepages.js";
+import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, PROJECTS_PREFIX, projectUrl, seriesUrl } from "./storepages.js";
 
 
-// Projects lists the projects a server holds, with the form to make one. The form asks for a title
-// alone, and the server picks the id (agni issue 2568).
+// Projects lists the projects a server holds, one row each with its series and default libraries
+// and rule sets. New project opens a modal: a title, the defaults, and the id under More, which the
+// server makes from the title when it is left empty (agni issues 2568, 2660).
 function Projects() {
   const [projects, setProjects] = createSignal<Project[]>([]);
+  const [series, setSeries] = createSignal<Series[]>([]);
   const [status, setStatus] = createSignal("Loading…");
-  const [title, setTitle] = createSignal("");
+  const [making, setMaking] = createSignal(false);
   void listProjects()
     .then((ps) => {
       setProjects(ps);
-      setStatus(ps.length ? "" : "No projects yet.");
+      setStatus(ps.length ? "" : "No projects yet. Press New project to make one.");
     })
     .catch((err) => setStatus(explain(err)));
-  const make = async () => {
-    try {
-      const p = await projectClient().createProject({ projectId: "", project: { title: title() } });
-      window.location.assign(projectUrl(lastSegment(p.name)));
-    } catch (err) {
-      setStatus(explain(err));
-    }
-  };
+  void listAllSeries("")
+    .then(setSeries)
+    .catch(() => setSeries([]));
+  const seriesOf = (p: Project) => series().filter((x) => x.project === p.name);
   return (
     <div class="lb-library">
       <StoreNav here="projects" />
-      <p class="lb-tagline">A project holds series of designs, and the rule sets a check of them applies first.</p>
+      <SectionHead
+        title="Projects"
+        about="A project groups a board's series, and names the libraries and rule sets its designs read under by default."
+        action="New project"
+        testid="new-project"
+        off=""
+        onAction={() => setMaking(true)}
+      />
       <p class="lb-status" data-testid="projects-status">
         {status()}
       </p>
-      <ul class="lb-list">
-        <For each={projects()}>
-          {(p) => (
-            <li class="lb-row" data-project={p.name}>
-              <a class="lb-link" href={projectUrl(lastSegment(p.name))}>
-                <span class="lb-label">{p.title || lastSegment(p.name)}</span>
-                <span class="lb-id">{lastSegment(p.name)}</span>
-              </a>
-              <Show when={p.defaultLibraries.length}>
-                <span class="lb-when">libraries {p.defaultLibraries.map(lastSegment).join(", ")}</span>
-              </Show>
-              <Show when={p.defaultRuleSets.length}>
-                <span class="lb-when">rule sets {p.defaultRuleSets.map(lastSegment).join(", ")}</span>
-              </Show>
-            </li>
-          )}
-        </For>
-      </ul>
-      <form
-        class="lb-new"
-        data-testid="new-project"
-        onSubmit={(ev) => {
-          ev.preventDefault();
-          void make();
-        }}
-      >
-        <h2>New project</h2>
-        <label>
-          Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-        </label>
-        <button type="submit" class="lb-submit" disabled={!title().trim()}>
-          Create
-        </button>
-      </form>
+      <Show when={projects().length}>
+        <table class="lb-artifacts" data-testid="projects-table">
+          <thead>
+            <tr>
+              <th>Project</th>
+              <th>Title</th>
+              <th>Series</th>
+              <th>Default libraries</th>
+              <th>Default rule sets</th>
+            </tr>
+          </thead>
+          <tbody>
+            <For each={projects()}>
+              {(p) => (
+                <tr data-project={p.name}>
+                  <td>
+                    <a class="lb-link" href={projectUrl(lastSegment(p.name))}>
+                      {lastSegment(p.name)}
+                    </a>
+                  </td>
+                  <td>{p.title}</td>
+                  <td>{seriesOf(p).map((x) => x.title || lastSegment(x.name)).join(", ") || <span class="lb-meta">none</span>}</td>
+                  <td>{p.defaultLibraries.map(lastSegment).join(", ") || <span class="lb-meta">none</span>}</td>
+                  <td>{p.defaultRuleSets.map(lastSegment).join(", ") || <span class="lb-meta">none</span>}</td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </Show>
+      <Show when={making()}>
+        <ProjectModal
+          onClose={() => setMaking(false)}
+          onSave={async (id, fields) => {
+            const p = await projectClient().createProject({ projectId: id, project: fields });
+            window.location.assign(projectUrl(lastSegment(p.name)));
+          }}
+        />
+      </Show>
     </div>
   );
 }
 
-// ProjectSeries lists the series a project holds, each with its title and latest revision, and makes
-// one (agni issue 2442). designs are the project's designs. Each series opens its latest one in the
-// viewer, and folds the earlier ones under it, each with its own button (agni issue 2568).
-function ProjectSeries(props: { project: string; designs: Design[] }) {
+// ProjectModal makes a project, or edits one when current is given: its title and its default
+// libraries and rule sets, each in read order. A new project's id sits under More, and an empty one
+// lets the server make it from the title.
+function ProjectModal(props: { current?: Project; onClose: () => void; onSave: (id: string, fields: { title: string; defaultLibraries: string[]; defaultRuleSets: string[] }) => Promise<void> }) {
+  const c = props.current;
+  const [title, setTitle] = createSignal(c?.title ?? "");
+  const [libs, setLibs] = createSignal<string[]>(c?.defaultLibraries ?? []);
+  const [sets, setSets] = createSignal<string[]>(c?.defaultRuleSets ?? []);
+  const [id, setID] = createSignal("");
+  const [libraries, setLibraries] = createSignal<Kept[]>([]);
+  const [ruleSets, setRuleSets] = createSignal<Kept[]>([]);
+  void listKept(LIBRARIES)
+    .then(setLibraries)
+    .catch(() => setLibraries([]));
+  void listKept(RULE_SETS)
+    .then(setRuleSets)
+    .catch(() => setRuleSets([]));
+  return (
+    <EntityModal
+      title={c ? `Edit project ${lastSegment(c.name)}` : "New project"}
+      testid={c ? "edit-project" : "new-project"}
+      saveLabel={c ? "Save" : "Create project"}
+      saveOff={title().trim() ? undefined : "A project needs a title."}
+      onClose={props.onClose}
+      onSave={async () => {
+        if (id().includes("/")) return "An id has no /. Leave it empty to make one from the title.";
+        await props.onSave(id().trim(), { title: title().trim(), defaultLibraries: libs(), defaultRuleSets: sets() });
+        return undefined;
+      }}
+    >
+      <div class="lb-new">
+        <label>
+          Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        </label>
+        <h3>Default libraries, read in this order</h3>
+        <KeptOrder names={libs()} kept={libraries()} testid="project-libraries" attr="data-library" add="Add a library" addTestid="add-library" empty="None. Its designs read under the server's default libraries, if it names any." onChange={setLibs} />
+        <h3>Default rule sets, applied in this order</h3>
+        <KeptOrder names={sets()} kept={ruleSets()} testid="project-rulesets" attr="data-ruleset" add="Add a rule set" addTestid="add-ruleset" onChange={setSets} />
+        <Show when={!c}>
+          <details data-testid="new-project-more">
+            <summary>More</summary>
+            <label>
+              Id <input name="id" placeholder="made from the title" value={id()} onInput={(e) => setID(e.currentTarget.value)} />
+            </label>
+            <p class="lb-note">The project's name, projects/{"{id}"}. Change it only to pick a different one.</p>
+          </details>
+        </Show>
+      </div>
+    </EntityModal>
+  );
+}
+
+// ProjectSeries lists the series a project holds, one row each with its latest revision and how many
+// it has, and Rename and Archive (agni issues 2442, 2660). designs are the project's designs. Each
+// series opens its latest revision in the viewer, and folds the earlier ones under it (agni issue
+// 2568). New series is a modal the page's own button opens.
+function ProjectSeries(props: { project: string; designs: Design[]; making: boolean; onMade: () => void; onClose: () => void }) {
   const [series, setSeries] = createSignal<Series[]>([]);
-  const [title, setTitle] = createSignal("");
   const [status, setStatus] = createSignal("");
-  const load = async () => setSeries(await listAllSeries(`project = "${props.project}"`));
+  const [renaming, setRenaming] = createSignal<Series | null>(null);
+  const load = async () => setSeries(await listAllSeries(`project = "${props.project}"`, true));
   void load().catch((err) => setStatus(explain(err)));
-  const make = () => {
-    setStatus("Making the series…");
-    void projectClient()
-      .createSeries({ series: { title: title(), project: props.project } })
-      .then(() => {
-        setTitle("");
-        setStatus("");
-        return load();
-      })
-      .catch((err) => setStatus(explain(err)));
-  };
+  const update = (s: Series, patch: { title?: string; archived?: boolean }, path: string) =>
+    projectClient()
+      .updateSeries({ series: { name: s.name, ...patch }, updateMask: { paths: [path] } })
+      .then(load);
   return (
     <>
       <h2>Series</h2>
@@ -112,35 +169,125 @@ function ProjectSeries(props: { project: string; designs: Design[] }) {
         </p>
       </Show>
       <Show when={series().length > 0} fallback={<p class="lb-note">No series in this project yet.</p>}>
-        <ul class="lb-list" data-testid="project-series">
-          <For each={series()}>
-            {(s) => (
-              <SeriesRow series={s} designs={byRevision(props.designs.filter((d) => d.series === s.name)).reverse()} />
-            )}
-          </For>
-        </ul>
+        <table class="lb-artifacts" data-testid="project-series">
+          <thead>
+            <tr>
+              <th>Series</th>
+              <th>Title</th>
+              <th>Latest</th>
+              <th>Revisions</th>
+              <th />
+            </tr>
+          </thead>
+          <tbody>
+            <For each={series()}>
+              {(s) => (
+                <SeriesRow
+                  series={s}
+                  designs={byRevision(props.designs.filter((d) => d.series === s.name)).reverse()}
+                  onRename={() => setRenaming(s)}
+                  onArchive={() => void update(s, { archived: !s.archived }, "archived").catch((err) => setStatus(explain(err)))}
+                />
+              )}
+            </For>
+          </tbody>
+        </table>
       </Show>
-      <form
-        class="lb-add"
-        data-testid="new-series"
-        onSubmit={(e) => {
-          e.preventDefault();
-          make();
-        }}
-      >
-        <input name="title" placeholder="DV0" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
-        <button type="submit" disabled={!title().trim()}>
-          New series
-        </button>
-        <span class="lb-note">{status()}</span>
-      </form>
+      <p class="lb-status" data-testid="project-series-status">
+        {status()}
+      </p>
+      <Show when={renaming()}>
+        {(s) => <RenameSeries series={s()} onClose={() => setRenaming(null)} onSave={(title) => update(s(), { title }, "title")} />}
+      </Show>
+      <Show when={props.making}>
+        <NewSeries
+          project={props.project}
+          onClose={props.onClose}
+          onMade={async (made, upload) => {
+            await load();
+            props.onMade();
+            if (upload) window.location.assign(`${seriesUrl(lastSegment(made.name))}?new=revision`);
+          }}
+        />
+      </Show>
     </>
+  );
+}
+
+// NewSeries makes a series in a project. First revision says what comes next: Upload files opens the
+// new series' page on its New revision modal, and Later leaves it empty for a push to add @1. The id
+// sits under More.
+function NewSeries(props: { project: string; onClose: () => void; onMade: (s: Series, upload: boolean) => Promise<void> }) {
+  const [title, setTitle] = createSignal("");
+  const [first, setFirst] = createSignal<"upload" | "later">("upload");
+  const [id, setID] = createSignal("");
+  return (
+    <EntityModal
+      title="New series"
+      testid="new-series"
+      saveLabel="Create series"
+      saveOff={title().trim() ? undefined : "A series needs a title."}
+      onClose={props.onClose}
+      onSave={async () => {
+        if (id().includes("/")) return "An id has no /. Leave it empty to make one from the title.";
+        const s = await projectClient().createSeries({ seriesId: id().trim(), series: { title: title().trim(), project: props.project } });
+        await props.onMade(s, first() === "upload");
+        return undefined;
+      }}
+    >
+      <div class="lb-new">
+        <label>
+          Title <input name="title" placeholder="DV0" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        </label>
+        <fieldset class="lb-choices" data-testid="new-series-first">
+          <legend>First revision</legend>
+          <label>
+            <input type="radio" name="first" value="upload" checked={first() === "upload"} onChange={() => setFirst("upload")} /> Upload files: a schematic, board, BOM and companions, uploaded next
+          </label>
+          <label>
+            <input type="radio" name="first" value="later" checked={first() === "later"} onChange={() => setFirst("later")} /> Later: the series starts empty, and a push adds @1
+          </label>
+        </fieldset>
+        <details data-testid="new-series-more">
+          <summary>More</summary>
+          <label>
+            Id <input name="id" placeholder="made from the title" value={id()} onInput={(e) => setID(e.currentTarget.value)} />
+          </label>
+          <p class="lb-note">The series' name, series/{"{id}"}. Change it only to pick a different one.</p>
+        </details>
+      </div>
+    </EntityModal>
+  );
+}
+
+// RenameSeries changes a series' title. Its id stays.
+export function RenameSeries(props: { series: Series; onClose: () => void; onSave: (title: string) => Promise<unknown> }) {
+  const [title, setTitle] = createSignal(props.series.title);
+  return (
+    <EntityModal
+      title={`Rename ${props.series.title || lastSegment(props.series.name)}`}
+      testid="series-info"
+      saveLabel="Rename"
+      saveOff={title().trim() ? undefined : "A series needs a title."}
+      onClose={props.onClose}
+      onSave={async () => {
+        await props.onSave(title().trim());
+        return undefined;
+      }}
+    >
+      <div class="lb-new">
+        <label>
+          Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
+        </label>
+        <p class="lb-note">The series keeps its name, {props.series.name}, and its revisions keep theirs.</p>
+      </div>
+    </EntityModal>
   );
 }
 
 // SeriesRow is one series on its project's page, with designs newest first. Its latest design opens
 // in the viewer from the row, and the earlier ones wait under a closed disclosure.
-function SeriesRow(props: { series: Series; designs: Design[] }) {
+function SeriesRow(props: { series: Series; designs: Design[]; onRename: () => void; onArchive: () => void }) {
   const s = props.series;
   const latest = () => props.designs[0];
   const open = (d: Design | undefined) => (
@@ -153,46 +300,63 @@ function SeriesRow(props: { series: Series; designs: Design[] }) {
     </Show>
   );
   return (
-    <li class="lb-row lb-series-row" data-series={s.name} data-design={latest()?.name}>
-      <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
-        <span class="lb-label">{s.title || lastSegment(s.name)}</span>
-        <span class="lb-id">{lastSegment(s.name)}</span>
-      </a>
-      <Show when={s.latestRevision > 0}>
-        <span class="lb-revision">@{s.latestRevision}</span>
-      </Show>
-      {open(latest())}
-      <Show when={props.designs.length > 1}>
-        <details class="lb-older">
-          <summary>{`${props.designs.length - 1} earlier revision${props.designs.length > 2 ? "s" : ""}`}</summary>
-          <ul class="lb-list">
-            <For each={props.designs.slice(1)}>
-              {(d) => (
-                <li class="lb-row" data-design={d.name}>
-                  <span class="lb-revision">@{d.revision}</span>
-                  <a class="lb-link" href={libraryUrl(designId(d.name))}>
-                    <span class="lb-label">{d.title || designId(d.name)}</span>
-                  </a>
-                  <span class="lb-when">{when(d)}</span>
-                  {open(d)}
-                </li>
-              )}
-            </For>
-          </ul>
-        </details>
-      </Show>
-    </li>
+    <tr class="lb-series-row" data-series={s.name} data-design={latest()?.name}>
+      <td>
+        <a class="lb-link" href={seriesUrl(lastSegment(s.name))}>
+          {lastSegment(s.name)}
+        </a>
+        <Show when={s.archived}>
+          {" "}
+          <span class="lb-archived">archived</span>
+        </Show>
+      </td>
+      <td>{s.title}</td>
+      <td>
+        <Show when={s.latestRevision > 0} fallback={<span class="lb-meta">none yet</span>}>
+          <span class="lb-revision">@{s.latestRevision}</span> {open(latest())}
+        </Show>
+        <Show when={props.designs.length > 1}>
+          <details class="lb-older">
+            <summary>{`${props.designs.length - 1} earlier revision${props.designs.length > 2 ? "s" : ""}`}</summary>
+            <ul class="lb-list">
+              <For each={props.designs.slice(1)}>
+                {(d) => (
+                  <li class="lb-row" data-design={d.name}>
+                    <span class="lb-revision">@{d.revision}</span>
+                    <a class="lb-link" href={libraryUrl(designId(d.name))}>
+                      <span class="lb-label">{d.title || designId(d.name)}</span>
+                    </a>
+                    <span class="lb-when">{when(d)}</span>
+                    {open(d)}
+                  </li>
+                )}
+              </For>
+            </ul>
+          </details>
+        </Show>
+      </td>
+      <td>{props.designs.length}</td>
+      <td class="lb-row-actions">
+        <button type="button" class="lb-btn" data-action="rename" onClick={() => props.onRename()}>
+          Rename
+        </button>{" "}
+        <button type="button" class="lb-btn" data-action="archive" onClick={() => props.onArchive()}>
+          {s.archived ? "Unarchive" : "Archive"}
+        </button>
+      </td>
+    </tr>
   );
 }
 
-// ProjectPage shows one project: its series, each with its designs, and its default rule sets.
+// ProjectPage shows one project: its default libraries and rule sets, read-only with Edit project, and
+// its series with New series (agni issue 2660).
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
   const [project, setProject] = createSignal<Project | null>(null);
   const [designs, setDesigns] = createSignal<Design[]>([]);
-  const [packs, setPacks] = createSignal<Kept[]>([]);
-  const [libraries, setLibraries] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
+  const [editing, setEditing] = createSignal(false);
+  const [making, setMaking] = createSignal(false);
   const load = async () => {
     const p = await projectClient().getProject({ name });
     setProject(p);
@@ -200,53 +364,59 @@ function ProjectPage(props: { id: string }) {
     setStatus("");
   };
   void load().catch((err) => setStatus(explain(err)));
-  void listKept(RULE_SETS)
-    .then(setPacks)
-    .catch(() => setPacks([]));
-  void listKept(LIBRARIES)
-    .then(setLibraries)
-    .catch(() => setLibraries([]));
-  const update = (patch: { defaultRuleSets?: string[]; defaultLibraries?: string[] }, paths: string[]) => {
-    setStatus("Saving…");
-    void projectClient()
-      .updateProject({ project: { name, ...patch }, updateMask: { paths } })
-      .then(load)
-      .catch((err) => setStatus(explain(err)));
-  };
+  const ordered = (names: string[], testid: string, attr: string, empty: string) => (
+    <Show when={names.length} fallback={<p class="lb-note" data-testid={`${testid}-empty`}>{empty}</p>}>
+      <ol class="lb-packs" data-testid={testid}>
+        <For each={names}>
+          {(k) => (
+            <li {...{ [attr]: k }}>
+              <a href={keptPageOf(k)}>{k}</a>
+            </li>
+          )}
+        </For>
+      </ol>
+    </Show>
+  );
   return (
     <div class="lb-design" data-testid="project-page">
       <StoreNav here="projects" />
       <Show when={project()}>
         {(p) => (
           <>
-            <h2 class="lb-title">{p().title || props.id}</h2>
+            <p class="lb-meta">
+              <a href={PROJECTS_PREFIX}>Projects</a> /
+            </p>
+            <div class="lb-head">
+              <h2 class="lb-title">{p().title || props.id}</h2>
+              <span class="lb-entity-actions">
+                <button type="button" class="lb-btn" data-action="edit-project" onClick={() => setEditing(true)}>
+                  Edit project
+                </button>{" "}
+                <button type="button" class="lb-btn lb-view" data-action="new-series" onClick={() => setMaking(true)}>
+                  New series
+                </button>
+              </span>
+            </div>
             <p class="lb-meta">{name}</p>
-            <ProjectSeries project={name} designs={designs()} />
             <h2>Default libraries</h2>
             <p class="lb-note">
               Every design in this project reads under these, in this order, before its own libraries. A library says how to read a design: its symbols, derived relations, BOM mapping and naming lexicon.
             </p>
-            <KeptOrder
-              names={p().defaultLibraries}
-              kept={libraries()}
-              testid="project-libraries"
-              attr="data-library"
-              add="Add a library"
-              addTestid="add-library"
-              empty="None. This project's designs read under the server's default libraries, if it names any."
-              onChange={(names) => update({ defaultLibraries: names }, ["default_libraries"])}
-            />
+            {ordered(p().defaultLibraries, "project-libraries", "data-library", "None. This project's designs read under the server's default libraries, if it names any.")}
             <h2>Default rule sets</h2>
             <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
-            <KeptOrder
-              names={p().defaultRuleSets}
-              kept={packs()}
-              testid="project-rulesets"
-              attr="data-ruleset"
-              add="Add a rule set"
-              addTestid="add-ruleset"
-              onChange={(names) => update({ defaultRuleSets: names }, ["default_rule_sets"])}
-            />
+            {ordered(p().defaultRuleSets, "project-rulesets", "data-ruleset", "None.")}
+            <ProjectSeries project={name} designs={designs()} making={making()} onMade={() => void load()} onClose={() => setMaking(false)} />
+            <Show when={editing()}>
+              <ProjectModal
+                current={p()}
+                onClose={() => setEditing(false)}
+                onSave={async (_, fields) => {
+                  await projectClient().updateProject({ project: { name, ...fields }, updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] } });
+                  await load();
+                }}
+              />
+            </Show>
           </>
         )}
       </Show>

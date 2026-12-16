@@ -230,19 +230,24 @@ describe("the designs page", () => {
 
       // A project holds both designs once their series moves into it, with the rule set as its default.
       await page.goto(`${server.base}/projects/`);
-      // The form asks for a title alone, and the server picks the id (agni issue 2568).
+      // New project asks for a title, and the server picks the id (agni issues 2568, 2660).
+      await page.locator("[data-action=new-project]").click();
       await page.getByTestId("new-project").locator('input[name="title"]').fill("Bench");
-      await page.getByTestId("new-project").locator("button.lb-submit").click();
+      await page.getByTestId("new-project").locator("[data-action=save]").click();
       await page.waitForURL(/\/projects\/p[a-z2-7]{7}$/);
       const bench = new URL(page.url()).pathname;
       await moveSeries("series/jetson", bench.slice(1));
       await page.reload();
       for (const d of [`designs/${old}`, `designs/${neu}`]) {
         // The older revision waits folded under its series (agni issue 2568).
-        await page.locator(`.lb-row[data-design="${d}"]`).waitFor({ state: "attached" });
+        await page.locator(`[data-testid=project-series] [data-design="${d}"]`).waitFor({ state: "attached" });
       }
-      await page.getByTestId("add-ruleset").locator("select").selectOption("rulesets/jetson");
-      await page.getByTestId("add-ruleset").locator("button").click();
+      await page.locator("[data-action=edit-project]").click();
+      const edit = page.getByTestId("edit-project");
+      await edit.getByTestId("add-ruleset").locator("select").selectOption("rulesets/jetson");
+      await edit.getByTestId("add-ruleset").locator("button").click();
+      await edit.locator("[data-action=save]").click();
+      await edit.waitFor({ state: "detached" });
       await page.locator('[data-testid=project-rulesets] li[data-ruleset="rulesets/jetson"]').waitFor();
       await shot(page, "project.png");
 
@@ -279,8 +284,8 @@ describe("the designs page", () => {
       expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
       expect(await page.locator(`[data-design="designs/${neu}"] .lb-rev`).textContent()).toBe("@2");
       await page.goto(`${server.base}${bench}`);
-      await page.locator(`.lb-row[data-design="designs/${old}"]`).waitFor({ state: "attached", timeout: 30_000 });
-      expect(await page.locator(".lb-row[data-design]").count()).toBe(2);
+      await page.locator(`[data-testid=project-series] [data-design="designs/${old}"]`).waitFor({ state: "attached", timeout: 30_000 });
+      expect(await page.locator("[data-testid=project-series] [data-design]").count()).toBe(2);
       expect(await page.locator("[data-testid=project-rulesets] li").count()).toBe(1);
       await page.goto(`${server.base}/designs/${neu}`);
       await expect.poll(() => page.getByTestId("report-state").textContent(), { timeout: 30_000 }).toBe("run on earlier design files");
