@@ -61,6 +61,12 @@ a BOM mapping and an approved-parts list are one value each, so no order arises.
 | `modules/{module}` | Datalog files of derived relations | calculates |
 
 Each resource has a hash per version, and drafts of its own, `lexicons/{lexicon}/drafts/{draft}`.
+
+A resource that holds a list names each item under it as `/{collection}/{list}/{item type}/{key}`:
+`partLists/{list}/parts/{part_number}`, `symbolPacks/{pack}/symbols/{key}`, and a lexicon's
+`lexicons/{lexicon}/assignments/{assignment}` and `.../keys/{key}`. Each item type has Get, List,
+Create, Update and Delete, and BatchGet and BatchUpdate for reading or writing many items in one
+call. A write to an item goes into a draft of the resource that holds it.
 The part services #2638 and #2647 built keep their shapes and change parent. For example,
 `LibraryAssignmentService` serves `lexicons/{lexicon}/assignments/{assignment}`. Try on a draft reads
 every design whose resolved config names that resource.
