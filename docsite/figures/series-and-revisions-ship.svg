@@ -1,0 +1,54 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="series-and-revisions-ship-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="series-and-revisions-ship-title">A timeline in three steps. In March, FreezeDesign keeps a report on the revision as its ship report and pins each library the report read it under, such as libraries/mb@3f2a9c1b7d0e. In June the team adds an ESD rule, so rulesets/team gets a new hash. Later, GetShipDelta checks the frozen revision again under rulesets/team as it is now, and the highlighted result reads 4 new findings since, from rulesets/team changes. Below the timeline, the frozen revision takes no artifact write and changes only its title, its related designs and being archived. Its next revision copies the libraries without their versions and follows the latest again.</title>
+  <defs>
+    <marker id="series-and-revisions-ship-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="22" y="20">MARCH</text>
+    <text x="232" y="20">JUNE</text>
+    <text x="442" y="20">LATER</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="28" width="196" height="96" rx="4"/>
+    <rect x="222" y="28" width="196" height="96" rx="4"/>
+    <rect x="432" y="28" width="196" height="96" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600" opacity="0.85">
+    <text x="22" y="48">FreezeDesign</text>
+    <text x="232" y="48">rulesets/team changes</text>
+    <text x="442" y="48">GetShipDelta</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="22" y="68">keeps a report as the ship report</text>
+    <text x="22" y="84">pins each library it read under</text>
+    <text x="232" y="68">the team adds an ESD rule</text>
+    <text x="232" y="84">after a field failure</text>
+    <text x="232" y="100">its content hash moves</text>
+    <text x="442" y="68">checks the frozen revision</text>
+    <text x="442" y="84">under the ship report's rule sets</text>
+    <text x="442" y="100">as they are now</text>
+  </g>
+  <text x="22" y="108" fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.75">libraries/mb@3f2a9c1b7d0e</text>
+  <line x1="12" y1="146" x2="620" y2="146" stroke="currentColor" stroke-width="1" opacity="0.45" marker-end="url(#series-and-revisions-ship-arrow)"/>
+  <g fill="currentColor" opacity="0.6">
+    <circle cx="110" cy="146" r="4"/>
+    <circle cx="320" cy="146" r="4"/>
+  </g>
+  <circle cx="530" cy="146" r="5" fill="var(--accent-color)"/>
+  <rect x="432" y="162" width="196" height="40" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="var(--accent-color)" font-size="10">
+    <text x="442" y="179">4 new findings since,</text>
+    <text x="442" y="194">from rulesets/team changes</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="22" y="176">the frozen revision takes no artifact write</text>
+    <text x="22" y="190">and changes only its title, related designs</text>
+    <text x="22" y="204">and being archived</text>
+    <text x="22" y="226">its next revision copies the libraries</text>
+    <text x="22" y="240">without versions, and follows the latest</text>
+  </g>
+  <text x="320" y="266" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a shipped revision still meets new rules; pin_rule_sets freezes the rules too</text>
+  <text x="320" y="282" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">each new finding names the changed rule sets that can have brought it (agni issue 2434)</text>
+</svg>

@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 276" role="img" aria-labelledby="design-marks-store-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="design-marks-store-title">How a mark is named and where it is kept. Top, a series name such as mount://probe#jetson-cut hashes to a key, the first 16 hex digits of its SHA-256. The mark's name is marks/{key}.{id}, and its record sits at {key}/{id}.json, so the store finds a mark without an index and a label never steers a key. Bottom, four hosts. agni serve with --store keeps marks as records of kind marks on a folder, sqlite, Postgres or Datastore. agni open keeps a records folder per project root under the user's state folder, or in --marks-dir. agni serve with no store answers FAILED_PRECONDITION and names --store. The browser engine answers UNIMPLEMENTED, and its IndexedDB store is issue 2512.</title>
+  <defs>
+    <marker id="design-marks-store-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">A MARK'S NAME</text>
+    <text x="14" y="122">WHERE THE RECORDS LIVE</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="30" width="170" height="32" rx="3"/>
+    <rect x="356" y="30" width="126" height="32" rx="3"/>
+    <rect x="510" y="30" width="118" height="32" rx="3"/>
+  </g>
+  <rect x="216" y="30" width="110" height="32" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55">
+    <path d="M182,46 L214,46" marker-end="url(#design-marks-store-arrow)"/>
+    <path d="M326,46 L354,46" marker-end="url(#design-marks-store-arrow)"/>
+    <path d="M482,46 L508,46" marker-end="url(#design-marks-store-arrow)"/>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="50">mount://probe#jetson-cut</text>
+    <text x="364" y="50">marks/{key}.{id}</text>
+    <text x="518" y="50">{key}/{id}.json</text>
+  </g>
+  <text x="271" y="50" text-anchor="middle" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">{key}</text>
+  <g fill="currentColor" font-size="9.5" opacity="0.65">
+    <text x="22" y="78">the series name</text>
+    <text x="216" y="78">first 16 hex digits</text>
+    <text x="216" y="91">of its SHA-256</text>
+    <text x="364" y="78">the mark's name</text>
+    <text x="518" y="78">the record's key</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="132" width="616" height="24" rx="3"/>
+    <rect x="12" y="160" width="616" height="24" rx="3"/>
+    <rect x="12" y="188" width="616" height="24" rx="3"/>
+    <rect x="12" y="216" width="616" height="24" rx="3"/>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="148">agni serve --store</text>
+    <text x="22" y="176">agni open</text>
+    <text x="22" y="204">agni serve, no store</text>
+    <text x="22" y="232">browser engine</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="200" y="148">records of kind marks</text>
+    <text x="200" y="176">a records folder per project root</text>
+    <text x="200" y="204">MarkService answers</text>
+    <text x="200" y="232">every mark rpc answers</text>
+    <text x="400" y="148">folder, sqlite, Postgres, Datastore</text>
+    <text x="400" y="176">user state folder, or --marks-dir</text>
+    <text x="400" y="204">FAILED_PRECONDITION, names --store</text>
+    <text x="400" y="232">UNIMPLEMENTED, IndexedDB is #2512</text>
+  </g>
+  <text x="320" y="264" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the name carries the key, so the store finds a mark without an index, and a label never steers a key</text>
+</svg>

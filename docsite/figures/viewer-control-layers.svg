@@ -1,0 +1,58 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="viewer-control-layers-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="viewer-control-layers-title">The three layers side by side. On the left, questions: agni serve, agni mcp or the browser engine answers about snapshots and keeps nothing per caller. Its answer hands back a link. In the middle, addresses: a viewer link minted by the core/report builders, which nobody answers because it is text, and which holds its state in itself. On the right, the live page: pageservice.ts in the open viewer tab answers ViewerPageService and holds its state for as long as the page is open. A click loads the link into a page, and ApplyLocation with the link moves a page that is already open. A band at the bottom lists the three carriers that bring a page call to the open page: postMessage from a framing parent through embed.ts, postMessage from a saved report through viewerlink.js, and a design's relay room from an agent on /mcp.</title>
+  <defs>
+    <marker id="viewer-control-layers-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="12" y="24">QUESTIONS</text>
+    <text x="232" y="24">ADDRESSES</text>
+    <text x="452" y="24">THE LIVE PAGE</text>
+    <text x="12" y="184">CARRIERS OF A PAGE CALL</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="12" y="36" width="180" height="104" rx="4"/>
+    <rect x="232" y="36" width="180" height="104" rx="4"/>
+    <rect x="12" y="194" width="616" height="58" rx="4"/>
+  </g>
+  <rect x="452" y="36" width="176" height="104" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.9">
+    <text x="24" y="58">the engine</text>
+    <text x="244" y="58">a viewer link</text>
+  </g>
+  <text x="464" y="58" fill="var(--accent-color)" font-size="11" font-weight="600">the open viewer tab</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="78">agni serve, agni mcp,</text>
+    <text x="24" y="92">or the browser engine</text>
+    <text x="24" y="112">answers about snapshots,</text>
+    <text x="24" y="126">keeps nothing per caller</text>
+    <text x="244" y="78">minted by the core/report</text>
+    <text x="244" y="92">builders, nobody answers it</text>
+    <text x="244" y="112">a click or ApplyLocation</text>
+    <text x="244" y="126">opens it in a page</text>
+    <text x="464" y="78">pageservice.ts answers</text>
+    <text x="464" y="92">ViewerPageService</text>
+    <text x="464" y="112">state lives in the page</text>
+    <text x="464" y="126">while it is open</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.55" fill="none" marker-end="url(#viewer-control-layers-arrow)">
+    <line x1="194" y1="88" x2="228" y2="88"/>
+    <line x1="414" y1="88" x2="448" y2="88"/>
+  </g>
+  <path d="M 540 192 L 540 144" fill="none" stroke="var(--accent-color)" stroke-width="1.2" marker-end="url(#viewer-control-layers-arrow)"/>
+  <g fill="currentColor" font-size="9.5" opacity="0.6">
+    <text x="196" y="80">link</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="216">embed.ts</text>
+    <text x="224" y="216">viewerlink.js</text>
+    <text x="424" y="216">a design's relay room</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="236">postMessage from a framing parent</text>
+    <text x="224" y="236">postMessage from a saved report</text>
+    <text x="424" y="236">an agent on /mcp, via the bridge</text>
+  </g>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a question never moves a page, and a page call never computes an answer the engine owns</text>
+</svg>

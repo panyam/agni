@@ -1,0 +1,47 @@
+<svg viewBox="0 0 640 328" role="img" aria-labelledby="nodes-push-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="nodes-push-title">A sequence across four lifelines, Alice, her node, the team server and Bob's tab. Alice runs agni designs push, and her node ingests the pushed files and serves the new revision at once. The node calls the team server with the design's name and the new manifest. The team server records the revision and posts a change event to the design's room, and Bob's tab receives it. Bob's next call names the old snapshot and comes back FAILED_PRECONDITION with a SnapshotUnavailable detail. The tab ingests again and redraws. Meanwhile the node uploads the files the bucket lacks, through BlobsMissing and UploadBlobs, in the background.</title>
+  <defs>
+    <marker id="nodes-push-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+    <marker id="nodes-push-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="11" font-weight="600" text-anchor="middle" opacity="0.8">
+    <text x="70" y="22">Alice</text>
+    <text x="230" y="22">Alice's node</text>
+    <text x="400" y="22">team server</text>
+    <text x="570" y="22">Bob's tab</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 3" opacity="0.3">
+    <path d="M70,32 L70,280"/>
+    <path d="M230,32 L230,280"/>
+    <path d="M400,32 L400,280"/>
+    <path d="M570,32 L570,280"/>
+  </g>
+  <path d="M70,60 L228,60" fill="none" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#nodes-push-accent)"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.55">
+    <path d="M230,110 L398,110" marker-end="url(#nodes-push-arrow)"/>
+    <path d="M400,140 L568,140" marker-end="url(#nodes-push-arrow)"/>
+    <path d="M570,175 L232,175" marker-end="url(#nodes-push-arrow)"/>
+    <path d="M230,200 L568,200" marker-end="url(#nodes-push-arrow)"/>
+    <path d="M230,260 L398,260" stroke-dasharray="4 3" marker-end="url(#nodes-push-arrow)"/>
+  </g>
+  <g font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" text-anchor="middle">
+    <text x="150" y="54" fill="var(--accent-color)">agni designs push</text>
+    <text x="400" y="194" opacity="0.8">FAILED_PRECONDITION, SnapshotUnavailable</text>
+    <text x="315" y="254" opacity="0.8">BlobsMissing, UploadBlobs</text>
+  </g>
+  <g font-size="10.5" fill="currentColor" opacity="0.7">
+    <text x="238" y="82">ingests, serves the revision at once</text>
+    <text x="315" y="104" text-anchor="middle">name and new manifest</text>
+    <text x="408" y="118">records the revision</text>
+    <text x="485" y="134" text-anchor="middle">change event</text>
+    <text x="485" y="169" text-anchor="middle">next call, old snapshot</text>
+    <text x="562" y="230" text-anchor="end">ingests again, redraws</text>
+    <text x="315" y="274" text-anchor="middle">in the background</text>
+  </g>
+  <text x="320" y="302" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">saving in the EDA tool pushes nothing, and only agni designs push shares a change</text>
+  <text x="320" y="318" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the mission's target from push to Bob's next drawn frame is two seconds</text>
+</svg>

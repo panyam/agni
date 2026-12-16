@@ -1,0 +1,51 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="names-intent-and-properties-standing-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="names-intent-and-properties-standing-title">What happens to two claims on 12V_FB when the feedback and rail-prefix assignments both set role. In the top band the overlap is resolved by overrides or yields_to. The feedback claim counts and appears in net.property. The rail claim is kept on the net with overridden_by set to feedback and appears in net.overridden_property. In the bottom band the overlap is unresolved. Both claims are kept on the net with conflicts_with set, neither counts, the net has no role from its name, and both appear in net.conflicting_property, while assignment-overlap reports the pair once at error severity.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">RESOLVED BY OVERRIDES OR YIELDS_TO</text>
+    <text x="14" y="156">UNRESOLVED</text>
+    <text x="430" y="20">RELATION</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.25">
+    <rect x="8" y="28" width="624" height="108" rx="4"/>
+    <rect x="8" y="164" width="624" height="92" rx="4"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="20" y="58">role = feedback</text>
+    <text x="20" y="104">role = rail</text>
+    <text x="20" y="190">role = feedback</text>
+    <text x="20" y="234">role = rail</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.55">
+    <text x="20" y="72">from feedback</text>
+    <text x="20" y="118">from rail-prefix</text>
+    <text x="20" y="204">from feedback</text>
+    <text x="20" y="248">from rail-prefix</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none">
+    <path d="M160,60 L230,60"/>
+    <path d="M160,106 L230,106"/>
+    <path d="M160,192 L200,192 L200,210 L230,210"/>
+    <path d="M160,236 L200,236 L200,210"/>
+    <path d="M400,106 L430,106"/>
+    <path d="M400,210 L430,210"/>
+  </g>
+  <path d="M400,60 L430,60" stroke="var(--accent-color)" stroke-width="1.4" fill="none"/>
+  <rect x="230" y="44" width="170" height="32" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="230" y="90" width="170" height="32" rx="3"/>
+    <rect x="230" y="184" width="170" height="52" rx="3"/>
+  </g>
+  <text x="315" y="64" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">counts</text>
+  <text x="315" y="110" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.8">overridden_by = feedback</text>
+  <text x="315" y="206" text-anchor="middle" fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.8">conflicts_with set</text>
+  <text x="315" y="222" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.6">neither counts, no role</text>
+  <text x="438" y="64" fill="var(--accent-color)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">net.property</text>
+  <g fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.8">
+    <text x="438" y="110">net.overridden_property</text>
+    <text x="438" y="206">net.conflicting_property</text>
+  </g>
+  <text x="438" y="222" fill="currentColor" font-size="10" opacity="0.6">assignment-overlap, error,</text>
+  <text x="438" y="236" fill="currentColor" font-size="10" opacity="0.6">once per pair</text>
+  <text x="320" y="278" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">no claim is dropped, so the why view can show the beaten and the conflicting ones</text>
+  <text x="320" y="294" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">an unresolved net drops out of every rule that reads the key, and the board still opens</text>
+</svg>

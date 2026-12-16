@@ -1,0 +1,63 @@
+<svg viewBox="0 0 640 306" role="img" aria-labelledby="names-intent-and-properties-claims-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="names-intent-and-properties-claims-title">Four producers each put a volts claim on the net PMC_IO_3V3. The name pattern rail-volts claims 3.3 volts, widened by the key's tolerance. The intent table of designs/d81c declares 1.8 volts. U7's datasheet says 3.0 volts. A derivation from a feedback divider is proposed and drawn dashed. All claims are kept on the net with their sources. The volts-agreement rule compares claims of different kinds by range overlap and reports that the declared 1.8 volts and the datasheet's 3.0 volts disagree.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">PRODUCER</text>
+    <text x="200" y="20">CLAIMS ON PMC_IO_3V3</text>
+    <text x="470" y="20">CHECK</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="12" y="32" width="160" height="40" rx="3"/>
+    <rect x="12" y="82" width="160" height="40" rx="3"/>
+    <rect x="12" y="132" width="160" height="40" rx="3"/>
+    <rect x="200" y="32" width="230" height="40" rx="3"/>
+    <rect x="200" y="82" width="230" height="40" rx="3"/>
+    <rect x="200" y="132" width="230" height="40" rx="3"/>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.35" stroke-dasharray="4 3">
+    <rect x="12" y="182" width="160" height="40" rx="3"/>
+    <rect x="200" y="182" width="230" height="40" rx="3"/>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+    <text x="22" y="49">name pattern</text>
+    <text x="22" y="99">intent table</text>
+    <text x="22" y="149">datasheet</text>
+    <text x="22" y="199" opacity="0.7">derivation, proposed</text>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.6">
+    <text x="22" y="64">rail-volts</text>
+    <text x="22" y="114">designs/d81c</text>
+    <text x="22" y="164">U7 output</text>
+    <text x="22" y="214">feedback divider</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">
+    <text x="210" y="56">volts 3.3 ±5%</text>
+    <text x="210" y="106">volts 1.8</text>
+    <text x="210" y="156">volts 3.0</text>
+    <text x="210" y="206" opacity="0.6">volts from R1, R2</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6" text-anchor="end">
+    <text x="422" y="56">name</text>
+    <text x="422" y="106">declared</text>
+    <text x="422" y="156">datasheet</text>
+    <text x="422" y="206">derived</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" fill="none">
+    <path d="M172,52 L200,52"/>
+    <path d="M172,102 L200,102"/>
+    <path d="M172,152 L200,152"/>
+    <path d="M172,202 L200,202" stroke-dasharray="4 3"/>
+    <path d="M430,52 L450,52 L450,202 L430,202"/>
+    <path d="M430,102 L450,102"/>
+    <path d="M430,152 L450,152"/>
+    <path d="M450,127 L470,127"/>
+  </g>
+  <rect x="470" y="96" width="158" height="62" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="549" y="117" text-anchor="middle" fill="var(--accent-color)" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600">volts-agreement</text>
+  <g fill="currentColor" font-size="10" opacity="0.7" text-anchor="middle">
+    <text x="549" y="133">claims of different kinds</text>
+    <text x="549" y="147">agree when ranges overlap</text>
+  </g>
+  <text x="320" y="248" text-anchor="middle" fill="var(--accent-color)" font-size="11">declared 1.8 V and datasheet 3.0 V disagree, and the finding names both sources</text>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">every claim is kept on the net with its source, and claims of different kinds are never merged</text>
+  <text x="320" y="296" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a check compares them instead of trusting any one</text>
+</svg>

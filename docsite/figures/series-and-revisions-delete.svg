@@ -1,0 +1,53 @@
+<svg viewBox="0 0 640 318" role="img" aria-labelledby="series-and-revisions-delete-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="series-and-revisions-delete-title">DV1 at 1 names DV0 at 17 as its predecessor, drawn as the highlighted arrow. Three requests reach DV0 at 17. A plain DeleteDesign is refused, and the error names every design that names at 17 as its predecessor or lists it as related. UpdateDesign with the archived mask keeps the record, artifacts and reports, hides the design from ListDesigns unless show_archived is set, still resolves it as at 17, takes no artifact write and no new report, and lets no new design name it. DeleteDesign with force clears the link on DV1 at 1, which records removed_predecessor with the name, title, artifact hash and time. A diff on DV1 at 1 then says its predecessor was deleted and never falls back to another revision. A forced delete cannot be undone.</title>
+  <defs>
+    <marker id="series-and-revisions-delete-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6">
+    <circle cx="250" cy="48" r="26"/>
+    <circle cx="390" cy="48" r="26"/>
+  </g>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity="0.85">
+    <text x="250" y="52">DV0 @17</text>
+    <text x="390" y="52">DV1 @1</text>
+  </g>
+  <line x1="362" y1="48" x2="280" y2="48" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#series-and-revisions-delete-accent)"/>
+  <text x="320" y="38" text-anchor="middle" fill="var(--accent-color)" font-size="10">predecessor</text>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
+    <rect x="12" y="96" width="196" height="172" rx="4"/>
+    <rect x="222" y="96" width="196" height="172" rx="4"/>
+    <rect x="432" y="96" width="196" height="172" rx="4"/>
+    <line x1="250" y1="74" x2="110" y2="96"/>
+    <line x1="250" y1="74" x2="320" y2="96"/>
+    <line x1="250" y1="74" x2="530" y2="96"/>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="600" opacity="0.85">
+    <text x="22" y="116">DeleteDesign</text>
+    <text x="232" y="116">UpdateDesign, archived</text>
+    <text x="442" y="116">DeleteDesign, force</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="22" y="140">refused</text>
+    <text x="22" y="158">the error names each design</text>
+    <text x="22" y="172">that names @17 as predecessor</text>
+    <text x="22" y="186">or lists it as related</text>
+    <text x="232" y="140">keeps record, artifacts, reports</text>
+    <text x="232" y="158">hidden from ListDesigns</text>
+    <text x="232" y="172">unless show_archived</text>
+    <text x="232" y="190">still resolves as DV0 @17</text>
+    <text x="232" y="208">takes no artifact write</text>
+    <text x="232" y="222">and no new report</text>
+    <text x="232" y="240">no new design may name it</text>
+    <text x="442" y="140">clears the link on DV1 @1</text>
+    <text x="442" y="158">DV1 @1 records</text>
+    <text x="442" y="190">name, title, artifact hash, time</text>
+    <text x="442" y="208">its diff says the predecessor</text>
+    <text x="442" y="222">was deleted, with no fallback</text>
+    <text x="442" y="240">cannot be undone</text>
+  </g>
+  <text x="442" y="174" fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.85">removed_predecessor</text>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a plain delete never strands a successor (agni issue 2431)</text>
+  <text x="320" y="308" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a related link gets the same three paths, and records removed_related</text>
+</svg>

@@ -1,0 +1,51 @@
+<svg viewBox="0 0 640 296" role="img" aria-labelledby="names-intent-and-properties-ranges-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="names-intent-and-properties-ranges-title">Two rails, each drawn on its own voltage axis. On VDD_CORE the intent declares 0.9 volts plus or minus 1 percent, a range from 0.891 to 0.909 volts, and the feedback divider sets 0.93 to 0.95 volts. A gap separates the two ranges, so the claims disagree. On VBAT the intent declares 3.0 to 4.2 volts and the derived claim is 4.2 volts, inside the range, so the claims agree. A third, wrong source, an LDO's 3.3 volts wired onto the battery net, also falls inside the declared range, so overlap cannot catch it and a structural template has to.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="24">VDD_CORE</text>
+    <text x="14" y="140">VBAT</text>
+  </g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="14" y="53">declared ±1%</text>
+    <text x="14" y="77">derived</text>
+    <text x="14" y="169">declared</text>
+    <text x="14" y="191">derived</text>
+    <text x="14" y="213" opacity="0.7">LDO, wrong</text>
+  </g>
+  <g fill="currentColor" opacity="0.55">
+    <rect x="186" y="44" width="108" height="12" rx="2"/>
+    <rect x="420" y="68" width="120" height="12" rx="2"/>
+    <rect x="180" y="160" width="360" height="12" rx="2"/>
+    <rect x="538" y="182" width="4" height="12"/>
+  </g>
+  <rect x="268" y="204" width="4" height="12" fill="currentColor" opacity="0.35"/>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4">
+    <path d="M120,98 L600,98"/>
+    <path d="M120,98 L120,102 M240,98 L240,102 M360,98 L360,102 M480,98 L480,102 M600,98 L600,102"/>
+    <path d="M120,232 L600,232"/>
+    <path d="M120,232 L120,236 M240,232 L240,236 M360,232 L360,236 M480,232 L480,236 M600,232 L600,236"/>
+  </g>
+  <g fill="currentColor" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" opacity="0.55" text-anchor="middle">
+    <text x="120" y="114">0.88</text>
+    <text x="240" y="114">0.90</text>
+    <text x="360" y="114">0.92</text>
+    <text x="480" y="114">0.94</text>
+    <text x="600" y="114">0.96 V</text>
+    <text x="120" y="248">2.8</text>
+    <text x="240" y="248">3.2</text>
+    <text x="360" y="248">3.6</text>
+    <text x="480" y="248">4.0</text>
+    <text x="600" y="248">4.4 V</text>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.2" stroke-dasharray="3 3" fill="none">
+    <path d="M294,36 L294,88"/>
+    <path d="M420,36 L420,88"/>
+    <path d="M540,152 L540,200"/>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5" text-anchor="middle">
+    <text x="357" y="32">no overlap, disagree</text>
+    <text x="540" y="146">overlap, agree</text>
+  </g>
+  <text x="280" y="214" fill="currentColor" font-size="10" opacity="0.6">inside the range, so overlap passes it</text>
+  <text x="320" y="272" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">two claims agree when their ranges overlap, and a name's point widens by its key's tolerance</text>
+  <text x="320" y="288" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a wrong source inside a wide range needs a structural template</text>
+</svg>

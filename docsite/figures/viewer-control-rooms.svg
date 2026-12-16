@@ -1,0 +1,54 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="viewer-control-rooms-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="viewer-control-rooms-title">How an agent reaches an open tab under agni serve --mcp --viewer-rooms. An agent on /mcp calls a viewer tool such as viewer_show_sheet and names a design. The room bridge beside /mcp maps the design to its room with WithRoomOf and picks the tab the page argument names, or the reader's most recent tab. The bridge sends the call through the relay at /relay/, in the room design:mount/entry, which a tab joins with a token from JoinViewerRoom. A tab whose reader turned on Let agents drive this tab answers the call in pageservice.ts, and it trusts only the bridge's relay subject. A tab with its switch off is never reached. In the other direction, the tab sends page events, room.ask, page.selection_changed and page.proposal_answered. The bridge buffers them per room and hands them only to agents the tab agreed to, through next_request or rooms://events/{room}.</title>
+  <defs>
+    <marker id="viewer-control-rooms-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="12" y="24">AGENT</text>
+    <text x="170" y="24">AGNI SERVE</text>
+    <text x="470" y="24">BROWSER TABS</text>
+    <text x="12" y="212">EVENTS UP</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="12" y="36" width="136" height="64" rx="4"/>
+    <rect x="170" y="36" width="276" height="64" rx="4"/>
+    <rect x="170" y="122" width="276" height="64" rx="4"/>
+    <rect x="12" y="222" width="616" height="50" rx="4"/>
+  </g>
+  <rect x="470" y="36" width="158" height="64" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.25" stroke-dasharray="4 3"/>
+  <rect x="470" y="122" width="158" height="64" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.9">
+    <text x="24" y="56">an agent on /mcp</text>
+    <text x="182" y="56">room bridge beside /mcp</text>
+    <text x="182" y="142">relay at /relay/</text>
+  </g>
+  <text x="482" y="56" fill="currentColor" font-size="11" font-weight="600" opacity="0.5">tab, switch off</text>
+  <text x="482" y="142" fill="var(--accent-color)" font-size="11" font-weight="600">tab, switch on</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="74">calls viewer_show_sheet</text>
+    <text x="24" y="88">naming a design</text>
+    <text x="182" y="74">maps the design to its room (WithRoomOf),</text>
+    <text x="182" y="88">sends to the tab page names, or the latest</text>
+    <text x="182" y="176">token from JoinViewerRoom, one room each</text>
+    <text x="482" y="74">no call reaches it</text>
+    <text x="482" y="160">answers in pageservice.ts,</text>
+    <text x="482" y="174">trusts the bridge alone</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="182" y="160">design:&lt;mount&gt;/&lt;entry&gt;</text>
+    <text x="24" y="244">room.ask   page.selection_changed   page.proposal_answered</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="262">buffered per room, handed only to agents the tab agreed to, read with next_request or rooms://events/{room}</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.55" fill="none" marker-end="url(#viewer-control-rooms-arrow)">
+    <line x1="150" y1="68" x2="166" y2="68"/>
+    <line x1="308" y1="102" x2="308" y2="118"/>
+    <line x1="448" y1="154" x2="466" y2="154"/>
+    <line x1="80" y1="220" x2="80" y2="104"/>
+  </g>
+  <path d="M 549 188 L 549 218" fill="none" stroke="var(--accent-color)" stroke-width="1.2" marker-end="url(#viewer-control-rooms-arrow)"/>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a call reaches a tab only through the bridge, and only while the tab's switch is on</text>
+</svg>

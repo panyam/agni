@@ -1,0 +1,39 @@
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="viewer-control-report-link-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="viewer-control-report-link-title">How a saved report's link moves a viewer that is already open, in core/report/viewerlink.js. On a click, the report's script posts ApplyLocation with the link to the window named agni-viewer. A viewer that takes the request posts an accepted note on its own envelope, agni-viewer/v1/accepted, at once, and later a reply that says only whether it worked. If no note arrives within 2 seconds, the report loads the link itself. Once accepted, the report waits up to 60 seconds for the request, such as a verdict whose rule takes a while, before it loads the link anyway. With scripts off, the link's target window, agni-viewer, loads it directly.</title>
+  <defs>
+    <marker id="viewer-control-report-link-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <rect x="90" y="16" width="170" height="36" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <rect x="420" y="16" width="170" height="36" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <text x="175" y="38" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" opacity="0.9">saved report, opaque origin</text>
+  <text x="505" y="38" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">window agni-viewer</text>
+  <g stroke="currentColor" stroke-width="1" opacity="0.35" stroke-dasharray="3 3">
+    <line x1="175" y1="52" x2="175" y2="196"/>
+    <line x1="505" y1="52" x2="505" y2="196"/>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.6" fill="none" marker-end="url(#viewer-control-report-link-arrow)">
+    <line x1="177" y1="84" x2="501" y2="84"/>
+    <line x1="503" y1="128" x2="179" y2="128"/>
+    <line x1="503" y1="172" x2="179" y2="172"/>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" text-anchor="middle">
+    <text x="340" y="78">ApplyLocation {url}</text>
+    <text x="340" y="122">agni-viewer/v1/accepted</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6" text-anchor="middle">
+    <text x="340" y="98">postMessage on a click, from any origin</text>
+    <text x="340" y="142">at once, on its own envelope</text>
+    <text x="340" y="166">a reply that says only whether it worked</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.7">
+    <text x="12" y="124">no note in 2 s,</text>
+    <text x="12" y="138">load the link</text>
+    <text x="12" y="168">accepted, then no</text>
+    <text x="12" y="182">reply in 60 s, load</text>
+  </g>
+  <rect x="12" y="212" width="616" height="34" rx="4" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4"/>
+  <text x="24" y="233" fill="currentColor" font-size="10.5" opacity="0.8">with scripts off, the link's target, the window agni-viewer, loads it like any link</text>
+  <text x="320" y="276" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the report never depends on its script, and a slow verdict is not loaded over</text>
+</svg>

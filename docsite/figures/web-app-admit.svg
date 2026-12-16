@@ -1,0 +1,59 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="web-app-admit-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="web-app-admit-title">How the viewer decides whether to open a design or send it to the Load page, in web/src/admit.ts. A viewer address ending in /view arrives from a link or a reload. If the address carries the Load page's arrival marker, the viewer opens at once and drops the marker from the address. Otherwise the viewer asks for the design's file listing, takes a stamp of the files now, and checks whether a local record says this engine and this build read the design with that stamp. If so, it opens at once. If not, or if the files cannot be listed, it goes to the Load page with the query kept whole. The Load page reads the design step by step, then opens the viewer again with the arrival marker.</title>
+  <defs>
+    <marker id="web-app-admit-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
+    </marker>
+  </defs>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.4">
+    <rect x="12" y="40" width="172" height="48" rx="4"/>
+    <rect x="222" y="40" width="210" height="48" rx="4"/>
+    <rect x="222" y="118" width="210" height="62" rx="4"/>
+    <rect x="222" y="212" width="210" height="48" rx="4"/>
+  </g>
+  <rect x="470" y="40" width="158" height="140" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="12" y="28">ADDRESS</text>
+    <text x="222" y="28">admit()</text>
+    <text x="470" y="28">RESULT</text>
+  </g>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="22" y="60">/mounts/…/view</text>
+    <text x="232" y="232">…/load, query whole</text>
+  </g>
+  <g fill="currentColor" font-size="11" font-weight="600" opacity="0.9">
+    <text x="232" y="60">arrival marker present?</text>
+    <text x="232" y="138">a record for these files?</text>
+  </g>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="22" y="78">a link or a reload</text>
+    <text x="232" y="78">the Load page just read it</text>
+    <text x="232" y="156">list the files, take their stamp,</text>
+    <text x="232" y="170">this engine and build read it?</text>
+    <text x="232" y="250">reads the design step by step</text>
+  </g>
+  <text x="480" y="60" fill="var(--accent-color)" font-size="11" font-weight="600">open the viewer</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="480" y="80">no panel waits on</text>
+    <text x="480" y="94">a first read</text>
+    <text x="480" y="122">the marker leaves</text>
+    <text x="480" y="136">the address, so a</text>
+    <text x="480" y="150">reload asks the record</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.55" fill="none" marker-end="url(#web-app-admit-arrow)">
+    <line x1="186" y1="64" x2="218" y2="64"/>
+    <line x1="434" y1="64" x2="466" y2="64"/>
+    <line x1="434" y1="150" x2="466" y2="150"/>
+    <line x1="327" y1="90" x2="327" y2="114"/>
+    <line x1="327" y1="182" x2="327" y2="208"/>
+    <path d="M 220 236 L 98 236 L 98 92"/>
+  </g>
+  <g fill="currentColor" font-size="9.5" opacity="0.6">
+    <text x="440" y="58">yes</text>
+    <text x="440" y="144">yes</text>
+    <text x="333" y="106">no</text>
+    <text x="333" y="198">no, or no listing</text>
+    <text x="106" y="226">reopens with the marker</text>
+  </g>
+  <text x="320" y="290" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a wrong record costs time and never a result, since the engine checks every read by content</text>
+</svg>

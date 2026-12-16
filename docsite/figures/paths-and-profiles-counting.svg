@@ -1,0 +1,48 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="paths-and-profiles-counting-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="paths-and-profiles-counting-title">The pull-up pattern matches one pull-up twice. Net SDA crosses pull-up resistor R5 to net N1. From N1 two 0 ohm jumpers, R9 and R10, run in parallel to net 3V3. Match 1 runs through R9 and match 2 through R10. R5 is highlighted as the first crossing of both. A table below counts three ways. Distinct matches give 2 and count routes. Distinct first crossings give 1 and count pull-ups, as the shipped pulled-up template does. Distinct parts give 3 and count components.</title>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
+    <rect x="14" y="62" width="70" height="26" rx="4"/>
+    <rect x="236" y="62" width="60" height="26" rx="4"/>
+    <rect x="470" y="62" width="70" height="26" rx="4"/>
+    <rect x="350" y="28" width="40" height="14" rx="2"/>
+    <rect x="350" y="108" width="40" height="14" rx="2"/>
+    <path d="M 84 75 L 130 75 M 190 75 L 236 75"/>
+    <path d="M 296 75 L 320 75 L 320 35 L 350 35 M 390 35 L 440 35 L 440 75 L 470 75"/>
+    <path d="M 320 75 L 320 115 L 350 115 M 390 115 L 440 115 L 440 75"/>
+  </g>
+  <rect x="140" y="68" width="40" height="14" rx="2" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <path d="M 130 75 L 140 75 M 180 75 L 190 75" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" text-anchor="middle">
+    <text x="49" y="79">SDA</text>
+    <text x="266" y="79">N1</text>
+    <text x="505" y="79">3V3</text>
+    <text x="370" y="22">R9 0 Ω</text>
+    <text x="370" y="138">R10 0 Ω</text>
+  </g>
+  <text x="160" y="60" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">R5 4.7k</text>
+  <g fill="currentColor" font-size="10.5" opacity="0.7">
+    <text x="452" y="30">match 1</text>
+    <text x="452" y="128">match 2</text>
+  </g>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="40" y="172">COUNT DISTINCT</text>
+    <text x="240" y="172">ANSWER</text>
+    <text x="330" y="172">COUNTS</text>
+  </g>
+  <path d="M 40 180 L 600 180" stroke="currentColor" stroke-width="1" opacity="0.3"/>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+    <text x="40" y="198">matches</text>
+    <text x="240" y="198">2</text>
+    <text x="330" y="198">routes</text>
+    <text x="40" y="238">parts</text>
+    <text x="240" y="238">3</text>
+    <text x="330" y="238">components</text>
+  </g>
+  <g fill="var(--accent-color)" font-size="10.5">
+    <text x="40" y="218">first crossings</text>
+    <text x="240" y="218">1</text>
+    <text x="330" y="218">pull-ups, as pulled-up counts them</text>
+  </g>
+  <text x="320" y="272" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">one pull-up, two matches, three parts</text>
+  <text x="320" y="288" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a rule states which unit it counts</text>
+</svg>
