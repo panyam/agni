@@ -55,9 +55,9 @@ export async function setup({ provide }: { provide: (key: string, value: unknown
   provide("agniBin", agniBin);
   const port = await freePort();
   const base = `http://127.0.0.1:${port}`;
-  // The tutorial project without its datasheets line. The browser engine serves no datasheets folder
-  // and leaves it out (agni issue 2523), so a spec comparing the server with the browser engine opens
-  // this copy on both, and both read the same inputs.
+  // The tutorial project without its datasheets line. No host serves a snapshot of a dropped zip's
+  // params folder, so the browser engine leaves it out (agni issue 2542). drop.spec compares a
+  // dropped tutorial with this copy on the server, so both read the same inputs.
   const bare = join(mkdtempSync(join(tmpdir(), "agni-tut-bare-")), "tutorial-project");
   cpSync(join(repoRoot, "examples", "tutorial-project"), bare, { recursive: true });
   const descriptor = join(bare, "project.yaml");

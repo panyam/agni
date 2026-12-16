@@ -96,6 +96,9 @@ type Options struct {
 	// engine's composed tree, the name space its reads record, and the borrowed board's read must be
 	// recorded there. Nil parses every board.
 	Boards BoardLender
+	// Specs fetches a datasheet folder's snapshot from the host that served the page (agni issue
+	// 2542). Nil leaves every datasheet source out and says so in the run.
+	Specs SpecsFetcher
 }
 
 // A BoardLender lends an engine a board read elsewhere. The board is shared and must not change. The
@@ -147,10 +150,11 @@ const designCache = 10
 // catalog or the fact relations. The refusal matters most here, because a browser bundle that
 // silently shipped without the built-in rules would report every design clean.
 //
-// The browser engine leaves four things out on purpose. It has no native renderer, since xschem and
-// Lepton are processes. It has no review store, since nothing a visitor drops is kept. It has no
-// datasheet corpus yet, and #852 decides whether one ships. And it has no query budget, since only
-// the person who asked a query is waiting on it.
+// The browser engine leaves three things out on purpose, and reads a fourth another way. It has no
+// native renderer, since xschem and Lepton are processes. It has no review store, since nothing a
+// visitor drops is kept. It has no query budget, since only the person who asked a query is waiting
+// on it. And it reads a project's datasheet folder only as a snapshot its host serves
+// (Options.Specs), since no agnids runs in a browser.
 func New(ms ...fshost.Mount) (*Engine, error) { return NewWith(Options{}, ms...) }
 
 // NewWith is New with options.
@@ -201,7 +205,11 @@ func NewWith(o Options, ms ...fshost.Mount) (*Engine, error) {
 		trees = append(trees, projects.Tree{Mount: m.Name, FS: m.FS})
 	}
 	store := projects.NewFSStore(trees...)
-	resolver := &service.ProjectResolver{Store: store, Config: &fshost.ConfigResolver{Mounts: ms}}
+	cfg := &fshost.ConfigResolver{Mounts: ms}
+	if o.Specs != nil {
+		cfg.Datasheets = snapshotDatasheets(o.Specs)
+	}
+	resolver := &service.ProjectResolver{Store: store, Config: cfg}
 	e, err := agni.New(agni.WithProjectResolver(resolver), agni.WithProducerVersion(version.Version()))
 	if err != nil {
 		return nil, err

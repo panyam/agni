@@ -287,7 +287,7 @@ func TestAFoldersServiceAnswersEveryMakersEntryOnLookup(t *testing.T) {
 	if got := remote.Candidates("2N7002"); len(got) != 0 {
 		t.Fatalf("the Remote before any fetch answers %d entries; want none (the control)", len(got))
 	}
-	if got := (onMachine{remote}).Candidates("2N7002"); len(got) != 2 {
+	if got := (onMachine{Remote: remote}).Candidates("2N7002"); len(got) != 2 {
 		t.Errorf("the folder's service answers %d entries; want both makers'", len(got))
 	}
 }

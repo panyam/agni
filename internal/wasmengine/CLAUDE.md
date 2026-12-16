@@ -14,6 +14,7 @@ This file covers the engine as it runs in the browser, and the traps in its work
 - **A worker checks what it restores by the page's listed hashes** (agni 1515). The page writes `.agni-sums.json` at each mount's root with every file's listed sha256 and size. So the serve worker restores a board it holds only as a placeholder, without the board's bytes. A mount without the manifest is checked by CRC-64 of its bytes, as the server is. A wasm built with plain `go build` from a dirty tree persists nothing. A wasm built by `make wasm` names its uncommitted diff.
 - Dropped files go into the browser mount `local` and the browser's IndexedDB (`web/src/drops.ts`, agni 1072), so they survive a reload. Nothing ever lists `local` on a server. `ProposeDesigns` and `agni propose` group the dropped files into designs.
 - `agni site` (`make demo-site`) writes the whole thing as static files under a prefix.
+- **A project's datasheet folder reads as a snapshot** (agni 2542). The worker GETs `specs/<mount>/<folder>.json` beside its `static/` folder, which `agni serve` answers and `agni site` writes. It never reads the folder, and a folder with no snapshot is left out and noted.
 - `make wasm wasm-test` builds the engine and smoke-tests it under Node.
 - `architecture/web-services.md`, "The same contract in the browser", has the architecture.
 

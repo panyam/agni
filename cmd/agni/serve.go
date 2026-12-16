@@ -1566,6 +1566,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// A design's store as a browser worker would write it, so a first visit restores the parsed
 	// board rather than parsing it in the page (agni issue 1525).
 	mux.Handle("GET /seed/", seedCache)
+	// A datasheet folder's corpus as its service lists it, for a page analysing a design in the
+	// browser, where no agnids runs (agni issue 2542).
+	mux.Handle("GET "+specsPrefix, specsHandler(table, guard, datasheetPool().Snapshot))
 	switch {
 	case !assets.viewer:
 		mux.Handle("/", apiOnlyHandler(apiPaths))

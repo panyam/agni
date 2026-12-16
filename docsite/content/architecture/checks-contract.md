@@ -148,8 +148,8 @@ record `false` for tiers the run had, and a clean report would read better found
 - `Overlay.Provenance` unions the deployment's tiers with the overlay's. The naming convention does
   not union, since a request's convention has already replaced the deployment's.
 - `run.datasheets_left_out` names each datasheet service the config named and the host could not
-  open. A server serves no `file://` folder a project names, and the browser engine holds none
-  (agni issue 2536).
+  open (agni issue 2536). A server serves no `file://` folder a project names. The browser engine
+  leaves out a service URL and any folder its page's host has no snapshot of (agni issue 2542).
 
 <details>
 <summary>Why the flags travel on the config rather than being derived from the sources</summary>

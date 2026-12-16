@@ -131,30 +131,6 @@ func servedAPIReading(t *testing.T, cli, ms []mounts.Mount, specs param.ParamPro
 	}
 }
 
-// withoutDatasheets copies root to a new folder and takes the datasheets line out of its
-// project.yaml. A root with no project.yaml, or one naming no datasheets, is returned as it is.
-func withoutDatasheets(t *testing.T, root string) string {
-	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(root, "project.yaml"))
-	if err != nil || !strings.Contains(string(raw), "\ndatasheets:") {
-		return root
-	}
-	dst := t.TempDir()
-	if err := os.CopyFS(dst, os.DirFS(root)); err != nil {
-		t.Fatal(err)
-	}
-	var kept []string
-	for _, line := range strings.Split(string(raw), "\n") {
-		if !strings.HasPrefix(line, "datasheets:") {
-			kept = append(kept, line)
-		}
-	}
-	if err := os.WriteFile(filepath.Join(dst, "project.yaml"), []byte(strings.Join(kept, "\n")), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	return dst
-}
-
 // memCopy reads root into memory, as the browser holds a dropped folder.
 func memCopy(t *testing.T, root string) fs.FS {
 	t.Helper()
@@ -220,13 +196,12 @@ func TestWasmEngineAnswersAsTheServerDoes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		// The browser engine serves no datasheets folder and leaves it out, so both sides read the
-		// project without one, and the comparison is of what both read (agni issue 2523).
-		root = withoutDatasheets(t, root)
 		hostMounts = append(hostMounts, mountset.Folder(m.name, root))
 		memMounts = append(memMounts, fshost.Mount{Name: m.name, FS: memCopy(t, root)})
 	}
-	eng, err := wasmengine.New(memMounts...)
+	// The browser engine reads the tutorial's params folder as the snapshot a server answers on
+	// /specs/, so both sides read the project with its datasheets (agni issue 2542).
+	eng, err := wasmengine.NewWith(wasmengine.Options{Specs: servedSpecs(t, hostMounts)}, memMounts...)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -235,13 +210,13 @@ func TestWasmEngineAnswersAsTheServerDoes(t *testing.T) {
 
 	cases := []struct {
 		name, uri, query string
-		// ruleFrom names a rule source that must appear in the report, so the project's own config
-		// is on the path being compared rather than only the built-ins. Empty for a fixture whose
-		// report is clean, where the drawing is what is being compared.
-		ruleFrom string
+		// ruleFrom names rule sources that must appear in the report, so the project's own config
+		// and its datasheets are on the path being compared rather than only the built-ins. Empty
+		// for a fixture whose report is clean, where the drawing is what is being compared.
+		ruleFrom []string
 	}{
-		{"descriptor companions and project config", "mount://tut/boards/gateway", "net.has_test_point(?n) => ?n", "gateway-profiles/"},
-		{"undeclared sibling .eds", "mount://rev/companion-demo.edn", "component.net(?r, ?n) => ?r, ?n", ""},
+		{"descriptor companions, project config and datasheets", "mount://tut/boards/gateway", "net.has_test_point(?n) => ?n", []string{"gateway-profiles/", "supply-exceeds-abs-max"}},
+		{"undeclared sibling .eds", "mount://rev/companion-demo.edn", "component.net(?r, ?n) => ?r, ?n", nil},
 	}
 	for _, c := range cases {
 		t.Run(c.name, func(t *testing.T) {
@@ -252,7 +227,7 @@ func TestWasmEngineAnswersAsTheServerDoes(t *testing.T) {
 
 // askParity asks both hosts the questions the viewer asks on opening a design, and requires the same
 // answers.
-func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom string) {
+func askParity(t *testing.T, served, wasm parityClients, design, query string, ruleFrom []string) {
 	t.Helper()
 	ctx := context.Background()
 	// Each host ingests the design into a snapshot of its own, whose name is random, so a question
@@ -426,18 +401,18 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 			Conventions: &configpb.NamingConvention{Name: "parity", Lexicon: &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{"^PARITY$"}}}}}})
 		return msgOf(r, err)
 	})
-	if ruleFrom != "" {
-		if len(sections) == 0 {
-			t.Fatal("GetCheckReport: no findings, so two empty reports would compare equal")
-		}
+	if len(ruleFrom) > 0 && len(sections) == 0 {
+		t.Fatal("GetCheckReport: no findings, so two empty reports would compare equal")
+	}
+	for _, from := range ruleFrom {
 		found := false
 		for _, sec := range sections {
 			for _, g := range sec.GetRules() {
-				found = found || strings.HasPrefix(g.GetRule(), ruleFrom)
+				found = found || strings.HasPrefix(g.GetRule(), from)
 			}
 		}
 		if !found {
-			t.Errorf("GetCheckReport: no rule from %q, so the project's own config is not on the compared path", ruleFrom)
+			t.Errorf("GetCheckReport: no rule from %q, so the project's config or datasheets are not on the compared path", from)
 		}
 	}
 	// A saved report is rendered from the run the page holds (agni issue 127), so each host renders its
@@ -503,7 +478,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 	}
 	// Only a design in a project has a checklist to score; the project case must have one, or the
 	// comparison below is skipped for the case it exists for.
-	if len(lists.GetChecklists()) == 0 && ruleFrom != "" {
+	if len(lists.GetChecklists()) == 0 && len(ruleFrom) > 0 {
 		t.Fatal("ListChecklists: the project design offers no checklist")
 	}
 	if len(lists.GetChecklists()) > 0 {
@@ -540,7 +515,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		r, err := c.table.Tabulate(ctx, &webapi.TabulateRequest{Answer: &webapi.TabulateRequest_Check{Check: run}})
 		return msgOf(r, err)
 	}).(*webapi.TabulateResponse)
-	if len(tabulated.GetTables()) == 0 || (ruleFrom != "" && len(tabulated.GetTables()[0].GetRows()) == 0) {
+	if len(tabulated.GetTables()) == 0 || (len(ruleFrom) > 0 && len(tabulated.GetTables()[0].GetRows()) == 0) {
 		t.Fatal("Tabulate: no rows, so two empty tables would compare equal")
 	}
 	ask("Encode", func(c parityClients) (proto.Message, error) {
@@ -566,7 +541,7 @@ func askParity(t *testing.T, served, wasm parityClients, design, query, ruleFrom
 		r, err := c.query.ListQuerySets(ctx, &webapi.ListQuerySetsRequest{Snapshot: snapOn(c)})
 		return msgOf(r, err)
 	}).(*webapi.ListQuerySetsResponse)
-	if ruleFrom != "" && len(sets.GetQuerySets()) == 0 {
+	if len(ruleFrom) > 0 && len(sets.GetQuerySets()) == 0 {
 		t.Fatal("ListQuerySets: no sets, so two empty lists would compare equal")
 	}
 	ask("ListDesignFiles", func(c parityClients) (proto.Message, error) {
@@ -674,5 +649,23 @@ func TestWasmEngineAnswersAsTheServerDoesForAnAttachedBoard(t *testing.T) {
 	}).(*webapi.DeclareCompanionResponse)
 	if !strings.Contains(declared.GetDesignYaml(), "- gateway-layout/matrix/matrix") {
 		t.Errorf("DeclareCompanion answers\n%s\nwith no companion for the attached job", declared.GetDesignYaml())
+	}
+}
+
+// servedSpecs is the browser engine's SpecsFetcher against a server over ms. It asks the server's
+// /specs/ route in process, as the page's worker asks it over the network.
+func servedSpecs(t *testing.T, ms []mounts.Mount) wasmengine.SpecsFetcher {
+	t.Helper()
+	h := specsHandler(tableOf(ms), nil, datasheetPool().Snapshot)
+	return func(ctx context.Context, u mounts.URI) ([]byte, error) {
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/"+wasmengine.SpecsPath(u), nil))
+		switch rec.Code {
+		case http.StatusOK:
+			return rec.Body.Bytes(), nil
+		case http.StatusNotFound:
+			return nil, wasmengine.ErrNoSpecs
+		}
+		return nil, fmt.Errorf("/specs/: %d %s", rec.Code, rec.Body.String())
 	}
 }

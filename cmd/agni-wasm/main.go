@@ -16,9 +16,13 @@
 package main
 
 import (
+	"context"
 	"runtime/debug"
+	"strings"
+	"syscall/js"
 
 	"github.com/panyam/agni/internal/wasmengine"
+	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/goapplib/wasmhost"
 	"github.com/panyam/goapplib/wasmhost/httphost"
 )
@@ -50,5 +54,22 @@ import (
 // freed rather than growing past it.
 func main() {
 	debug.SetGCPercent(-1)
-	httphost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true}))
+	httphost.ServeRebuild(wasmengine.Namespace, wasmengine.BuildWith(wasmengine.Options{Store: wasmhost.BrowserCache(), CollectBetweenRequests: true, Specs: pageSpecs()}))
+}
+
+// pageSpecs fetches a datasheet folder's snapshot from the host that served the page, the server or
+// the static site (agni issue 2542). The worker script's own address names that host and its base.
+// A 404 means the host has no snapshot of the folder, so the run leaves it out and says so.
+func pageSpecs() wasmengine.SpecsFetcher {
+	base := wasmengine.AppBase(js.Global().Get("location").Get("href").String())
+	if base == "" {
+		return nil
+	}
+	return func(ctx context.Context, u mounts.URI) ([]byte, error) {
+		b, err := wasmhost.Fetch(ctx, base+wasmengine.SpecsPath(u))
+		if err != nil && strings.Contains(err.Error(), "status 404") {
+			return nil, wasmengine.ErrNoSpecs
+		}
+		return b, err
+	}
 }
