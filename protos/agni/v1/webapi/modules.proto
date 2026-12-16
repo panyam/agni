@@ -1,0 +1,95 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// A module is a file of derived relations in Datalog that a check or a query calculates with (agni
+// issue 2644, docsite architecture/read-config.md). Its path names where its members register,
+// "house" for house.<member>. A design names modules in its CheckConfig.
+//
+// A module is versioned like a library. Create and Delete act on it at once. Update writes into one
+// of its drafts, "modules/{module}/drafts/{draft}", and PackDraftService commits it. A module that
+// does not parse is refused where it is written.
+
+// ModuleService keeps "modules/{module}".
+service ModuleService {
+  // CreateModule keeps a new module. Text that does not parse is INVALID_ARGUMENT, naming the line.
+  rpc CreateModule(CreateModuleRequest) returns (Module);
+  // GetModule returns one module, as a draft leaves it when one is named.
+  rpc GetModule(GetModuleRequest) returns (Module);
+  // ListModules lists the server's modules by name.
+  rpc ListModules(ListModulesRequest) returns (ListModulesResponse);
+  // BatchGetModules returns the modules names lists, in that order. One the server lacks fails the
+  // batch with NOT_FOUND.
+  rpc BatchGetModules(BatchGetModulesRequest) returns (BatchGetModulesResponse);
+  // UpdateModule writes the fields update_mask names into the draft. An empty mask replaces the
+  // whole config. Text that does not parse is INVALID_ARGUMENT.
+  rpc UpdateModule(UpdateModuleRequest) returns (Module);
+  // DeleteModule removes a module and its drafts.
+  rpc DeleteModule(DeleteModuleRequest) returns (google.protobuf.Empty);
+}
+
+// ModuleConfig is what a module's draft edits.
+message ModuleConfig {
+  // path is the module path its members register under, "house".
+  string path = 1;
+  // language is the module's language. Empty means "datalog", the only one agni registers.
+  string language = 2;
+  string text = 3;
+}
+
+// Module is one module, "modules/{module}".
+message Module {
+  string name = 1; // "modules/{module}"
+  string title = 2;
+  ModuleConfig config = 3;
+  string hash = 4;
+  google.protobuf.Timestamp update_time = 5;
+}
+
+message CreateModuleRequest {
+  // module_id names the module. Empty takes its config's path.
+  string module_id = 1;
+  Module module = 2;
+}
+
+message GetModuleRequest {
+  string name = 1; // "modules/{module}"
+  // draft reads the module as this draft leaves it, "modules/{module}/drafts/{draft}".
+  string draft = 2;
+}
+
+message ListModulesRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListModulesResponse {
+  repeated Module modules = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetModulesRequest {
+  repeated string names = 1;
+}
+
+message BatchGetModulesResponse {
+  repeated Module modules = 1;
+}
+
+message UpdateModuleRequest {
+  // module.name names it.
+  Module module = 1;
+  // update_mask names fields of module, each "config" or "config.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3; // "modules/{module}/drafts/{draft}"
+}
+
+message DeleteModuleRequest {
+  string name = 1; // "modules/{module}"
+}

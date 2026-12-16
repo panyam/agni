@@ -71,6 +71,17 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.ApprovedPartService/UpdateApprovedPart
 - /agni.v1.webapi.ApprovedPartService/DeleteApprovedPart
 - /agni.v1.webapi.ApprovedPartService/BatchUpdateApprovedParts
+- /agni.v1.webapi.SymbolPackService/CreateSymbolPack
+- /agni.v1.webapi.SymbolPackService/UpdateSymbolPack
+- /agni.v1.webapi.SymbolPackService/DeleteSymbolPack
+- /agni.v1.webapi.SymbolPackService/ImportSymbolPackFiles
+- /agni.v1.webapi.SymbolPackService/CreateSymbol
+- /agni.v1.webapi.SymbolPackService/UpdateSymbol
+- /agni.v1.webapi.SymbolPackService/DeleteSymbol
+- /agni.v1.webapi.SymbolPackService/BatchUpdateSymbols
+- /agni.v1.webapi.ModuleService/CreateModule
+- /agni.v1.webapi.ModuleService/UpdateModule
+- /agni.v1.webapi.ModuleService/DeleteModule
 - /agni.v1.webapi.RuleSetEdgeClassService/CreateRuleSetEdgeClass
 - /agni.v1.webapi.RuleSetEdgeClassService/UpdateRuleSetEdgeClass
 - /agni.v1.webapi.RuleSetEdgeClassService/DeleteRuleSetEdgeClass

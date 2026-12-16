@@ -5274,6 +5274,297 @@ pub mod view_agreement {
         pub board: i32,
     }
 }
+/// ModuleConfig is what a module's draft edits.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ModuleConfig {
+    /// path is the module path its members register under, "house".
+    #[prost(string, tag="1")]
+    pub path: ::prost::alloc::string::String,
+    /// language is the module's language. Empty means "datalog", the only one agni registers.
+    #[prost(string, tag="2")]
+    pub language: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub text: ::prost::alloc::string::String,
+}
+/// Module is one module, "modules/{module}".
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Module {
+    /// "modules/{module}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub config: ::core::option::Option<ModuleConfig>,
+    #[prost(string, tag="4")]
+    pub hash: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="5")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateModuleRequest {
+    /// module_id names the module. Empty takes its config's path.
+    #[prost(string, tag="1")]
+    pub module_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub module: ::core::option::Option<Module>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetModuleRequest {
+    /// "modules/{module}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// draft reads the module as this draft leaves it, "modules/{module}/drafts/{draft}".
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListModulesRequest {
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListModulesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub modules: ::prost::alloc::vec::Vec<Module>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetModulesRequest {
+    #[prost(string, repeated, tag="1")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetModulesResponse {
+    #[prost(message, repeated, tag="1")]
+    pub modules: ::prost::alloc::vec::Vec<Module>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateModuleRequest {
+    /// module.name names it.
+    #[prost(message, optional, tag="1")]
+    pub module: ::core::option::Option<Module>,
+    /// update_mask names fields of module, each "config" or "config.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    /// "modules/{module}/drafts/{draft}"
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteModuleRequest {
+    /// "modules/{module}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+/// SymbolPackConfig is what a pack's draft edits.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SymbolPackConfig {
+    /// folder is where the pack's symbols are: "" for its own files, or a mount folder such as
+    /// "mount://kicad/symbols".
+    #[prost(string, tag="1")]
+    pub folder: ::prost::alloc::string::String,
+}
+/// SymbolPack is one pack, "symbolPacks/{pack}".
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct SymbolPack {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub config: ::core::option::Option<SymbolPackConfig>,
+    /// files are the pack's own files, when its source is its own files.
+    #[prost(message, repeated, tag="4")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+    #[prost(string, tag="5")]
+    pub hash: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="6")]
+    pub update_time: ::core::option::Option<::pbjson_types::Timestamp>,
+}
+/// Symbol is one key's answer.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct Symbol {
+    /// "symbolPacks/{pack}/symbols/{key}", the key path-escaped
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// key is the reference a schematic writes, "devices/res.sym" or "Device".
+    #[prost(string, tag="2")]
+    pub key: ::prost::alloc::string::String,
+    /// file is where the pack found it, relative to its source.
+    #[prost(string, tag="3")]
+    pub file: ::prost::alloc::string::String,
+    /// content is the symbol file's text, a .sym file or a whole .kicad_sym library.
+    #[prost(bytes="vec", tag="4")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateSymbolPackRequest {
+    /// symbol_pack_id names the pack. Empty makes one from its title.
+    #[prost(string, tag="1")]
+    pub symbol_pack_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="2")]
+    pub symbol_pack: ::core::option::Option<SymbolPack>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSymbolPackRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// draft reads the pack as this draft leaves it, "symbolPacks/{pack}/drafts/{draft}".
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSymbolPacksRequest {
+    #[prost(int32, tag="1")]
+    pub page_size: i32,
+    #[prost(string, tag="2")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSymbolPacksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub symbol_packs: ::prost::alloc::vec::Vec<SymbolPack>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetSymbolPacksRequest {
+    #[prost(string, repeated, tag="1")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetSymbolPacksResponse {
+    #[prost(message, repeated, tag="1")]
+    pub symbol_packs: ::prost::alloc::vec::Vec<SymbolPack>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateSymbolPackRequest {
+    /// symbol_pack.name names it.
+    #[prost(message, optional, tag="1")]
+    pub symbol_pack: ::core::option::Option<SymbolPack>,
+    /// update_mask names fields of symbol_pack, each "config" or "config.<field>".
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    /// "symbolPacks/{pack}/drafts/{draft}"
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSymbolPackRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ImportSymbolPackFilesRequest {
+    #[prost(string, tag="1")]
+    pub symbol_pack_id: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub title: ::prost::alloc::string::String,
+    /// files are the pack's files, each by its content hash, which UploadBlobs has kept.
+    #[prost(message, repeated, tag="3")]
+    pub files: ::prost::alloc::vec::Vec<SnapshotFile>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct GetSymbolRequest {
+    /// "symbolPacks/{pack}/symbols/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetSymbolsRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub keys: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchGetSymbolsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub symbols: ::prost::alloc::vec::Vec<Symbol>,
+    /// missing are the keys the pack does not answer, in the order asked.
+    #[prost(string, repeated, tag="2")]
+    pub missing: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ListSymbolsRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(int32, tag="2")]
+    pub page_size: i32,
+    #[prost(string, tag="3")]
+    pub page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct ListSymbolsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub symbols: ::prost::alloc::vec::Vec<Symbol>,
+    #[prost(string, tag="2")]
+    pub next_page_token: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateSymbolRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// key and content; name and file are the server's
+    #[prost(message, optional, tag="2")]
+    pub symbol: ::core::option::Option<Symbol>,
+    /// "symbolPacks/{pack}/drafts/{draft}"
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateSymbolRequest {
+    /// symbol.name names it, "symbolPacks/{pack}/symbols/{key}".
+    #[prost(message, optional, tag="1")]
+    pub symbol: ::core::option::Option<Symbol>,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="3")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteSymbolRequest {
+    /// "symbolPacks/{pack}/symbols/{key}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateSymbolsRequest {
+    /// "symbolPacks/{pack}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// draft is the one draft every request writes into. A request's own draft may be empty, or must
+    /// equal it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateSymbolRequest>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateSymbolsResponse {
+    #[prost(message, repeated, tag="1")]
+    pub symbols: ::prost::alloc::vec::Vec<Symbol>,
+}
+/// SymbolFile is one symbol a draft adds or replaces in a pack's own files: its key and content.
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct SymbolFile {
+    #[prost(string, tag="1")]
+    pub key: ::prost::alloc::string::String,
+    #[prost(bytes="vec", tag="2")]
+    pub content: ::prost::alloc::vec::Vec<u8>,
+}
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RenderReviewReportRequest {
     /// review is the run to write, as CreateReview or GetReview returned it. Nothing is re-run.
@@ -5699,7 +5990,7 @@ pub struct PackDraft {
 /// PackOperation puts or removes one named part.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct PackOperation {
-    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13")]
+    #[prost(oneof="pack_operation::Op", tags="1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17")]
     pub op: ::core::option::Option<pack_operation::Op>,
 }
 /// Nested message and enum types in `PackOperation`.
@@ -5735,6 +6026,17 @@ pub mod pack_operation {
         PutApprovedPart(super::super::ir::ApprovedPart),
         #[prost(string, tag="13")]
         RemoveApprovedPart(::prost::alloc::string::String),
+        /// put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+        /// change one of its own files by key (agni issue 2644).
+        #[prost(message, tag="14")]
+        PutSymbolPackConfig(super::SymbolPackConfig),
+        #[prost(message, tag="15")]
+        PutSymbol(super::SymbolFile),
+        #[prost(string, tag="16")]
+        RemoveSymbol(::prost::alloc::string::String),
+        /// put_module_config replaces a module's config (agni issue 2644).
+        #[prost(message, tag="17")]
+        PutModuleConfig(super::ModuleConfig),
     }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]

@@ -151,6 +151,10 @@ type PackOperation struct {
 	//	*PackOperation_PutBomMapping
 	//	*PackOperation_PutApprovedPart
 	//	*PackOperation_RemoveApprovedPart
+	//	*PackOperation_PutSymbolPackConfig
+	//	*PackOperation_PutSymbol
+	//	*PackOperation_RemoveSymbol
+	//	*PackOperation_PutModuleConfig
 	Op            isPackOperation_Op `protobuf_oneof:"op"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -310,6 +314,42 @@ func (x *PackOperation) GetRemoveApprovedPart() string {
 	return ""
 }
 
+func (x *PackOperation) GetPutSymbolPackConfig() *SymbolPackConfig {
+	if x != nil {
+		if x, ok := x.Op.(*PackOperation_PutSymbolPackConfig); ok {
+			return x.PutSymbolPackConfig
+		}
+	}
+	return nil
+}
+
+func (x *PackOperation) GetPutSymbol() *SymbolFile {
+	if x != nil {
+		if x, ok := x.Op.(*PackOperation_PutSymbol); ok {
+			return x.PutSymbol
+		}
+	}
+	return nil
+}
+
+func (x *PackOperation) GetRemoveSymbol() string {
+	if x != nil {
+		if x, ok := x.Op.(*PackOperation_RemoveSymbol); ok {
+			return x.RemoveSymbol
+		}
+	}
+	return ""
+}
+
+func (x *PackOperation) GetPutModuleConfig() *ModuleConfig {
+	if x != nil {
+		if x, ok := x.Op.(*PackOperation_PutModuleConfig); ok {
+			return x.PutModuleConfig
+		}
+	}
+	return nil
+}
+
 type isPackOperation_Op interface {
 	isPackOperation_Op()
 }
@@ -369,6 +409,25 @@ type PackOperation_RemoveApprovedPart struct {
 	RemoveApprovedPart string `protobuf:"bytes,13,opt,name=remove_approved_part,json=removeApprovedPart,proto3,oneof"`
 }
 
+type PackOperation_PutSymbolPackConfig struct {
+	// put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+	// change one of its own files by key (agni issue 2644).
+	PutSymbolPackConfig *SymbolPackConfig `protobuf:"bytes,14,opt,name=put_symbol_pack_config,json=putSymbolPackConfig,proto3,oneof"`
+}
+
+type PackOperation_PutSymbol struct {
+	PutSymbol *SymbolFile `protobuf:"bytes,15,opt,name=put_symbol,json=putSymbol,proto3,oneof"`
+}
+
+type PackOperation_RemoveSymbol struct {
+	RemoveSymbol string `protobuf:"bytes,16,opt,name=remove_symbol,json=removeSymbol,proto3,oneof"`
+}
+
+type PackOperation_PutModuleConfig struct {
+	// put_module_config replaces a module's config (agni issue 2644).
+	PutModuleConfig *ModuleConfig `protobuf:"bytes,17,opt,name=put_module_config,json=putModuleConfig,proto3,oneof"`
+}
+
 func (*PackOperation_PutAssignment) isPackOperation_Op() {}
 
 func (*PackOperation_RemoveAssignment) isPackOperation_Op() {}
@@ -394,6 +453,14 @@ func (*PackOperation_PutBomMapping) isPackOperation_Op() {}
 func (*PackOperation_PutApprovedPart) isPackOperation_Op() {}
 
 func (*PackOperation_RemoveApprovedPart) isPackOperation_Op() {}
+
+func (*PackOperation_PutSymbolPackConfig) isPackOperation_Op() {}
+
+func (*PackOperation_PutSymbol) isPackOperation_Op() {}
+
+func (*PackOperation_RemoveSymbol) isPackOperation_Op() {}
+
+func (*PackOperation_PutModuleConfig) isPackOperation_Op() {}
 
 type NamedKey struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1093,7 +1160,7 @@ var File_agni_v1_webapi_drafts_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_drafts_proto_rawDesc = "" +
 	"\n" +
-	"\x1bagni/v1/webapi/drafts.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1fagni/v1/webapi/operations.proto\x1a\x1bagni/v1/webapi/tables.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x02\n" +
+	"\x1bagni/v1/webapi/drafts.proto\x12\x0eagni.v1.webapi\x1a\x18agni/v1/config/bom.proto\x1a\x1bagni/v1/config/naming.proto\x1a\x1aagni/v1/config/packs.proto\x1a\x13agni/v1/ir/ir.proto\x1a\x1bagni/v1/webapi/config.proto\x1a\x1cagni/v1/webapi/modules.proto\x1a\x1fagni/v1/webapi/operations.proto\x1a!agni/v1/webapi/symbol_packs.proto\x1a\x1bagni/v1/webapi/tables.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x02\n" +
 	"\tPackDraft\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x1b\n" +
@@ -1105,7 +1172,7 @@ const file_agni_v1_webapi_drafts_proto_rawDesc = "" +
 	"\vupdate_time\x18\x06 \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x14\n" +
 	"\x05stale\x18\a \x01(\bR\x05stale\x123\n" +
-	"\blast_try\x18\b \x01(\v2\x18.agni.v1.webapi.DraftTryR\alastTry\"\xed\x05\n" +
+	"\blast_try\x18\b \x01(\v2\x18.agni.v1.webapi.DraftTryR\alastTry\"\xf6\a\n" +
 	"\rPackOperation\x12C\n" +
 	"\x0eput_assignment\x18\x01 \x01(\v2\x1a.agni.v1.config.AssignmentH\x00R\rputAssignment\x12-\n" +
 	"\x11remove_assignment\x18\x02 \x01(\tH\x00R\x10removeAssignment\x123\n" +
@@ -1122,7 +1189,12 @@ const file_agni_v1_webapi_drafts_proto_rawDesc = "" +
 	" \x01(\tH\x00R\fremoveAssert\x12D\n" +
 	"\x0fput_bom_mapping\x18\v \x01(\v2\x1a.agni.v1.config.BomMappingH\x00R\rputBomMapping\x12F\n" +
 	"\x11put_approved_part\x18\f \x01(\v2\x18.agni.v1.ir.ApprovedPartH\x00R\x0fputApprovedPart\x122\n" +
-	"\x14remove_approved_part\x18\r \x01(\tH\x00R\x12removeApprovedPartB\x04\n" +
+	"\x14remove_approved_part\x18\r \x01(\tH\x00R\x12removeApprovedPart\x12W\n" +
+	"\x16put_symbol_pack_config\x18\x0e \x01(\v2 .agni.v1.webapi.SymbolPackConfigH\x00R\x13putSymbolPackConfig\x12;\n" +
+	"\n" +
+	"put_symbol\x18\x0f \x01(\v2\x1a.agni.v1.webapi.SymbolFileH\x00R\tputSymbol\x12%\n" +
+	"\rremove_symbol\x18\x10 \x01(\tH\x00R\fremoveSymbol\x12J\n" +
+	"\x11put_module_config\x18\x11 \x01(\v2\x1c.agni.v1.webapi.ModuleConfigH\x00R\x0fputModuleConfigB\x04\n" +
 	"\x02op\"K\n" +
 	"\bNamedKey\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
@@ -1211,14 +1283,17 @@ var file_agni_v1_webapi_drafts_proto_goTypes = []any{
 	(*config.Assert)(nil),           // 17: agni.v1.config.Assert
 	(*config.BomMapping)(nil),       // 18: agni.v1.config.BomMapping
 	(*ir.ApprovedPart)(nil),         // 19: agni.v1.ir.ApprovedPart
-	(*config.KeySpec)(nil),          // 20: agni.v1.config.KeySpec
-	(*config.EdgeClass)(nil),        // 21: agni.v1.config.EdgeClass
-	(*config.GroupKind)(nil),        // 22: agni.v1.config.GroupKind
-	(*Table)(nil),                   // 23: agni.v1.webapi.Table
-	(*fieldmaskpb.FieldMask)(nil),   // 24: google.protobuf.FieldMask
-	(*RenderedPack)(nil),            // 25: agni.v1.webapi.RenderedPack
-	(*emptypb.Empty)(nil),           // 26: google.protobuf.Empty
-	(*Operation)(nil),               // 27: agni.v1.webapi.Operation
+	(*SymbolPackConfig)(nil),        // 20: agni.v1.webapi.SymbolPackConfig
+	(*SymbolFile)(nil),              // 21: agni.v1.webapi.SymbolFile
+	(*ModuleConfig)(nil),            // 22: agni.v1.webapi.ModuleConfig
+	(*config.KeySpec)(nil),          // 23: agni.v1.config.KeySpec
+	(*config.EdgeClass)(nil),        // 24: agni.v1.config.EdgeClass
+	(*config.GroupKind)(nil),        // 25: agni.v1.config.GroupKind
+	(*Table)(nil),                   // 26: agni.v1.webapi.Table
+	(*fieldmaskpb.FieldMask)(nil),   // 27: google.protobuf.FieldMask
+	(*RenderedPack)(nil),            // 28: agni.v1.webapi.RenderedPack
+	(*emptypb.Empty)(nil),           // 29: google.protobuf.Empty
+	(*Operation)(nil),               // 30: agni.v1.webapi.Operation
 }
 var file_agni_v1_webapi_drafts_proto_depIdxs = []int32{
 	1,  // 0: agni.v1.webapi.PackDraft.operations:type_name -> agni.v1.webapi.PackOperation
@@ -1231,35 +1306,38 @@ var file_agni_v1_webapi_drafts_proto_depIdxs = []int32{
 	17, // 7: agni.v1.webapi.PackOperation.put_assert:type_name -> agni.v1.config.Assert
 	18, // 8: agni.v1.webapi.PackOperation.put_bom_mapping:type_name -> agni.v1.config.BomMapping
 	19, // 9: agni.v1.webapi.PackOperation.put_approved_part:type_name -> agni.v1.ir.ApprovedPart
-	20, // 10: agni.v1.webapi.NamedKey.spec:type_name -> agni.v1.config.KeySpec
-	21, // 11: agni.v1.webapi.NamedEdgeClass.edge_class:type_name -> agni.v1.config.EdgeClass
-	22, // 12: agni.v1.webapi.NamedGroupKind.group_kind:type_name -> agni.v1.config.GroupKind
-	15, // 13: agni.v1.webapi.DraftTry.try_time:type_name -> google.protobuf.Timestamp
-	23, // 14: agni.v1.webapi.DraftTry.tables:type_name -> agni.v1.webapi.Table
-	0,  // 15: agni.v1.webapi.CreatePackDraftRequest.draft:type_name -> agni.v1.webapi.PackDraft
-	0,  // 16: agni.v1.webapi.ListPackDraftsResponse.drafts:type_name -> agni.v1.webapi.PackDraft
-	0,  // 17: agni.v1.webapi.UpdatePackDraftRequest.draft:type_name -> agni.v1.webapi.PackDraft
-	24, // 18: agni.v1.webapi.UpdatePackDraftRequest.update_mask:type_name -> google.protobuf.FieldMask
-	25, // 19: agni.v1.webapi.CommitPackDraftResponse.rendered:type_name -> agni.v1.webapi.RenderedPack
-	6,  // 20: agni.v1.webapi.PackDraftService.CreatePackDraft:input_type -> agni.v1.webapi.CreatePackDraftRequest
-	7,  // 21: agni.v1.webapi.PackDraftService.GetPackDraft:input_type -> agni.v1.webapi.GetPackDraftRequest
-	8,  // 22: agni.v1.webapi.PackDraftService.ListPackDrafts:input_type -> agni.v1.webapi.ListPackDraftsRequest
-	10, // 23: agni.v1.webapi.PackDraftService.UpdatePackDraft:input_type -> agni.v1.webapi.UpdatePackDraftRequest
-	11, // 24: agni.v1.webapi.PackDraftService.DeletePackDraft:input_type -> agni.v1.webapi.DeletePackDraftRequest
-	12, // 25: agni.v1.webapi.PackDraftService.TryPackDraft:input_type -> agni.v1.webapi.TryPackDraftRequest
-	13, // 26: agni.v1.webapi.PackDraftService.CommitPackDraft:input_type -> agni.v1.webapi.CommitPackDraftRequest
-	0,  // 27: agni.v1.webapi.PackDraftService.CreatePackDraft:output_type -> agni.v1.webapi.PackDraft
-	0,  // 28: agni.v1.webapi.PackDraftService.GetPackDraft:output_type -> agni.v1.webapi.PackDraft
-	9,  // 29: agni.v1.webapi.PackDraftService.ListPackDrafts:output_type -> agni.v1.webapi.ListPackDraftsResponse
-	0,  // 30: agni.v1.webapi.PackDraftService.UpdatePackDraft:output_type -> agni.v1.webapi.PackDraft
-	26, // 31: agni.v1.webapi.PackDraftService.DeletePackDraft:output_type -> google.protobuf.Empty
-	27, // 32: agni.v1.webapi.PackDraftService.TryPackDraft:output_type -> agni.v1.webapi.Operation
-	14, // 33: agni.v1.webapi.PackDraftService.CommitPackDraft:output_type -> agni.v1.webapi.CommitPackDraftResponse
-	27, // [27:34] is the sub-list for method output_type
-	20, // [20:27] is the sub-list for method input_type
-	20, // [20:20] is the sub-list for extension type_name
-	20, // [20:20] is the sub-list for extension extendee
-	0,  // [0:20] is the sub-list for field type_name
+	20, // 10: agni.v1.webapi.PackOperation.put_symbol_pack_config:type_name -> agni.v1.webapi.SymbolPackConfig
+	21, // 11: agni.v1.webapi.PackOperation.put_symbol:type_name -> agni.v1.webapi.SymbolFile
+	22, // 12: agni.v1.webapi.PackOperation.put_module_config:type_name -> agni.v1.webapi.ModuleConfig
+	23, // 13: agni.v1.webapi.NamedKey.spec:type_name -> agni.v1.config.KeySpec
+	24, // 14: agni.v1.webapi.NamedEdgeClass.edge_class:type_name -> agni.v1.config.EdgeClass
+	25, // 15: agni.v1.webapi.NamedGroupKind.group_kind:type_name -> agni.v1.config.GroupKind
+	15, // 16: agni.v1.webapi.DraftTry.try_time:type_name -> google.protobuf.Timestamp
+	26, // 17: agni.v1.webapi.DraftTry.tables:type_name -> agni.v1.webapi.Table
+	0,  // 18: agni.v1.webapi.CreatePackDraftRequest.draft:type_name -> agni.v1.webapi.PackDraft
+	0,  // 19: agni.v1.webapi.ListPackDraftsResponse.drafts:type_name -> agni.v1.webapi.PackDraft
+	0,  // 20: agni.v1.webapi.UpdatePackDraftRequest.draft:type_name -> agni.v1.webapi.PackDraft
+	27, // 21: agni.v1.webapi.UpdatePackDraftRequest.update_mask:type_name -> google.protobuf.FieldMask
+	28, // 22: agni.v1.webapi.CommitPackDraftResponse.rendered:type_name -> agni.v1.webapi.RenderedPack
+	6,  // 23: agni.v1.webapi.PackDraftService.CreatePackDraft:input_type -> agni.v1.webapi.CreatePackDraftRequest
+	7,  // 24: agni.v1.webapi.PackDraftService.GetPackDraft:input_type -> agni.v1.webapi.GetPackDraftRequest
+	8,  // 25: agni.v1.webapi.PackDraftService.ListPackDrafts:input_type -> agni.v1.webapi.ListPackDraftsRequest
+	10, // 26: agni.v1.webapi.PackDraftService.UpdatePackDraft:input_type -> agni.v1.webapi.UpdatePackDraftRequest
+	11, // 27: agni.v1.webapi.PackDraftService.DeletePackDraft:input_type -> agni.v1.webapi.DeletePackDraftRequest
+	12, // 28: agni.v1.webapi.PackDraftService.TryPackDraft:input_type -> agni.v1.webapi.TryPackDraftRequest
+	13, // 29: agni.v1.webapi.PackDraftService.CommitPackDraft:input_type -> agni.v1.webapi.CommitPackDraftRequest
+	0,  // 30: agni.v1.webapi.PackDraftService.CreatePackDraft:output_type -> agni.v1.webapi.PackDraft
+	0,  // 31: agni.v1.webapi.PackDraftService.GetPackDraft:output_type -> agni.v1.webapi.PackDraft
+	9,  // 32: agni.v1.webapi.PackDraftService.ListPackDrafts:output_type -> agni.v1.webapi.ListPackDraftsResponse
+	0,  // 33: agni.v1.webapi.PackDraftService.UpdatePackDraft:output_type -> agni.v1.webapi.PackDraft
+	29, // 34: agni.v1.webapi.PackDraftService.DeletePackDraft:output_type -> google.protobuf.Empty
+	30, // 35: agni.v1.webapi.PackDraftService.TryPackDraft:output_type -> agni.v1.webapi.Operation
+	14, // 36: agni.v1.webapi.PackDraftService.CommitPackDraft:output_type -> agni.v1.webapi.CommitPackDraftResponse
+	30, // [30:37] is the sub-list for method output_type
+	23, // [23:30] is the sub-list for method input_type
+	23, // [23:23] is the sub-list for extension type_name
+	23, // [23:23] is the sub-list for extension extendee
+	0,  // [0:23] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_drafts_proto_init() }
@@ -1268,7 +1346,9 @@ func file_agni_v1_webapi_drafts_proto_init() {
 		return
 	}
 	file_agni_v1_webapi_config_proto_init()
+	file_agni_v1_webapi_modules_proto_init()
 	file_agni_v1_webapi_operations_proto_init()
+	file_agni_v1_webapi_symbol_packs_proto_init()
 	file_agni_v1_webapi_tables_proto_init()
 	file_agni_v1_webapi_drafts_proto_msgTypes[1].OneofWrappers = []any{
 		(*PackOperation_PutAssignment)(nil),
@@ -1284,6 +1364,10 @@ func file_agni_v1_webapi_drafts_proto_init() {
 		(*PackOperation_PutBomMapping)(nil),
 		(*PackOperation_PutApprovedPart)(nil),
 		(*PackOperation_RemoveApprovedPart)(nil),
+		(*PackOperation_PutSymbolPackConfig)(nil),
+		(*PackOperation_PutSymbol)(nil),
+		(*PackOperation_RemoveSymbol)(nil),
+		(*PackOperation_PutModuleConfig)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

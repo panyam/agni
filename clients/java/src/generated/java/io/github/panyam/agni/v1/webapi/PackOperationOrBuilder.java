@@ -244,5 +244,94 @@ public interface PackOperationOrBuilder extends
   com.google.protobuf.ByteString
       getRemoveApprovedPartBytes();
 
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   * @return Whether the putSymbolPackConfig field is set.
+   */
+  boolean hasPutSymbolPackConfig();
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   * @return The putSymbolPackConfig.
+   */
+  io.github.panyam.agni.v1.webapi.SymbolPackConfig getPutSymbolPackConfig();
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder getPutSymbolPackConfigOrBuilder();
+
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   * @return Whether the putSymbol field is set.
+   */
+  boolean hasPutSymbol();
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   * @return The putSymbol.
+   */
+  io.github.panyam.agni.v1.webapi.SymbolFile getPutSymbol();
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder getPutSymbolOrBuilder();
+
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return Whether the removeSymbol field is set.
+   */
+  boolean hasRemoveSymbol();
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return The removeSymbol.
+   */
+  java.lang.String getRemoveSymbol();
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return The bytes for removeSymbol.
+   */
+  com.google.protobuf.ByteString
+      getRemoveSymbolBytes();
+
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   * @return Whether the putModuleConfig field is set.
+   */
+  boolean hasPutModuleConfig();
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   * @return The putModuleConfig.
+   */
+  io.github.panyam.agni.v1.webapi.ModuleConfig getPutModuleConfig();
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder getPutModuleConfigOrBuilder();
+
   io.github.panyam.agni.v1.webapi.PackOperation.OpCase getOpCase();
 }

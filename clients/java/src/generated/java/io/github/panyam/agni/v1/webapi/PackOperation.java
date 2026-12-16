@@ -71,6 +71,10 @@ private static final long serialVersionUID = 0L;
     PUT_BOM_MAPPING(11),
     PUT_APPROVED_PART(12),
     REMOVE_APPROVED_PART(13),
+    PUT_SYMBOL_PACK_CONFIG(14),
+    PUT_SYMBOL(15),
+    REMOVE_SYMBOL(16),
+    PUT_MODULE_CONFIG(17),
     OP_NOT_SET(0);
     private final int value;
     private OpCase(int value) {
@@ -101,6 +105,10 @@ private static final long serialVersionUID = 0L;
         case 11: return PUT_BOM_MAPPING;
         case 12: return PUT_APPROVED_PART;
         case 13: return REMOVE_APPROVED_PART;
+        case 14: return PUT_SYMBOL_PACK_CONFIG;
+        case 15: return PUT_SYMBOL;
+        case 16: return REMOVE_SYMBOL;
+        case 17: return PUT_MODULE_CONFIG;
         case 0: return OP_NOT_SET;
         default: return null;
       }
@@ -648,6 +656,174 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int PUT_SYMBOL_PACK_CONFIG_FIELD_NUMBER = 14;
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   * @return Whether the putSymbolPackConfig field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutSymbolPackConfig() {
+    return opCase_ == 14;
+  }
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   * @return The putSymbolPackConfig.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.SymbolPackConfig getPutSymbolPackConfig() {
+    if (opCase_ == 14) {
+       return (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+   * change one of its own files by key (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder getPutSymbolPackConfigOrBuilder() {
+    if (opCase_ == 14) {
+       return (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+  }
+
+  public static final int PUT_SYMBOL_FIELD_NUMBER = 15;
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   * @return Whether the putSymbol field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutSymbol() {
+    return opCase_ == 15;
+  }
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   * @return The putSymbol.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.SymbolFile getPutSymbol() {
+    if (opCase_ == 15) {
+       return (io.github.panyam.agni.v1.webapi.SymbolFile) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+  }
+  /**
+   * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder getPutSymbolOrBuilder() {
+    if (opCase_ == 15) {
+       return (io.github.panyam.agni.v1.webapi.SymbolFile) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+  }
+
+  public static final int REMOVE_SYMBOL_FIELD_NUMBER = 16;
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return Whether the removeSymbol field is set.
+   */
+  public boolean hasRemoveSymbol() {
+    return opCase_ == 16;
+  }
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return The removeSymbol.
+   */
+  public java.lang.String getRemoveSymbol() {
+    if (opCase_ != 16) {
+      return "";
+    }
+    java.lang.Object ref = op_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      op_ = s;
+      return s;
+    }
+  }
+  /**
+   * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+   * @return The bytes for removeSymbol.
+   */
+  public com.google.protobuf.ByteString
+      getRemoveSymbolBytes() {
+    if (opCase_ != 16) {
+      return com.google.protobuf.ByteString.copyFromUtf8("");
+    }
+    java.lang.Object ref = op_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      op_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
+  public static final int PUT_MODULE_CONFIG_FIELD_NUMBER = 17;
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   * @return Whether the putModuleConfig field is set.
+   */
+  @java.lang.Override
+  public boolean hasPutModuleConfig() {
+    return opCase_ == 17;
+  }
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   * @return The putModuleConfig.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ModuleConfig getPutModuleConfig() {
+    if (opCase_ == 17) {
+       return (io.github.panyam.agni.v1.webapi.ModuleConfig) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+  }
+  /**
+   * <pre>
+   * put_module_config replaces a module's config (agni issue 2644).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder getPutModuleConfigOrBuilder() {
+    if (opCase_ == 17) {
+       return (io.github.panyam.agni.v1.webapi.ModuleConfig) op_;
+    }
+    return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -701,6 +877,18 @@ private static final long serialVersionUID = 0L;
     if (opCase_ == 13) {
       com.google.protobuf.GeneratedMessage.writeString(output, 13, op_);
     }
+    if (opCase_ == 14) {
+      output.writeMessage(14, (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_);
+    }
+    if (opCase_ == 15) {
+      output.writeMessage(15, (io.github.panyam.agni.v1.webapi.SymbolFile) op_);
+    }
+    if (opCase_ == 16) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 16, op_);
+    }
+    if (opCase_ == 17) {
+      output.writeMessage(17, (io.github.panyam.agni.v1.webapi.ModuleConfig) op_);
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -750,6 +938,21 @@ private static final long serialVersionUID = 0L;
     }
     if (opCase_ == 13) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(13, op_);
+    }
+    if (opCase_ == 14) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(14, (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_);
+    }
+    if (opCase_ == 15) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(15, (io.github.panyam.agni.v1.webapi.SymbolFile) op_);
+    }
+    if (opCase_ == 16) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(16, op_);
+    }
+    if (opCase_ == 17) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(17, (io.github.panyam.agni.v1.webapi.ModuleConfig) op_);
     }
     return size;
   }
@@ -829,6 +1032,22 @@ private static final long serialVersionUID = 0L;
         if (!getRemoveApprovedPart()
             .equals(other.getRemoveApprovedPart())) return false;
         break;
+      case 14:
+        if (!getPutSymbolPackConfig()
+            .equals(other.getPutSymbolPackConfig())) return false;
+        break;
+      case 15:
+        if (!getPutSymbol()
+            .equals(other.getPutSymbol())) return false;
+        break;
+      case 16:
+        if (!getRemoveSymbol()
+            .equals(other.getRemoveSymbol())) return false;
+        break;
+      case 17:
+        if (!getPutModuleConfig()
+            .equals(other.getPutModuleConfig())) return false;
+        break;
       case 0:
       default:
     }
@@ -895,6 +1114,22 @@ private static final long serialVersionUID = 0L;
       case 13:
         hash = (37 * hash) + REMOVE_APPROVED_PART_FIELD_NUMBER;
         hash = (53 * hash) + getRemoveApprovedPart().hashCode();
+        break;
+      case 14:
+        hash = (37 * hash) + PUT_SYMBOL_PACK_CONFIG_FIELD_NUMBER;
+        hash = (53 * hash) + getPutSymbolPackConfig().hashCode();
+        break;
+      case 15:
+        hash = (37 * hash) + PUT_SYMBOL_FIELD_NUMBER;
+        hash = (53 * hash) + getPutSymbol().hashCode();
+        break;
+      case 16:
+        hash = (37 * hash) + REMOVE_SYMBOL_FIELD_NUMBER;
+        hash = (53 * hash) + getRemoveSymbol().hashCode();
+        break;
+      case 17:
+        hash = (37 * hash) + PUT_MODULE_CONFIG_FIELD_NUMBER;
+        hash = (53 * hash) + getPutModuleConfig().hashCode();
         break;
       case 0:
       default:
@@ -1055,6 +1290,15 @@ private static final long serialVersionUID = 0L;
       if (putApprovedPartBuilder_ != null) {
         putApprovedPartBuilder_.clear();
       }
+      if (putSymbolPackConfigBuilder_ != null) {
+        putSymbolPackConfigBuilder_.clear();
+      }
+      if (putSymbolBuilder_ != null) {
+        putSymbolBuilder_.clear();
+      }
+      if (putModuleConfigBuilder_ != null) {
+        putModuleConfigBuilder_.clear();
+      }
       opCase_ = 0;
       op_ = null;
       return this;
@@ -1123,6 +1367,18 @@ private static final long serialVersionUID = 0L;
       if (opCase_ == 12 &&
           putApprovedPartBuilder_ != null) {
         result.op_ = putApprovedPartBuilder_.build();
+      }
+      if (opCase_ == 14 &&
+          putSymbolPackConfigBuilder_ != null) {
+        result.op_ = putSymbolPackConfigBuilder_.build();
+      }
+      if (opCase_ == 15 &&
+          putSymbolBuilder_ != null) {
+        result.op_ = putSymbolBuilder_.build();
+      }
+      if (opCase_ == 17 &&
+          putModuleConfigBuilder_ != null) {
+        result.op_ = putModuleConfigBuilder_.build();
       }
     }
 
@@ -1201,6 +1457,24 @@ private static final long serialVersionUID = 0L;
           opCase_ = 13;
           op_ = other.op_;
           onChanged();
+          break;
+        }
+        case PUT_SYMBOL_PACK_CONFIG: {
+          mergePutSymbolPackConfig(other.getPutSymbolPackConfig());
+          break;
+        }
+        case PUT_SYMBOL: {
+          mergePutSymbol(other.getPutSymbol());
+          break;
+        }
+        case REMOVE_SYMBOL: {
+          opCase_ = 16;
+          op_ = other.op_;
+          onChanged();
+          break;
+        }
+        case PUT_MODULE_CONFIG: {
+          mergePutModuleConfig(other.getPutModuleConfig());
           break;
         }
         case OP_NOT_SET: {
@@ -1310,6 +1584,32 @@ private static final long serialVersionUID = 0L;
               op_ = input.readStringRequireUtf8();
               break;
             } // case 106
+            case 114: {
+              input.readMessage(
+                  internalGetPutSymbolPackConfigFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 14;
+              break;
+            } // case 114
+            case 122: {
+              input.readMessage(
+                  internalGetPutSymbolFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 15;
+              break;
+            } // case 122
+            case 130: {
+              opCase_ = 16;
+              op_ = input.readStringRequireUtf8();
+              break;
+            } // case 130
+            case 138: {
+              input.readMessage(
+                  internalGetPutModuleConfigFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              opCase_ = 17;
+              break;
+            } // case 138
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2935,6 +3235,596 @@ private static final long serialVersionUID = 0L;
       op_ = value;
       onChanged();
       return this;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.SymbolPackConfig, io.github.panyam.agni.v1.webapi.SymbolPackConfig.Builder, io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder> putSymbolPackConfigBuilder_;
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     * @return Whether the putSymbolPackConfig field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutSymbolPackConfig() {
+      return opCase_ == 14;
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     * @return The putSymbolPackConfig.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.SymbolPackConfig getPutSymbolPackConfig() {
+      if (putSymbolPackConfigBuilder_ == null) {
+        if (opCase_ == 14) {
+          return (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+      } else {
+        if (opCase_ == 14) {
+          return putSymbolPackConfigBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    public Builder setPutSymbolPackConfig(io.github.panyam.agni.v1.webapi.SymbolPackConfig value) {
+      if (putSymbolPackConfigBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putSymbolPackConfigBuilder_.setMessage(value);
+      }
+      opCase_ = 14;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    public Builder setPutSymbolPackConfig(
+        io.github.panyam.agni.v1.webapi.SymbolPackConfig.Builder builderForValue) {
+      if (putSymbolPackConfigBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putSymbolPackConfigBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 14;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    public Builder mergePutSymbolPackConfig(io.github.panyam.agni.v1.webapi.SymbolPackConfig value) {
+      if (putSymbolPackConfigBuilder_ == null) {
+        if (opCase_ == 14 &&
+            op_ != io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.webapi.SymbolPackConfig.newBuilder((io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 14) {
+          putSymbolPackConfigBuilder_.mergeFrom(value);
+        } else {
+          putSymbolPackConfigBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 14;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    public Builder clearPutSymbolPackConfig() {
+      if (putSymbolPackConfigBuilder_ == null) {
+        if (opCase_ == 14) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 14) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putSymbolPackConfigBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.SymbolPackConfig.Builder getPutSymbolPackConfigBuilder() {
+      return internalGetPutSymbolPackConfigFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder getPutSymbolPackConfigOrBuilder() {
+      if ((opCase_ == 14) && (putSymbolPackConfigBuilder_ != null)) {
+        return putSymbolPackConfigBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 14) {
+          return (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_symbol_pack_config replaces a symbol pack's config, and put_symbol and remove_symbol
+     * change one of its own files by key (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.SymbolPackConfig put_symbol_pack_config = 14 [json_name = "putSymbolPackConfig"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.SymbolPackConfig, io.github.panyam.agni.v1.webapi.SymbolPackConfig.Builder, io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder> 
+        internalGetPutSymbolPackConfigFieldBuilder() {
+      if (putSymbolPackConfigBuilder_ == null) {
+        if (!(opCase_ == 14)) {
+          op_ = io.github.panyam.agni.v1.webapi.SymbolPackConfig.getDefaultInstance();
+        }
+        putSymbolPackConfigBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.SymbolPackConfig, io.github.panyam.agni.v1.webapi.SymbolPackConfig.Builder, io.github.panyam.agni.v1.webapi.SymbolPackConfigOrBuilder>(
+                (io.github.panyam.agni.v1.webapi.SymbolPackConfig) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 14;
+      onChanged();
+      return putSymbolPackConfigBuilder_;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.SymbolFile, io.github.panyam.agni.v1.webapi.SymbolFile.Builder, io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder> putSymbolBuilder_;
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     * @return Whether the putSymbol field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutSymbol() {
+      return opCase_ == 15;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     * @return The putSymbol.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.SymbolFile getPutSymbol() {
+      if (putSymbolBuilder_ == null) {
+        if (opCase_ == 15) {
+          return (io.github.panyam.agni.v1.webapi.SymbolFile) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+      } else {
+        if (opCase_ == 15) {
+          return putSymbolBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+      }
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    public Builder setPutSymbol(io.github.panyam.agni.v1.webapi.SymbolFile value) {
+      if (putSymbolBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putSymbolBuilder_.setMessage(value);
+      }
+      opCase_ = 15;
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    public Builder setPutSymbol(
+        io.github.panyam.agni.v1.webapi.SymbolFile.Builder builderForValue) {
+      if (putSymbolBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putSymbolBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 15;
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    public Builder mergePutSymbol(io.github.panyam.agni.v1.webapi.SymbolFile value) {
+      if (putSymbolBuilder_ == null) {
+        if (opCase_ == 15 &&
+            op_ != io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.webapi.SymbolFile.newBuilder((io.github.panyam.agni.v1.webapi.SymbolFile) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 15) {
+          putSymbolBuilder_.mergeFrom(value);
+        } else {
+          putSymbolBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 15;
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    public Builder clearPutSymbol() {
+      if (putSymbolBuilder_ == null) {
+        if (opCase_ == 15) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 15) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putSymbolBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.SymbolFile.Builder getPutSymbolBuilder() {
+      return internalGetPutSymbolFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder getPutSymbolOrBuilder() {
+      if ((opCase_ == 15) && (putSymbolBuilder_ != null)) {
+        return putSymbolBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 15) {
+          return (io.github.panyam.agni.v1.webapi.SymbolFile) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+      }
+    }
+    /**
+     * <code>.agni.v1.webapi.SymbolFile put_symbol = 15 [json_name = "putSymbol"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.SymbolFile, io.github.panyam.agni.v1.webapi.SymbolFile.Builder, io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder> 
+        internalGetPutSymbolFieldBuilder() {
+      if (putSymbolBuilder_ == null) {
+        if (!(opCase_ == 15)) {
+          op_ = io.github.panyam.agni.v1.webapi.SymbolFile.getDefaultInstance();
+        }
+        putSymbolBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.SymbolFile, io.github.panyam.agni.v1.webapi.SymbolFile.Builder, io.github.panyam.agni.v1.webapi.SymbolFileOrBuilder>(
+                (io.github.panyam.agni.v1.webapi.SymbolFile) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 15;
+      onChanged();
+      return putSymbolBuilder_;
+    }
+
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @return Whether the removeSymbol field is set.
+     */
+    @java.lang.Override
+    public boolean hasRemoveSymbol() {
+      return opCase_ == 16;
+    }
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @return The removeSymbol.
+     */
+    @java.lang.Override
+    public java.lang.String getRemoveSymbol() {
+      if (opCase_ != 16) {
+        return "";
+      }
+      java.lang.Object ref = op_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+          op_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @return The bytes for removeSymbol.
+     */
+    @java.lang.Override
+    public com.google.protobuf.ByteString
+        getRemoveSymbolBytes() {
+      if (opCase_ != 16) {
+        return com.google.protobuf.ByteString.copyFromUtf8(        "");
+      }
+      java.lang.Object ref = op_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        op_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @param value The removeSymbol to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRemoveSymbol(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      opCase_ = 16;
+      op_ = value;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearRemoveSymbol() {
+      if (opCase_ == 16) {
+        opCase_ = 0;
+        op_ = null;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>string remove_symbol = 16 [json_name = "removeSymbol"];</code>
+     * @param value The bytes for removeSymbol to set.
+     * @return This builder for chaining.
+     */
+    public Builder setRemoveSymbolBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      opCase_ = 16;
+      op_ = value;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ModuleConfig, io.github.panyam.agni.v1.webapi.ModuleConfig.Builder, io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder> putModuleConfigBuilder_;
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     * @return Whether the putModuleConfig field is set.
+     */
+    @java.lang.Override
+    public boolean hasPutModuleConfig() {
+      return opCase_ == 17;
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     * @return The putModuleConfig.
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.ModuleConfig getPutModuleConfig() {
+      if (putModuleConfigBuilder_ == null) {
+        if (opCase_ == 17) {
+          return (io.github.panyam.agni.v1.webapi.ModuleConfig) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+      } else {
+        if (opCase_ == 17) {
+          return putModuleConfigBuilder_.getMessage();
+        }
+        return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    public Builder setPutModuleConfig(io.github.panyam.agni.v1.webapi.ModuleConfig value) {
+      if (putModuleConfigBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        op_ = value;
+        onChanged();
+      } else {
+        putModuleConfigBuilder_.setMessage(value);
+      }
+      opCase_ = 17;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    public Builder setPutModuleConfig(
+        io.github.panyam.agni.v1.webapi.ModuleConfig.Builder builderForValue) {
+      if (putModuleConfigBuilder_ == null) {
+        op_ = builderForValue.build();
+        onChanged();
+      } else {
+        putModuleConfigBuilder_.setMessage(builderForValue.build());
+      }
+      opCase_ = 17;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    public Builder mergePutModuleConfig(io.github.panyam.agni.v1.webapi.ModuleConfig value) {
+      if (putModuleConfigBuilder_ == null) {
+        if (opCase_ == 17 &&
+            op_ != io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance()) {
+          op_ = io.github.panyam.agni.v1.webapi.ModuleConfig.newBuilder((io.github.panyam.agni.v1.webapi.ModuleConfig) op_)
+              .mergeFrom(value).buildPartial();
+        } else {
+          op_ = value;
+        }
+        onChanged();
+      } else {
+        if (opCase_ == 17) {
+          putModuleConfigBuilder_.mergeFrom(value);
+        } else {
+          putModuleConfigBuilder_.setMessage(value);
+        }
+      }
+      opCase_ = 17;
+      return this;
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    public Builder clearPutModuleConfig() {
+      if (putModuleConfigBuilder_ == null) {
+        if (opCase_ == 17) {
+          opCase_ = 0;
+          op_ = null;
+          onChanged();
+        }
+      } else {
+        if (opCase_ == 17) {
+          opCase_ = 0;
+          op_ = null;
+        }
+        putModuleConfigBuilder_.clear();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ModuleConfig.Builder getPutModuleConfigBuilder() {
+      return internalGetPutModuleConfigFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    @java.lang.Override
+    public io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder getPutModuleConfigOrBuilder() {
+      if ((opCase_ == 17) && (putModuleConfigBuilder_ != null)) {
+        return putModuleConfigBuilder_.getMessageOrBuilder();
+      } else {
+        if (opCase_ == 17) {
+          return (io.github.panyam.agni.v1.webapi.ModuleConfig) op_;
+        }
+        return io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+      }
+    }
+    /**
+     * <pre>
+     * put_module_config replaces a module's config (agni issue 2644).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ModuleConfig put_module_config = 17 [json_name = "putModuleConfig"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ModuleConfig, io.github.panyam.agni.v1.webapi.ModuleConfig.Builder, io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder> 
+        internalGetPutModuleConfigFieldBuilder() {
+      if (putModuleConfigBuilder_ == null) {
+        if (!(opCase_ == 17)) {
+          op_ = io.github.panyam.agni.v1.webapi.ModuleConfig.getDefaultInstance();
+        }
+        putModuleConfigBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.ModuleConfig, io.github.panyam.agni.v1.webapi.ModuleConfig.Builder, io.github.panyam.agni.v1.webapi.ModuleConfigOrBuilder>(
+                (io.github.panyam.agni.v1.webapi.ModuleConfig) op_,
+                getParentForChildren(),
+                isClean());
+        op_ = null;
+      }
+      opCase_ = 17;
+      onChanged();
+      return putModuleConfigBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.PackOperation)

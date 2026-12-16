@@ -34,7 +34,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2638 2645 2647; do
+    for n in 2638 2645 2647 2644; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -274,6 +274,35 @@ check 2647 "an assert over a kind the draft lacks is refused as invalid_argument
   eval '! rpc RuleSetAssertService/CreateRuleSetAssert "{\"parent\":\"$rs\",\"assertId\":\"can-term\",\"assertion\":{\"assertion\":{\"template\":\"terminated\",\"params\":{\"kind\":\"can\",\"high\":\"h\",\"low\":\"l\"}}},\"draft\":\"$rdraft\"}" && is "$(get code)" invalid_argument'
 check 2647 "CommitPackDraft makes them team's next version, and the assert reads back" \
   eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"$rdraft\"}" && rpc RuleSetAssertService/GetRuleSetAssert "{\"name\":\"$rs/asserts/i2c-pulled-up\"}" && is "$(get assertion.params.kind)" i2c'
+
+step "7. keep a symbol pack and a module, each edited in a draft of its own"
+mkdir -p "$out/syms"
+printf 'v 20200319 2\nP 0 0 0 300 1 0 0\n' >"$out/syms/res.sym"
+slist=$(files "$out/syms" || true)
+pack=symbolPacks/house
+pdraft=$pack/drafts/cap
+check 2644 "ImportSymbolPackFiles keeps symbol pack house from its own files" \
+  eval 'rpc SymbolPackService/ImportSymbolPackFiles "{\"symbolPackId\":\"house\",\"title\":\"House symbols\",\"files\":$slist}" && is "$(get name)" "$pack"'
+check 2644 "the pack answers res.sym by key" \
+  eval 'rpc SymbolPackService/GetSymbol "{\"name\":\"$pack/symbols/res.sym\"}" && is "$(get file)" res.sym'
+cap=$(printf 'v 20200319 2\nP 0 0 0 200 1 0 0\n' | base64 | tr -d '\n')
+check 2644 "CreateSymbol adds cap.sym in the pack's draft, and the pack answers nothing for it yet" \
+  eval 'rpc SymbolPackService/CreateSymbol "{\"parent\":\"$pack\",\"symbol\":{\"key\":\"cap.sym\",\"content\":\"$cap\"},\"draft\":\"$pdraft\"}" &&
+        ! rpc SymbolPackService/GetSymbol "{\"name\":\"$pack/symbols/cap.sym\"}" && is "$(get code)" not_found'
+check 2644 "CommitPackDraft makes it house's next version, and BatchGetSymbols answers both" \
+  eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"$pdraft\"}" &&
+        rpc SymbolPackService/BatchGetSymbols "{\"parent\":\"$pack\",\"keys\":[\"res.sym\",\"cap.sym\",\"gone.sym\"]}" &&
+        is "$(get symbols.1.key)" cap.sym && is "$(get missing.0)" gone.sym'
+mod=modules/house
+mdraft=$mod/drafts/rails
+check 2644 "a module that does not parse is refused as invalid_argument" \
+  eval '! rpc ModuleService/CreateModule "{\"module\":{\"config\":{\"path\":\"house\",\"text\":\"broken(:- .\"}}}" && is "$(get code)" invalid_argument'
+check 2644 "CreateModule keeps module house" \
+  eval 'rpc ModuleService/CreateModule "{\"module\":{\"config\":{\"path\":\"house\",\"text\":\"pmic_rail(?n: net) :- net.rail(?n), str.prefix(?n, \\\"PMIC_\\\");\"}}}" && is "$(get name)" "$mod"'
+check 2644 "UpdateModule edits it in a draft, and CommitPackDraft makes the edit house's" \
+  eval 'rpc ModuleService/UpdateModule "{\"module\":{\"name\":\"$mod\",\"config\":{\"text\":\"pmic_rail(?n: net) :- net.rail(?n);\"}},\"updateMask\":\"config.text\",\"draft\":\"$mdraft\"}" &&
+        rpc PackDraftService/CommitPackDraft "{\"name\":\"$mdraft\"}" &&
+        rpc ModuleService/GetModule "{\"name\":\"$mod\"}" && is "$(get config.text)" "pmic_rail(?n: net) :- net.rail(?n);"'
 stop
 
 step "result"
