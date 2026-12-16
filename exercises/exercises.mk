@@ -446,8 +446,8 @@ exercise-properties: agni
 # decomposes its pages 590-592 with pdf2doc --pages, and runs agnids over it with agni serve reading
 # it by --datasheets. Steps: blocked naming the datasheet, a cited candidate, the confirmation (WAIT
 # #261 for the workbench; the exercise publishes through the same rpcs), then the check judging U1.
-# It needs make samples-oracle and docling (make setup), and takes EXERCISE_OUT, EXERCISE_PORT and
-# EXERCISE_DS_PORT.
+# It needs make samples-oracle and docling (make setup), and takes EXERCISE_OUT, EXERCISE_PORT,
+# EXERCISE_DS_PORT, and KEEP=1 to leave both servers running at the end.
 exercise-datasheets: agni agnids
 	AGNI=$(CURDIR)/bin/agni AGNIDS=$(CURDIR)/bin/agnids PDF2DOC_PY=$(PDF2DOC_PY) EXERCISE_OUT=$(EXERCISE_OUT) ./exercises/datasheets.sh
 

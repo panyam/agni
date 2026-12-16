@@ -16,6 +16,9 @@
 # agni serve reads it with --datasheets, and the review goes to agni serve with --remote, as a team
 # runs it. A step whose ticket is open prints WAIT #N, and FAIL once GitHub reports it closed. The
 # exercise exits 1 on any FAIL. It writes only under EXERCISE_OUT.
+#
+# KEEP=1 leaves agni serve and agnids running at the end and prints where, so the judged board can be
+# opened in the viewer and the workbench, as for a demo or a screenshot (agni issue 762).
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 agni=${AGNI:-$root/bin/agni}
@@ -66,7 +69,7 @@ summary() {
 
 pids=()
 stop() { for p in "${pids[@]}"; do kill "$p" 2>/dev/null || true; done; }
-trap 'stop' EXIT
+trap '[ "${KEEP:-}" = 1 ] || stop' EXIT
 wait_up() {
   for _ in $(seq 1 150); do
     curl -fs -o /dev/null "$1/healthz" && return 0
@@ -214,4 +217,8 @@ else
 fi
 
 summary
+if [ "${KEEP:-}" = 1 ]; then
+  printf '\nKEEP=1: agni serve is at %s, with the board as mount://boards/rp-micro, and the workbench\n' "$url"
+  printf 'is at %s. Stop them with: kill %s\n' "$dsurl" "${pids[*]}"
+fi
 exit $fail
