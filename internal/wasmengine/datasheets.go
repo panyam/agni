@@ -66,18 +66,19 @@ func AppBase(workerURL string) string {
 	return workerURL[:i+1]
 }
 
-// RelayFetcher fetches the snapshot of the datasheet service at serviceURL, as the host that served
-// the page relays it for the project named project at SpecsRelayPath (agni issue 2684). It returns
-// ErrNoSpecs when the host relays nothing for that project and URL, such as a static site, or a
-// project the page holds and the host does not.
-type RelayFetcher func(ctx context.Context, project, serviceURL string) ([]byte, error)
+// RelayFetcher fetches what the host that served the page answers at path, relative to the app's
+// base: a datasheet service's snapshot at SpecsRelayPath or SpecsRelayDesignPath (agni issues 2684
+// and 2696). It returns ErrNoSpecs when the host relays nothing there, such as a static site, or a
+// project or design the page holds and the host does not.
+type RelayFetcher func(ctx context.Context, path string) ([]byte, error)
 
 // snapshotDatasheets opens a config's datasheet services for the browser engine. A folder reads as a
 // snapshot of the service the page's host runs over it. A service URL reads as the snapshot the host
-// relays for the project naming it, since a page cannot be handed the team's token. A source the
-// host answers nothing for is left out with the note, and so is a URL a design names outside a
-// project, since the host relays only for a project. The layers answer in order, first seed wins, as
-// datasheets.Pool.Layer composes them on a server.
+// relays, since a page cannot be handed the team's token. The engine asks by the design's folder when
+// the config is a design's (service.ConfigDesign), so a URL the design names itself is relayed too,
+// and by the project otherwise. A source the host answers nothing for is left out with the note, and
+// so is a URL in a config that is neither a design's nor a project's. The layers answer in order,
+// first seed wins, as datasheets.Pool.Layer composes them on a server.
 func snapshotDatasheets(fetch SpecsFetcher, relay RelayFetcher) func(context.Context, string, []string, func(string)) (param.ParamProvider, error) {
 	return func(ctx context.Context, namespace string, uris []string, note func(string)) (param.ParamProvider, error) {
 		var out param.Layered
@@ -111,10 +112,17 @@ func snapshotDatasheets(fetch SpecsFetcher, relay RelayFetcher) func(context.Con
 // relay. A source with no fetcher for it is ErrNoSpecs.
 func snapshotOf(ctx context.Context, fetch SpecsFetcher, relay RelayFetcher, namespace, uri string) ([]byte, error) {
 	if !strings.HasPrefix(uri, mounts.Scheme) {
-		if _, ok := service.ProjectID(namespace); !ok || relay == nil {
+		if relay == nil {
 			return nil, ErrNoSpecs
 		}
-		return relay(ctx, namespace, strings.TrimSpace(uri))
+		svc := strings.TrimSpace(uri)
+		if d := service.ConfigDesign(ctx).GetUri(); strings.HasPrefix(d, mounts.Scheme) {
+			return relay(ctx, SpecsRelayDesignPath(d, svc))
+		}
+		if _, ok := service.ProjectID(namespace); ok {
+			return relay(ctx, SpecsRelayPath(namespace, svc))
+		}
+		return nil, ErrNoSpecs
 	}
 	u, err := mounts.ParseURI(uri)
 	if err != nil {

@@ -688,14 +688,55 @@ func TestWasmEngineReadsADatasheetServiceURLThroughTheRelay(t *testing.T) {
 	askParity(t, served, wasm, "mount://tut/boards/gateway", "net.has_test_point(?n) => ?n", []string{"gateway-profiles/", "supply-exceeds-abs-max"})
 }
 
+// TestWasmEngineReadsADesignsOwnDatasheetServiceURLThroughTheRelay is the test above with the URL in
+// the design's own config, and none in its project's (agni issue 2696). The relay checks it against
+// the design's merged config, so both engines read the same facts.
+func TestWasmEngineReadsADesignsOwnDatasheetServiceURLThroughTheRelay(t *testing.T) {
+	src, err := filepath.Abs(filepath.Join("..", "..", "examples", "tutorial-project"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.CopyFS(root, os.DirFS(src)); err != nil {
+		t.Fatal(err)
+	}
+	corpus := folderCorpus(t, filepath.Join(src, "params"))
+	rewrite := func(name, old, new string) {
+		t.Helper()
+		p := filepath.Join(root, filepath.FromSlash(name))
+		b, err := os.ReadFile(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		edited := strings.Replace(string(b), old, new, 1)
+		if edited == string(b) {
+			t.Fatalf("%s no longer holds %q, so this test names no URL where it means to", name, old)
+		}
+		if err := os.WriteFile(p, []byte(edited), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	rewrite("project.yaml", "datasheets: [file://./params]", "")
+	rewrite("boards/gateway/design.yaml", "entry: gateway.edn\n", "entry: gateway.edn\ndatasheets: ["+corpus.URL+"]\n")
+	hostMounts := []mounts.Mount{mountset.Folder("tut", root)}
+	store := projects.NewFSStore(projects.Tree{Mount: "tut", FS: os.DirFS(root)})
+	eng, err := wasmengine.NewWith(wasmengine.Options{Specs: servedSpecs(t, hostMounts), Relay: servedRelay(t, store)}, fshost.Mount{Name: "tut", FS: memCopy(t, root)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	served := newParityClients(t, servedParityMux(t, hostMounts))
+	wasm := newParityClients(t, eng.Handler)
+	askParity(t, served, wasm, "mount://tut/boards/gateway", "net.has_test_point(?n) => ?n", []string{"gateway-profiles/", "supply-exceeds-abs-max"})
+}
+
 // servedRelay is the browser engine's RelayFetcher against a server over store. It asks the server's
 // relay in process, as the page's worker asks it over the network.
 func servedRelay(t *testing.T, store service.ProjectStore) wasmengine.RelayFetcher {
 	t.Helper()
 	h := specsRelayHandler(store, nil, datasheetPool().Snapshot)
-	return func(ctx context.Context, project, serviceURL string) ([]byte, error) {
+	return func(ctx context.Context, path string) ([]byte, error) {
 		rec := httptest.NewRecorder()
-		h.ServeHTTP(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/"+wasmengine.SpecsRelayPath(project, serviceURL), nil))
+		h.ServeHTTP(rec, httptest.NewRequestWithContext(ctx, http.MethodGet, "/"+path, nil))
 		switch rec.Code {
 		case http.StatusOK:
 			return rec.Body.Bytes(), nil

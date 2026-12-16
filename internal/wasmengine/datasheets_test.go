@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/encoding/protojson"
 )
@@ -59,8 +61,8 @@ func TestAServiceURLReadsAsTheSnapshotTheHostRelays(t *testing.T) {
 		t.Fatal(err)
 	}
 	var asked []string
-	relay := func(_ context.Context, project, serviceURL string) ([]byte, error) {
-		asked = append(asked, project+" "+serviceURL)
+	relay := func(_ context.Context, path string) ([]byte, error) {
+		asked = append(asked, path)
 		return snap, nil
 	}
 	open := snapshotDatasheets(nil, relay)
@@ -74,7 +76,7 @@ func TestAServiceURLReadsAsTheSnapshotTheHostRelays(t *testing.T) {
 	if len(noted) != 0 {
 		t.Errorf("noted %v as left out, though the host relayed it", noted)
 	}
-	if len(asked) != 1 || asked[0] != "projects/gateway "+svc {
+	if len(asked) != 1 || asked[0] != SpecsRelayPath("projects/gateway", svc) {
 		t.Errorf("asked the relay %q, want one ask for the project and the URL", asked)
 	}
 	if got := p.Lookup("ACME-LDO-1V8"); got.GetMpn() != "ACME-LDO-1V8" {
@@ -90,14 +92,45 @@ func TestAServiceURLReadsAsTheSnapshotTheHostRelays(t *testing.T) {
 		t.Errorf("a design's own URL: asked %q and noted %q; want no ask and one note", asked, noted)
 	}
 
-	none := snapshotDatasheets(nil, func(context.Context, string, string) ([]byte, error) { return nil, ErrNoSpecs })
+	none := snapshotDatasheets(nil, func(context.Context, string) ([]byte, error) { return nil, ErrNoSpecs })
 	noted = nil
 	if p, err := none(context.Background(), "projects/gateway", []string{svc}, note); err != nil || p != nil || len(noted) != 1 {
 		t.Errorf("a host with no relay: got %v, %v, noted %q; want the URL left out and noted", p, err, noted)
 	}
 
-	down := snapshotDatasheets(nil, func(context.Context, string, string) ([]byte, error) { return nil, errors.New("status 502") })
+	down := snapshotDatasheets(nil, func(context.Context, string) ([]byte, error) { return nil, errors.New("status 502") })
 	if _, err := down(context.Background(), "projects/gateway", []string{svc}, note); err == nil {
 		t.Error("a relay that failed was taken as no datasheets, which reads as a clean design (C24)")
+	}
+}
+
+// TestADesignsOwnServiceURLReadsAsTheSnapshotTheHostRelays covers a design naming a datasheet URL in
+// its own config (agni issue 2696). The run's config is the design's, so the page asks the host to
+// relay the URL for the design's folder, in a project or in none.
+func TestADesignsOwnServiceURLReadsAsTheSnapshotTheHostRelays(t *testing.T) {
+	const svc = "https://ds.example.org"
+	snap, err := protojson.Marshal(&parampb.ListPartSpecsResponse{Specs: []*parampb.PartSpec{{Mpn: "ACME-LDO-1V8"}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var asked []string
+	open := snapshotDatasheets(nil, func(_ context.Context, path string) ([]byte, error) {
+		asked = append(asked, path)
+		return snap, nil
+	})
+	for _, namespace := range []string{"projects/gateway", "designs/loose"} {
+		asked = nil
+		ctx := service.WithConfigDesign(context.Background(), &webapi.Design{Name: "designs/loose", Uri: "mount://tut/boards/loose"})
+		var noted []string
+		p, err := open(ctx, namespace, []string{svc}, func(u string) { noted = append(noted, u) })
+		if err != nil || p == nil || len(noted) != 0 {
+			t.Fatalf("%s: got %v, %v, noted %q; want the relayed corpus", namespace, p, err, noted)
+		}
+		if want := SpecsRelayDesignPath("mount://tut/boards/loose", svc); len(asked) != 1 || asked[0] != want {
+			t.Errorf("%s: asked the relay %q, want one ask %q for the design's folder", namespace, asked, want)
+		}
+		if got := p.Lookup("ACME-LDO-1V8"); got.GetMpn() != "ACME-LDO-1V8" {
+			t.Errorf("%s: Lookup ACME-LDO-1V8 = %v, want the relayed part", namespace, got)
+		}
 	}
 }
