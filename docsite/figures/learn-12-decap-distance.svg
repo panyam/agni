@@ -1,0 +1,51 @@
+<svg viewBox="0 0 640 292" role="img" aria-labelledby="learn-12-decap-distance-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-12-decap-distance-title">The same decoupling capacitor on the same two nets, placed two ways. On the left the 100 nF capacitor sits right at the chip's supply pin, and the shaded loop from the capacitor through the chip and back through ground is small. On the right the capacitor sits 20 mm away along the trace, and the loop is large. The netlist is identical in both. The larger loop has enough inductance to defeat the capacitor at the frequencies it was fitted for.</title>
+  <g fill="currentColor" font-size="11.5" font-weight="600" text-anchor="middle" opacity="0.85">
+  <text x="150" y="30">capacitor at the pin</text>
+  <text x="470" y="30">same netlist, 20 mm away</text></g>
+  <polygon points="150,80 170,80 170,150 225,150 225,200 150,200" fill="var(--accent-color)" opacity="0.16"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.85">
+  <rect x="170" y="60" width="110" height="90" rx="3"/>
+  <line x1="10" y1="80" x2="170" y2="80"/>
+  <line x1="10" y1="200" x2="225" y2="200"/>
+  <line x1="225" y1="150" x2="225" y2="200"/>
+  <line x1="150" y1="80" x2="150" y2="132"/>
+  <line x1="140" y1="132" x2="160" y2="132"/>
+  <line x1="140" y1="140" x2="160" y2="140"/>
+  <line x1="150" y1="140" x2="150" y2="200"/>
+  </g>
+  <g fill="currentColor">
+  <circle cx="150" cy="80" r="3"/>
+  <circle cx="150" cy="200" r="3"/></g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+  <text x="10" y="72">+3V3</text>
+  <text x="10" y="216">ground</text>
+  <text x="225" y="110" text-anchor="middle" font-size="12" font-weight="600">chip</text>
+  <text x="134" y="140" text-anchor="end">100 nF</text>
+  </g>
+  <polygon points="360,80 490,80 490,150 545,150 545,200 360,200" fill="var(--accent-color)" opacity="0.28"/>
+  <g fill="none" stroke="currentColor" stroke-width="1.6" opacity="0.85">
+  <rect x="490" y="60" width="110" height="90" rx="3"/>
+  <line x1="330" y1="80" x2="490" y2="80"/>
+  <line x1="330" y1="200" x2="545" y2="200"/>
+  <line x1="545" y1="150" x2="545" y2="200"/>
+  <line x1="360" y1="80" x2="360" y2="132"/>
+  <line x1="350" y1="132" x2="370" y2="132"/>
+  <line x1="350" y1="140" x2="370" y2="140"/>
+  <line x1="360" y1="140" x2="360" y2="200"/>
+  </g>
+  <g fill="currentColor">
+  <circle cx="360" cy="80" r="3"/>
+  <circle cx="360" cy="200" r="3"/></g>
+  <g fill="currentColor" font-size="10.5" opacity="0.75">
+  <text x="330" y="72">+3V3</text>
+  <text x="330" y="216">ground</text>
+  <text x="545" y="110" text-anchor="middle" font-size="12" font-weight="600">chip</text>
+  <text x="376" y="140">100 nF</text>
+  <text x="428" y="72" text-anchor="middle">20 mm of trace</text>
+  </g>
+  <text x="150" y="240" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.75">small loop, low inductance</text>
+  <text x="470" y="240" text-anchor="middle" fill="var(--accent-color)" font-size="11" font-weight="600">large loop, too much inductance</text>
+  <text x="320" y="266" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">both boards have the same capacitor between the same two nets</text>
+  <text x="320" y="284" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the shaded loop sets the inductance, and only the copper says how big it is</text>
+</svg>

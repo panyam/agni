@@ -1,0 +1,36 @@
+<svg viewBox="0 0 640 296" role="img" aria-labelledby="learn-10-supersede-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-10-supersede-title">Two versions of a project CAN profile that shares its name with the built-in CAN profile, so it replaces the built-in rules instead of adding to them. On the left the file lists only the house STB requirement. Termination, ESD, signal-dangling and signal-missing are then silently not checked, and only host-incomplete for STB runs. On the right the file repeats the built-in set and adds STB, so every check still runs.</title>
+  <g fill="currentColor" font-size="11.5" font-weight="600" text-anchor="middle" opacity="0.85">
+  <text x="165" y="30">file lists only the delta</text>
+  <text x="475" y="30">file repeats the built-in set</text></g>
+  <g fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.5">
+  <rect x="20" y="44" width="290" height="188" rx="3"/>
+  <rect x="330" y="44" width="290" height="188" rx="3"/></g>
+  <g fill="currentColor" font-size="10.5" font-family="monospace" opacity="0.8">
+  <text x="36" y="76">termination</text>
+  <text x="36" y="102">esd</text>
+  <text x="36" y="128">signal-dangling</text>
+  <text x="36" y="154">signal-missing</text>
+  <text x="36" y="180">host-incomplete, STB</text>
+  <text x="346" y="76">termination</text>
+  <text x="346" y="102">esd</text>
+  <text x="346" y="128">signal-dangling</text>
+  <text x="346" y="154">signal-missing</text>
+  <text x="346" y="180">host-incomplete, STB</text></g>
+  <g fill="var(--accent-color)" font-size="11" font-weight="600" text-anchor="end">
+  <text x="294" y="76">not checked</text>
+  <text x="294" y="102">not checked</text>
+  <text x="294" y="128">not checked</text>
+  <text x="294" y="154">not checked</text></g>
+  <g fill="currentColor" font-size="11" text-anchor="end" opacity="0.7">
+  <text x="294" y="180">checked</text>
+  <text x="604" y="76">checked</text>
+  <text x="604" y="102">checked</text>
+  <text x="604" y="128">checked</text>
+  <text x="604" y="154">checked</text>
+  <text x="604" y="180">checked</text></g>
+  <text x="165" y="216" text-anchor="middle" fill="var(--accent-color)" font-size="10.5">nothing says these four went away</text>
+  <text x="475" y="216" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.7">the built-in coverage, plus the house rule</text>
+  <text x="320" y="264" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the project profile is named CAN, like the built-in, so it replaces the built-in rules</text>
+  <text x="320" y="282" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">whatever the file leaves out stops being checked, and the run only gets quieter</text>
+</svg>

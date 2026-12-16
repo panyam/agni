@@ -1,0 +1,27 @@
+<svg viewBox="0 0 640 286" role="img" aria-labelledby="learn-12-four-authorities-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-12-four-authorities-title">Four answers to who says what is correct, one per row. Physics answers in chapters 1 to 6, where a floating input drifts and a reversed LED does not conduct whatever anyone thinks. A vendor answers in chapter 7, through the part's own datasheet and the question of whether to trust it. Your own declaration answers in chapters 8 to 10, because nothing states what a rail should be until you do. A manufacturing process answers in chapter 12, with what can actually be built, a limit set by a business relationship as much as by engineering.</title>
+  <g fill="currentColor" font-size="10" opacity="0.55">
+  <text x="36" y="36">who says</text>
+  <text x="214" y="36">where</text>
+  <text x="324" y="36">what it answers</text></g>
+  <rect x="20" y="48" width="600" height="42" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="36" y="74" fill="currentColor" font-size="11.5" font-weight="600">Physics</text>
+  <text x="214" y="74" fill="currentColor" font-size="10.5" opacity="0.65">chapters 1 to 6</text>
+  <text x="324" y="66" fill="currentColor" font-size="10.5" opacity="0.8">a floating input drifts, and a reversed LED</text>
+  <text x="324" y="81" fill="currentColor" font-size="10.5" opacity="0.8">does not conduct, whatever anyone thinks</text>
+  <rect x="20" y="98" width="600" height="42" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="36" y="124" fill="currentColor" font-size="11.5" font-weight="600">A vendor</text>
+  <text x="214" y="124" fill="currentColor" font-size="10.5" opacity="0.65">chapter 7</text>
+  <text x="324" y="124" fill="currentColor" font-size="10.5" opacity="0.8">the part's own datasheet, and whether to trust it</text>
+  <rect x="20" y="148" width="600" height="42" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5"/>
+  <text x="36" y="174" fill="currentColor" font-size="11.5" font-weight="600">Your own declaration</text>
+  <text x="214" y="174" fill="currentColor" font-size="10.5" opacity="0.65">chapters 8 to 10</text>
+  <text x="324" y="174" fill="currentColor" font-size="10.5" opacity="0.8">nothing states what a rail should be until you do</text>
+  <rect x="20" y="198" width="600" height="42" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.8"/>
+  <text x="36" y="224" fill="var(--accent-color)" font-size="11.5" font-weight="600">A manufacturing process</text>
+  <text x="214" y="224" fill="currentColor" font-size="10.5" opacity="0.65">chapter 12</text>
+  <text x="324" y="216" fill="currentColor" font-size="10.5" opacity="0.8">what can actually be built, set by a business</text>
+  <text x="324" y="231" fill="currentColor" font-size="10.5" opacity="0.8">relationship as much as by engineering</text>
+  <text x="320" y="266" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">when a check fires, the authority behind its threshold tells you what to do about it</text>
+  <text x="320" y="282" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">you can argue with a fab about clearance, and not with a floating input</text>
+</svg>
