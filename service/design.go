@@ -788,6 +788,9 @@ func AttachBom(ctx context.Context, ld Loader, d *ir.Design, opts ...ReadOption)
 	}
 	lines, err := ld.Bom(ctx, o.Bom.URI, o.Bom.Mapping)
 	if err != nil {
+		if o.Bom.MappingFrom != "" {
+			return fmt.Errorf("the design's bom %s, read under %s's bom mapping: %w", o.Bom.URI, o.Bom.MappingFrom, err)
+		}
 		return fmt.Errorf("the design's bom %s: %w", o.Bom.URI, err)
 	}
 	d.Bom = lines

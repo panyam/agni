@@ -9,10 +9,12 @@ import (
 	"strings"
 	"testing"
 
+	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/mountset"
 	"google.golang.org/protobuf/encoding/protojson"
+	"google.golang.org/protobuf/types/known/fieldmaskpb"
 )
 
 // examples/bom-reconcile reads its gateway's bom.csv through the project's bom_mapping, and agni
@@ -321,5 +323,35 @@ func TestLinkingADeclaredEntryLinksItsBom(t *testing.T) {
 	}
 	if n := check(); n != 3 {
 		t.Errorf("after the BOM orders U5 and a sync, the check found %d, want 3", n)
+	}
+}
+
+// A design reading under two libraries that both map a BOM reads it under the later one's mapping.
+// When that mapping names a column the BOM lacks, the check's error names the library whose mapping
+// it was, so the person sees which library replaced the one they expected (agni issue 2646).
+func TestABomReadUnderALibrarysMappingNamesIt(t *testing.T) {
+	ctx := context.Background()
+	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	srv := designServerCapped(t, t.TempDir(), t.TempDir(), 1<<28)
+	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway", "--series", newSeries(t, srv.URL, "gateway")); err != nil {
+		t.Fatalf("push: %v\n%s", err, out)
+	}
+	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
+	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "erp-bom", Library: &webapi.Library{Config: &webapi.LibraryConfig{
+		Bom: &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Mfr PN"},
+	}}}); err != nil {
+		t.Fatal(err)
+	}
+	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
+	if _, err := designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/gateway", Libraries: []string{"libraries/bom-reconcile", "libraries/erp-bom"}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
+		t.Fatal(err)
+	}
+	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered")
+	if err == nil || !strings.Contains(err.Error(), "read under libraries/erp-bom's bom mapping") || !strings.Contains(err.Error(), `"Mfr PN"`) {
+		t.Errorf("check under erp-bom's mapping = %v\n%.400s\nwant an error naming libraries/erp-bom and its Mfr PN column", err, out)
 	}
 }

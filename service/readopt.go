@@ -130,6 +130,10 @@ func ReadOpts(opts ...ReadOption) ReadOptions {
 type BomSource struct {
 	URI     mounts.URI
 	Mapping *configpb.BomMapping
+	// MappingFrom names the library that supplied Mapping, such as "libraries/erp-bom", or is ""
+	// when the design or its project declares it. A BOM that fails to read under the mapping says
+	// which library's it was (agni issue 2646).
+	MappingFrom string
 }
 
 // WithBoardProject applies the project of the board at uri to each design read, when the board is a
@@ -147,7 +151,8 @@ func WithApprovedParts(parts []*ir.ApprovedPart) ReadOption {
 
 // WithBom fills each design read's BOM tier from the file at uri under mapping (agni issue 373). A
 // mapping that names no designator column fails the read, since a BOM keyed by nothing would read as
-// one that orders nothing.
-func WithBom(uri mounts.URI, mapping *configpb.BomMapping) ReadOption {
-	return func(o *ReadOptions) { o.Bom = &BomSource{URI: uri, Mapping: mapping}; o.fields++ }
+// one that orders nothing. from names the library that supplied mapping, "" for the design's own or
+// its project's, and a failed read names it.
+func WithBom(uri mounts.URI, mapping *configpb.BomMapping, from string) ReadOption {
+	return func(o *ReadOptions) { o.Bom = &BomSource{URI: uri, Mapping: mapping, MappingFrom: from}; o.fields++ }
 }

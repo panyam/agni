@@ -79,6 +79,9 @@ type Overlay struct {
 	// through the design and its merged config.
 	Bom        mounts.URI
 	BomMapping *configpb.BomMapping
+	// BomMappingFrom names the library that supplied BomMapping, "" when the design or its project
+	// declares it, so a BOM that fails to read under it says whose mapping it was (agni issue 2646).
+	BomMappingFrom string
 	// ApprovedParts are the parts the design's project, packs and request approve, each with the
 	// maker parts it may be built with (agni issue 2503). A design read under this overlay carries
 	// them. They are in the identity through the merged config, the packs and the request.
@@ -267,7 +270,7 @@ func (o Overlay) ReadOptions() []ReadOption {
 		opts = append(opts, WithFlattenHierarchy())
 	}
 	if !o.Bom.IsZero() {
-		opts = append(opts, WithBom(o.Bom, o.BomMapping))
+		opts = append(opts, WithBom(o.Bom, o.BomMapping, o.BomMappingFrom))
 	}
 	if len(o.ApprovedParts) > 0 {
 		opts = append(opts, WithApprovedParts(o.ApprovedParts))
@@ -541,7 +544,7 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 	if !o.Bom.IsZero() && d.GetConfig().GetBom() == nil {
 		for _, pk := range packs {
 			if m := pk.GetConfig().GetBom(); m != nil {
-				o.BomMapping = m
+				o.BomMapping, o.BomMappingFrom = m, pk.GetName()
 			}
 		}
 	}
