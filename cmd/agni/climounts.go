@@ -487,19 +487,32 @@ func (w *cliWorkspace) relName(abs string) string {
 	if !filepath.IsAbs(abs) {
 		return filepath.ToSlash(abs)
 	}
+	roots := make([]string, 0, len(w.Mounts()))
+	for _, m := range w.Mounts() {
+		roots = append(roots, m.Source)
+	}
+	if rel, ok := relIn(roots, abs); ok {
+		return rel
+	}
+	return filepath.Base(abs)
+}
+
+// relIn returns abs's path within the longest of roots that holds it, with forward slashes, and
+// false when none does.
+func relIn(roots []string, abs string) (string, bool) {
 	best := ""
 	bestRel := ""
-	for _, m := range w.Mounts() {
-		rel, err := filepath.Rel(m.Source, abs)
+	for _, root := range roots {
+		rel, err := filepath.Rel(root, abs)
 		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 			continue
 		}
-		if best == "" || len(m.Source) > len(best) {
-			best, bestRel = m.Source, rel
+		if best == "" || len(root) > len(best) {
+			best, bestRel = root, rel
 		}
 	}
 	if best == "" {
-		return filepath.Base(abs)
+		return "", false
 	}
-	return filepath.ToSlash(bestRel)
+	return filepath.ToSlash(bestRel), true
 }
