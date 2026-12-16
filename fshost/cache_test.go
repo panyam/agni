@@ -263,7 +263,7 @@ func TestABomEditReadsTheDesignAgain(t *testing.T) {
 	if err := os.WriteFile(bom, []byte("Ref Des,Manufacturer PN\nR1,OLD-PN\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	opts := []service.ReadOption{service.WithBom(mounts.URI{Mount: "m", Path: "bom.csv"}, &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Manufacturer PN"})}
+	opts := []service.ReadOption{service.WithBom(mounts.URI{Mount: "m", Path: "bom.csv"}, &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Manufacturer PN"}, "")}
 	opts = append(opts, service.WithIdentity("bom-test", len(opts)))
 	read := func() *ir.Design {
 		t.Helper()
