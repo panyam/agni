@@ -100,6 +100,10 @@ export interface ViewerLocation {
   // renameApprox asks that comparison's tables to pair near-renames, as the diff behind the link did
   // (`rename_approx=1`, from `agni diff --rename-approx` or the MCP tool's rename_approx).
   renameApprox: boolean;
+  // mark names a mark to open the design at, "marks/<id>", when absent or "" none (agni issue 1614).
+  // The viewer selects and frames its anchor and focuses its row in the Marks panel. Read on arrival
+  // and not written back, like `against`, since the selection is the reader's own from then on.
+  mark?: string;
 }
 
 // base is the path the app is served under, "/" on `agni serve` and "/agni/demo/" on the static
@@ -220,6 +224,7 @@ export function locationToUrl(loc: ViewerLocation, page: DesignPage = VIEW_SEGME
   }
   if (loc.against) params.set("against", loc.against);
   if (loc.against && loc.renameApprox) params.set("rename_approx", "1");
+  if (loc.mark) params.set("mark", loc.mark);
   if (staticHost && loc.mount === BROWSER_MOUNT) {
     const all = new URLSearchParams([[DROP_PARAM, loc.path], ...params]);
     return `${mountsPrefix()}${BROWSER_MOUNT}/${page}/?${all.toString()}`;
@@ -376,6 +381,8 @@ export function parseUrl(pathname: string, search: string): ViewerLocation {
   loc.q = set && member ? member : "";
   loc.against = params.get("against") ?? "";
   loc.renameApprox = loc.against !== "" && params.get("rename_approx") === "1";
+  const mark = params.get("mark");
+  if (mark) loc.mark = mark;
   return loc;
 }
 

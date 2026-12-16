@@ -396,3 +396,16 @@ describe("a page reading a stored design by name", () => {
     expect(locationToUrl({ ...loc, sheet: "power" })).toBe(`${path}?sheet=power&design=designs%2Fbb-1.1.3&ruleset=jetson&ruleset=rulesets%2Fhouse`);
   });
 });
+
+describe("a mark in the URL (agni issue 1614)", () => {
+  it("round-trips beside the view knobs and the page's design", () => {
+    const url = locationToUrl(loc({ mount: "probe", path: "boards/jetson-cut-r2", mode: "svg", flatten: true, mark: "marks/k.m1" }));
+    expect(url).toBe("/mounts/probe/boards/jetson-cut-r2/view?mode=svg&flatten=1&mark=marks%2Fk.m1");
+    const back = parseUrl(...splitHref(url));
+    expect(back).toMatchObject({ mount: "probe", path: "boards/jetson-cut-r2", mode: "svg", flatten: true, mark: "marks/k.m1" });
+  });
+
+  it("reads no mark from an address that names none", () => {
+    expect(parseUrl("/mounts/m/b.edn/view", "").mark).toBeUndefined();
+  });
+});
