@@ -17,7 +17,7 @@ import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { BomMappingService, LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
+import { ApprovedPartService, BomMappingService, LibraryAssignmentService, LibraryKeyService } from "@panyam/agni-client/gen/agni/v1/webapi/library_sections_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "@panyam/agni-client/gen/agni/v1/webapi/rule_set_sections_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
@@ -241,6 +241,12 @@ export function bomMappingClient(baseUrl?: string): Client<typeof BomMappingServ
 // "libraries/{library}/keys/{key}" (agni issue 2638).
 export function libraryKeyClient(baseUrl?: string): Client<typeof LibraryKeyService> {
   return createClient(LibraryKeyService, newTransport(baseUrl));
+}
+
+// approvedPartClient returns a typed client for ApprovedPartService, the parts a library approves,
+// "libraries/{library}/approvedParts/{approved_part}" (agni issue 2645).
+export function approvedPartClient(baseUrl?: string): Client<typeof ApprovedPartService> {
+  return createClient(ApprovedPartService, newTransport(baseUrl));
 }
 
 // propertyClient returns a typed client for PropertyService, every claim on an entity with its

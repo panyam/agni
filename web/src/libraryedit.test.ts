@@ -4,11 +4,15 @@ import { AssignmentSchema, KeySpecSchema } from "@panyam/agni-client/gen/agni/v1
 import { BomMappingSchema } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import { PackOperationSchema } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
 import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { changesBySection, keySummary, marked, opRow, overviewRows, parseSets, parseTolerance, sectionOf, setBy, setsText } from "./libraryedit.js";
+import { ApprovedPartSchema } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
+import { changesBySection, keySummary, marked, opRow, overviewRows, parseSets, parseTolerance, partOfID, sectionOf, setBy, setsText, sourcesSummary } from "./libraryedit.js";
 
 const putA = create(PackOperationSchema, { op: { case: "putAssignment", value: create(AssignmentSchema, { name: "i2c", nameIs: "SDA", sets: { bus: "i2c" } }) } });
 const putBom = create(PackOperationSchema, { op: { case: "putBomMapping", value: create(BomMappingSchema, { refDesColumn: "Ref", quantityColumn: "Qty" }) } });
 const rmKey = create(PackOperationSchema, { op: { case: "removeKey", value: "zone" } });
+const cap = { partNumber: "CAP-100N", sources: [{ mpn: "GRM155R61H104KE14D", manufacturer: "Murata" }, { mpn: "CL05B104KB5NNNC", manufacturer: "Samsung" }] };
+const putPart = create(PackOperationSchema, { op: { case: "putApprovedPart", value: create(ApprovedPartSchema, cap) } });
+const rmPart = create(PackOperationSchema, { op: { case: "removeApprovedPart", value: "SST26VF064B-104I%2FSM" } });
 
 describe("a draft's operations", () => {
   it("each say which section they change and what", () => {
@@ -22,11 +26,25 @@ describe("a draft's operations", () => {
     expect(opRow(create(PackOperationSchema, { op: { case: "putBomMapping", value: create(BomMappingSchema) } })).what).toBe("maps no BOM");
   });
 
+  it("say what an approved part's put and remove do, naming the part by its number (agni issue 2665)", () => {
+    expect(opRow(putPart)).toEqual({ section: "approved-parts", verb: "changed", what: "CAP-100N: GRM155R61H104KE14D (Murata), CL05B104KB5NNNC (Samsung)" });
+    expect(opRow(putPart, create(LibraryConfigSchema, {})).verb).toBe("added");
+    expect(opRow(putPart, create(LibraryConfigSchema, { approvedParts: [{ partNumber: "CAP-100N" }] })).verb).toBe("changed");
+    // A part kept under a slug is the same part when the put names that slug.
+    const slugged = create(PackOperationSchema, { op: { case: "putApprovedPart", value: create(ApprovedPartSchema, { ...cap, id: "cap", partNumber: "CAP-100N-B" }) } });
+    expect(opRow(slugged, create(LibraryConfigSchema, { approvedParts: [{ id: "cap", partNumber: "CAP-100N" }] })).verb).toBe("changed");
+    expect(opRow(rmPart)).toEqual({ section: "approved-parts", verb: "removed", what: "SST26VF064B-104I/SM" });
+    expect(partOfID("cap-100n")).toBe("cap-100n");
+    expect(partOfID("100%")).toBe("100%");
+    expect(sourcesSummary(create(ApprovedPartSchema, { partNumber: "X", sources: [{ mpn: "X" }] }))).toBe("X");
+  });
+
   it("count per section, which the menu's badges and the overview show", () => {
-    expect([...changesBySection([putA, putBom, rmKey, putA])]).toEqual([
+    expect([...changesBySection([putA, putBom, rmKey, putA, putPart, rmPart])]).toEqual([
       ["assignments", 2],
       ["bom-mapping", 1],
       ["keys", 1],
+      ["approved-parts", 2],
     ]);
   });
 });
@@ -38,17 +56,17 @@ describe("the overview", () => {
       lexicon: { assign: [{ name: "a" }, { name: "b" }], keys: { bus: { type: "string" } } },
       symbolPathUris: ["symbols"],
     });
-    expect(overviewRows(cfg, [putBom, putA, putA]).map((r) => [r.section, r.holds, r.changes])).toEqual([
+    expect(overviewRows(cfg, [putBom, putA, putA, putPart]).map((r) => [r.section, r.holds, r.changes])).toEqual([
       ["BOM mapping", "2 columns mapped", 1],
       ["Assignments", "2 assignments", 2],
       ["Keys", "1 key", 0],
-      ["Approved parts", "none", 0],
+      ["Approved parts", "none", 1],
       ["Symbol paths", "1 path", 0],
       ["Datalog modules", "none", 0],
     ]);
     expect(overviewRows(undefined, [])[0].holds).toBe("maps no BOM");
     // Only the sections this page edits link to a page of their own.
-    expect(overviewRows(cfg, []).map((r) => r.page ?? "")).toEqual(["bom-mapping", "assignments", "keys", "", "", ""]);
+    expect(overviewRows(cfg, []).map((r) => r.page ?? "")).toEqual(["bom-mapping", "assignments", "keys", "approved-parts", "", ""]);
   });
 });
 
@@ -107,6 +125,7 @@ describe("sectionOf", () => {
   it("reads a section from the path, and the overview for one it does not know", () => {
     expect(sectionOf("keys")).toBe("keys");
     expect(sectionOf("")).toBe("overview");
-    expect(sectionOf("approved-parts")).toBe("overview");
+    expect(sectionOf("approved-parts")).toBe("approved-parts");
+    expect(sectionOf("symbol-paths")).toBe("overview");
   });
 });

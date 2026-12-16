@@ -4,7 +4,8 @@
 // in its table while the library itself is unchanged. A removal of zone is refused and names the
 // assignment that sets it. The draft page lists the operations, Undo takes one back, and Commit makes
 // the rest the library's next version, which the API then reads. SCREENSHOT_DIR keeps a screenshot of
-// each page it reaches.
+// each page it reaches. A second walk approves an alternate for a part on the Approved parts section
+// and commits it (agni issue 2665).
 
 import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";
@@ -127,6 +128,40 @@ describe("a library's page", () => {
       expect(after.config.lexicon.assign.map((a) => a.name)).toEqual(["i2c", "io-bank"]);
       expect(Object.keys(after.config.lexicon.keys)).toEqual(["zone"]);
       expect(after.config.bom.quantityColumn).toBeUndefined();
+    });
+  }, 120_000);
+
+  // agni issue 2665: a person approves Samsung's 100 nF cap as an alternate on the page, and the
+  // library approves both makers once the draft commits.
+  it("approves an alternate for a part, marks it in the draft and commits it", async () => {
+    await withPage(browser, async (page) => {
+      const lib = `${server.base}/libraries/lab`;
+      await page.goto(`${lib}/approved-parts`);
+      await page.getByTestId("approved-parts-table").waitFor();
+      await page.locator("[data-action=new-approved-part]").click();
+      const modal = page.getByTestId("approved-part-modal");
+      await modal.locator("[name=partNumber]").fill("CAP-100N");
+      await modal.locator("[name=mpn-0]").fill("GRM155R61H104KE14D");
+      await modal.locator("[name=manufacturer-0]").fill("Murata");
+      await modal.locator("[data-action=add-source]").click();
+      await modal.locator("[name=mpn-1]").fill("CL05B104KB5NNNC");
+      await modal.locator("[name=manufacturer-1]").fill("Samsung");
+      await modal.getByText("More").click();
+      await shot(page, "approved-part-modal.png");
+      await modal.locator("[data-action=save]").click();
+      await modal.waitFor({ state: "detached" });
+      await expect.poll(() => page.locator("[data-name=CAP-100N] [data-mark]").textContent()).toBe("added in draft");
+      expect(await page.locator("[data-name=CAP-100N] td:nth-child(2)").textContent()).toBe("GRM155R61H104KE14D (Murata), CL05B104KB5NNNC (Samsung)");
+      await shot(page, "approved-parts.png");
+
+      const before = (await rpc("LibraryService/GetLibrary", { name: "libraries/lab" })) as { config: { approvedParts?: unknown[] } };
+      expect(before.config.approvedParts ?? []).toHaveLength(0);
+
+      await page.goto(`${lib}/draft`);
+      await page.locator("[data-action=commit]").click();
+      await expect.poll(() => page.getByTestId("library-status").textContent()).toContain("Committed as");
+      const after = (await rpc("LibraryService/GetLibrary", { name: "libraries/lab" })) as { config: { approvedParts: { partNumber: string; sources: { mpn: string }[] }[] } };
+      expect(after.config.approvedParts.map((p) => [p.partNumber, p.sources.map((s) => s.mpn)])).toEqual([["CAP-100N", ["GRM155R61H104KE14D", "CL05B104KB5NNNC"]]]);
     });
   }, 120_000);
 });

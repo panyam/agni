@@ -5,6 +5,7 @@
 
 import type { Assignment, KeySpec } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
+import type { ApprovedPart } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { PackOperation } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
 import type { LibraryConfig } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { summaryOf } from "./pack.js";
@@ -13,13 +14,14 @@ import { lines, type OpRow } from "./packedit.js";
 export { commaList, lines, marked, type RowMark } from "./packedit.js";
 
 // Section is one page of a library. overview leads, and draft lists the draft's operations.
-export type Section = "overview" | "bom-mapping" | "assignments" | "keys" | "draft";
+export type Section = "overview" | "bom-mapping" | "assignments" | "keys" | "approved-parts" | "draft";
 
 export const SECTIONS: { id: Section; label: string }[] = [
   { id: "overview", label: "Overview" },
   { id: "bom-mapping", label: "BOM mapping" },
   { id: "assignments", label: "Assignments" },
   { id: "keys", label: "Keys" },
+  { id: "approved-parts", label: "Approved parts" },
   { id: "draft", label: "Draft" },
 ];
 
@@ -48,6 +50,15 @@ export function opRow(op: PackOperation, base?: LibraryConfig): OpRow & { sectio
       return { section: "keys", verb: "removed", what: op.op.value };
     case "putBomMapping":
       return { section: "bom-mapping", verb: "changed", what: bomSummary(op.op.value) || "maps no BOM" };
+    case "putApprovedPart": {
+      const ap = op.op.value;
+      // A part's id is its part number unless someone named one, so a put of a part base approves
+      // under either changes it (agni issue 2645).
+      const had = !base || (base.approvedParts ?? []).some((b) => (ap.id && b.id === ap.id) || b.partNumber === ap.partNumber);
+      return { section: "approved-parts", verb: had ? "changed" : "added", what: `${ap.partNumber}: ${sourcesSummary(ap)}` };
+    }
+    case "removeApprovedPart":
+      return { section: "approved-parts", verb: "removed", what: partOfID(op.op.value) };
     default:
       return { section: "overview", verb: "changed", what: op.op.case ?? "an operation" };
   }
@@ -61,6 +72,21 @@ export function changesBySection(ops: PackOperation[]): Map<Section, number> {
     out.set(s, (out.get(s) ?? 0) + 1);
   }
   return out;
+}
+
+// sourcesSummary lists an approved part's sources, "GRM155R61H104KE14D (Murata), CL05B104KB5NNNC (Samsung)".
+export function sourcesSummary(ap: ApprovedPart): string {
+  return ap.sources.map((s) => (s.manufacturer ? `${s.mpn} (${s.manufacturer})` : s.mpn)).join(", ") || "no source";
+}
+
+// partOfID reads an approved part's id back as the part number it escapes, "SST26VF064B-104I%2FSM"
+// as SST26VF064B-104I/SM. An id someone chose reads as itself.
+export function partOfID(id: string): string {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
 }
 
 // BOM_FIELDS are a BOM mapping's columns in the order the page shows them, each with what it reads.
@@ -116,7 +142,7 @@ export function overviewRows(cfg: LibraryConfig | undefined, ops: PackOperation[
     { section: "BOM mapping", page: "bom-mapping", holds: cols ? n(cols, "column mapped", "columns mapped") : "maps no BOM", changes: changes.get("bom-mapping") ?? 0 },
     { section: "Assignments", page: "assignments", holds: n(cfg?.lexicon?.assign.length ?? 0, "assignment", "assignments"), changes: changes.get("assignments") ?? 0 },
     { section: "Keys", page: "keys", holds: n(Object.keys(cfg?.lexicon?.keys ?? {}).length, "key", "keys"), changes: changes.get("keys") ?? 0 },
-    { section: "Approved parts", holds: n(parts.length, "part", "parts"), changes: 0 },
+    { section: "Approved parts", page: "approved-parts", holds: n(parts.length, "part", "parts"), changes: changes.get("approved-parts") ?? 0 },
     { section: "Symbol paths", holds: n(cfg?.symbolPathUris.length ?? 0, "path", "paths"), changes: 0 },
     { section: "Datalog modules", holds: n((cfg?.libraryUris.length ?? 0) + (cfg?.libraryModules.length ?? 0), "module", "modules"), changes: 0 },
   ];
