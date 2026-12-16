@@ -8,7 +8,7 @@
 # Give every group a reason. The reason is what a later reader needs in order to decide whether the
 # copy should still exist, and writing one is the point at which somebody notices it should not.
 #
-# Nothing here argues that a copy is GOOD. Twenty-four groups is a lot, and the honest reading is
+# Nothing here argues that a copy is GOOD. Thirty groups is a lot, and the plain reading is
 # that this repo duplicates fixtures as a habit. What the file buys is that the next divergence is a
 # red gate rather than something found by reading two capture specs side by side (agni issue 509).
 

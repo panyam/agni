@@ -57,7 +57,7 @@ func TestWireNoJunctionStatesConsideredSet(t *testing.T) {
 	}
 }
 
-// TestWireNoJunctionPassNamesTheJoin is the witness check (build/evidence.md). "The tap is joined"
+// TestWireNoJunctionPassNamesTheJoin is the witness check (build/check-rule.md). "The tap is joined"
 // restates the outcome and reads the same on a tap held by a junction dot somebody placed on purpose
 // and one held by a label that happens to sit at the meet. Asserting that the two statements DIFFER
 // catches a witness holding a constant. Asserting that the label text appears makes the pass
