@@ -395,6 +395,12 @@ func (s *KeptService) list(ctx context.Context, pageSize int32, pageToken, filte
 // update changes a record's title, config or files, the fields paths names. No paths changes all
 // three.
 func (s *KeptService) update(ctx context.Context, in *storepb.KeptRecord, paths []string) (*storepb.KeptRecord, error) {
+	return s.updateWith(ctx, in, paths, nil)
+}
+
+// updateWith is update with extra, the contents a draft's commit adds, read ahead of the server's
+// blobs (agni issue 2644). A nil extra reads the blobs alone.
+func (s *KeptService) updateWith(ctx context.Context, in *storepb.KeptRecord, paths []string, extra map[string][]byte) (*storepb.KeptRecord, error) {
 	if s.store == nil {
 		return nil, s.kind.noStore()
 	}
@@ -431,7 +437,20 @@ func (s *KeptService) update(ctx context.Context, in *storepb.KeptRecord, paths 
 			}
 		}
 		return s.checkKept(p)
-	}, s.blobs)
+	}, s.blobsWith(extra))
+}
+
+// blobsWith reads extra's contents by their hash, "sha256:<hex>", then the server's blobs.
+func (s *KeptService) blobsWith(extra map[string][]byte) BlobSource {
+	if len(extra) == 0 {
+		return s.blobs
+	}
+	return func(ctx context.Context, sha string) ([]byte, bool) {
+		if b, ok := extra[sha]; ok {
+			return b, true
+		}
+		return s.blobs(ctx, sha)
+	}
 }
 
 // remove deletes the record named name.

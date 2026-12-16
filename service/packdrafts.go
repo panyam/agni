@@ -151,12 +151,15 @@ type PackDraftService struct {
 	drafts    DraftStore
 	libraries *LibraryService
 	ruleSets  *RuleSetService
-	props     *PropertyService
-	designs   DraftDesigns
-	snapshots DraftSnapshots
-	ops       OperationStore
-	life      context.Context
-	now       func() time.Time
+	// symbolPacks and modules join when their services are made over this one (agni issue 2644).
+	symbolPacks *SymbolPackService
+	modules     *ModuleService
+	props       *PropertyService
+	designs     DraftDesigns
+	snapshots   DraftSnapshots
+	ops         OperationStore
+	life        context.Context
+	now         func() time.Time
 }
 
 // NewPackDraftService keeps drafts in drafts, of the packs libraries and ruleSets keep. A nil drafts
@@ -253,6 +256,11 @@ var draftKinds = []*draftKind{
 	},
 }
 
+func init() {
+	// The two kinds read their services off PackDraftService, which their own files declare.
+	draftKinds = append(draftKinds, symbolDraftKind, moduleDraftKind)
+}
+
 // draftKindOf is the kind name's prefix names, or nil.
 func draftKindOf(name string) *draftKind {
 	for _, k := range draftKinds {
@@ -297,6 +305,14 @@ type packConfig struct {
 	title   string
 	library *webapi.LibraryConfig
 	ruleSet *webapi.RuleSetConfig
+	// A symbol pack's config and own files, with the symbols its draft puts and removes by key (agni
+	// issue 2644).
+	symbolPack *webapi.SymbolPackConfig
+	files      []*webapi.SnapshotFile
+	puts       map[string][]byte
+	removed    []string
+	// A module's config (agni issue 2644).
+	module *webapi.ModuleConfig
 }
 
 func (s *PackDraftService) read(ctx context.Context, name string) (packConfig, error) {
@@ -783,6 +799,14 @@ func opPart(op *webapi.PackOperation) (kind, id string) {
 		return "assert", v.RemoveAssert
 	case *webapi.PackOperation_PutBomMapping:
 		return "bom mapping", "bomMapping"
+	case *webapi.PackOperation_PutSymbolPackConfig:
+		return "symbol pack config", "config"
+	case *webapi.PackOperation_PutSymbol:
+		return "symbol", v.PutSymbol.GetKey()
+	case *webapi.PackOperation_RemoveSymbol:
+		return "symbol", v.RemoveSymbol
+	case *webapi.PackOperation_PutModuleConfig:
+		return "module config", "config"
 	case *webapi.PackOperation_PutApprovedPart:
 		return "approved part", approvedPartID(v.PutApprovedPart)
 	case *webapi.PackOperation_RemoveApprovedPart:
@@ -796,6 +820,21 @@ func opPart(op *webapi.PackOperation) (kind, id string) {
 func partOf(p packConfig, kind, id string) proto.Message {
 	lex := p.library.GetLexicon()
 	switch kind {
+	case "symbol pack config":
+		if p.symbolPack != nil {
+			return p.symbolPack
+		}
+	case "symbol":
+		files, _ := packedFiles(p)
+		for _, f := range files {
+			if f.GetPath() == id {
+				return f
+			}
+		}
+	case "module config":
+		if p.module != nil {
+			return p.module
+		}
 	case "assignment":
 		for _, a := range lex.GetAssign() {
 			if a.GetName() == id {
