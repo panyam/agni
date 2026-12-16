@@ -1,0 +1,58 @@
+<svg viewBox="0 0 640 262" role="img" aria-labelledby="build-native-verification-dispatch-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-native-verification-dispatch-title">How agni native render picks a tool. It dispatches on the file's extension. A .kicad_sch file runs kicad-cli sch export svg for one page. A .kicad_pcb file runs kicad-cli pcb export svg with F.Cu, B.Cu and Edge.Cuts. A .sch file is sniffed, as the readers sniff it, and runs xschem or lepton-cli. Any other format reports that it has no native tool. Each tool runs in a temp dir under a timeout, and the SVG goes to -o or to stdout, to compare with agni render.</title>
+  <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
+    <text x="14" y="20">EXTENSION</text>
+    <text x="164" y="20">TOOL, ON PATH</text>
+    <text x="464" y="20">OUTPUT</text>
+  </g>
+  <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
+    <rect x="12" y="30" width="130" height="26" rx="4"/>
+    <rect x="12" y="64" width="130" height="26" rx="4"/>
+    <rect x="12" y="166" width="130" height="26" rx="4"/>
+    <rect x="162" y="30" width="280" height="26" rx="4"/>
+    <rect x="162" y="64" width="280" height="26" rx="4"/>
+    <rect x="162" y="98" width="280" height="26" rx="4"/>
+    <rect x="162" y="132" width="280" height="26" rx="4"/>
+    <rect x="462" y="30" width="166" height="128" rx="4"/>
+  </g>
+  <rect x="12" y="98" width="130" height="60" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.3"/>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="24" y="47">.kicad_sch</text>
+    <text x="24" y="81">.kicad_pcb</text>
+    <text x="24" y="183">anything else</text>
+    <text x="174" y="47">kicad-cli sch export svg</text>
+    <text x="174" y="81">kicad-cli pcb export svg</text>
+    <text x="174" y="115">xschem --no_x --svg</text>
+    <text x="174" y="149">lepton-cli export</text>
+    <text x="474" y="128">-o out.svg</text>
+    <text x="474" y="144">or stdout</text>
+  </g>
+  <text x="24" y="122" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">.sch</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="24" y="140">sniffed, xschem</text>
+    <text x="24" y="153">or Lepton</text>
+    <text x="174" y="183">reports it has no native tool</text>
+    <text x="474" y="50">runs in a temp dir</text>
+    <text x="474" y="64">under a timeout</text>
+    <text x="474" y="90">compare it with</text>
+    <text x="474" y="104">agni render file</text>
+  </g>
+  <g stroke="currentColor" stroke-width="1" opacity="0.4" fill="none">
+    <path d="M 142 43 L 162 43"/>
+    <path d="M 142 77 L 162 77"/>
+    <path d="M 142 179 L 162 179"/>
+    <path d="M 442 43 L 462 60"/>
+    <path d="M 442 77 L 462 80"/>
+    <path d="M 442 111 L 462 108"/>
+    <path d="M 442 145 L 462 140"/>
+  </g>
+  <g stroke="var(--accent-color)" stroke-width="1.2" fill="none">
+    <path d="M 142 116 L 162 111"/>
+    <path d="M 142 140 L 162 145"/>
+  </g>
+  <g fill="currentColor" font-size="11" opacity="0.65">
+    <text x="12" y="222">agni native render dispatches on the extension, and sniffs .sch as the readers do</text>
+    <text x="12" y="238">the CLI needs no --enable-native, since running it is your consent</text>
+    <text x="12" y="254">the tool still has to be registered for the format and installed on PATH</text>
+  </g>
+</svg>

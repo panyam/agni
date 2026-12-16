@@ -5889,13 +5889,10 @@ pub mod rule_set_service_client {
                 .insert(GrpcMethod::new("agni.v1.webapi.RuleSetService", "SyncRuleSet"));
             self.inner.unary(req, path, codec).await
         }
-        pub async fn list_rule_set_edge_classes(
+        pub async fn render_rule_set(
             &mut self,
-            request: impl tonic::IntoRequest<super::ListRuleSetPartsRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListRuleSetEdgeClassesResponse>,
-            tonic::Status,
-        > {
+            request: impl tonic::IntoRequest<super::RenderRuleSetRequest>,
+        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
             self.inner
                 .ready()
                 .await
@@ -5906,17 +5903,109 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/ListRuleSetEdgeClasses",
+                "/agni.v1.webapi.RuleSetService/RenderRuleSet",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
-                    GrpcMethod::new(
-                        "agni.v1.webapi.RuleSetService",
-                        "ListRuleSetEdgeClasses",
-                    ),
+                    GrpcMethod::new("agni.v1.webapi.RuleSetService", "RenderRuleSet"),
                 );
             self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Generated client implementations.
+pub mod rule_set_edge_class_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct RuleSetEdgeClassServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RuleSetEdgeClassServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RuleSetEdgeClassServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RuleSetEdgeClassServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RuleSetEdgeClassServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
         }
         pub async fn get_rule_set_edge_class(
             &mut self,
@@ -5935,14 +6024,309 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/GetRuleSetEdgeClass",
+                "/agni.v1.webapi.RuleSetEdgeClassService/GetRuleSetEdgeClass",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "agni.v1.webapi.RuleSetService",
+                        "agni.v1.webapi.RuleSetEdgeClassService",
                         "GetRuleSetEdgeClass",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn list_rule_set_edge_classes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ListRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetEdgeClassesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/ListRuleSetEdgeClasses",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "ListRuleSetEdgeClasses",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn batch_get_rule_set_edge_classes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchGetRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetEdgeClassesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/BatchGetRuleSetEdgeClasses",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "BatchGetRuleSetEdgeClasses",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_rule_set_edge_class(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRuleSetEdgeClassRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetEdgeClass>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/CreateRuleSetEdgeClass",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "CreateRuleSetEdgeClass",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn update_rule_set_edge_class(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateRuleSetEdgeClassRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetEdgeClass>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/UpdateRuleSetEdgeClass",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "UpdateRuleSetEdgeClass",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_rule_set_edge_class(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRuleSetPartRequest>,
+        ) -> std::result::Result<tonic::Response<::pbjson_types::Empty>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/DeleteRuleSetEdgeClass",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "DeleteRuleSetEdgeClass",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn batch_update_rule_set_edge_classes(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchUpdateRuleSetEdgeClassesRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetEdgeClassesResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetEdgeClassService/BatchUpdateRuleSetEdgeClasses",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetEdgeClassService",
+                        "BatchUpdateRuleSetEdgeClasses",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Generated client implementations.
+pub mod rule_set_group_kind_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct RuleSetGroupKindServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RuleSetGroupKindServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RuleSetGroupKindServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RuleSetGroupKindServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RuleSetGroupKindServiceClient::new(
+                InterceptedService::new(inner, interceptor),
+            )
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn get_rule_set_group_kind(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetGroupKind>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetGroupKindService/GetRuleSetGroupKind",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "GetRuleSetGroupKind",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -5964,21 +6348,50 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/ListRuleSetGroupKinds",
+                "/agni.v1.webapi.RuleSetGroupKindService/ListRuleSetGroupKinds",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "agni.v1.webapi.RuleSetService",
+                        "agni.v1.webapi.RuleSetGroupKindService",
                         "ListRuleSetGroupKinds",
                     ),
                 );
             self.inner.unary(req, path, codec).await
         }
-        pub async fn get_rule_set_group_kind(
+        pub async fn batch_get_rule_set_group_kinds(
             &mut self,
-            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+            request: impl tonic::IntoRequest<super::BatchGetRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetGroupKindsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetGroupKindService/BatchGetRuleSetGroupKinds",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "BatchGetRuleSetGroupKinds",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_rule_set_group_kind(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRuleSetGroupKindRequest>,
         ) -> std::result::Result<
             tonic::Response<super::RuleSetGroupKind>,
             tonic::Status,
@@ -5993,14 +6406,217 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/GetRuleSetGroupKind",
+                "/agni.v1.webapi.RuleSetGroupKindService/CreateRuleSetGroupKind",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "agni.v1.webapi.RuleSetService",
-                        "GetRuleSetGroupKind",
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "CreateRuleSetGroupKind",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn update_rule_set_group_kind(
+            &mut self,
+            request: impl tonic::IntoRequest<super::UpdateRuleSetGroupKindRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::RuleSetGroupKind>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetGroupKindService/UpdateRuleSetGroupKind",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "UpdateRuleSetGroupKind",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_rule_set_group_kind(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRuleSetPartRequest>,
+        ) -> std::result::Result<tonic::Response<::pbjson_types::Empty>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetGroupKindService/DeleteRuleSetGroupKind",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "DeleteRuleSetGroupKind",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn batch_update_rule_set_group_kinds(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchUpdateRuleSetGroupKindsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetGroupKindsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetGroupKindService/BatchUpdateRuleSetGroupKinds",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetGroupKindService",
+                        "BatchUpdateRuleSetGroupKinds",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+    }
+}
+/// Generated client implementations.
+pub mod rule_set_assert_service_client {
+    #![allow(
+        unused_variables,
+        dead_code,
+        missing_docs,
+        clippy::wildcard_imports,
+        clippy::let_unit_value,
+    )]
+    use tonic::codegen::*;
+    use tonic::codegen::http::Uri;
+    #[derive(Debug, Clone)]
+    pub struct RuleSetAssertServiceClient<T> {
+        inner: tonic::client::Grpc<T>,
+    }
+    impl RuleSetAssertServiceClient<tonic::transport::Channel> {
+        /// Attempt to create a new client by connecting to a given endpoint.
+        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
+        where
+            D: TryInto<tonic::transport::Endpoint>,
+            D::Error: Into<StdError>,
+        {
+            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
+            Ok(Self::new(conn))
+        }
+    }
+    impl<T> RuleSetAssertServiceClient<T>
+    where
+        T: tonic::client::GrpcService<tonic::body::Body>,
+        T::Error: Into<StdError>,
+        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
+        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
+    {
+        pub fn new(inner: T) -> Self {
+            let inner = tonic::client::Grpc::new(inner);
+            Self { inner }
+        }
+        pub fn with_origin(inner: T, origin: Uri) -> Self {
+            let inner = tonic::client::Grpc::with_origin(inner, origin);
+            Self { inner }
+        }
+        pub fn with_interceptor<F>(
+            inner: T,
+            interceptor: F,
+        ) -> RuleSetAssertServiceClient<InterceptedService<T, F>>
+        where
+            F: tonic::service::Interceptor,
+            T::ResponseBody: Default,
+            T: tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+                Response = http::Response<
+                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
+                >,
+            >,
+            <T as tonic::codegen::Service<
+                http::Request<tonic::body::Body>,
+            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
+        {
+            RuleSetAssertServiceClient::new(InterceptedService::new(inner, interceptor))
+        }
+        /// Compress requests with the given encoding.
+        ///
+        /// This requires the server to support it otherwise it might respond with an
+        /// error.
+        #[must_use]
+        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.send_compressed(encoding);
+            self
+        }
+        /// Enable decompressing responses.
+        #[must_use]
+        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
+            self.inner = self.inner.accept_compressed(encoding);
+            self
+        }
+        /// Limits the maximum size of a decoded message.
+        ///
+        /// Default: `4MB`
+        #[must_use]
+        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_decoding_message_size(limit);
+            self
+        }
+        /// Limits the maximum size of an encoded message.
+        ///
+        /// Default: `usize::MAX`
+        #[must_use]
+        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
+            self.inner = self.inner.max_encoding_message_size(limit);
+            self
+        }
+        pub async fn get_rule_set_assert(
+            &mut self,
+            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+        ) -> std::result::Result<tonic::Response<super::RuleSetAssert>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetAssertService/GetRuleSetAssert",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "GetRuleSetAssert",
                     ),
                 );
             self.inner.unary(req, path, codec).await
@@ -6022,21 +6638,50 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/ListRuleSetAsserts",
+                "/agni.v1.webapi.RuleSetAssertService/ListRuleSetAsserts",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new(
-                        "agni.v1.webapi.RuleSetService",
+                        "agni.v1.webapi.RuleSetAssertService",
                         "ListRuleSetAsserts",
                     ),
                 );
             self.inner.unary(req, path, codec).await
         }
-        pub async fn get_rule_set_assert(
+        pub async fn batch_get_rule_set_asserts(
             &mut self,
-            request: impl tonic::IntoRequest<super::GetRuleSetPartRequest>,
+            request: impl tonic::IntoRequest<super::BatchGetRuleSetPartsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetAssertsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetAssertService/BatchGetRuleSetAsserts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "BatchGetRuleSetAsserts",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn create_rule_set_assert(
+            &mut self,
+            request: impl tonic::IntoRequest<super::CreateRuleSetAssertRequest>,
         ) -> std::result::Result<tonic::Response<super::RuleSetAssert>, tonic::Status> {
             self.inner
                 .ready()
@@ -6048,19 +6693,22 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/GetRuleSetAssert",
+                "/agni.v1.webapi.RuleSetAssertService/CreateRuleSetAssert",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
-                    GrpcMethod::new("agni.v1.webapi.RuleSetService", "GetRuleSetAssert"),
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "CreateRuleSetAssert",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
-        pub async fn render_rule_set(
+        pub async fn update_rule_set_assert(
             &mut self,
-            request: impl tonic::IntoRequest<super::RenderRuleSetRequest>,
-        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
+            request: impl tonic::IntoRequest<super::UpdateRuleSetAssertRequest>,
+        ) -> std::result::Result<tonic::Response<super::RuleSetAssert>, tonic::Status> {
             self.inner
                 .ready()
                 .await
@@ -6071,12 +6719,70 @@ pub mod rule_set_service_client {
                 })?;
             let codec = tonic_prost::ProstCodec::default();
             let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.RuleSetService/RenderRuleSet",
+                "/agni.v1.webapi.RuleSetAssertService/UpdateRuleSetAssert",
             );
             let mut req = request.into_request();
             req.extensions_mut()
                 .insert(
-                    GrpcMethod::new("agni.v1.webapi.RuleSetService", "RenderRuleSet"),
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "UpdateRuleSetAssert",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn delete_rule_set_assert(
+            &mut self,
+            request: impl tonic::IntoRequest<super::DeleteRuleSetPartRequest>,
+        ) -> std::result::Result<tonic::Response<::pbjson_types::Empty>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetAssertService/DeleteRuleSetAssert",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "DeleteRuleSetAssert",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn batch_update_rule_set_asserts(
+            &mut self,
+            request: impl tonic::IntoRequest<super::BatchUpdateRuleSetAssertsRequest>,
+        ) -> std::result::Result<
+            tonic::Response<super::ListRuleSetAssertsResponse>,
+            tonic::Status,
+        > {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.RuleSetAssertService/BatchUpdateRuleSetAsserts",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.RuleSetAssertService",
+                        "BatchUpdateRuleSetAsserts",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }

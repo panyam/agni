@@ -1,0 +1,12 @@
+{
+  "_comment": "Each shipped assert template and the parameters it reads beyond kind, read by core/pack's TestTemplatesTwin and the web tier's rulesetedit.test.ts, so the rule set page's assert form shows the fields the engine reads (agni issue 2647).",
+  "templates": {
+    "attached": ["to", "count"],
+    "esd-protected": ["clamp"],
+    "host-present": ["host"],
+    "not-dangling": [],
+    "pulled-up": ["roles"],
+    "roles-present": ["roles"],
+    "terminated": ["high", "low"]
+  }
+}

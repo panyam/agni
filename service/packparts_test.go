@@ -138,7 +138,8 @@ func TestARenderedApprovedPartNamesOnlyAnIDOfItsOwn(t *testing.T) {
 // project.yaml that reads back to the same parts.
 func TestARuleSetReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
-	_, sets := libraryAndRuleSets(t, blobs{})
+	libs, sets := libraryAndRuleSets(t, blobs{})
+	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(service.NewPackDraftService(nil, libs, sets))
 	cfg := &webapi.RuleSetConfig{
 		EdgeClasses: map[string]*configpb.EdgeClass{"tvs": {Part: &configpb.PartFilter{Class: []string{"tvs"}}}},
 		GroupKinds:  map[string]*configpb.GroupKind{"can-line": {Key: "bus", Role: "signal", Roles: []string{"CANH", "CANL"}}},
@@ -150,19 +151,19 @@ func TestARuleSetReadsPartByPart(t *testing.T) {
 	if _, err := sets.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "can", RuleSet: &webapi.RuleSet{Config: cfg}}); err != nil {
 		t.Fatal(err)
 	}
-	ec, err := sets.ListRuleSetEdgeClasses(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
+	ec, err := edgeClasses.ListRuleSetEdgeClasses(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
 	if err != nil || len(ec.GetEdgeClasses()) != 1 || ec.GetEdgeClasses()[0].GetName() != "rulesets/can/edge-classes/tvs" {
 		t.Errorf("edge classes = %v, %v", ec, err)
 	}
-	gk, err := sets.GetRuleSetGroupKind(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/group-kinds/can-line"})
+	gk, err := groupKinds.GetRuleSetGroupKind(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/group-kinds/can-line"})
 	if err != nil || gk.GetGroupKind().GetKey() != "bus" {
 		t.Errorf("group kind = %v, %v", gk, err)
 	}
-	as, err := sets.ListRuleSetAsserts(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
+	as, err := asserts.ListRuleSetAsserts(ctx, &webapi.ListRuleSetPartsRequest{Parent: "rulesets/can"})
 	if err != nil || len(as.GetAsserts()) != 2 || as.GetAsserts()[1].GetName() != "rulesets/can/asserts/protected" {
 		t.Errorf("asserts = %v, %v; want roles then protected, in the rule set's order", as, err)
 	}
-	if _, err := sets.GetRuleSetAssert(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/asserts/nope"}); !errors.Is(err, service.ErrNotFound) {
+	if _, err := asserts.GetRuleSetAssert(ctx, &webapi.GetRuleSetPartRequest{Name: "rulesets/can/asserts/nope"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("a missing assert = %v, want not found", err)
 	}
 	r, err := sets.RenderRuleSet(ctx, &webapi.RenderRuleSetRequest{Name: "rulesets/can"})

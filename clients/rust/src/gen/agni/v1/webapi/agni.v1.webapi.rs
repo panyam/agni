@@ -7288,12 +7288,18 @@ pub struct ListRuleSetPartsRequest {
     pub page_size: i32,
     #[prost(string, tag="3")]
     pub page_token: ::prost::alloc::string::String,
+    /// draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetRuleSetPartRequest {
     /// such as "rulesets/{rule_set}/group-kinds/{kind}"
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+    /// draft reads it as this draft of the rule set leaves it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct RuleSetEdgeClass {
@@ -7350,6 +7356,126 @@ pub struct RenderRuleSetRequest {
     pub config: ::core::option::Option<RuleSetConfig>,
     #[prost(string, tag="3")]
     pub title: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct BatchGetRuleSetPartsRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, repeated, tag="2")]
+    pub names: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteRuleSetPartRequest {
+    /// such as "rulesets/{rule_set}/group-kinds/{kind}"
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct CreateRuleSetEdgeClassRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub edge_class_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub edge_class: ::core::option::Option<RuleSetEdgeClass>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct UpdateRuleSetEdgeClassRequest {
+    /// edge_class.name names it, "rulesets/{rule_set}/edge-classes/{class}".
+    #[prost(message, optional, tag="1")]
+    pub edge_class: ::core::option::Option<RuleSetEdgeClass>,
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateRuleSetEdgeClassesRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    /// draft is the one draft every request writes into. A request's own draft may be empty, or must
+    /// equal it.
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateRuleSetEdgeClassRequest>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateRuleSetGroupKindRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub group_kind_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub group_kind: ::core::option::Option<RuleSetGroupKind>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateRuleSetGroupKindRequest {
+    /// group_kind.name names it, "rulesets/{rule_set}/group-kinds/{kind}".
+    #[prost(message, optional, tag="1")]
+    pub group_kind: ::core::option::Option<RuleSetGroupKind>,
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateRuleSetGroupKindsRequest {
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateRuleSetGroupKindRequest>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CreateRuleSetAssertRequest {
+    /// "rulesets/{rule_set}"
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub assert_id: ::prost::alloc::string::String,
+    #[prost(message, optional, tag="3")]
+    pub assertion: ::core::option::Option<RuleSetAssert>,
+    #[prost(string, tag="4")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct UpdateRuleSetAssertRequest {
+    /// assertion.name names it, "rulesets/{rule_set}/asserts/{assert}".
+    #[prost(message, optional, tag="1")]
+    pub assertion: ::core::option::Option<RuleSetAssert>,
+    #[prost(message, optional, tag="2")]
+    pub update_mask: ::core::option::Option<::pbjson_types::FieldMask>,
+    #[prost(string, tag="3")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(bool, tag="4")]
+    pub allow_missing: bool,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchUpdateRuleSetAssertsRequest {
+    #[prost(string, tag="1")]
+    pub parent: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+    #[prost(message, repeated, tag="3")]
+    pub requests: ::prost::alloc::vec::Vec<UpdateRuleSetAssertRequest>,
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct GetServerInfoRequest {

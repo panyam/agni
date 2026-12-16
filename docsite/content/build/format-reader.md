@@ -4,14 +4,14 @@ description: "Wire a new EDA file format into the neutral IR with one package an
 ---
 
 Agni reads many EDA formats into one neutral IR, the way Pandoc reads many document formats into
-one AST. Adding a format means writing a parser that produces that IR and registering it. The
-IR itself and the reasoning behind the design are covered in
-[Ingestion and IR](../../architecture/ingestion-and-ir/). This page is the mechanical how-to,
-grounded in the code as it stands.
+one AST. A new format needs a parser that produces that IR and one registry entry.
+[Ingestion and IR](../../architecture/ingestion-and-ir/) covers the IR and its design. This page is
+the how-to.
 
 ## What a reader is
 
-A reader is its own Go package that exposes a pure parse function over an `io.Reader`:
+A reader is its own Go package with a pure parse function over an `io.Reader`. The EDIF reader in
+`readers/edif/reader.go` has exactly this signature:
 
 ```go
 package myfmt
@@ -26,20 +26,15 @@ func Read(r io.Reader, sourceFile string) (*ir.Design, error) {
 }
 ```
 
-The EDIF reader's signature is exactly this (`readers/edif/reader.go`):
-
-```go
-func Read(r io.Reader, sourceFile string) (*ir.Design, error)
-```
-
-`sourceFile` is the file name, used only for provenance and error messages. The reader does not
-open it. It reads bytes from `r` and returns the design. An `io.Reader`-pure parser runs
-unchanged in the CLI, in the server, and in tests over an in-memory fixture.
+`sourceFile` names the file for provenance and error messages. The reader never opens it. A parser
+over `io.Reader` runs unchanged in the CLI, in the server, and in a test over an in-memory fixture.
 
 ## The registry entry
 
-Each format has one entry in the registry, a `formats.Format` value keyed by extension
-(`readers/formats/formats.go`):
+{{ includeFile "figures/build-format-reader-registry.svg" }}
+
+Each format has one `formats.Format` entry, keyed by extension. Abridged from
+`readers/formats/formats.go`:
 
 ```go
 type Format struct {
@@ -48,23 +43,26 @@ type Format struct {
     Design   func(l *Loader, path string) (*ir.Design, error)              // netlist; nil if none
     Geometry func(l *Loader, path string) (*geom.SchematicGeometry, error) // faithful schematic; nil if none
     Board    func(l *Loader, path string) (*geom.BoardGeometry, error)     // board layout; nil if none
-    DrawnNetlist bool // the netlist counts what the drawing draws, so its counts say nothing
+    DrawnNetlist bool     // the netlist counts what the drawing draws, so its counts say nothing
+    DrawnBy      []string // schematic extensions that draw a design this format holds no drawing of
+    Blocks       func(b []byte) ([]string, error) // files a design file places as blocks; nil if none
 }
 ```
 
-The three reader fields are capabilities. A nil field means the format lacks that capability. A
-plain netlist format sets only `Design`. A schematic format that also carries drawable geometry
-sets `Design` and `Geometry`. A board format sets `Board`. `.eds` is dual-capability (`Design`
-plus `Geometry`), and `.kicad_pcb` and the IPC-2581 extensions show the `Board` case.
+The three reader fields are capabilities, and a nil field means the format lacks that one.
 
-Set `DrawnNetlist` only when the format's netlist counts the drawing rather than the design.
-`.eds` sets it, because an EDIF schematic export nets per-sheet segments that nothing joins. A
-design read from such a file then reports no part or net counts, in the viewer or in `agni
-trial`. A KiCad, xschem or gEDA schematic is its design's netlist and leaves it false, so it
-reports its counts (agni issue 1342).
+| Format kind | Sets | Example |
+|---|---|---|
+| A netlist | `Design` | `.tel`, `.edn` |
+| A schematic with drawable geometry | `Design` and `Geometry` | `.eds`, `.kicad_pro` |
+| A board | `Board`, often with `Design` | `.kicad_pcb`, IPC-2581 |
 
-For a built-in reader, add the registration to `readers/formats/registry.go`'s `init`. A
-netlist-only format needs one adapter that opens the file and hands the bytes to your pure `Read`:
+Set `DrawnNetlist` only when the netlist counts the drawing rather than the design. `.eds` sets it,
+because an EDIF schematic export nets per-sheet segments that nothing joins. Such a design reports no
+part or net counts. A KiCad, xschem or gEDA schematic leaves it false (agni issue 1342).
+
+A built-in reader registers in `readers/formats/registry.go`'s `init`. A netlist-only format needs
+one adapter. It opens the file and hands the bytes to your pure `Read`:
 
 ```go
 Register(&Format{Ext: ".myfmt", Name: "myfmt", Design: readMyFmt})
@@ -79,47 +77,36 @@ func readMyFmt(l *Loader, path string) (*ir.Design, error) {
 }
 ```
 
-Read the bytes through `l.Open` (or `l.ReadFile`), never `os` directly. The `Loader` decides
-what a path resolves against: the host filesystem by default, or an in-memory `fs.FS` when the host
-has no filesystem at all, such as a WASM build or an embedder holding designs in memory. A reader
-that opens its own files works on a server and fails everywhere else, and the failure looks like a
-missing design rather than a missing capability.
+Read the bytes through `l.Open` or `l.ReadFile`, never through `os`. The `Loader` resolves a path
+against the host filesystem, or against an `fs.FS` on a host with none, such as a WASM build. A
+reader that opens its own files fails there, and the failure looks like a missing design.
 
-`Register` validates the entry and panics on a malformed one or a duplicate extension, the same
-way the standard library's `image.RegisterFormat` and `sql.Register` do. Those are programming
-errors surfaced at process start, not runtime conditions. The `Ext` has to be lowercase and start
-with a dot, `Name` has to be non-empty, and at least one of the three capability funcs has to be
-set.
+`Register` panics at process start on a duplicate extension or a malformed entry, as
+`image.RegisterFormat` does. An entry needs three things.
 
-Once registered, the extension resolves in the CLI reader dispatch, the file-tree label, and the
-supported-extensions error text. All three read this one table, and there is no second table to
-update.
+- `Ext` is lowercase and starts with a dot.
+- `Name` is non-empty.
+- At least one of `Design`, `Geometry` and `Board` is set.
 
 ## One format, several extensions
 
-The same format often appears under several conventional suffixes. Register a loop over the
-aliases sharing one reader func. EDIF does this (`readers/formats/registry.go`):
+Register a loop over the aliases, sharing one reader func. EDIF does this in
+`readers/formats/registry.go`:
 
 ```go
 for _, ext := range []string{".edn", ".edf", ".edif"} {
-    Register(&Format{Ext: ext, Name: "edif", Design: readEDIF})
+    Register(&Format{Ext: ext, Name: "edif", Design: readEDIF, DrawnBy: []string{".eds"}})
 }
 ```
 
-Extension matching is case-insensitive, so `.EDF` resolves through the `.edf` entry with no extra
-registration.
-
-A reader can exist while its files are still invisible. For years the EDIF corpus was
-invisible in the file tree and rejected by the CLI because only the nonstandard `.edn` was wired,
-even though the parser handled `.edf` fine. When a folder of files shows nothing, check that the
-extension is registered before suspecting the reader.
+Extension matching is case-insensitive, so `.EDF` resolves through the `.edf` entry. When a folder
+of files shows nothing, check the registration before the reader.
 
 ## Ambiguous extensions get sniffed
 
-Some extensions are shared across formats. `.sch` is xschem, gEDA gschem, or legacy KiCad, and
-`.xml` is IPC-2581 or ODB++X (ODX, ODB++ written as one XML file). The registry entry names the
-format optimistically and the adapter sniffs the file header before committing to a reader. The
-`.xml` adapter reads the root element past the prolog and any comments
+`.sch` is xschem, gEDA gschem or legacy KiCad. `.xml` is IPC-2581 or ODB++X, which writes ODB++ as
+one XML file. The registry entry names the format optimistically, and the adapter sniffs the file
+before it picks a reader. The `.xml` adapter reads the root element past the prolog and any comments
 (`readers/formats/registry.go`, agni issue 1372):
 
 ```go
@@ -138,23 +125,20 @@ func sniffXML(br *bufio.Reader, path string) (xmlKind, error) {
 }
 ```
 
-A root it does not know is refused with its name, so neither reader is chosen by the extension
-alone. The netlist read and the board read sniff alike.
-
-The `.sch` adapter sniffs the same way, dispatching to the xschem or gEDA reader by header.
+An unknown root is refused by name, so the extension alone never chooses a reader. The netlist read
+and the board read sniff alike. The `.sch` adapter picks the xschem or gEDA reader by header the
+same way.
 
 ## Multi-file resolution belongs in `formats`, not the reader
 
 {{ includeFile "figures/reader-boundary.svg" }}
 
-Some formats reference other files, such as KiCad sub-sheets and xschem or gEDA symbol libraries.
-Their readers still do not open a second file. The `Loader` builds an opener closure and passes it
-in, so the reader receives already-resolved bytes or a resolver it can call, and all file I/O
-happens in one place.
+KiCad sub-sheets and xschem or gEDA symbol libraries live in other files. Their readers still open
+no second file. The `Loader` builds an opener closure and passes it in, so all file I/O happens in
+one place.
 
-The `Loader` also carries configuration a reader needs beyond the file itself. It holds the
-`--symbol-path` search directories, the naming vocabulary that stamps each read, and the file
-namespace those paths resolve in (abridged from `readers/formats/loader.go`):
+The `Loader` also carries the configuration a reader needs beyond the file. Abridged from
+`readers/formats/loader.go`:
 
 ```go
 type Loader struct {
@@ -164,50 +148,43 @@ type Loader struct {
 }
 ```
 
-Build sibling names with `l.Sibling(designPath, ref)` rather than `filepath.Join`. An `fs.FS`
-namespace is always slash-separated and the host filesystem uses the platform's separator, so a
-reader that joins paths itself resolves siblings correctly on unix and silently fails to find them
-on Windows under an FS. `Sibling` keeps that distinction in one place.
+Build a sibling's name with `l.Sibling(designPath, ref)`, never `filepath.Join`. An `fs.FS` path is
+always slash-separated, and the host filesystem uses the platform's separator. A reader that joins
+paths itself finds siblings on unix and silently misses them on Windows under an FS.
 
-For KiCad, the adapter reads the root schematic and hands the reader an opener that resolves each
-child sheet's `Sheetfile` against the root's directory, plus a separate opener for external symbol
-libraries:
+For KiCad, the adapter reads the root schematic. It hands the reader one opener for child sheets,
+resolved against the root's directory, and one for external symbol libraries:
 
 ```go
 d, _, err := kicad.ReadSchematicHierarchyNetsWithSymbols(
     path, content, l.sheetOpener(path), l.kicadSymOpener(path))
 ```
 
-`sheetOpener` and `kicadSymOpener` are built by the `Loader` and injected. The reader calls them
-but never touches the filesystem directly. If your format has this shape, write the parser to take
-an opener closure and build that closure in the registry adapter, following `sheetOpener` in
-`readers/formats/registry.go` and `symbolOpener` in `readers/formats/loader.go`.
+If your format has this shape, make the parser take an opener closure. Build the closure in the
+registry adapter, following `sheetOpener` in `readers/formats/registry.go` and `symbolOpener` in
+`readers/formats/loader.go`.
 
-Any diagnostic that depends on the referenced files has to account for a failed resolution. An
-unresolved symbol drops that symbol's pins, so wire ends meant to end on it read as dangling.
-Gate any such check on full resolution rather than reporting the phantom findings.
+A diagnostic that depends on referenced files has to handle a failed resolution. An unresolved
+symbol drops its pins, so wire ends meant to end on it read as dangling. Gate such a check on full
+resolution, or it reports phantom findings.
 
 ## A format that is a directory
 
-ODB++ is the one format whose design is a directory tree rather than a file (agni issue 1250). Its
-reader (`readers/odb`) takes an `fs.FS` rooted at the job instead of an `io.Reader`, so it is as
-runtime-agnostic as a single-file reader. The registry adapter builds that `fs.FS` over the
-`Loader`, so every file the job opens is still reached through `l.Open` and recorded for the cache,
-and an archive of a job reads as its folder through `internal/archivefs`, which decodes every
-archive kind alike (agni issue 1591).
+An ODB++ design is a directory tree, the job (agni issue 1250). `readers/odb` takes an `fs.FS`
+rooted at the job. The registry adapter builds that `fs.FS` over the `Loader`, so every file still
+goes through `l.Open` and is recorded for the cache. `internal/archivefs` reads an archive of a job as
+its folder (agni issue 1591).
 
-The registry is keyed by extension and a directory has none, so a job is entered by one file inside
-it, `matrix/matrix`. `lowerExt` files that path under a key of its own. Two hosts then need the
-job's real extent rather than the entry's folder. `ListDesignFiles` gathers the files a browser
-engine fetches, and the proposer turns a dropped folder into designs. `formats.DesignRoot` answers
-the question for both, and a second directory format would answer through the same function.
+One file inside the job, `matrix/matrix`, enters it, and `lowerExt` gives that path a key of its own.
+`ListDesignFiles` and the folder proposer need the job's whole extent, and both ask
+`formats.DesignRoot`. A second directory format would answer through it too.
 
 ## What the Loader does after your reader returns
 
-`Loader.ReadDesign` picks the reader by extension, runs it, and then applies a few format-neutral
-normalization passes so every reader's output is consistent (`readers/formats/loader.go`). It is two
-halves. `ParseDesign` runs the passes that read no configuration, and `DeriveDesign` the ones that read
-a project's vocabulary or datasheet corpus:
+{{ includeFile "figures/build-format-reader-passes.svg" }}
+
+`Loader.ReadDesign` picks the reader by extension, runs it, and then runs format-neutral passes
+(`readers/formats/loader.go`). It is `ParseDesign` followed by `DeriveDesign`:
 
 ```go
 // ParseDesign
@@ -215,68 +192,65 @@ d, err := f.Design(l, path)
 // ...
 relocateSources(d, l.sourceName()) // locators name the mount path, not the host path
 netgraph.StampNetIDs(d)            // deterministic per-instance net ids
-classify.StampMPN(d)               // fill ir.Component.mpn from the aliases or the part type
 
 // DeriveDesign(d, lex, deviceClassFor)
+lex.StampMPN(d)                    // fill ir.Component.mpn from the aliases or the part type
+lex.StampManufacturer(d)           // fill ir.Component.manufacturer the same way
 lex.Stamp(d)                       // component device_classes
+lex.StampPowerInPins(d)            // fill POWER_IN on under-typed supply pins
 lex.StampNetRoles(d)               // net roles (ir.Role) from the naming lexicon
 lex.StampValues(d)                 // component values as machine-comparable quantities
-lex.StampPowerInPins(d)            // fill POWER_IN on under-typed supply pins
-classify.StampClassesFromSpecs(d, deviceClassFor) // device classes a datasheet states
+classify.StampClassesFromSpecs(d, nil, deviceClassFor) // device classes a datasheet states
+lex.StampProperties(d)             // every entity's properties, each with its source
+kicad.DropWireNets(d)              // drop the KiCad net solve only the geometry read uses
 ```
 
-A server and the browser engine keep the parse and derive it again for each overlay (agni issue
-1061), so a new pass goes in the half that matches what it reads. Suppose a pass that reads a
-vocabulary sits in `ParseDesign`. Its output would be kept under one project's conventions and
-served under another's.
+A server and the browser engine keep one parse and derive it again for each overlay (agni issue
+1061). So a new pass goes in the half that matches what it reads. A pass in `ParseDesign` that reads a
+vocabulary would keep its output under one project's conventions and serve it under another's.
 
-These run for every reader, so a new reader does not have to reproduce them. Build a faithful IR
-(components, nets, pins, provenance) and the shared passes fill in the derived facts. If your
-format under-types a construct the way EDIF types every supply pin as a plain input, the stamp
-passes normalize it after the fact rather than pushing that concern into your parser.
+Build a faithful IR of components, nets, pins and provenance, and leave the derived facts to the
+passes. EDIF types every supply pin as a plain input, and `StampPowerInPins` fixes that afterwards.
 
 ### Getting the part number wrong fails quietly
 
 Record the manufacturer part number wherever your grammar states it, under whatever key the format
-spells it, and on the part type if the format puts it there. `StampMPN` fills the typed
-`ir.Component.mpn` field, trying the component's own attributes under each alias first and then the
+spells it. If the format puts it on the part type, record it there. `StampMPN` fills the typed
+`ir.Component.mpn` field. It tries the component's own attributes under each alias first, then the
 component's part type.
 
-Do not write your own promotion. Both halves of this used to live inside the EDIF reader, so EDIF
-designs resolved part numbers and no other format did. Telesis recorded the number on the part type,
-every consumer read the component, and `component.mpn` came back empty for every component of every
-`.tel` design. That silently disabled the whole datasheet tier on that format (agni issue 519).
-Nothing failed, because when a parameter rule finds no part number, it cannot tell "no datasheet
-seeded" from "this format never delivers one".
+Do not write your own promotion. Telesis records the number on the part type. When promotion lived
+inside the EDIF reader, `component.mpn` came back empty for every `.tel` component. That silently
+disabled the datasheet tier on that format (agni issue 519). Nothing failed, because a parameter rule
+with no part number cannot tell "no datasheet seeded" from "this format never delivers one".
 
-If your format spells the key in some new way, add the spelling to `classify.MPNAliases` rather than
-normalizing it in your reader. The vocabulary is data in one place. Readers share it
-to find the fact in their own grammar, and a project extends it with the lexicon's `attribute.mpn`
-without touching either. Keep a format's other fields where the attribute keys can
-reach them, on the component section if classification should not read them as part text.
+A new spelling of the key goes in `classify.MPNAliases`, never in your reader. Every reader shares
+that vocabulary, and a project extends it with the lexicon's `attribute.mpn` without touching either.
+Keep a format's other fields where the attribute keys can reach them. Put them on the component
+section if classification should not read them as part text.
 
 ## Reconcile against the IR, not against your format
 
-Do not add an IR field unless a second format would populate it. The IR is a cross-format
-representation, so a field only one reader can fill tends to be a modeling mistake. When you reach for a new field,
-check whether another format could carry the same concept. If it could not, the fact probably
-belongs in provenance or a derived pass, not the core IR.
+Do not add an IR field unless a second format would populate it. A field only one reader can fill is
+usually a modeling mistake. If no other format could carry the concept, the fact belongs in
+provenance or a derived pass.
 
 ## Verify against real files
 
-Unit tests use tiny hand-authored fixtures in the package's `testdata/` directory, loaded with an
-`os.ReadFile` helper rather than inline raw-string constants. Those pin the parser's behavior. They
-are not enough on their own. Verify a reader against the real corpus by running `agni stats` and
-`agni diff` over real exports, because rotation and mirror errors and tool-dialect quirks do not
-show up in a small fixture. For a geometry reader, render a real file to PNG and look at it. For a
-board reader, cross-check the DRC counts against `kicad-cli pcb drc` where a KiCad equivalent
-exists. See [Native verification](../native-verification/) for using a format's own tool as an
-oracle.
+Unit tests use tiny hand-authored fixtures in the package's `testdata/`, loaded with an
+`os.ReadFile` helper rather than inline raw strings. Rotation, mirror and dialect errors do not show
+up in a small fixture, so also check real files.
+
+1. Run `agni stats` and `agni diff` over real exports.
+2. For a geometry reader, render a real file to PNG and look at it.
+3. For a board reader, cross-check the DRC counts against `kicad-cli pcb drc` where a KiCad
+   equivalent exists.
+
+[Native verification](../native-verification/) covers using a format's own tool as an oracle.
 
 ## Ship an example
 
-A reader ships with a runnable example under `examples/`, one directory per feature over the
-shared `common` reuse package. Each example is its own Go module, so the demo code is kept out of
-the engine's `go.mod`, with the narration in a sidecar `walkthrough.md` rather than in Go string
-literals. `examples/CONVENTIONS.md` has the layout and `examples/read-and-stats/` is the reference
-to copy.
+A reader ships with a runnable example under `examples/`, one directory per feature over the shared
+`common` package. Each example is its own Go module, which keeps demo code out of the engine's
+`go.mod`. The narration goes in a sidecar `walkthrough.md`, not in Go string literals.
+`examples/CONVENTIONS.md` has the layout, and `examples/read-and-stats/` is the reference to copy.

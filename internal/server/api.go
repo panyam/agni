@@ -147,6 +147,11 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	add(webapiconnect.NewLibraryAssignmentServiceHandler(libAssignments, timed))
 	add(webapiconnect.NewLibraryKeyServiceHandler(libKeys, timed))
 	add(webapiconnect.NewApprovedPartServiceHandler(approvedParts, timed))
+	// A rule set's parts are edited through its drafts the same way (agni issue 2647).
+	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(drafts)
+	add(webapiconnect.NewRuleSetEdgeClassServiceHandler(edgeClasses, timed))
+	add(webapiconnect.NewRuleSetGroupKindServiceHandler(groupKinds, timed))
+	add(webapiconnect.NewRuleSetAssertServiceHandler(asserts, timed))
 	conns := a.Connection
 	if conns == nil {
 		conns = service.NewConnectionService(nil, nil)

@@ -59,7 +59,7 @@ func TestDanglingEndpointStatesConsideredSet(t *testing.T) {
 	}
 }
 
-// TestDanglingEndpointPassNamesTheLanding is the witness check (build/evidence.md). Two ends landing
+// TestDanglingEndpointPassNamesTheLanding is the witness check (build/check-rule.md). Two ends landing
 // on different things must read differently, and a pin landing must name the pin.
 func TestDanglingEndpointPassNamesTheLanding(t *testing.T) {
 	statement := func(e *ir.WireEndpoint) string {

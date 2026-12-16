@@ -160,6 +160,21 @@ agni libraries import b200 ./b200-lib --remote http://localhost:8080 --commit
 - `export` writes the `project.yaml` alone, and leaves the library's own files, such as a symbols
   folder, on the server.
 
+The library's page, `/libraries/<id>`, edits the same sections in the browser (agni issue 2646).
+Its menu has a page for the BOM mapping, the assignments and the keys. Each shows a table, and New,
+Edit or Remove opens a form that saves into the library's one draft. The bar under the menu counts
+the draft's changes. Try on every design reads each design under the library with and without the
+draft, and Commit makes the draft the library's next version. The Draft page lists each change with
+Undo. A linked library's page shows its sections and edits none of them, since the next sync would
+replace an edit. Change the repo and Sync, or Unlink first.
+
+A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
+(agni issue 2647). The assert form shows only the arguments its template reads, and offers the
+draft's own group kinds, roles and edge classes. A change the rule set would not load with, such as
+removing a group kind an assert still runs over, is refused, and the message names the assert. The
+overview still lists the rule set's files, its profiles, params, query sets, rules, checklists and
+naming rules, which change only through Replace from a project folder or a push.
+
 A check reads the design under these, in order (agni issues 2433, 2451, 2607):
 
 1. the default libraries of its series' project

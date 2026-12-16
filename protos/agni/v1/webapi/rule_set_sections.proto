@@ -1,0 +1,155 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/webapi/rulesets.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+
+// This file defines a service for each part of a rule set a team edits on the server (agni issue
+// 2647), the rule set's half of library_sections.proto. Each part is a resource under its rule set,
+// "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and ".../asserts/{assert}", and
+// the rule set stays the versioned unit: one hash, one draft and one commit across its parts.
+//
+// Every write names a draft, "rulesets/{rule_set}/drafts/{draft}", in the same rule set, and adds one
+// operation to it, creating the draft from the rule set as it is now when it does not exist yet. A
+// write the rule set would not load with is INVALID_ARGUMENT and names the part: an assert naming a
+// kind or an edge class the draft does not declare, a role its kind lacks, or a parameter its template
+// does not read. PackDraftService tries and commits the draft. A draft naming another rule set, or no
+// draft, is INVALID_ARGUMENT.
+//
+// Every read takes an optional draft, and reads the rule set as the draft leaves it. A batch write
+// applies its requests in order to one draft, and either every request applies or the draft is left
+// as it was.
+
+// RuleSetEdgeClassService edits a rule set's edge classes: what a path may cross, such as a series
+// resistor, and where it stops. A list is in name order.
+service RuleSetEdgeClassService {
+  // GetRuleSetEdgeClass returns one edge class. One the rule set does not declare is NOT_FOUND.
+  rpc GetRuleSetEdgeClass(GetRuleSetPartRequest) returns (RuleSetEdgeClass);
+  rpc ListRuleSetEdgeClasses(ListRuleSetPartsRequest) returns (ListRuleSetEdgeClassesResponse);
+  // BatchGetRuleSetEdgeClasses returns the edge classes names lists, in that order. One the rule set
+  // does not declare fails the batch with NOT_FOUND.
+  rpc BatchGetRuleSetEdgeClasses(BatchGetRuleSetPartsRequest) returns (ListRuleSetEdgeClassesResponse);
+  // CreateRuleSetEdgeClass declares an edge class, in the draft. An id the draft's rule set already
+  // declares is ALREADY_EXISTS.
+  rpc CreateRuleSetEdgeClass(CreateRuleSetEdgeClassRequest) returns (RuleSetEdgeClass);
+  // UpdateRuleSetEdgeClass writes the fields update_mask names, each "edge_class" or
+  // "edge_class.<field>". One the draft's rule set does not declare is NOT_FOUND, unless allow_missing
+  // declares it.
+  rpc UpdateRuleSetEdgeClass(UpdateRuleSetEdgeClassRequest) returns (RuleSetEdgeClass);
+  // DeleteRuleSetEdgeClass removes an edge class, in the draft. An assert that still names it makes
+  // the write INVALID_ARGUMENT.
+  rpc DeleteRuleSetEdgeClass(DeleteRuleSetPartRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateRuleSetEdgeClasses(BatchUpdateRuleSetEdgeClassesRequest) returns (ListRuleSetEdgeClassesResponse);
+}
+
+// RuleSetGroupKindService edits a rule set's group kinds: which property makes a group, such as bus,
+// and the roles a complete one has. A list is in name order.
+service RuleSetGroupKindService {
+  rpc GetRuleSetGroupKind(GetRuleSetPartRequest) returns (RuleSetGroupKind);
+  rpc ListRuleSetGroupKinds(ListRuleSetPartsRequest) returns (ListRuleSetGroupKindsResponse);
+  rpc BatchGetRuleSetGroupKinds(BatchGetRuleSetPartsRequest) returns (ListRuleSetGroupKindsResponse);
+  rpc CreateRuleSetGroupKind(CreateRuleSetGroupKindRequest) returns (RuleSetGroupKind);
+  // UpdateRuleSetGroupKind writes the fields update_mask names, each "group_kind" or
+  // "group_kind.<field>".
+  rpc UpdateRuleSetGroupKind(UpdateRuleSetGroupKindRequest) returns (RuleSetGroupKind);
+  // DeleteRuleSetGroupKind removes a group kind, in the draft. An assert or another kind's link that
+  // still names it makes the write INVALID_ARGUMENT.
+  rpc DeleteRuleSetGroupKind(DeleteRuleSetPartRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateRuleSetGroupKinds(BatchUpdateRuleSetGroupKindsRequest) returns (ListRuleSetGroupKindsResponse);
+}
+
+// RuleSetAssertService edits a rule set's asserts: a shipped template applied to a group kind. A list
+// keeps the rule set's own order, and a new assert goes at the end.
+service RuleSetAssertService {
+  rpc GetRuleSetAssert(GetRuleSetPartRequest) returns (RuleSetAssert);
+  rpc ListRuleSetAsserts(ListRuleSetPartsRequest) returns (ListRuleSetAssertsResponse);
+  rpc BatchGetRuleSetAsserts(BatchGetRuleSetPartsRequest) returns (ListRuleSetAssertsResponse);
+  // CreateRuleSetAssert adds an assert at the end, in the draft. assert_id is its name; the
+  // assertion's own name may be empty, or must equal it.
+  rpc CreateRuleSetAssert(CreateRuleSetAssertRequest) returns (RuleSetAssert);
+  // UpdateRuleSetAssert writes the fields update_mask names, each "assertion" or "assertion.<field>",
+  // keeping the assert's place.
+  rpc UpdateRuleSetAssert(UpdateRuleSetAssertRequest) returns (RuleSetAssert);
+  rpc DeleteRuleSetAssert(DeleteRuleSetPartRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateRuleSetAsserts(BatchUpdateRuleSetAssertsRequest) returns (ListRuleSetAssertsResponse);
+}
+
+message BatchGetRuleSetPartsRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message DeleteRuleSetPartRequest {
+  string name = 1; // such as "rulesets/{rule_set}/group-kinds/{kind}"
+  string draft = 2;
+}
+
+message CreateRuleSetEdgeClassRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  string edge_class_id = 2;
+  RuleSetEdgeClass edge_class = 3;
+  string draft = 4;
+}
+
+message UpdateRuleSetEdgeClassRequest {
+  // edge_class.name names it, "rulesets/{rule_set}/edge-classes/{class}".
+  RuleSetEdgeClass edge_class = 1;
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message BatchUpdateRuleSetEdgeClassesRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateRuleSetEdgeClassRequest requests = 3;
+}
+
+message CreateRuleSetGroupKindRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  string group_kind_id = 2;
+  RuleSetGroupKind group_kind = 3;
+  string draft = 4;
+}
+
+message UpdateRuleSetGroupKindRequest {
+  // group_kind.name names it, "rulesets/{rule_set}/group-kinds/{kind}".
+  RuleSetGroupKind group_kind = 1;
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message BatchUpdateRuleSetGroupKindsRequest {
+  string parent = 1;
+  string draft = 2;
+  repeated UpdateRuleSetGroupKindRequest requests = 3;
+}
+
+message CreateRuleSetAssertRequest {
+  string parent = 1; // "rulesets/{rule_set}"
+  string assert_id = 2;
+  RuleSetAssert assertion = 3;
+  string draft = 4;
+}
+
+message UpdateRuleSetAssertRequest {
+  // assertion.name names it, "rulesets/{rule_set}/asserts/{assert}".
+  RuleSetAssert assertion = 1;
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message BatchUpdateRuleSetAssertsRequest {
+  string parent = 1;
+  string draft = 2;
+  repeated UpdateRuleSetAssertRequest requests = 3;
+}

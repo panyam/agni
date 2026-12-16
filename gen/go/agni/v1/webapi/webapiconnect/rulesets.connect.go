@@ -61,24 +61,6 @@ const (
 	// RuleSetServiceSyncRuleSetProcedure is the fully-qualified name of the RuleSetService's
 	// SyncRuleSet RPC.
 	RuleSetServiceSyncRuleSetProcedure = "/agni.v1.webapi.RuleSetService/SyncRuleSet"
-	// RuleSetServiceListRuleSetEdgeClassesProcedure is the fully-qualified name of the RuleSetService's
-	// ListRuleSetEdgeClasses RPC.
-	RuleSetServiceListRuleSetEdgeClassesProcedure = "/agni.v1.webapi.RuleSetService/ListRuleSetEdgeClasses"
-	// RuleSetServiceGetRuleSetEdgeClassProcedure is the fully-qualified name of the RuleSetService's
-	// GetRuleSetEdgeClass RPC.
-	RuleSetServiceGetRuleSetEdgeClassProcedure = "/agni.v1.webapi.RuleSetService/GetRuleSetEdgeClass"
-	// RuleSetServiceListRuleSetGroupKindsProcedure is the fully-qualified name of the RuleSetService's
-	// ListRuleSetGroupKinds RPC.
-	RuleSetServiceListRuleSetGroupKindsProcedure = "/agni.v1.webapi.RuleSetService/ListRuleSetGroupKinds"
-	// RuleSetServiceGetRuleSetGroupKindProcedure is the fully-qualified name of the RuleSetService's
-	// GetRuleSetGroupKind RPC.
-	RuleSetServiceGetRuleSetGroupKindProcedure = "/agni.v1.webapi.RuleSetService/GetRuleSetGroupKind"
-	// RuleSetServiceListRuleSetAssertsProcedure is the fully-qualified name of the RuleSetService's
-	// ListRuleSetAsserts RPC.
-	RuleSetServiceListRuleSetAssertsProcedure = "/agni.v1.webapi.RuleSetService/ListRuleSetAsserts"
-	// RuleSetServiceGetRuleSetAssertProcedure is the fully-qualified name of the RuleSetService's
-	// GetRuleSetAssert RPC.
-	RuleSetServiceGetRuleSetAssertProcedure = "/agni.v1.webapi.RuleSetService/GetRuleSetAssert"
 	// RuleSetServiceRenderRuleSetProcedure is the fully-qualified name of the RuleSetService's
 	// RenderRuleSet RPC.
 	RuleSetServiceRenderRuleSetProcedure = "/agni.v1.webapi.RuleSetService/RenderRuleSet"
@@ -113,16 +95,6 @@ type RuleSetServiceClient interface {
 	// SyncRuleSet brings a followed rule set to its source's current version. A pinned rule set, or one
 	// whose source hasn't moved, is left as it is. An uploaded rule set is INVALID_ARGUMENT.
 	SyncRuleSet(context.Context, *webapi.SyncRuleSetRequest) (*webapi.SyncRuleSetResponse, error)
-	// The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
-	// (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
-	// ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
-	// one the rule set does not have is NOT_FOUND. An edit goes through a draft.
-	ListRuleSetEdgeClasses(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetEdgeClassesResponse, error)
-	GetRuleSetEdgeClass(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetEdgeClass, error)
-	ListRuleSetGroupKinds(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetGroupKindsResponse, error)
-	GetRuleSetGroupKind(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetGroupKind, error)
-	ListRuleSetAsserts(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetAssertsResponse, error)
-	GetRuleSetAssert(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetAssert, error)
 	// RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
 	// config given as a value.
 	RenderRuleSet(context.Context, *webapi.RenderRuleSetRequest) (*webapi.RenderedPack, error)
@@ -193,42 +165,6 @@ func NewRuleSetServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			connect.WithSchema(ruleSetServiceMethods.ByName("SyncRuleSet")),
 			connect.WithClientOptions(opts...),
 		),
-		listRuleSetEdgeClasses: connect.NewClient[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetEdgeClassesResponse](
-			httpClient,
-			baseURL+RuleSetServiceListRuleSetEdgeClassesProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetEdgeClasses")),
-			connect.WithClientOptions(opts...),
-		),
-		getRuleSetEdgeClass: connect.NewClient[webapi.GetRuleSetPartRequest, webapi.RuleSetEdgeClass](
-			httpClient,
-			baseURL+RuleSetServiceGetRuleSetEdgeClassProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetEdgeClass")),
-			connect.WithClientOptions(opts...),
-		),
-		listRuleSetGroupKinds: connect.NewClient[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetGroupKindsResponse](
-			httpClient,
-			baseURL+RuleSetServiceListRuleSetGroupKindsProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetGroupKinds")),
-			connect.WithClientOptions(opts...),
-		),
-		getRuleSetGroupKind: connect.NewClient[webapi.GetRuleSetPartRequest, webapi.RuleSetGroupKind](
-			httpClient,
-			baseURL+RuleSetServiceGetRuleSetGroupKindProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetGroupKind")),
-			connect.WithClientOptions(opts...),
-		),
-		listRuleSetAsserts: connect.NewClient[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetAssertsResponse](
-			httpClient,
-			baseURL+RuleSetServiceListRuleSetAssertsProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetAsserts")),
-			connect.WithClientOptions(opts...),
-		),
-		getRuleSetAssert: connect.NewClient[webapi.GetRuleSetPartRequest, webapi.RuleSetAssert](
-			httpClient,
-			baseURL+RuleSetServiceGetRuleSetAssertProcedure,
-			connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetAssert")),
-			connect.WithClientOptions(opts...),
-		),
 		renderRuleSet: connect.NewClient[webapi.RenderRuleSetRequest, webapi.RenderedPack](
 			httpClient,
 			baseURL+RuleSetServiceRenderRuleSetProcedure,
@@ -240,22 +176,16 @@ func NewRuleSetServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 
 // ruleSetServiceClient implements RuleSetServiceClient.
 type ruleSetServiceClient struct {
-	createRuleSet          *connect.Client[webapi.CreateRuleSetRequest, webapi.RuleSet]
-	getRuleSet             *connect.Client[webapi.GetRuleSetRequest, webapi.RuleSet]
-	listRuleSets           *connect.Client[webapi.ListRuleSetsRequest, webapi.ListRuleSetsResponse]
-	updateRuleSet          *connect.Client[webapi.UpdateRuleSetRequest, webapi.RuleSet]
-	deleteRuleSet          *connect.Client[webapi.DeleteRuleSetRequest, emptypb.Empty]
-	importRuleSetFiles     *connect.Client[webapi.ImportRuleSetFilesRequest, webapi.RuleSet]
-	linkRuleSet            *connect.Client[webapi.LinkRuleSetRequest, webapi.RuleSet]
-	unlinkRuleSet          *connect.Client[webapi.UnlinkRuleSetRequest, webapi.RuleSet]
-	syncRuleSet            *connect.Client[webapi.SyncRuleSetRequest, webapi.SyncRuleSetResponse]
-	listRuleSetEdgeClasses *connect.Client[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetEdgeClassesResponse]
-	getRuleSetEdgeClass    *connect.Client[webapi.GetRuleSetPartRequest, webapi.RuleSetEdgeClass]
-	listRuleSetGroupKinds  *connect.Client[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetGroupKindsResponse]
-	getRuleSetGroupKind    *connect.Client[webapi.GetRuleSetPartRequest, webapi.RuleSetGroupKind]
-	listRuleSetAsserts     *connect.Client[webapi.ListRuleSetPartsRequest, webapi.ListRuleSetAssertsResponse]
-	getRuleSetAssert       *connect.Client[webapi.GetRuleSetPartRequest, webapi.RuleSetAssert]
-	renderRuleSet          *connect.Client[webapi.RenderRuleSetRequest, webapi.RenderedPack]
+	createRuleSet      *connect.Client[webapi.CreateRuleSetRequest, webapi.RuleSet]
+	getRuleSet         *connect.Client[webapi.GetRuleSetRequest, webapi.RuleSet]
+	listRuleSets       *connect.Client[webapi.ListRuleSetsRequest, webapi.ListRuleSetsResponse]
+	updateRuleSet      *connect.Client[webapi.UpdateRuleSetRequest, webapi.RuleSet]
+	deleteRuleSet      *connect.Client[webapi.DeleteRuleSetRequest, emptypb.Empty]
+	importRuleSetFiles *connect.Client[webapi.ImportRuleSetFilesRequest, webapi.RuleSet]
+	linkRuleSet        *connect.Client[webapi.LinkRuleSetRequest, webapi.RuleSet]
+	unlinkRuleSet      *connect.Client[webapi.UnlinkRuleSetRequest, webapi.RuleSet]
+	syncRuleSet        *connect.Client[webapi.SyncRuleSetRequest, webapi.SyncRuleSetResponse]
+	renderRuleSet      *connect.Client[webapi.RenderRuleSetRequest, webapi.RenderedPack]
 }
 
 // CreateRuleSet calls agni.v1.webapi.RuleSetService.CreateRuleSet.
@@ -339,60 +269,6 @@ func (c *ruleSetServiceClient) SyncRuleSet(ctx context.Context, req *webapi.Sync
 	return nil, err
 }
 
-// ListRuleSetEdgeClasses calls agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses.
-func (c *ruleSetServiceClient) ListRuleSetEdgeClasses(ctx context.Context, req *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetEdgeClassesResponse, error) {
-	response, err := c.listRuleSetEdgeClasses.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRuleSetEdgeClass calls agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass.
-func (c *ruleSetServiceClient) GetRuleSetEdgeClass(ctx context.Context, req *webapi.GetRuleSetPartRequest) (*webapi.RuleSetEdgeClass, error) {
-	response, err := c.getRuleSetEdgeClass.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRuleSetGroupKinds calls agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds.
-func (c *ruleSetServiceClient) ListRuleSetGroupKinds(ctx context.Context, req *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetGroupKindsResponse, error) {
-	response, err := c.listRuleSetGroupKinds.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRuleSetGroupKind calls agni.v1.webapi.RuleSetService.GetRuleSetGroupKind.
-func (c *ruleSetServiceClient) GetRuleSetGroupKind(ctx context.Context, req *webapi.GetRuleSetPartRequest) (*webapi.RuleSetGroupKind, error) {
-	response, err := c.getRuleSetGroupKind.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// ListRuleSetAsserts calls agni.v1.webapi.RuleSetService.ListRuleSetAsserts.
-func (c *ruleSetServiceClient) ListRuleSetAsserts(ctx context.Context, req *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetAssertsResponse, error) {
-	response, err := c.listRuleSetAsserts.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
-// GetRuleSetAssert calls agni.v1.webapi.RuleSetService.GetRuleSetAssert.
-func (c *ruleSetServiceClient) GetRuleSetAssert(ctx context.Context, req *webapi.GetRuleSetPartRequest) (*webapi.RuleSetAssert, error) {
-	response, err := c.getRuleSetAssert.CallUnary(ctx, connect.NewRequest(req))
-	if response != nil {
-		return response.Msg, err
-	}
-	return nil, err
-}
-
 // RenderRuleSet calls agni.v1.webapi.RuleSetService.RenderRuleSet.
 func (c *ruleSetServiceClient) RenderRuleSet(ctx context.Context, req *webapi.RenderRuleSetRequest) (*webapi.RenderedPack, error) {
 	response, err := c.renderRuleSet.CallUnary(ctx, connect.NewRequest(req))
@@ -431,16 +307,6 @@ type RuleSetServiceHandler interface {
 	// SyncRuleSet brings a followed rule set to its source's current version. A pinned rule set, or one
 	// whose source hasn't moved, is left as it is. An uploaded rule set is INVALID_ARGUMENT.
 	SyncRuleSet(context.Context, *webapi.SyncRuleSetRequest) (*webapi.SyncRuleSetResponse, error)
-	// The rule set's edge classes, group kinds and asserts, each a read-only child named by its name
-	// (agni 2421): "rulesets/{rule_set}/edge-classes/{class}", ".../group-kinds/{kind}" and
-	// ".../asserts/{assert}". A List is in name order, asserts in the rule set's order, and a Get of
-	// one the rule set does not have is NOT_FOUND. An edit goes through a draft.
-	ListRuleSetEdgeClasses(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetEdgeClassesResponse, error)
-	GetRuleSetEdgeClass(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetEdgeClass, error)
-	ListRuleSetGroupKinds(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetGroupKindsResponse, error)
-	GetRuleSetGroupKind(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetGroupKind, error)
-	ListRuleSetAsserts(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetAssertsResponse, error)
-	GetRuleSetAssert(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetAssert, error)
 	// RenderRuleSet writes a rule set as the YAML a project.yaml holds, the stored one by name or a
 	// config given as a value.
 	RenderRuleSet(context.Context, *webapi.RenderRuleSetRequest) (*webapi.RenderedPack, error)
@@ -507,42 +373,6 @@ func NewRuleSetServiceHandler(svc RuleSetServiceHandler, opts ...connect.Handler
 		connect.WithSchema(ruleSetServiceMethods.ByName("SyncRuleSet")),
 		connect.WithHandlerOptions(opts...),
 	)
-	ruleSetServiceListRuleSetEdgeClassesHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceListRuleSetEdgeClassesProcedure,
-		svc.ListRuleSetEdgeClasses,
-		connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetEdgeClasses")),
-		connect.WithHandlerOptions(opts...),
-	)
-	ruleSetServiceGetRuleSetEdgeClassHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceGetRuleSetEdgeClassProcedure,
-		svc.GetRuleSetEdgeClass,
-		connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetEdgeClass")),
-		connect.WithHandlerOptions(opts...),
-	)
-	ruleSetServiceListRuleSetGroupKindsHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceListRuleSetGroupKindsProcedure,
-		svc.ListRuleSetGroupKinds,
-		connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetGroupKinds")),
-		connect.WithHandlerOptions(opts...),
-	)
-	ruleSetServiceGetRuleSetGroupKindHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceGetRuleSetGroupKindProcedure,
-		svc.GetRuleSetGroupKind,
-		connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetGroupKind")),
-		connect.WithHandlerOptions(opts...),
-	)
-	ruleSetServiceListRuleSetAssertsHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceListRuleSetAssertsProcedure,
-		svc.ListRuleSetAsserts,
-		connect.WithSchema(ruleSetServiceMethods.ByName("ListRuleSetAsserts")),
-		connect.WithHandlerOptions(opts...),
-	)
-	ruleSetServiceGetRuleSetAssertHandler := connect.NewUnaryHandlerSimple(
-		RuleSetServiceGetRuleSetAssertProcedure,
-		svc.GetRuleSetAssert,
-		connect.WithSchema(ruleSetServiceMethods.ByName("GetRuleSetAssert")),
-		connect.WithHandlerOptions(opts...),
-	)
 	ruleSetServiceRenderRuleSetHandler := connect.NewUnaryHandlerSimple(
 		RuleSetServiceRenderRuleSetProcedure,
 		svc.RenderRuleSet,
@@ -569,18 +399,6 @@ func NewRuleSetServiceHandler(svc RuleSetServiceHandler, opts ...connect.Handler
 			ruleSetServiceUnlinkRuleSetHandler.ServeHTTP(w, r)
 		case RuleSetServiceSyncRuleSetProcedure:
 			ruleSetServiceSyncRuleSetHandler.ServeHTTP(w, r)
-		case RuleSetServiceListRuleSetEdgeClassesProcedure:
-			ruleSetServiceListRuleSetEdgeClassesHandler.ServeHTTP(w, r)
-		case RuleSetServiceGetRuleSetEdgeClassProcedure:
-			ruleSetServiceGetRuleSetEdgeClassHandler.ServeHTTP(w, r)
-		case RuleSetServiceListRuleSetGroupKindsProcedure:
-			ruleSetServiceListRuleSetGroupKindsHandler.ServeHTTP(w, r)
-		case RuleSetServiceGetRuleSetGroupKindProcedure:
-			ruleSetServiceGetRuleSetGroupKindHandler.ServeHTTP(w, r)
-		case RuleSetServiceListRuleSetAssertsProcedure:
-			ruleSetServiceListRuleSetAssertsHandler.ServeHTTP(w, r)
-		case RuleSetServiceGetRuleSetAssertProcedure:
-			ruleSetServiceGetRuleSetAssertHandler.ServeHTTP(w, r)
 		case RuleSetServiceRenderRuleSetProcedure:
 			ruleSetServiceRenderRuleSetHandler.ServeHTTP(w, r)
 		default:
@@ -626,30 +444,6 @@ func (UnimplementedRuleSetServiceHandler) UnlinkRuleSet(context.Context, *webapi
 
 func (UnimplementedRuleSetServiceHandler) SyncRuleSet(context.Context, *webapi.SyncRuleSetRequest) (*webapi.SyncRuleSetResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.SyncRuleSet is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) ListRuleSetEdgeClasses(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetEdgeClassesResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) GetRuleSetEdgeClass(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetEdgeClass, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) ListRuleSetGroupKinds(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetGroupKindsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) GetRuleSetGroupKind(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetGroupKind, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.GetRuleSetGroupKind is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) ListRuleSetAsserts(context.Context, *webapi.ListRuleSetPartsRequest) (*webapi.ListRuleSetAssertsResponse, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.ListRuleSetAsserts is not implemented"))
-}
-
-func (UnimplementedRuleSetServiceHandler) GetRuleSetAssert(context.Context, *webapi.GetRuleSetPartRequest) (*webapi.RuleSetAssert, error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.RuleSetService.GetRuleSetAssert is not implemented"))
 }
 
 func (UnimplementedRuleSetServiceHandler) RenderRuleSet(context.Context, *webapi.RenderRuleSetRequest) (*webapi.RenderedPack, error) {

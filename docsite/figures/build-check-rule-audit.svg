@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="build-check-rule-audit-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="build-check-rule-audit-title">Three readings of one board feed two tests. agni check with verdicts prints each verdict id and outcome. A person reads the schematic and writes audit rows into the board's tsv file. hack/kicad_oracle.sh runs kicad-cli and writes the board's kicad.oracle file. TestVerdictAudit holds agni's verdicts to the audit rows. TestVerdictAuditAgainstKiCad holds the verdicts of rules that mirror a KiCad check to the oracle, with known differences listed in the board's kicad-differences.tsv. Both tests are a ratchet. A row that disagrees names its issue, and a row that names an issue must still disagree.</title>
+  <defs>
+    <marker id="bcra-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.5"/>
+    </marker>
+  </defs>
+  <rect x="16" y="112" width="90" height="40" rx="3" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <text x="61" y="136" text-anchor="middle" fill="currentColor" font-size="11" font-weight="600" opacity="0.85">the board</text>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.5">
+    <rect x="150" y="24" width="220" height="44" rx="3"/>
+    <rect x="150" y="110" width="220" height="44" rx="3"/>
+    <rect x="150" y="196" width="220" height="44" rx="3"/>
+    <rect x="420" y="176" width="204" height="64" rx="3"/>
+  </g>
+  <rect x="420" y="40" width="204" height="64" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.5"/>
+  <g stroke="currentColor" stroke-width="1.2" opacity="0.5" marker-end="url(#bcra-arrow)">
+    <line x1="106" y1="124" x2="148" y2="50"/>
+    <line x1="106" y1="132" x2="148" y2="132"/>
+    <line x1="106" y1="140" x2="148" y2="214"/>
+    <line x1="370" y1="46" x2="418" y2="64"/>
+    <line x1="370" y1="132" x2="418" y2="84"/>
+    <line x1="370" y1="54" x2="418" y2="190"/>
+    <line x1="370" y1="218" x2="418" y2="214"/>
+  </g>
+  <g fill="currentColor" font-family="monospace" font-size="10.5" opacity="0.85">
+    <text x="162" y="42">agni check --verdicts</text>
+    <text x="162" y="144">&lt;board&gt;.tsv</text>
+    <text x="162" y="214">hack/kicad_oracle.sh</text>
+    <text x="432" y="198" font-size="10">TestVerdictAuditAgainstKiCad</text>
+  </g>
+  <text x="432" y="62" fill="var(--accent-color)" font-family="monospace" font-size="10.5" font-weight="600">TestVerdictAudit</text>
+  <g fill="currentColor" font-size="10" opacity="0.6">
+    <text x="162" y="58">every verdict id and outcome</text>
+    <text x="162" y="128">a person reads the schematic</text>
+    <text x="162" y="230">writes &lt;board&gt;.kicad.oracle</text>
+    <text x="432" y="78">verdicts against audit rows,</text>
+    <text x="432" y="92">disagreements name an issue</text>
+    <text x="432" y="214">mirrored rules against KiCad,</text>
+    <text x="432" y="228">differences in a tsv file</text>
+  </g>
+  <text x="320" y="268" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.8">a row that disagrees names its issue, and a row that names an issue must still disagree</text>
+  <text x="320" y="288" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">so a fix fails the gate until its PR clears the issue from the rows</text>
+</svg>

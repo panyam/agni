@@ -462,8 +462,14 @@ Yaml is how a library comes in from a repo or goes out to one. `agni libraries e
 stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys,
 assignments and approved parts into a draft through the batch RPCs, and `--commit` commits it. `agni
 libraries push` still replaces a library whole, and it is the only way in for symbol folders and
-derived relations until their services exist (agni issue 2644). The library page
-edits through the same services in agni issue 2646.
+derived relations until their services exist (agni issue 2644). The library's page,
+`/libraries/<id>`, edits through the same services (agni issue 2646).
+
+A rule set has the same shape (agni issue 2647). `RuleSetEdgeClassService`,
+`RuleSetGroupKindService` and `RuleSetAssertService` hold its parts under `rulesets/{rule_set}/...`,
+every write goes into a draft of the rule set, and a write the rule set would not load with, such as
+an assert over a kind the draft lacks, is refused where it is made. The rule set's page,
+`/rulesets/<id>`, edits each part through them.
 
 Both kinds share one store and service kernel, `service/keptservice.go`. A `KeptRecord`
 (`protos/agni/v1/store/kept.proto`) holds only its kind's sections of an `AnalysisConfig`, plus the

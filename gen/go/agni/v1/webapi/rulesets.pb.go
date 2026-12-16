@@ -877,10 +877,12 @@ func (x *SyncRuleSetResponse) GetChanged() bool {
 }
 
 type ListRuleSetPartsRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Parent        string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "rulesets/{rule_set}"
-	PageSize      int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken     string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	state     protoimpl.MessageState `protogen:"open.v1"`
+	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "rulesets/{rule_set}"
+	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
+	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
+	// draft lists them as this draft of the rule set leaves them, "rulesets/{rule_set}/drafts/{draft}".
+	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -936,9 +938,18 @@ func (x *ListRuleSetPartsRequest) GetPageToken() string {
 	return ""
 }
 
+func (x *ListRuleSetPartsRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
 type GetRuleSetPartRequest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // such as "rulesets/{rule_set}/group-kinds/{kind}"
+	state protoimpl.MessageState `protogen:"open.v1"`
+	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // such as "rulesets/{rule_set}/group-kinds/{kind}"
+	// draft reads it as this draft of the rule set leaves it.
+	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -976,6 +987,13 @@ func (*GetRuleSetPartRequest) Descriptor() ([]byte, []int) {
 func (x *GetRuleSetPartRequest) GetName() string {
 	if x != nil {
 		return x.Name
+	}
+	return ""
+}
+
+func (x *GetRuleSetPartRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
 	}
 	return ""
 }
@@ -1428,14 +1446,16 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\ffrom_version\x18\x02 \x01(\tR\vfromVersion\x12\x1d\n" +
 	"\n" +
 	"to_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n" +
-	"\achanged\x18\x04 \x01(\bR\achanged\"m\n" +
+	"\achanged\x18\x04 \x01(\bR\achanged\"\x83\x01\n" +
 	"\x17ListRuleSetPartsRequest\x12\x16\n" +
 	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
 	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
 	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\"+\n" +
+	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
+	"\x05draft\x18\x04 \x01(\tR\x05draft\"A\n" +
 	"\x15GetRuleSetPartRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"`\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
+	"\x05draft\x18\x02 \x01(\tR\x05draft\"`\n" +
 	"\x10RuleSetEdgeClass\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x128\n" +
 	"\n" +
@@ -1460,7 +1480,7 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\x14RenderRuleSetRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\x06config\x18\x02 \x01(\v2\x1d.agni.v1.webapi.RuleSetConfigR\x06config\x12\x14\n" +
-	"\x05title\x18\x03 \x01(\tR\x05title2\xb0\v\n" +
+	"\x05title\x18\x03 \x01(\tR\x05title2\xc7\x06\n" +
 	"\x0eRuleSetService\x12N\n" +
 	"\rCreateRuleSet\x12$.agni.v1.webapi.CreateRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12H\n" +
 	"\n" +
@@ -1471,13 +1491,7 @@ const file_agni_v1_webapi_rulesets_proto_rawDesc = "" +
 	"\x12ImportRuleSetFiles\x12).agni.v1.webapi.ImportRuleSetFilesRequest\x1a\x17.agni.v1.webapi.RuleSet\x12J\n" +
 	"\vLinkRuleSet\x12\".agni.v1.webapi.LinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12N\n" +
 	"\rUnlinkRuleSet\x12$.agni.v1.webapi.UnlinkRuleSetRequest\x1a\x17.agni.v1.webapi.RuleSet\x12V\n" +
-	"\vSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponse\x12q\n" +
-	"\x16ListRuleSetEdgeClasses\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a..agni.v1.webapi.ListRuleSetEdgeClassesResponse\x12^\n" +
-	"\x13GetRuleSetEdgeClass\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a .agni.v1.webapi.RuleSetEdgeClass\x12o\n" +
-	"\x15ListRuleSetGroupKinds\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a-.agni.v1.webapi.ListRuleSetGroupKindsResponse\x12^\n" +
-	"\x13GetRuleSetGroupKind\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a .agni.v1.webapi.RuleSetGroupKind\x12i\n" +
-	"\x12ListRuleSetAsserts\x12'.agni.v1.webapi.ListRuleSetPartsRequest\x1a*.agni.v1.webapi.ListRuleSetAssertsResponse\x12X\n" +
-	"\x10GetRuleSetAssert\x12%.agni.v1.webapi.GetRuleSetPartRequest\x1a\x1d.agni.v1.webapi.RuleSetAssert\x12S\n" +
+	"\vSyncRuleSet\x12\".agni.v1.webapi.SyncRuleSetRequest\x1a#.agni.v1.webapi.SyncRuleSetResponse\x12S\n" +
 	"\rRenderRuleSet\x12$.agni.v1.webapi.RenderRuleSetRequest\x1a\x1c.agni.v1.webapi.RenderedPackB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3"
 
 var (
@@ -1565,31 +1579,19 @@ var file_agni_v1_webapi_rulesets_proto_depIdxs = []int32{
 	9,  // 31: agni.v1.webapi.RuleSetService.LinkRuleSet:input_type -> agni.v1.webapi.LinkRuleSetRequest
 	10, // 32: agni.v1.webapi.RuleSetService.UnlinkRuleSet:input_type -> agni.v1.webapi.UnlinkRuleSetRequest
 	11, // 33: agni.v1.webapi.RuleSetService.SyncRuleSet:input_type -> agni.v1.webapi.SyncRuleSetRequest
-	13, // 34: agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
-	14, // 35: agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass:input_type -> agni.v1.webapi.GetRuleSetPartRequest
-	13, // 36: agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
-	14, // 37: agni.v1.webapi.RuleSetService.GetRuleSetGroupKind:input_type -> agni.v1.webapi.GetRuleSetPartRequest
-	13, // 38: agni.v1.webapi.RuleSetService.ListRuleSetAsserts:input_type -> agni.v1.webapi.ListRuleSetPartsRequest
-	14, // 39: agni.v1.webapi.RuleSetService.GetRuleSetAssert:input_type -> agni.v1.webapi.GetRuleSetPartRequest
-	21, // 40: agni.v1.webapi.RuleSetService.RenderRuleSet:input_type -> agni.v1.webapi.RenderRuleSetRequest
-	1,  // 41: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 42: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
-	5,  // 43: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
-	1,  // 44: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
-	33, // 45: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
-	1,  // 46: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
-	1,  // 47: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	1,  // 48: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
-	12, // 49: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
-	18, // 50: agni.v1.webapi.RuleSetService.ListRuleSetEdgeClasses:output_type -> agni.v1.webapi.ListRuleSetEdgeClassesResponse
-	15, // 51: agni.v1.webapi.RuleSetService.GetRuleSetEdgeClass:output_type -> agni.v1.webapi.RuleSetEdgeClass
-	19, // 52: agni.v1.webapi.RuleSetService.ListRuleSetGroupKinds:output_type -> agni.v1.webapi.ListRuleSetGroupKindsResponse
-	16, // 53: agni.v1.webapi.RuleSetService.GetRuleSetGroupKind:output_type -> agni.v1.webapi.RuleSetGroupKind
-	20, // 54: agni.v1.webapi.RuleSetService.ListRuleSetAsserts:output_type -> agni.v1.webapi.ListRuleSetAssertsResponse
-	17, // 55: agni.v1.webapi.RuleSetService.GetRuleSetAssert:output_type -> agni.v1.webapi.RuleSetAssert
-	34, // 56: agni.v1.webapi.RuleSetService.RenderRuleSet:output_type -> agni.v1.webapi.RenderedPack
-	41, // [41:57] is the sub-list for method output_type
-	25, // [25:41] is the sub-list for method input_type
+	21, // 34: agni.v1.webapi.RuleSetService.RenderRuleSet:input_type -> agni.v1.webapi.RenderRuleSetRequest
+	1,  // 35: agni.v1.webapi.RuleSetService.CreateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 36: agni.v1.webapi.RuleSetService.GetRuleSet:output_type -> agni.v1.webapi.RuleSet
+	5,  // 37: agni.v1.webapi.RuleSetService.ListRuleSets:output_type -> agni.v1.webapi.ListRuleSetsResponse
+	1,  // 38: agni.v1.webapi.RuleSetService.UpdateRuleSet:output_type -> agni.v1.webapi.RuleSet
+	33, // 39: agni.v1.webapi.RuleSetService.DeleteRuleSet:output_type -> google.protobuf.Empty
+	1,  // 40: agni.v1.webapi.RuleSetService.ImportRuleSetFiles:output_type -> agni.v1.webapi.RuleSet
+	1,  // 41: agni.v1.webapi.RuleSetService.LinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	1,  // 42: agni.v1.webapi.RuleSetService.UnlinkRuleSet:output_type -> agni.v1.webapi.RuleSet
+	12, // 43: agni.v1.webapi.RuleSetService.SyncRuleSet:output_type -> agni.v1.webapi.SyncRuleSetResponse
+	34, // 44: agni.v1.webapi.RuleSetService.RenderRuleSet:output_type -> agni.v1.webapi.RenderedPack
+	35, // [35:45] is the sub-list for method output_type
+	25, // [25:35] is the sub-list for method input_type
 	25, // [25:25] is the sub-list for extension type_name
 	25, // [25:25] is the sub-list for extension extendee
 	0,  // [0:25] is the sub-list for field type_name

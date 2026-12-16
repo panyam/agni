@@ -4,7 +4,9 @@
 # edits it there. It quantity-checks its BOM, declares a bus key, adds an i2c assignment and approves
 # an alternate part, each over its own service into one draft. It tries the draft against the board
 # that reads under the library, commits, and checks the board again. Then it exports the library as
-# yaml, imports that yaml as a second library, and compares the two.
+# yaml, imports that yaml as a second library, and compares the two. Step 6 edits rule set team the
+# same way: a group kind and an assert over it go into one draft, one the draft can't load is refused,
+# and the commit reads back (agni issue 2647).
 #
 # The board, BOM and library are written here, and every name and part number is invented.
 #
@@ -32,7 +34,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2638 2645; do
+    for n in 2638 2645 2647; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -256,6 +258,22 @@ check 2638 "agni libraries import keeps lab-copy from the exported yaml, with la
         rpc LibraryService/GetLibrary "{\"name\":\"$lib\"}" && cp "$out/last.json" "$out/lab.json" &&
         rpc LibraryService/GetLibrary "{\"name\":\"libraries/lab-copy\"}" &&
         python3 -c "import json,sys; a,b=(json.load(open(f))[\"config\"] for f in sys.argv[1:]); sys.exit(a!=b)" "$out/lab.json" "$out/last.json"'
+
+step "6. edit rule set team's parts over their services, into one draft"
+mkdir -p "$out/rules"
+printf 'name: team\ntitle: Team checks\nconventions:\n  name: team\n' >"$out/rules/project.yaml"
+rlist=$(files "$out/rules" || true)
+rs=rulesets/team
+rdraft=$rs/drafts/i2c
+check - "ImportRuleSetFiles keeps rule set team" eval 'rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$rlist}"'
+check 2647 "CreateRuleSetGroupKind declares group kind i2c in the draft" \
+  eval 'rpc RuleSetGroupKindService/CreateRuleSetGroupKind "{\"parent\":\"$rs\",\"groupKindId\":\"i2c\",\"groupKind\":{\"groupKind\":{\"key\":\"bus\",\"role\":\"signal\",\"roles\":[\"scl\",\"sda\"]}},\"draft\":\"$rdraft\"}"'
+check 2647 "CreateRuleSetAssert adds pulled-up over i2c in the draft" \
+  eval 'rpc RuleSetAssertService/CreateRuleSetAssert "{\"parent\":\"$rs\",\"assertId\":\"i2c-pulled-up\",\"assertion\":{\"assertion\":{\"template\":\"pulled-up\",\"params\":{\"kind\":\"i2c\",\"roles\":[\"scl\",\"sda\"]}}},\"draft\":\"$rdraft\"}"'
+check 2647 "an assert over a kind the draft lacks is refused as invalid_argument" \
+  eval '! rpc RuleSetAssertService/CreateRuleSetAssert "{\"parent\":\"$rs\",\"assertId\":\"can-term\",\"assertion\":{\"assertion\":{\"template\":\"terminated\",\"params\":{\"kind\":\"can\",\"high\":\"h\",\"low\":\"l\"}}},\"draft\":\"$rdraft\"}" && is "$(get code)" invalid_argument'
+check 2647 "CommitPackDraft makes them team's next version, and the assert reads back" \
+  eval 'rpc PackDraftService/CommitPackDraft "{\"name\":\"$rdraft\"}" && rpc RuleSetAssertService/GetRuleSetAssert "{\"name\":\"$rs/asserts/i2c-pulled-up\"}" && is "$(get assertion.params.kind)" i2c'
 stop
 
 step "result"
