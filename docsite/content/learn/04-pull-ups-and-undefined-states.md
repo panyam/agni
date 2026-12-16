@@ -1,11 +1,9 @@
 ---
 title: "4. Pull-ups and undefined states"
-description: "A wire nothing drives has no voltage, which is stranger than it sounds. Why that needs a resistor, and why one bus fails completely without it."
+description: "A wire nothing drives has no voltage, and that is stranger than it sounds. Why that needs a resistor, and why one bus fails completely without it."
 ---
 
-Ask a software engineer what an unconnected input reads and you usually get "zero". It is a reasonable guess, and it is wrong in a way that turns out to matter.
-
-A wire nothing drives does not sit at zero volts. It does not sit anywhere. This chapter is about why, and about the large family of resistors that exist because of it and otherwise look like they are doing nothing.
+Ask a software engineer what an unconnected input reads and you usually get "zero". A wire nothing drives does not sit at zero volts. It does not sit anywhere, and a large family of resistors exists because of that.
 
 Read [chapter 1](../01-what-a-board-is-made-of/) first, for the idea that a part's job is readable from what it connects to.
 
@@ -13,41 +11,37 @@ This page teaches at [EE3](../levels/#roles-ee3), [EE4](../levels/#failure-modes
 
 ## Nothing is a voltage nothing has (EE3)
 
-A logic input on a modern chip is the gate of a {{ explainable "mosfet" }}, and a gate is one plate of a very small capacitor with an insulating layer underneath. Almost no current flows into it. The input leakage on a typical part is measured in nanoamps, which means the input presents an impedance of hundreds of megohms or more.
+A logic input on a modern chip is the gate of a {{ explainable "mosfet" }}, one plate of a tiny capacitor. Leakage into it is nanoamps, so the input looks like hundreds of megohms or more.
 
-**A node with enormous impedance has its voltage set by whatever tiny currents happen to reach it.** That means capacitive coupling from a trace running alongside, leakage across the board surface, or charge left over from the last time something did drive it. None of those are big enough to matter anywhere else on the board, and on a floating input they are the only thing there is.
+**A node with enormous impedance has its voltage set by whatever tiny currents happen to reach it.** Coupling, surface leakage and leftover charge matter nowhere else on the board. On a floating input they are all there is, so the line drifts anywhere between ground and the rail.
 
-So the line drifts. It can sit anywhere between ground and the rail, including the region in the middle that is neither a valid low nor a valid high.
+{{ includeFile "figures/learn-04-floating-vs-pulled.svg" }}
 
-That middle region costs more than an unpredictable reading. A CMOS input stage is a pair of transistors, one pulling toward the rail and one toward ground. At a valid high, one is on and the other is off. At a valid low, the reverse. **Held in the middle, both are partly on**, which opens a direct path from the rail to ground through the input stage. The part draws current it was never meant to draw, warms up, and the input can oscillate as it drifts back and forth across the threshold.
+The middle of that range costs more than a bad reading. A CMOS input stage is two transistors in series between rail and ground. At a valid high or low, one is off. **Held in the middle, both are partly on**, and current flows from rail to ground. The part warms up, and the input can oscillate as it drifts across the threshold.
 
-So every datasheet says a CMOS input must never be left floating, though nobody explains why. A resistor to a rail (**pull-up**) or to ground (a {{ explainable "pull-down" }}) gives the node somewhere to sit. It is weak enough that anything genuinely driving the line overrides it easily, and strong enough that stray coupling cannot.
+{{ includeFile "figures/learn-04-cmos-midpoint.svg" }}
 
-The tool has a rule for this, and its verdicts are more interesting than its findings:
+So every datasheet says never to leave a CMOS input floating. A resistor to a rail (**pull-up**) or to ground (a {{ explainable "pull-down" }}) gives the node somewhere to sit.
+
+The tool has a rule for this, and its verdicts teach more than its findings:
 
 {{ agniRun "content/learn/runs/floating-input.yaml" }}
 
-Read the four `not-considered` rows closely, because **you already know how to answer them and the tool does not.**
+Read the four `not-considered` rows closely. **You already know how to answer them, and the tool does not.**
 
-[Chapter 1](../01-what-a-board-is-made-of/) used the two nets `MCU_NRST` and `PMIC_EN` to teach the decision procedure. `PMIC_EN` carries R2, a 10k to the 12V rail, which chapter 1 read as a pull-up. `MCU_NRST` carries R3, a 10k to power-good, which chapter 1 read as a series resistor. The rule sees only "there is a passive part on this net" and stops, because from the netlist alone a resistor might be the pull that fixes the float or a series element with the real driver on the far side of it.
-
-That is a rule declining to guess rather than a rule failing. You can look at the net names and resolve it; the tool cannot, and reports which of the two situations it is in rather than picking one. [Tutorial 9](../../tutorials/09-read-the-verdicts/) covers reading verdicts like these.
+[Chapter 1](../01-what-a-board-is-made-of/) used `MCU_NRST` and `PMIC_EN` to teach the decision procedure. `PMIC_EN` carries R2, a 10k to the 12V rail, and chapter 1 read it as a pull-up. `MCU_NRST` carries R3, a 10k to power-good, and chapter 1 read it as a series resistor. The rule sees only a passive part on the net and stops, because the resistor might be the pull or a series element with the driver beyond it. You can resolve that from the net names. The tool cannot, so it declines to guess and says so. [Tutorial 9](../../tutorials/09-read-the-verdicts/) covers reading verdicts like these.
 
 ## Some pins can only pull one way (EE3)
 
-There is a second reason a pull-up exists, and it is not about floating at all.
-
-Some outputs are built to drive **only low**. The pin can connect the line to ground or it can let go, and letting go is all it does at the top. These are called open-drain, and they let many devices share one wire without ever fighting. If two pull low at once, nothing is damaged and the line is simply low. Compare that with two ordinary outputs on one net, one driving high and one driving low, which is a short across the supply through two transistors. (That is `output-output-conflict`, and it is chapter 5.)
-
-If nothing drives high, though, nothing brings the line back up. An open-drain bus needs an external resistor to a rail, and it does not work at all without one.
+Some outputs drive **only low**. The pin connects the line to ground or lets go. These open-drain outputs let many devices share one wire, because two pulling low at once just makes the line low. Two ordinary outputs disagreeing on one net short the supply instead, and chapter 5 covers that as `output-output-conflict`. With nothing driving high, an open-drain bus needs a resistor to a rail and does not work at all without one.
 
 {{ includeFile "figures/open-drain-bus.svg" }}
 
-I2C is the standard example. Two lines, both open-drain, both needing a pull-up:
+I2C is the standard example, with two open-drain lines that each need a pull-up:
 
 {{ agniRun "content/learn/runs/i2c-pullup.yaml" }}
 
-The witness is worth a second look. It says "within 3 hops" rather than "no resistor to a rail", because the rule walks outward through series elements rather than demanding a resistor wired straight to the rail. A pull-up sitting on the far side of a series element or a filter is still a pull-up, and a check that insisted on a direct connection would report a defect on a board that is fine. Three is the default and not a law. A bus whose series network is deliberately deeper can declare its own reach in the design's intent ([design intent](../../guide/design-intent/)), and the witness then names that number instead.
+The witness says "within 3 hops", not "no resistor to a rail". The rule walks outward through series elements, because a pull-up behind a series resistor or a filter is still a pull-up. Three is the default, not a law. A bus with a deeper series network can declare its own reach in the design's intent ([design intent](../../guide/design-intent/)), and the witness then names that number.
 
 ## Why this one is an error (EE4)
 
@@ -55,41 +49,33 @@ Here is the same board with three rules at once. Look at the severity column:
 
 {{ agniRun "content/learn/runs/pullup-severity.yaml" }}
 
-`decoupling-present` is a **warning**. `i2c-pull-up` is an **error**. Both are missing passives on a board that will be built either way, and [chapter 3](../03-why-every-chip-needs-capacitors/) argued at some length that missing decoupling is genuinely serious. So why the difference?
+`decoupling-present` is a **warning** and `i2c-pull-up` is an **error**, though both are missing passives and [chapter 3](../03-why-every-chip-needs-capacitors/) argued that missing decoupling is serious. Severity in this catalog answers **"does it work at all"**, not "how sure are we" or "how much do we care".
 
-Because severity in this catalog answers **"does it work at all"**, not "how sure are we" and not "how much do we care".
+| Missing part | Board powers up | Fails | Severity |
+|---|---|---|---|
+| Decoupling on a rail | yes, and runs | later, intermittently, under load or heat, on some units | warning |
+| Pull-up on I2C | yes | always, on every unit, at any temperature | error |
 
-A board with no decoupling on a rail powers up and runs. It fails later, intermittently, under load or heat, on some units. An I2C bus with no pull-up never works at all. Every device on it can pull the line down and nothing can bring it back up, so after the first low the bus stays low forever. Nothing communicates, at any temperature, on every board built. The rule's own `Impact` calls it a total-function failure.
-
-Keep that pair in mind, because it defines the whole scale. `error` means the thing cannot work. `warning` means it usually indicates a defect and the board still runs. Neither says anything about how confident the check is. The verdicts report confidence on a separate axis.
+Without a pull-up, the I2C bus stays low forever after the first low. The rule's `Impact` calls it a total-function failure. So `error` means the thing cannot work, and `warning` means a likely defect on a board that still runs. Neither says how confident the check is. The verdicts report confidence on a separate axis.
 
 ## Choosing the resistor (EE5)
 
-At EE3 the answer was "a pull-up". At EE5 you have to pick a value, and it is a trade-off with a limit at each end.
+At EE5 you pick a value, and each end of the range has a limit.
 
-**Too weak** (too large a resistance) and the line rises too slowly. Everything on the bus has capacitance, and the pull-up has to charge all of it through itself, so the rise is an RC curve. I2C caps total bus capacitance at 400pF and sets a maximum rise time per speed mode, and a large pull-up on a heavily loaded bus misses it.
+{{ includeFile "figures/learn-04-pullup-value.svg" }}
 
-**Too strong** (too small a resistance) and the device pulling the line down has to sink all the current that flows through the pull-up. Every open-drain output has a maximum sink current in its datasheet. If a pull-up is small enough to exceed it, the low level rises past the VOL that the receivers need.
+- **Too weak** (too large a resistance) and the line rises too slowly. Everything on the bus has capacitance, and the pull-up charges all of it, so the rise is an RC curve. I2C caps total bus capacitance at 400pF and sets a maximum rise time per speed mode. A large pull-up on a heavily loaded bus misses it.
+- **Too strong** (too small a resistance) and the device pulling low has to sink all the pull-up current. Every open-drain output has a maximum sink current in its datasheet. Past it, the low level rises above the VOL the receivers need.
 
-The usual value is a few kilohms, with weaker values on short lightly loaded buses and stronger ones as the bus grows. (If you ever meet a board where I2C works at room temperature and stops when it warms up, a marginal pull-up against a slow rise time is one of the first things worth measuring.) The catalog checks presence rather than value, because value needs the bus capacitance and the sink ratings. Those are a datasheet-tier question, and chapter 7 covers them.
+The usual value is a few kilohms, weaker on short light buses and stronger as the bus grows. If I2C works cold and stops when warm, measure the rise time against the pull-up first. The catalog checks presence, not value. Value needs the bus capacitance and sink ratings, a datasheet-tier question for chapter 7.
 
 ### Two pull-ups is also wrong
 
-Resistors in parallel are one smaller resistor, and the arithmetic is the ordinary kind: two 2.2k
-pulling the same line give an effective 1.1k. So a bus with a second pull-up on it sinks roughly
-twice the current it was sized for, and a device holding the line low has to sink all of it while
-still keeping its output below VOL. Past that point the low level creeps up and a receiver starts
-reading it as neither state.
+Two 2.2k pulling the same line act as one 1.1k. A device holding the line low then sinks about twice the current the bus was sized for, and still has to stay below VOL. Past that point the low level creeps up and a receiver reads neither state.
 
-It arrives the same way nearly every time. A module carries its own termination so it works
-standalone, the board it plugs into already pulls the same bus, and neither schematic is wrong on its
-own. Nothing about the board looks unusual, and it usually still works with whichever parts happen to
-be fitted. So the rule is a warning rather than an error.
+It usually arrives the same way. A module carries its own termination so it works standalone, and the board it plugs into already pulls the same bus. Neither schematic is wrong alone, and the board usually still works, so the rule is a warning.
 
-Two pull-ups to two DIFFERENT rails is the worse version, and a different defect. The bus then ties
-those supplies together through its resistors whenever one is up and the other is not. So during
-sequencing the bus feeds a rail that is meant to be off. On the bench every supply comes up at
-once and nothing is seen; it appears as a board that fails on one particular power-up order.
+Two pull-ups to two DIFFERENT rails is a worse, separate defect. When one supply is up and the other is not, the bus feeds the rail that should be off. On the bench every supply comes up at once and nothing shows. In the field the board fails on one power-up order.
 
 ## What you can now answer
 

@@ -1,0 +1,22 @@
+<svg viewBox="0 0 640 250" role="img" aria-labelledby="learn-07-trust-floor-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-07-trust-floor-title">A confidence scale from 0 to 1 with a dashed trust floor across it. U1's VIN row sits at confidence 1, transcribed by hand from page 3, above the floor. U2's VIN row sits at confidence 0.3, a mock placeholder with no page, below the floor. The same finding on U2 reads as error from agni check and as provisional from agni review.</title>
+  <line x1="70" y1="40" x2="70" y2="200" stroke="currentColor" stroke-width="1.6" opacity="0.7"/>
+  <g fill="currentColor" font-size="11" text-anchor="end" opacity="0.7">
+  <text x="60" y="44">1</text>
+  <text x="60" y="204">0</text></g>
+  <text x="70" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.7">confidence</text>
+  <line x1="70" y1="120" x2="610" y2="120" stroke="currentColor" stroke-width="1.4" stroke-dasharray="6 4" opacity="0.6"/>
+  <text x="610" y="112" text-anchor="end" fill="currentColor" font-size="11" opacity="0.7">trust floor</text>
+  <circle cx="70" cy="40" r="4" fill="currentColor"/>
+  <line x1="74" y1="40" x2="96" y2="40" stroke="currentColor" stroke-width="1.2" opacity="0.6"/>
+  <rect x="96" y="26" width="220" height="28" rx="3" fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.6"/>
+  <text x="106" y="44" fill="currentColor" font-size="10.5" font-family="monospace">U1 VIN, page 3, hand</text>
+  <text x="330" y="44" fill="currentColor" font-size="11" opacity="0.72">a finding on this row is a plain verdict</text>
+  <circle cx="70" cy="152" r="4" fill="var(--accent-color)"/>
+  <line x1="74" y1="152" x2="96" y2="152" stroke="var(--accent-color)" stroke-width="1.2"/>
+  <rect x="96" y="138" width="220" height="28" rx="3" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
+  <text x="106" y="156" fill="currentColor" font-size="10.5" font-family="monospace">U2 VIN, no page, mock</text>
+  <text x="330" y="150" fill="currentColor" font-size="11" opacity="0.72">agni check says error</text>
+  <text x="330" y="168" fill="var(--accent-color)" font-size="11" font-weight="600">agni review says provisional</text>
+  <text x="320" y="242" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the finding is the same, and a review marks it provisional because its evidence sits below the floor</text>
+</svg>

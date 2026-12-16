@@ -1,0 +1,33 @@
+<svg viewBox="0 0 640 258" role="img" aria-labelledby="learn-12-clearance-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-12-clearance-title">One board seen two ways. On the left, the netlist view shows two separate nets, CLOSE_A and CLOSE_B, with nothing joining them, and duplicate-net-name and output-output-conflict both pass. On the right, the copper view shows CLOSE_B's track jogging up toward CLOSE_A's track until the worst gap is 0.040 mm near (10.00, -12.00) mm, below the 0.127 mm fabrication floor.</title>
+  <g fill="currentColor" font-size="11.5" font-weight="600" text-anchor="middle" opacity="0.85">
+  <text x="160" y="30">what the netlist sees</text>
+  <text x="475" y="30">what the copper does</text></g>
+  <g fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45">
+  <rect x="20" y="44" width="280" height="160" rx="3"/>
+  <rect x="330" y="44" width="290" height="160" rx="3"/></g>
+  <g fill="none" stroke="currentColor" stroke-width="1.4" opacity="0.7">
+  <rect x="40" y="62" width="104" height="34" rx="3"/>
+  <rect x="176" y="62" width="104" height="34" rx="3"/></g>
+  <g fill="currentColor" font-size="10.5" font-family="monospace" text-anchor="middle" opacity="0.85">
+  <text x="92" y="83">CLOSE_A</text>
+  <text x="228" y="83">CLOSE_B</text></g>
+  <text x="160" y="122" text-anchor="middle" fill="currentColor" font-size="10" opacity="0.6">no wire joins them</text>
+  <g fill="currentColor" font-size="10.5" font-family="monospace" opacity="0.75">
+  <text x="40" y="156">duplicate-net-name</text>
+  <text x="40" y="180">output-output-conflict</text></g>
+  <g fill="currentColor" font-size="11" text-anchor="end" opacity="0.75">
+  <text x="282" y="156">pass</text>
+  <text x="282" y="180">pass</text></g>
+  <line x1="350" y1="76" x2="600" y2="76" stroke="currentColor" stroke-width="10" stroke-linecap="round" opacity="0.45"/>
+  <polyline points="350,156 450,156 475,92 505,92 530,156 600,156" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" opacity="0.45"/>
+  <circle cx="490" cy="84" r="7" fill="none" stroke="var(--accent-color)" stroke-width="2"/>
+  <g fill="currentColor" font-size="10.5" font-family="monospace" opacity="0.8">
+  <text x="350" y="62">CLOSE_A</text>
+  <text x="350" y="180">CLOSE_B</text></g>
+  <g font-size="10">
+  <text x="344" y="110" fill="var(--accent-color)" font-weight="600">worst gap 0.040 mm</text>
+  <text x="344" y="126" fill="currentColor" opacity="0.7">floor 0.127 mm</text>
+  <text x="530" y="184" text-anchor="middle" fill="currentColor" opacity="0.7">near (10.00, -12.00) mm</text></g>
+  <text x="320" y="238" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the netlist is right and every connectivity rule passes, and the copper is still too close to build</text>
+</svg>

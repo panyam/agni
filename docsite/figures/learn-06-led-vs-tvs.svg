@@ -1,0 +1,44 @@
+<svg viewBox="0 0 640 300" role="img" aria-labelledby="learn-06-led-vs-tvs-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-06-led-vs-tvs-title">Two panels with the same wiring. On the left an LED has its cathode on the 3.3 volt rail and its anode on ground, so it can never conduct and never lights, and led-polarity reports an error. On the right a TVS diode has its cathode on the 12 volt rail and its anode on ground, so it conducts only when a spike pushes it into breakdown, which is the correct way to fit it, and led-polarity does not look at it.</title>
+  <line x1="320" y1="16" x2="320" y2="250" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity="0.35"/>
+  <g fill="currentColor" font-size="12" font-weight="600" text-anchor="middle" opacity="0.85">
+  <text x="165" y="26">LED, a defect</text>
+  <text x="485" y="26">TVS, correct</text></g>
+  <g stroke="currentColor" stroke-width="2" opacity="0.85">
+  <line x1="40" y1="56" x2="300" y2="56"/>
+  <line x1="360" y1="56" x2="620" y2="56"/>
+  <line x1="40" y1="210" x2="300" y2="210"/>
+  <line x1="360" y1="210" x2="620" y2="210"/></g>
+  <g fill="currentColor" font-size="11.5" font-weight="600" opacity="0.8">
+  <text x="40" y="48">+3V3</text>
+  <text x="360" y="48">+12V</text></g>
+  <g fill="currentColor" font-size="11.5" opacity="0.7">
+  <text x="40" y="226">GND</text>
+  <text x="360" y="226">GND</text></g>
+  <g stroke="currentColor" stroke-width="1.8" opacity="0.85">
+  <line x1="165" y1="56" x2="165" y2="120"/>
+  <line x1="165" y1="134" x2="165" y2="210"/>
+  <line x1="485" y1="56" x2="485" y2="120"/>
+  <line x1="485" y1="134" x2="485" y2="210"/>
+  <line x1="151" y1="118" x2="141" y2="108"/>
+  <line x1="151" y1="128" x2="141" y2="118"/></g>
+  <g fill="var(--accent-color)">
+  <polygon points="155,134 175,134 165,120"/>
+  <polygon points="475,134 495,134 485,120"/></g>
+  <g stroke="var(--accent-color)" stroke-width="2.2">
+  <line x1="155" y1="120" x2="175" y2="120"/>
+  <line x1="475" y1="120" x2="495" y2="120"/></g>
+  <g fill="currentColor" font-size="11" font-weight="600" text-anchor="end">
+  <text x="133" y="132">LED</text>
+  <text x="465" y="132">TVS</text></g>
+  <g fill="currentColor" font-size="10" opacity="0.65">
+  <text x="183" y="124">cathode</text>
+  <text x="183" y="138">anode</text>
+  <text x="503" y="124">cathode</text>
+  <text x="503" y="138">anode</text></g>
+  <g font-size="11" text-anchor="middle">
+  <text x="165" y="246" fill="var(--accent-color)" font-weight="600">can never conduct, never lights</text>
+  <text x="485" y="246" fill="currentColor" opacity="0.8">conducts only on a spike, then clamps</text></g>
+  <text x="320" y="276" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">the same topology is wrong on one part and correct on the other,</text>
+  <text x="320" y="292" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">so led-polarity checks LEDs only</text>
+</svg>

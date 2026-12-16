@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 290" role="img" aria-labelledby="learn-03-dc-bias-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-03-dc-bias-title">An illustrative chart of capacitance against DC voltage for two 100 nF ceramic capacitors rated 6.3 V. The C0G or NP0 part holds near 100 nF across the range. The X7R part falls steadily with voltage, to under 50 nF at 5 V and about 40 nF at its 6.3 V rating.</title>
+  <g stroke="currentColor" stroke-width="1.4" opacity="0.6">
+  <line x1="90" y1="45" x2="90" y2="230"/>
+  <line x1="90" y1="230" x2="590" y2="230"/></g>
+  <g stroke="currentColor" stroke-width="1" stroke-dasharray="3 4" opacity="0.35">
+  <line x1="90" y1="140" x2="471" y2="140"/>
+  <line x1="471" y1="145" x2="471" y2="230"/></g>
+  <line x1="90" y1="50" x2="570" y2="50" stroke="currentColor" stroke-width="2" opacity="0.8"/>
+  <path d="M90 50 C 200 55, 300 110, 471 145 S 540 155, 570 158" fill="none" stroke="var(--accent-color)" stroke-width="2.4"/>
+  <circle cx="471" cy="145" r="3.6" fill="var(--accent-color)"/>
+  <g fill="currentColor" font-size="10.5" text-anchor="end" opacity="0.7">
+  <text x="84" y="54">100 nF</text>
+  <text x="84" y="144">50 nF</text>
+  <text x="84" y="234">0</text></g>
+  <g fill="currentColor" font-size="10.5" text-anchor="middle" opacity="0.7">
+  <text x="90" y="246">0 V</text>
+  <text x="471" y="246">5 V</text>
+  <text x="570" y="246">6.3 V</text></g>
+  <text x="570" y="40" text-anchor="end" fill="currentColor" font-size="11" opacity="0.8">C0G / NP0, flat near 100 nF</text>
+  <text x="110" y="200" fill="var(--accent-color)" font-size="11.5" font-weight="600">X7R, 100 nF marked, 6.3 V rated</text>
+  <text x="480" y="180" fill="var(--accent-color)" font-size="10.5">under 50 nF at 5 V</text>
+  <text x="330" y="262" text-anchor="middle" fill="currentColor" font-size="10.5" opacity="0.7">DC voltage across the capacitor</text>
+  <text x="320" y="282" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">Illustrative curve. Class II ceramics lose capacitance under DC bias, and class I parts do not.</text>
+</svg>

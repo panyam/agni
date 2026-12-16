@@ -3,23 +3,25 @@ title: "9. Sequencing and straps"
 description: "Rails have to come up in an order, and parts read their configuration at the instant they do. Both are declared, and both are invisible in a schematic review."
 ---
 
-[Chapter 8](../08-the-power-tree/) was about what the rails are. This one is about **when** they arrive and **what the parts read at the moment they do**. Those are two different questions, and both turn out to be invisible on a schematic.
+[Chapter 8](../08-the-power-tree/) was about what the rails are. This one is about **when** they arrive and **what the parts read at that moment**. A schematic shows neither.
 
-Read [chapter 8](../08-the-power-tree/) first, particularly the part about declarations.
+Read [chapter 8](../08-the-power-tree/) first, especially its declarations.
 
 This page teaches at [EE6](../levels/#systems-ee6), and the [levels page](../levels/) says what each level means.
 
 ## Order matters, and the datasheet says so (EE6)
 
-A chip with more than one supply usually requires them to arrive in a particular order. Bring an I/O rail up while the core is still at zero and current finds its way in through the chip's internal protection structures, which are diodes that were never meant to carry it. At best the part draws current nobody budgeted for and fails to start. At worst it latches up. Latch-up is a self-sustaining short inside the die. It persists until power is removed and sometimes destroys the part.
+A chip with several supplies usually requires them in order. Bring an I/O rail up while the core is at zero, and current flows in through protection diodes never meant to carry it. At best the part draws unbudgeted current and fails to start. At worst it latches up. Latch-up is a self-sustaining short inside the die. It lasts until power is removed and can destroy the part.
 
-So a datasheet states a required order, and a board has to enforce it. The usual mechanism is a chain: each regulator has a **power-good** output that goes true once its rail is up, and the next regulator has an **enable** input. Wire one to the other and the second rail physically cannot come up before the first.
+So a datasheet states a required order, and the board enforces it with a chain. Each regulator's **power-good** output goes true once its rail is up. It drives the next regulator's **enable** input, so the second rail cannot come up first.
 
-You have already seen the handles. [Chapter 8](../08-the-power-tree/) met `PMIC_EN` and `PMIC_PG` on the tutorial board and set them aside as the nets that carry no power.
+{{ includeFile "figures/learn-09-power-up-timing.svg" }}
+
+On the tutorial board these handles are `PMIC_EN` and `PMIC_PG` from [chapter 8](../08-the-power-tree/).
 
 ## Declared, then checked (EE6)
 
-Like everything at this level, the intended order has to be written down before anything can check it:
+Declare the intended order first:
 
 ```yaml
 sequences:
@@ -32,45 +34,47 @@ sequences:
 
 {{ agniRun "content/learn/runs/sequencing.yaml" }}
 
-The pass is worth reading in full, because it states the mechanism rather than the conclusion: *"CORE_PG (the power-good of VDD_CORE) reaches IO_EN (the enable of VDD_IO), so VDD_IO is held off until VDD_CORE is good."* Somebody can confirm that on the schematic without knowing what the rule does.
+The pass states the mechanism, not the conclusion: *"CORE_PG (the power-good of VDD_CORE) reaches IO_EN (the enable of VDD_IO), so VDD_IO is held off until VDD_CORE is good."* Anyone can confirm it on the schematic.
 
-The subject is a **pair**, `CORE_PG + IO_EN`. A sequencing requirement relates two things, so the verdict names both instead of picking one and mentioning the other in prose.
+The subject is a **pair**, `CORE_PG + IO_EN`. A sequencing requirement relates two things, so the verdict names both.
 
-Now look at the modem item, which fails: *"both handles are on the design and nothing connects MODEM_PG to MODEM_EN."*
+The modem item fails: *"both handles are on the design and nothing connects MODEM_PG to MODEM_EN."*
 
-Read that carefully, because it is not quite an accusation. Both handles exist and both connect to the MCU, so that sequence is enforced in **firmware** rather than in copper. The netlist does not connect them, so the finding is true. The finding may or may not be a *defect*. That depends on whether the software is trusted to do it, and on whether it does it before the rails are enabled. No netlist contains either. The rule reports what it can see and stops.
+{{ includeFile "figures/learn-09-pg-to-en.svg" }}
+
+Both handles connect to the MCU, so **firmware** enforces that sequence, not copper. The finding is true, and it may not be a *defect*. That depends on whether the firmware is trusted to sequence, and whether it does so before enabling the rails. No netlist holds either fact, so the rule reports what it sees and stops.
 
 ## The same board, declared differently (EE6)
 
-This is [chapter 8's](../08-the-power-tree/#nothing-here-is-a-fact-about-the-world-ee6) point at its sharpest. Same design file, same wiring, the order declared the other way round:
+Here is [chapter 8's](../08-the-power-tree/#nothing-here-is-a-fact-about-the-world-ee6) point at its sharpest. Same design file, same wiring, the order declared the other way round:
 
 {{ agniRun "content/learn/runs/sequencing-reversed.yaml" }}
 
 *"CORE_PG reaches IO_EN, which is the declared order inverted."*
 
-Nothing about the board changed. The chain that passed a moment ago now fails, and the rule can tell the difference between a chain that is missing and a chain that runs backwards. At this level a design is not correct or incorrect on its own. It is correct *with respect to* something somebody declared, and the declaration is as capable of being wrong as the board is.
+The board did not change, and the chain that passed now fails. The rule tells a missing chain from a backwards one. At this level a design is correct only *with respect to* a declaration, and the declaration can be wrong as easily as the board.
 
 ## What a part reads on the way up (EE6)
 
-The second half, and it happens in the same instant.
+Many chips read some pins **once**, as reset releases, to fix a setting such as a bus address, a boot source or a memory width. A resistor ties each of these **straps** high or low.
 
-Many chips have pins that are read **once**, at the moment reset releases, to configure something that cannot be changed afterwards: which address the part answers to on a shared bus, which source it boots from, how wide its memory interface is. These are **straps**, and they are set by a resistor tying the pin high or low.
-
-Two things make them a distinctive class of bug. The value is latched at power-up and never re-read, so nothing observable later says what was read. And a strap is just a resistor to a rail or to ground, so nothing about it looks different from the pull-ups in [chapter 4](../04-pull-ups-and-undefined-states/).
+Strap bugs hide for two reasons. The value is latched once at power-up, so nothing later shows what was read. And a strap is a resistor to a rail or ground, so it looks like any pull-up from [chapter 4](../04-pull-ups-and-undefined-states/).
 
 {{ includeFile "figures/strap-bit-order.svg" }}
 
-A group of straps encodes one number across several pins, and the interesting failure is across two parts rather than within one:
+Several straps can encode one number, and the interesting failure spans two parts:
 
 {{ agniRun "content/learn/runs/straps.yaml" }}
 
-Two PHYs on one MDIO bus, and in the first declaration both strap to address 1. Each is individually correct. Every connectivity check passes, every resistor is present and correctly valued, and the two parts fight over one address the moment either is spoken to. The bus goes unreliable in a way that reads as noise or marginal timing rather than as a wiring fault.
+In the first declaration, two PHYs on one MDIO bus both strap to address 1. Each is correct alone, every connectivity check passes, and every resistor is right. The parts fight over the address as soon as either is spoken to. The bus then looks noisy or marginal, not miswired.
 
-This case is invisible on any single schematic page, so of all of them it most needs a rule rather than a reviewer. Nothing on the sheet showing the first PHY says anything about the second.
+{{ includeFile "figures/learn-09-two-phys-one-bus.svg" }}
 
-The second run reads the same `.edn` again. This time the declaration is for a part whose address pins are numbered the other way round, and datasheets really do differ on that. The declared net *order* states which pin is the high bit. So reading the same three resistors MSB-first instead of LSB-first gives 4 rather than 1, and the two devices no longer clash.
+No single schematic page shows this, so it needs a rule more than a reviewer.
 
-Both verdicts name a **pair** of devices for the same reason the sequencing one did. "Do these two collide" is a question about two things.
+The second run declares the same `.edn` for a part with its address pins numbered the other way round, as some datasheets do. The declared net *order* states which pin is the high bit. Read MSB-first, the same three resistors give 4 rather than 1, and the devices no longer clash.
+
+The collision verdicts name a **pair** too, because "do these two collide" asks about two things.
 
 ## What you can now answer
 
@@ -88,6 +92,6 @@ Both verdicts name a **pair** of devices for the same reason the sequencing one 
 | [`intent/strap-address-collision`](../../reference/rules/intent-strap-address-collision/) | error | two devices on one declared bus strapping to the same address |
 | [`intent/property-strap`](../../reference/rules/intent-property-strap/) | warning | a single strap pin against the level the declaration states |
 
-The sequence rules are named after the sequence you declare, so a design with a "SoC power tree" sequence compiles a rule called `intent/sequence-soc-power-tree`. The one family page, `intent/sequence`, documents every compiled rule.
+A sequence rule takes its name from your declared sequence, so "SoC power tree" compiles to `intent/sequence-soc-power-tree`.
 
 The next chapter, [interfaces and what they require](../10-interfaces-and-what-they-require/), is the last of the three system chapters.

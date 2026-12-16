@@ -1,0 +1,25 @@
+<svg viewBox="0 0 640 236" role="img" aria-labelledby="learn-08-rail-budget-title" style="width:100%;height:auto;font-family:inherit">
+  <title id="learn-08-rail-budget-title">Two rails drawn as current bars against two dashed lines, the declared peak of 0.8 A and the margin target of 0.96 A, which is 1.2 times the peak. The 3V3 rail's supply is rated 0.5 A and stops short of the peak, so capacity fails and the margin rule reports not-considered. The 1V8 rail's supply is rated 0.9 A. It clears the peak and stops short of the margin target, and the highlighted gap between 0.9 A and 0.96 A is the shortfall the margin rule reports.</title>
+  <line x1="120" y1="44" x2="120" y2="176" stroke="currentColor" stroke-width="1.4" opacity="0.6"/>
+  <g stroke="currentColor" stroke-width="1.4" stroke-dasharray="5 4" opacity="0.6">
+  <line x1="440" y1="44" x2="440" y2="176"/>
+  <line x1="504" y1="44" x2="504" y2="176"/></g>
+  <g fill="currentColor" font-size="11" opacity="0.75">
+  <text x="436" y="34" text-anchor="end">declared peak 0.8 A</text>
+  <text x="508" y="34">1.2 x peak = 0.96 A</text></g>
+  <g fill="currentColor" font-size="10.5" text-anchor="end" font-family="monospace" font-weight="600">
+  <text x="110" y="78">3V3</text>
+  <text x="110" y="138">1V8</text></g>
+  <g fill="currentColor" opacity="0.22">
+  <rect x="120" y="60" width="200" height="26"/>
+  <rect x="120" y="120" width="360" height="26"/></g>
+  <rect x="480" y="120" width="24" height="26" fill="none" stroke="var(--accent-color)" stroke-width="2"/>
+  <g fill="currentColor" font-size="11" opacity="0.8">
+  <text x="326" y="78">rated 0.5 A</text>
+  <text x="128" y="138">rated 0.9 A</text></g>
+  <g fill="currentColor" font-size="11" opacity="0.65">
+  <text x="128" y="102">capacity fails, margin reports not-considered</text>
+  <text x="128" y="162">capacity passes, margin fails</text></g>
+  <text x="510" y="138" fill="var(--accent-color)" font-size="11" font-weight="600">short</text>
+  <text x="320" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">capacity asks whether the supply meets the peak, and margin asks whether it meets the peak with headroom</text>
+</svg>
