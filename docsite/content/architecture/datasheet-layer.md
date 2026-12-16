@@ -611,6 +611,10 @@ and returns a `PartSpec` or nil. agni reads every source as a client of a `PartS
 - The browser engine reads a folder as a snapshot of its service, which the page's host serves at
   `specs/<mount>/<folder>.json` (agni issue 2542). A folder with no snapshot, such as one in a
   dropped zip, is left out and noted.
+- The browser engine reads a service URL as the snapshot the page's host relays at `specs-relay`
+  (agni issue 2684). The host lists the service with its own token, so the page never holds it. The
+  host dials only a URL that a project the reader may open names under `datasheets:`. A static site
+  relays nothing, so there the URL is left out and noted.
 
 | rpc | Go side |
 |---|---|
