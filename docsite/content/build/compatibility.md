@@ -4,37 +4,36 @@ description: "What a client built against one agni release can rely on in later 
 ---
 A team builds a tool against agni v0.7.0's protos, in TypeScript, Rust, Java or C++, and points it
 at a shared `agni serve`. A month later the server is upgraded. This page says what the tool can rely
-on then, and what the repo does to keep that promise (agni issue 1629).
+on then, and how the repo keeps that promise (agni issue 1629).
 
 ## What a release may change
 
 The protos under `protos/agni/v1` are the contract. Every rpc's request and response is a message
 there, and the CLI's `--format json` prints the same messages (C31).
 
-- **A patch release**, such as v0.7.1, adds nothing a client must handle and removes nothing. A new
-  optional field or a new rpc may appear, and a client built earlier ignores it.
-- **A minor release**, such as v0.8.0, may add fields, rpcs and services freely. It removes or renames
-  a field or rpc only after that one was marked deprecated in an earlier release. Its release notes
-  name each removal under Breaking, with what replaces it.
-- **The package**, `agni.v1`, does not change within v0. A change that cannot keep a field's number,
-  type and name would go into a new package, `agni.v2`, served beside the old one.
+| Release | May add | May remove or rename |
+|---|---|---|
+| A patch, such as v0.7.1 | an optional field or an rpc, which an older client ignores | nothing |
+| A minor, such as v0.8.0 | fields, rpcs and services | a field or rpc deprecated in an earlier release, named under Breaking in the notes with its replacement |
+| A new package, `agni.v2` | a change that cannot keep a field's number, type and name | nothing in `agni.v1`, which is served beside it |
 
-Old and new clients meet on the wire, so the rules follow protobuf's. A field keeps its number, its
-type and its name. Its name matters because a JSON client reads the name rather than the number.
-A removed field's number is reserved, so it is never reused for another meaning.
+The package `agni.v1` does not change within v0. The rules follow protobuf's, because old and new
+clients meet on the wire. A field keeps its number, its type and its name. A JSON client reads the
+name rather than the number. A removed field's number is reserved and never reused.
 
 ## How the gate holds the protos to it
 
+{{ includeFile "figures/build-compatibility-deprecation.svg" }}
+
 `make proto-check` runs `buf breaking` against the latest release tag, with the `FILE` rules in
-`buf.yaml`. Suppose a pull request renames `Snapshot.uri`. The gate then fails and names both the
-field and its JSON name, and the change has to keep the old field, mark it deprecated, and add the new
-one beside it. CI fetches the tags for this, and a checkout without them fails the check and says to
-fetch them.
+`buf.yaml`. A pull request that renames `Snapshot.uri` fails, and the gate names the field and its
+JSON name. The change has to keep the old field, mark it deprecated, and add the new one beside it.
+CI fetches the tags. A checkout without them fails the check and says to fetch them.
 
 Until agni has public clients, a removal may skip the deprecation release. `buf.yaml` then ignores
-that delete rule for that one file, and the ignore comes out once a later release tag exists. The
-check tells buf to leave out imports, so each proto is checked once, in its own module, where its
-module's ignores apply. agni 1660 removed `ir.Design.stackup` this way.
+that one rule for that one file under `breaking.ignore_only`, and the ignore comes out once a later
+release tag exists. agni 1660 removed `ir.Design.stackup` this way. The check tells buf to leave
+out imports, so each proto is checked once, in its own module, where that module's ignores apply.
 
 ## Deprecating a field or an rpc
 
@@ -55,8 +54,14 @@ the package it speaks (`agni.v1`), and the optional features it has on:
 | `grpc` | The server answers gRPC and gRPC-Web beside Connect, on the same port. |
 | `snapshot_recovery` | A question on a snapshot the server evicted is answered after it ingests the snapshot again. |
 | `snapshot_store` | The server keeps snapshot definitions across a restart (`--store`), so recovery works after one too. |
+| `design_store` | The server keeps designs, so `CreateDesign` makes one (`--store`). |
+| `design_files` | The server keeps a stored design's files, so `ImportDesignFiles`, `UpdateArtifact` and `LinkArtifact` write them (`--store` and `--uploads`). |
+| `design_import` | The server copies a commit of a GitHub repo into a design (`ImportDesign`). |
+| `prepare_on_demand` | A `--role serve` host passes `SnapshotService.PrepareSnapshot` on to ingest (`--ingest-url`). |
+| `auth` | The server asks every caller who they are (`--auth`). |
+| `mcp_open`, `mcp_oauth` | The server answers MCP over HTTP, open or behind OAuth. |
 
-A client tests for a feature by name rather than comparing versions. A feature can be off by
-configuration, such as `snapshot_store` on a server with no `--store`, without the client
-mistaking the server's age. A client that needs a feature the server lacks says so plainly, rather
-than failing at its first call.
+A client tests for a feature by name rather than comparing versions. Configuration can turn a feature
+off, such as `snapshot_store` on a server with no `--store`, and the client does not mistake that for
+the server's age. A client that needs a missing feature says so at once, rather than failing at its
+first call.
