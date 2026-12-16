@@ -32,6 +32,19 @@ func SpecsPath(u mounts.URI) string {
 	return "specs/" + url.PathEscape(u.Mount) + "/" + strings.Join(segs, "/") + ".json"
 }
 
+// SpecsRelayRoute is the route, relative to the app's base, where agni serve relays the snapshot of
+// a datasheet service a project names by URL (agni issue 2684). agni site writes nothing there, so a
+// static page's worker reads a 404 and leaves the service out.
+const SpecsRelayRoute = "specs-relay"
+
+// SpecsRelayPath is where the snapshot of the datasheet service at serviceURL sits, relative to the
+// app's base, for the project named project ("projects/{p}"). The server relays it only when that
+// project's config names serviceURL under datasheets.
+func SpecsRelayPath(project, serviceURL string) string {
+	q := url.Values{"project": {project}, "url": {serviceURL}}
+	return SpecsRelayRoute + "?" + q.Encode()
+}
+
 // AppBase is the app's base URL, read from the address the worker script was served at. Both agni
 // serve and agni site serve the script from the base's static/ folder, so the base is everything
 // before it. It returns "" for an address with no static/ folder, and the engine then reads no
