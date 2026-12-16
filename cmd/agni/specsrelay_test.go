@@ -142,3 +142,76 @@ func (d denyMount) Guarding(mount string) string {
 }
 
 func (denyMount) CanRead(context.Context, string) error { return service.ErrPermissionDenied }
+
+// relayDesign writes a project named relay that names projectURL, and a design under it at
+// boards/x that names designURL itself, and returns the store over both.
+func relayDesign(t *testing.T, projectURL, designURL string) service.ProjectStore {
+	t.Helper()
+	dir := t.TempDir()
+	files := map[string]string{
+		"project.yaml":         "name: relay\ndatasheets:\n  - " + projectURL + "\n",
+		"boards/x/design.yaml": "name: x\nextends: ../../project.yaml\nentry: x.edn\ndatasheets:\n  - " + designURL + "\n",
+		"boards/x/x.edn":       "",
+	}
+	for name, body := range files {
+		p := filepath.Join(dir, filepath.FromSlash(name))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return projects.NewFSStore(projects.Tree{Mount: "m", FS: os.DirFS(dir)})
+}
+
+// TestSpecsRelayListsAServiceTheDesignNames checks that the relay answers, for a design, a URL its
+// own config names and one its project names, and dials nothing else (agni issue 2696).
+func TestSpecsRelayListsAServiceTheDesignNames(t *testing.T) {
+	fromProject, projectHits := countedCorpus(t)
+	own, ownHits := countedCorpus(t)
+	other, otherHits := countedCorpus(t)
+	store := relayDesign(t, fromProject, own)
+	h := specsRelayHandler(store, nil, datasheetPool().Snapshot)
+	const design = "mount://m/boards/x"
+
+	for _, u := range []string{own, fromProject} {
+		code, body := relayGet(t, h, wasmengine.SpecsRelayDesignPath(design, u))
+		if code != http.StatusOK {
+			t.Fatalf("relay of %s for the design: %d %s", u, code, body)
+		}
+		var snap parampb.ListPartSpecsResponse
+		if err := protojson.Unmarshal(body, &snap); err != nil || len(snap.GetSpecs()) != 2 {
+			t.Errorf("relay of %s for the design: %d specs (%v), want the tutorial's two", u, len(snap.GetSpecs()), err)
+		}
+	}
+	if ownHits.Load() == 0 || projectHits.Load() == 0 {
+		t.Fatalf("dialled the design's service %d times and the project's %d, want both, so the counts below prove nothing", ownHits.Load(), projectHits.Load())
+	}
+
+	before := ownHits.Load()
+	for _, c := range []struct {
+		why, path string
+		want      int
+	}{
+		{"a URL neither the design nor its project names", wasmengine.SpecsRelayDesignPath(design, other), http.StatusNotFound},
+		{"the design's own URL asked for the project alone", wasmengine.SpecsRelayPath("projects/relay", own), http.StatusNotFound},
+		{"a folder holding no design", wasmengine.SpecsRelayDesignPath("mount://m/elsewhere", own), http.StatusNotFound},
+		{"a mount the server does not have", wasmengine.SpecsRelayDesignPath("mount://nope/boards/x", own), http.StatusNotFound},
+		{"both a project and a design", wasmengine.SpecsRelayDesignPath(design, own) + "&project=projects/relay", http.StatusBadRequest},
+	} {
+		if code, body := relayGet(t, h, c.path); code != c.want {
+			t.Errorf("%s: %d %s, want %d", c.why, code, body, c.want)
+		}
+	}
+	deny := service.NewAccessGuard(denyMount{"m"}, "")
+	if code, body := relayGet(t, specsRelayHandler(store, deny, datasheetPool().Snapshot), wasmengine.SpecsRelayDesignPath(design, own)); code != http.StatusForbidden {
+		t.Errorf("a caller who may not read the design: %d %s, want 403", code, body)
+	}
+	if n := ownHits.Load() - before; n != 0 {
+		t.Errorf("the relay dialled the design's service %d times after the positive control", n)
+	}
+	if n := otherHits.Load(); n != 0 {
+		t.Errorf("the relay dialled a service nothing named %d times", n)
+	}
+}

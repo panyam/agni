@@ -469,18 +469,17 @@ func overlayFor(ctx context.Context, resolver ConfigResolver, store ProjectStore
 	// The project's config and the design's intent resolve TOGETHER, as one AnalysisConfig, so a run
 	// cannot compose one design's intent against another's profiles. What the project inherits is
 	// layered in first, so `merged` is its whole config and not only its own descriptor's.
-	inherited, err := ResolveExtends(ctx, store, p)
+	merged, err := DesignConfig(ctx, store, p, d)
 	if err != nil {
 		return Overlay{}, err
 	}
-	merged := mergeConfig(inherited, d.GetConfig())
 	// The INHERITED config comes from another project's descriptor through `extends`. Neither the
 	// request proto nor the project proto holds it, so the identity names it here.
 	id.addProto("inherited-config", merged)
 	var o Overlay
 	o.ApprovedParts = merged.GetApprovedParts()
 	if resolver != nil {
-		cfg, err := resolver.ResolveConfig(ctx, merged, configNamespace(p, d))
+		cfg, err := resolver.ResolveConfig(WithConfigDesign(ctx, d), merged, configNamespace(p, d))
 		if err != nil {
 			return Overlay{}, err
 		}

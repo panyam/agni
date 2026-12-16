@@ -347,13 +347,15 @@ browser, so the worker asks the host that served the page instead (agni issue 25
 - A folder with no snapshot is left out and named in `run.datasheets_left_out`. A dropped zip's
   folder is one, since no host serves it.
 - A page is never handed the team's token, so the worker reads a service URL through the host too
-  (agni issue 2684). It GETs `specs-relay?project=projects/{p}&url={service}`, and `agni serve`
-  answers with the service's `ListPartSpecs` answer (`cmd/agni/specsrelay.go`).
-- The server holds the token, so it dials only a URL that the named project's config names under
-  `datasheets:`, its `extends` chain included. The caller must also be able to read the project's
-  folder. Any other request gets a 400, 403 or 404 and causes no dial.
+  (agni issue 2684). For a design it GETs `specs-relay?design={its folder's mount URI}&url={service}`
+  (agni issue 2696), and for a project's own config `specs-relay?project=projects/{p}&url={service}`.
+  `agni serve` answers with the service's `ListPartSpecs` answer (`cmd/agni/specsrelay.go`).
+- The server holds the token, so it dials only a URL the named config lists under `datasheets:`. A
+  project's config counts its `extends` chain. A design's is what a run on it reads, its project's
+  with its own on top (`service.DesignConfig`), so a URL the design names itself is relayed, in a
+  project or in none. The caller must also be able to read the folder. Any other request gets a 400,
+  403 or 404 and causes no dial.
 - `agni site` writes nothing at `specs-relay`, so a static page reads a 404 and leaves the URL out.
-  A design outside a project has no project to check the URL against, and its URL is left out too.
 
 ### Dropped files and static hosts
 

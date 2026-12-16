@@ -246,8 +246,9 @@ func projectRootAbove(abs string) (root, id string, err error) {
 // cliWS is the workspace for this run, built once on first use.
 //
 // It is package-level like the flag variables, because a CLI process serves exactly one invocation
-// and "the mounts for this run" is process state. Nothing mutates it after the first call and no
-// request path reads it. CONSTRAINTS C22 allows that startup-default shape.
+// and "the mounts for this run" is process state. Nothing mutates it after the first call. A
+// server's loader reads it only for a file outside the server's mounts (servedLoader).
+// CONSTRAINTS C22 allows that startup-default shape.
 var (
 	cliWSOnce sync.Once
 	cliWSVal  *cliWorkspace
@@ -487,19 +488,12 @@ func (w *cliWorkspace) relName(abs string) string {
 	if !filepath.IsAbs(abs) {
 		return filepath.ToSlash(abs)
 	}
-	best := ""
-	bestRel := ""
+	roots := make([]string, 0, len(w.Mounts()))
 	for _, m := range w.Mounts() {
-		rel, err := filepath.Rel(m.Source, abs)
-		if err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
-			continue
-		}
-		if best == "" || len(m.Source) > len(best) {
-			best, bestRel = m.Source, rel
-		}
+		roots = append(roots, m.Source)
 	}
-	if best == "" {
-		return filepath.Base(abs)
+	if rel, ok := mountset.Within(roots, abs); ok {
+		return rel
 	}
-	return filepath.ToSlash(bestRel)
+	return filepath.Base(abs)
 }

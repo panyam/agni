@@ -19,6 +19,8 @@ registry holds, and the host paths the engine reads through.
   folder past the cap is `ErrResourceExhausted`, and `Err` names `--mount-max-bytes`.
 - **Don't build a lazy mount's whole view.** `HostPath` on its root fetches the repo the mount was made
   lazy to avoid, so `CreateMount` and startup skip it.
+- **Name a host path by its mount with `Table.Rel`, never by `Root`.** `Root` builds a snapshot's
+  view. `Rel` works from the paths alone, so naming a file builds and fetches nothing (agni 2704).
 - **agnids sees only what agni serve fetched** from a lazy mount, since it opens the uploads
   read-only (#1880).
 - **`Table.CanRead` is the one place a grant is checked** (agni 1889, 1896). It hands goapplib the

@@ -1026,7 +1026,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			return formats.CheckHostFingerprint(nil, fp)
 		}, version)
 	}
-	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: newLoader(), guard: guard}, cache).WithGuard(guard)
+	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: servedLoader(table), guard: guard}, cache).WithGuard(guard)
 	// The board's parts live on disk beside --answers-store's answers, or in a temp folder, and
 	// /parts/{hash} sends them as files (agni issue 2237).
 	parts, closeParts, err := storeurl.OpenParts(cmd.Context(), o.partsURL, storeurl.WithEndpoints(o.s3Endpoint, o.gcsEndpoint), storeurl.WithAzBlobEndpoint(o.azblobEndpoint), storeurl.WithPartsCache(o.partsCache))

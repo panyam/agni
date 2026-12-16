@@ -82,8 +82,8 @@ func pageRelay() wasmengine.RelayFetcher {
 	if base == "" {
 		return nil
 	}
-	return func(ctx context.Context, project, serviceURL string) ([]byte, error) {
-		b, err := wasmhost.Fetch(ctx, base+wasmengine.SpecsRelayPath(project, serviceURL))
+	return func(ctx context.Context, path string) ([]byte, error) {
+		b, err := wasmhost.Fetch(ctx, base+path)
 		if err != nil && strings.Contains(err.Error(), "status 404") {
 			return nil, wasmengine.ErrNoSpecs
 		}
