@@ -21,7 +21,8 @@ breaking:
   # bomMappings/ and partLists/, and renamed LexiconService.GetLexicon (a snapshot's effective
   # lexicon) to GetEffectiveLexicon so GetLexicon reads a stored lexicon. v0.19.8 shipped the library
   # section services, so their move into bom_mappings.proto and part_lists.proto is ignored too.
-  # Remove its entries at the first release tag after v0.19.8.
+  # v0.19.9 still ships library_sections.proto, so remove its entries at the first release tag that
+  # does not.
   ignore_only:
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/libraries.proto
