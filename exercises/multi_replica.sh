@@ -123,6 +123,14 @@ key_of() {
   python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2], ""))' "$out/keys.json" "$1"
 }
 
+# series makes series/$1 titled $2, or finds it there from an earlier try, and says why when it can
+# do neither, so a push never fails on "no series" with the cause thrown away (agni issue 2704).
+series() {
+  AGNI_TOKEN=$token "$agni" series create --id "$1" --title "$2" --remote "$url" >"$out/series-$1.log" 2>&1 ||
+    AGNI_TOKEN=$token "$agni" series get "series/$1" --remote "$url" >>"$out/series-$1.log" 2>&1 ||
+    { no "series/$1 is neither made nor there; see $out/series-$1.log"; return 1; }
+}
+
 # replicas runs steps 3 to 6. It returns 1 when the cluster can't run them, and each step's own
 # failure goes through no.
 replicas() {
@@ -157,6 +165,18 @@ VALUES
     sleep 0.2
   done
   [ "$ready" = 1 ] || { no "the chart's agni serve didn't answer through the ingress; see $out/helm.log"; return 1; }
+  # healthz reaches a serve pod. The ingress sends writes to ingest, and right after the install it
+  # can still answer them 503 (agni issue 2704). A DeleteDesign with no token writes nothing, and
+  # ingest refuses it with a Connect error, so any answer but nginx's 502, 503 or 504 means ingest
+  # is reachable.
+  local code
+  ready=0
+  for _ in $(seq 1 150); do
+    code=$(curl -s -o /dev/null -w '%{http_code}' --cacert "$out/ca.pem" -H 'Content-Type: application/json' -d '{}' \
+      "$url/agni.v1.webapi.DesignService/DeleteDesign" || true)
+    case "$code" in 000 | 502 | 503 | 504) sleep 0.2 ;; *) ready=1; break ;; esac
+  done
+  [ "$ready" = 1 ] || { no "the ingress didn't reach the ingest pod within 30s; it last answered $code; see $out/helm.log"; return 1; }
   local pods ingests
   pods=$(agni_pods | wc -l | tr -d ' ')
   ingests=$(ingest_pods | wc -l | tr -d ' ')
@@ -180,7 +200,7 @@ VALUES
   # A serve pod takes no write itself. Since agni issue 2372 it passes one on to ingest through
   # --ingest-url, so a client that reached it directly still makes the design.
   step "a serve pod passes a write on to ingest, and the ingress sends one to ingest"
-  local sp code
+  local sp
   if ! sp=$(forward "$(agni_pods | head -1)" 8080); then
     no "no port-forward to a serve pod"
   else
@@ -212,7 +232,7 @@ VALUES
     # says so.
     # Each board is the first revision of a series of its own, named so a retry finds it, and push
     # writes nothing into the fetched samples (agni issue 2432).
-    AGNI_TOKEN=$token "$agni" series create --id "$id" --title "$b" --remote "$url" >/dev/null 2>&1 || true
+    series "$id" "$b" || continue
     local tries=0
     until AGNI_TOKEN=$token "$agni" designs push "$boards/$b" --id "$id" --series "series/$id" --remote "$url" >"$out/push-$id.log" 2>&1; do
       tries=$((tries + 1))
@@ -310,9 +330,10 @@ VALUES
   cp -R "$boards/$rboard" "$out/$rid"
   pcb=$(find "$out/$rid" -maxdepth 1 -name '*.kicad_pcb' | head -1)
   [ -n "$pcb" ] && printf '\n' >>"$pcb"
-  AGNI_TOKEN=$token "$agni" series create --id "$rseries" --title "$rboard" --remote "$url" >/dev/null 2>&1 || true
   if [ -z "$pcb" ]; then
     no "$rboard has no .kicad_pcb to make a second revision of"
+  elif ! series "$rseries" "$rboard"; then
+    :
   elif ! AGNI_TOKEN=$token "$agni" designs push "$out/$rid" --id "$rid" --series "series/$rseries" --remote "$url" >"$out/push-$rid.log" 2>&1 &&
     ! AGNI_TOKEN=$token "$agni" designs push "$out/$rid" --id "$rid" --series "series/$rseries" --remote "$url" >"$out/push-$rid.log" 2>&1; then
     no "$rboard: the second revision's push failed twice; see $out/push-$rid.log"
@@ -320,7 +341,7 @@ VALUES
     no "no port-forward to SeaweedFS to drop the answers store's entries"
   else
     for _ in $(seq 1 60); do
-      done_ops=$(AGNI_TOKEN=$token "$agni" operations list --design "$rid" --state done --remote "$url" 2>/dev/null || true)
+      done_ops=$(AGNI_TOKEN=$token "$agni" operations list --design "$rid" --state "done" --remote "$url" 2>/dev/null || true)
       [ -n "$done_ops" ] && { found=1; break; }
       sleep 1
     done
