@@ -630,4 +630,34 @@ java.lang.String defaultValue);
    */
   java.lang.String getRuleSetVersionsOrThrow(
       java.lang.String key);
+
+  /**
+   * <pre>
+   * read_config is what the run read the design under by kind, each reference at the version it
+   * read, "{name}&#64;{version}" (agni issue 2678). Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  boolean hasReadConfig();
+  /**
+   * <pre>
+   * read_config is what the run read the design under by kind, each reference at the version it
+   * read, "{name}&#64;{version}" (agni issue 2678). Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig();
+  /**
+   * <pre>
+   * read_config is what the run read the design under by kind, each reference at the version it
+   * read, "{name}&#64;{version}" (agni issue 2678). Output only.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder();
 }

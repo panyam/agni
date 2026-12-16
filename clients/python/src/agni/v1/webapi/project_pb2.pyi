@@ -4,6 +4,7 @@ from agni.v1.webapi import config_pb2 as _config_pb2
 from google.protobuf import field_mask_pb2 as _field_mask_pb2
 from google.protobuf import empty_pb2 as _empty_pb2
 from google.protobuf import timestamp_pb2 as _timestamp_pb2
+from agni.v1.webapi import read_config_pb2 as _read_config_pb2
 from google.protobuf.internal import containers as _containers
 from google.protobuf.internal import enum_type_wrapper as _enum_type_wrapper
 from google.protobuf import descriptor as _descriptor
@@ -32,23 +33,27 @@ SOURCE_CHANGE_SYNC: SourceChange
 SOURCE_CHANGE_MARK: SourceChange
 
 class Project(_message.Message):
-    __slots__ = ("name", "title", "uri", "config", "default_rule_sets", "default_libraries")
+    __slots__ = ("name", "title", "uri", "config", "default_rule_sets", "default_libraries", "read_config", "check_config")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
     CONFIG_FIELD_NUMBER: _ClassVar[int]
     DEFAULT_RULE_SETS_FIELD_NUMBER: _ClassVar[int]
     DEFAULT_LIBRARIES_FIELD_NUMBER: _ClassVar[int]
+    READ_CONFIG_FIELD_NUMBER: _ClassVar[int]
+    CHECK_CONFIG_FIELD_NUMBER: _ClassVar[int]
     name: str
     title: str
     uri: str
     config: _config_pb2.AnalysisConfig
     default_rule_sets: _containers.RepeatedScalarFieldContainer[str]
     default_libraries: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., default_rule_sets: _Optional[_Iterable[str]] = ..., default_libraries: _Optional[_Iterable[str]] = ...) -> None: ...
+    read_config: _read_config_pb2.ReadConfig
+    check_config: _read_config_pb2.CheckConfig
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., default_rule_sets: _Optional[_Iterable[str]] = ..., default_libraries: _Optional[_Iterable[str]] = ..., read_config: _Optional[_Union[_read_config_pb2.ReadConfig, _Mapping]] = ..., check_config: _Optional[_Union[_read_config_pb2.CheckConfig, _Mapping]] = ...) -> None: ...
 
 class Design(_message.Message):
-    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "archived", "archive_time", "removed_predecessor", "removed_related", "libraries_update_time", "flatten_hierarchy", "update_time", "artifacts", "read_only", "libraries", "access_sources", "on_source_change", "routing_key", "ship_report", "freeze_time", "pinned_rule_sets")
+    __slots__ = ("name", "title", "uri", "entry_uri", "companion_uris", "bom_uri", "config", "series", "revision", "predecessor", "related", "archived", "archive_time", "removed_predecessor", "removed_related", "libraries_update_time", "flatten_hierarchy", "update_time", "artifacts", "read_only", "libraries", "access_sources", "on_source_change", "routing_key", "ship_report", "freeze_time", "pinned_rule_sets", "read_config", "check_config")
     NAME_FIELD_NUMBER: _ClassVar[int]
     TITLE_FIELD_NUMBER: _ClassVar[int]
     URI_FIELD_NUMBER: _ClassVar[int]
@@ -76,6 +81,8 @@ class Design(_message.Message):
     SHIP_REPORT_FIELD_NUMBER: _ClassVar[int]
     FREEZE_TIME_FIELD_NUMBER: _ClassVar[int]
     PINNED_RULE_SETS_FIELD_NUMBER: _ClassVar[int]
+    READ_CONFIG_FIELD_NUMBER: _ClassVar[int]
+    CHECK_CONFIG_FIELD_NUMBER: _ClassVar[int]
     name: str
     title: str
     uri: str
@@ -103,7 +110,9 @@ class Design(_message.Message):
     ship_report: str
     freeze_time: _timestamp_pb2.Timestamp
     pinned_rule_sets: _containers.RepeatedScalarFieldContainer[str]
-    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ..., predecessor: _Optional[str] = ..., related: _Optional[_Iterable[_Union[RelatedDesign, _Mapping]]] = ..., archived: _Optional[bool] = ..., archive_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., removed_predecessor: _Optional[_Union[RemovedDesign, _Mapping]] = ..., removed_related: _Optional[_Iterable[_Union[RemovedDesign, _Mapping]]] = ..., libraries_update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., libraries: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ..., ship_report: _Optional[str] = ..., freeze_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., pinned_rule_sets: _Optional[_Iterable[str]] = ...) -> None: ...
+    read_config: _read_config_pb2.ReadConfig
+    check_config: _read_config_pb2.CheckConfig
+    def __init__(self, name: _Optional[str] = ..., title: _Optional[str] = ..., uri: _Optional[str] = ..., entry_uri: _Optional[str] = ..., companion_uris: _Optional[_Iterable[str]] = ..., bom_uri: _Optional[str] = ..., config: _Optional[_Union[_config_pb2.AnalysisConfig, _Mapping]] = ..., series: _Optional[str] = ..., revision: _Optional[int] = ..., predecessor: _Optional[str] = ..., related: _Optional[_Iterable[_Union[RelatedDesign, _Mapping]]] = ..., archived: _Optional[bool] = ..., archive_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., removed_predecessor: _Optional[_Union[RemovedDesign, _Mapping]] = ..., removed_related: _Optional[_Iterable[_Union[RemovedDesign, _Mapping]]] = ..., libraries_update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., flatten_hierarchy: _Optional[bool] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., artifacts: _Optional[_Iterable[str]] = ..., read_only: _Optional[bool] = ..., libraries: _Optional[_Iterable[str]] = ..., access_sources: _Optional[_Iterable[str]] = ..., on_source_change: _Optional[_Union[SourceChange, str]] = ..., routing_key: _Optional[str] = ..., ship_report: _Optional[str] = ..., freeze_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., pinned_rule_sets: _Optional[_Iterable[str]] = ..., read_config: _Optional[_Union[_read_config_pb2.ReadConfig, _Mapping]] = ..., check_config: _Optional[_Union[_read_config_pb2.CheckConfig, _Mapping]] = ...) -> None: ...
 
 class RelatedDesign(_message.Message):
     __slots__ = ("design", "kind")

@@ -252,7 +252,10 @@ type Snapshot struct {
 	// gets Design.routing_key. Any other is keyed by the netlist in tiers, so a design's folder, entry
 	// and companions share one key. A client sends it as X-Agni-Design with every later request about
 	// the snapshot. Output only.
-	RoutingKey    string `protobuf:"bytes,16,opt,name=routing_key,json=routingKey,proto3" json:"routing_key,omitempty"`
+	RoutingKey string `protobuf:"bytes,16,opt,name=routing_key,json=routingKey,proto3" json:"routing_key,omitempty"`
+	// read_config replaces, field by field, what the design reads under for this read alone (agni
+	// issue 2678). The rule sets the read is checked under are rule_sets.
+	ReadConfig    *ReadConfig `protobuf:"bytes,20,opt,name=read_config,json=readConfig,proto3" json:"read_config,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -404,6 +407,13 @@ func (x *Snapshot) GetRoutingKey() string {
 		return x.RoutingKey
 	}
 	return ""
+}
+
+func (x *Snapshot) GetReadConfig() *ReadConfig {
+	if x != nil {
+		return x.ReadConfig
+	}
+	return nil
 }
 
 // SnapshotFile is one file of a design that a client sends, named within its mount.
@@ -1185,12 +1195,12 @@ var File_agni_v1_webapi_snapshot_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1fagni/v1/webapi/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\"N\n" +
+	"\x1dagni/v1/webapi/snapshot.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a\x1fagni/v1/webapi/operations.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a agni/v1/webapi/read_config.proto\"N\n" +
 	"\x16PrepareSnapshotRequest\x124\n" +
 	"\bsnapshot\x18\x01 \x01(\v2\x18.agni.v1.webapi.SnapshotR\bsnapshot\"I\n" +
 	"\x0fPartsUnprepared\x12\x1a\n" +
 	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x1a\n" +
-	"\bproducer\x18\x02 \x01(\tR\bproducer\"\xaf\x05\n" +
+	"\bproducer\x18\x02 \x01(\tR\bproducer\"\xec\x05\n" +
 	"\bSnapshot\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x1f\n" +
 	"\vrevision_id\x18\x02 \x01(\tR\n" +
@@ -1211,7 +1221,9 @@ const file_agni_v1_webapi_snapshot_proto_rawDesc = "" +
 	"\trule_sets\x18\x12 \x03(\tR\bruleSets\x127\n" +
 	"\x18ignore_default_rule_sets\x18\x13 \x01(\bR\x15ignoreDefaultRuleSets\x12\x1f\n" +
 	"\vrouting_key\x18\x10 \x01(\tR\n" +
-	"routingKeyJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\x05packsR\x15ignore_attached_packs\"N\n" +
+	"routingKey\x12;\n" +
+	"\vread_config\x18\x14 \x01(\v2\x1a.agni.v1.webapi.ReadConfigR\n" +
+	"readConfigJ\x04\b\x0f\x10\x10J\x04\b\x11\x10\x12R\x05packsR\x15ignore_attached_packs\"N\n" +
 	"\fSnapshotFile\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x16\n" +
 	"\x06sha256\x18\x02 \x01(\tR\x06sha256\x12\x12\n" +
@@ -1311,9 +1323,10 @@ var file_agni_v1_webapi_snapshot_proto_goTypes = []any{
 	(*UploadBlobsResponse)(nil),     // 15: agni.v1.webapi.UploadBlobsResponse
 	(*SnapshotUnavailable)(nil),     // 16: agni.v1.webapi.SnapshotUnavailable
 	(*OverlayConfig)(nil),           // 17: agni.v1.webapi.OverlayConfig
-	(*fieldmaskpb.FieldMask)(nil),   // 18: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),           // 19: google.protobuf.Empty
-	(*Operation)(nil),               // 20: agni.v1.webapi.Operation
+	(*ReadConfig)(nil),              // 18: agni.v1.webapi.ReadConfig
+	(*fieldmaskpb.FieldMask)(nil),   // 19: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),           // 20: google.protobuf.Empty
+	(*Operation)(nil),               // 21: agni.v1.webapi.Operation
 }
 var file_agni_v1_webapi_snapshot_proto_depIdxs = []int32{
 	3,  // 0: agni.v1.webapi.PrepareSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
@@ -1321,30 +1334,31 @@ var file_agni_v1_webapi_snapshot_proto_depIdxs = []int32{
 	5,  // 2: agni.v1.webapi.Snapshot.tiers:type_name -> agni.v1.webapi.SnapshotTiers
 	6,  // 3: agni.v1.webapi.Snapshot.consistency:type_name -> agni.v1.webapi.SnapshotConsistency
 	4,  // 4: agni.v1.webapi.Snapshot.files:type_name -> agni.v1.webapi.SnapshotFile
-	3,  // 5: agni.v1.webapi.IngestRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
-	3,  // 6: agni.v1.webapi.ListSnapshotsResponse.snapshots:type_name -> agni.v1.webapi.Snapshot
-	3,  // 7: agni.v1.webapi.UpdateSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
-	18, // 8: agni.v1.webapi.UpdateSnapshotRequest.update_mask:type_name -> google.protobuf.FieldMask
-	0,  // 9: agni.v1.webapi.SnapshotUnavailable.reason:type_name -> agni.v1.webapi.SnapshotUnavailable.Reason
-	7,  // 10: agni.v1.webapi.SnapshotService.Ingest:input_type -> agni.v1.webapi.IngestRequest
-	8,  // 11: agni.v1.webapi.SnapshotService.GetSnapshot:input_type -> agni.v1.webapi.GetSnapshotRequest
-	9,  // 12: agni.v1.webapi.SnapshotService.ListSnapshots:input_type -> agni.v1.webapi.ListSnapshotsRequest
-	11, // 13: agni.v1.webapi.SnapshotService.UpdateSnapshot:input_type -> agni.v1.webapi.UpdateSnapshotRequest
-	12, // 14: agni.v1.webapi.SnapshotService.DeleteSnapshot:input_type -> agni.v1.webapi.DeleteSnapshotRequest
-	14, // 15: agni.v1.webapi.SnapshotService.UploadBlobs:input_type -> agni.v1.webapi.UploadBlobsRequest
-	1,  // 16: agni.v1.webapi.SnapshotService.PrepareSnapshot:input_type -> agni.v1.webapi.PrepareSnapshotRequest
-	3,  // 17: agni.v1.webapi.SnapshotService.Ingest:output_type -> agni.v1.webapi.Snapshot
-	3,  // 18: agni.v1.webapi.SnapshotService.GetSnapshot:output_type -> agni.v1.webapi.Snapshot
-	10, // 19: agni.v1.webapi.SnapshotService.ListSnapshots:output_type -> agni.v1.webapi.ListSnapshotsResponse
-	3,  // 20: agni.v1.webapi.SnapshotService.UpdateSnapshot:output_type -> agni.v1.webapi.Snapshot
-	19, // 21: agni.v1.webapi.SnapshotService.DeleteSnapshot:output_type -> google.protobuf.Empty
-	15, // 22: agni.v1.webapi.SnapshotService.UploadBlobs:output_type -> agni.v1.webapi.UploadBlobsResponse
-	20, // 23: agni.v1.webapi.SnapshotService.PrepareSnapshot:output_type -> agni.v1.webapi.Operation
-	17, // [17:24] is the sub-list for method output_type
-	10, // [10:17] is the sub-list for method input_type
-	10, // [10:10] is the sub-list for extension type_name
-	10, // [10:10] is the sub-list for extension extendee
-	0,  // [0:10] is the sub-list for field type_name
+	18, // 5: agni.v1.webapi.Snapshot.read_config:type_name -> agni.v1.webapi.ReadConfig
+	3,  // 6: agni.v1.webapi.IngestRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
+	3,  // 7: agni.v1.webapi.ListSnapshotsResponse.snapshots:type_name -> agni.v1.webapi.Snapshot
+	3,  // 8: agni.v1.webapi.UpdateSnapshotRequest.snapshot:type_name -> agni.v1.webapi.Snapshot
+	19, // 9: agni.v1.webapi.UpdateSnapshotRequest.update_mask:type_name -> google.protobuf.FieldMask
+	0,  // 10: agni.v1.webapi.SnapshotUnavailable.reason:type_name -> agni.v1.webapi.SnapshotUnavailable.Reason
+	7,  // 11: agni.v1.webapi.SnapshotService.Ingest:input_type -> agni.v1.webapi.IngestRequest
+	8,  // 12: agni.v1.webapi.SnapshotService.GetSnapshot:input_type -> agni.v1.webapi.GetSnapshotRequest
+	9,  // 13: agni.v1.webapi.SnapshotService.ListSnapshots:input_type -> agni.v1.webapi.ListSnapshotsRequest
+	11, // 14: agni.v1.webapi.SnapshotService.UpdateSnapshot:input_type -> agni.v1.webapi.UpdateSnapshotRequest
+	12, // 15: agni.v1.webapi.SnapshotService.DeleteSnapshot:input_type -> agni.v1.webapi.DeleteSnapshotRequest
+	14, // 16: agni.v1.webapi.SnapshotService.UploadBlobs:input_type -> agni.v1.webapi.UploadBlobsRequest
+	1,  // 17: agni.v1.webapi.SnapshotService.PrepareSnapshot:input_type -> agni.v1.webapi.PrepareSnapshotRequest
+	3,  // 18: agni.v1.webapi.SnapshotService.Ingest:output_type -> agni.v1.webapi.Snapshot
+	3,  // 19: agni.v1.webapi.SnapshotService.GetSnapshot:output_type -> agni.v1.webapi.Snapshot
+	10, // 20: agni.v1.webapi.SnapshotService.ListSnapshots:output_type -> agni.v1.webapi.ListSnapshotsResponse
+	3,  // 21: agni.v1.webapi.SnapshotService.UpdateSnapshot:output_type -> agni.v1.webapi.Snapshot
+	20, // 22: agni.v1.webapi.SnapshotService.DeleteSnapshot:output_type -> google.protobuf.Empty
+	15, // 23: agni.v1.webapi.SnapshotService.UploadBlobs:output_type -> agni.v1.webapi.UploadBlobsResponse
+	21, // 24: agni.v1.webapi.SnapshotService.PrepareSnapshot:output_type -> agni.v1.webapi.Operation
+	18, // [18:25] is the sub-list for method output_type
+	11, // [11:18] is the sub-list for method input_type
+	11, // [11:11] is the sub-list for extension type_name
+	11, // [11:11] is the sub-list for extension extendee
+	0,  // [0:11] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_snapshot_proto_init() }
@@ -1354,6 +1368,7 @@ func file_agni_v1_webapi_snapshot_proto_init() {
 	}
 	file_agni_v1_webapi_config_proto_init()
 	file_agni_v1_webapi_operations_proto_init()
+	file_agni_v1_webapi_read_config_proto_init()
 	type x struct{}
 	out := protoimpl.TypeBuilder{
 		File: protoimpl.DescBuilder{

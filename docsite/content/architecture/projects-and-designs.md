@@ -437,34 +437,18 @@ A snapshot looks each library and rule set up again on every read.
 - `DesignSnapshotID` adds the rule set names in order, so one design under two lists is two
   snapshots.
 
-### The server keeps a library, and a team edits it there
+### The server keeps each artifact, and a team edits it there
 
-Say a team adds a quantity column to its BOM mapping and a bus assignment to its lexicon. Someone
-writes each change through its section's service, tries the result against the boards that read
-under the library, and commits it. The next check reads both changes (agni issue 2638).
-
-Each section is a resource under its library with a service of its own. `BomMappingService` holds
-`libraries/{library}/bomMapping`, `LibraryAssignmentService` holds
-`libraries/{library}/assignments/{assignment}`, `LibraryKeyService` holds
-`libraries/{library}/keys/{key}`, and `ApprovedPartService` holds
-`libraries/{library}/approvedParts/{approved_part}` (agni issue 2645). The library is still the versioned unit, since its sections depend on
-each other. The approved parts read a BOM line by the mapping's `part_number_column`, and an
-assignment may set only a key the lexicon declares. So every write names a draft of the library and
-adds an operation to it, and `PackDraftService` tries the draft and commits it as one new version. A
-read that names the draft shows the library as the draft leaves it. Each collection has BatchGet and
-BatchUpdate, and a batch goes into its draft whole or not at all.
+A library's lexicon, BOM mapping and approved parts are each a resource of their own:
+`lexicons/{lexicon}` with its assignments and keys, `bomMappings/{mapping}`, and `partLists/{list}`
+with its parts (agni issue 2677). Every write to one names a draft of it, and `PackDraftService`
+tries the draft and commits it as the resource's next version. [What a design reads
+under](../read-config/) says how a design names them.
 
 An approved part is named by its part number, path-escaped, so `SST26VF064B-104I/SM` is
-`approvedParts/SST26VF064B-104I%2FSM`. Create takes `approved_part_id` for a caller who wants a slug
+`parts/SST26VF064B-104I%2FSM`. Create takes `approved_part_id` for a caller who wants a slug
 instead. The part keeps its id when its part number changes, and `project.yaml` writes `id:` only
 when it differs from the escaped part number.
-
-Yaml is how a library comes in from a repo or goes out to one. `agni libraries export` writes a
-stored library's `project.yaml`. `agni libraries import` reads one and writes its BOM mapping, keys,
-assignments and approved parts into a draft through the batch RPCs, and `--commit` commits it. `agni
-libraries push` still replaces a library whole, and it is the only way in for symbol folders and
-derived relations until their services exist (agni issue 2644). The library's page,
-`/libraries/<id>`, edits through the same services (agni issue 2646).
 
 A rule set has the same shape (agni issue 2647). `RuleSetEdgeClassService`,
 `RuleSetGroupKindService` and `RuleSetAssertService` hold its parts under `rulesets/{rule_set}/...`,

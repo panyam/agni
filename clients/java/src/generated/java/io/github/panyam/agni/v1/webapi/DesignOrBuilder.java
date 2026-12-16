@@ -858,4 +858,49 @@ public interface DesignOrBuilder extends
    */
   com.google.protobuf.ByteString
       getPinnedRuleSetsBytes(int index);
+
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  boolean hasReadConfig();
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig();
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder();
+
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   * @return Whether the checkConfig field is set.
+   */
+  boolean hasCheckConfig();
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   * @return The checkConfig.
+   */
+  io.github.panyam.agni.v1.webapi.CheckConfig getCheckConfig();
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder getCheckConfigOrBuilder();
 }

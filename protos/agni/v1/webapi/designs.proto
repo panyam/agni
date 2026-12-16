@@ -12,6 +12,7 @@ import "agni/v1/webapi/snapshot.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/timestamp.proto";
+import "agni/v1/webapi/read_config.proto";
 
 // This file defines DesignService, which keeps the designs a server holds (agni issues 1694, 1696).
 // A design is named "designs/{design}". It holds artifacts, each one source of the design such as a
@@ -272,6 +273,9 @@ message Report {
   map<string, string> rule_set_versions = 21;
   reserved 2, 5, 9, 13;
   reserved "packs", "pack_hashes", "packs_changed", "pack_versions";
+  // read_config is what the run read the design under by kind, each reference at the version it
+  // read, "{name}@{version}" (agni issue 2678). Output only.
+  ReadConfig read_config = 22;
 }
 
 // DesignRevision is a design's files as of one version of each linked source (agni issue 1725). Its

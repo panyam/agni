@@ -24,7 +24,7 @@ import {
   type NamingLexicon,
   type VocabPatterns,
 } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
-import { LexiconSource, type CompareLexiconsResponse, type GetLexiconResponse, type LexiconEntry, type RenderConventionResponse } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
+import { LexiconSource, type CompareLexiconsResponse, type GetEffectiveLexiconResponse, type LexiconEntry, type RenderConventionResponse } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import type { Table } from "@panyam/agni-client/gen/agni/v1/webapi/tables_pb";
 import { conventionError } from "./conventions.js";
 import { messageOf } from "./document.js";
@@ -269,7 +269,7 @@ export function setInference(conv: NamingConvention, on: boolean): NamingConvent
 
 // LexiconClient is the part of LexiconService the panel calls.
 export interface LexiconClient {
-  getLexicon(req: { snapshot: string; candidate?: NamingConvention }): Promise<GetLexiconResponse>;
+  getEffectiveLexicon(req: { snapshot: string; candidate?: NamingConvention }): Promise<GetEffectiveLexiconResponse>;
   compareLexicons(req: { snapshot: string; conventions: NamingConvention }): Promise<CompareLexiconsResponse>;
   renderConvention(req: { conventions: NamingConvention }): Promise<RenderConventionResponse>;
 }
@@ -312,7 +312,7 @@ export class LexiconPresenter {
     try {
       const snapshot = await this.ports.snapshot();
       if (!snapshot) return;
-      const resp = await this.client.getLexicon({ snapshot });
+      const resp = await this.client.getEffectiveLexicon({ snapshot });
       if (t !== this.ticket) return;
       this.base = resp.entries;
       this.draft = resp.convention ? clone(NamingConventionSchema, resp.convention) : create(NamingConventionSchema, { name: "conventions" });
@@ -338,7 +338,7 @@ export class LexiconPresenter {
       const next = change(this.draft);
       const snapshot = await this.ports.snapshot();
       if (!snapshot) return;
-      const resp = await this.client.getLexicon({ snapshot, candidate: next });
+      const resp = await this.client.getEffectiveLexicon({ snapshot, candidate: next });
       if (t !== this.ticket) return;
       this.draft = next;
       this.push({ rows: rowsOf(resp.entries, this.base), name: next.name, dirty: true, error: "", tables: null });

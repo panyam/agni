@@ -5,7 +5,7 @@ import { BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/a
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
-import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptSectionUrl, keptUrl, librarySectionUrl, projectUrl, reportState, seriesUrl, storeRoute, whereOf } from "./storepages.js";
+import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptSectionUrl, keptUrl, librarySectionUrl, projectUrl, reportState, resolvedConfig, seriesUrl, storeRoute, whereOf } from "./storepages.js";
 import { LIBRARIES, RULE_SETS } from "./keptkinds.js";
 import { moveUp } from "./storepanels.jsx";
 
@@ -116,3 +116,38 @@ describe("moveUp", () => {
   });
 });
 
+
+// A lexicon, a BOM mapping and a part list each have a list page and a page per record, at their
+// resources' names (agni issue 2677).
+describe("the read config's kinds' pages", () => {
+  it("routes each kind's list and one record's sections", () => {
+    expect(storeRoute("/lexicons/")).toEqual({ kind: "lexicons" });
+    expect(storeRoute("/lexicons/house/keys")).toEqual({ kind: "lexicon", id: "house", section: "keys" });
+    expect(storeRoute("/bomMappings/team")).toEqual({ kind: "bomMapping", id: "team", section: "" });
+    expect(storeRoute("/partLists/approved/draft")).toEqual({ kind: "partList", id: "approved", section: "draft" });
+  });
+
+  it("links each reference to its kind's page, without its version", () => {
+    expect(keptPageOf("lexicons/house@3f2a9c1b7d0e")).toBe("/lexicons/house");
+    expect(keptPageOf("bomMappings/team")).toBe("/bomMappings/team");
+    expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
+    expect(keptPageOf("rulesets/jetson")).toBe("/rulesets/jetson");
+  });
+});
+
+// A design's page lists what it reads under by kind, each field from the design when it sets it, else
+// from its project, and a list whole from one place (agni issue 2678).
+describe("resolvedConfig", () => {
+  it("takes each field from the design, else its project", () => {
+    const project = { readConfig: { lexicon: "lexicons/house", bomMapping: "bomMappings/team", partList: "", symbolPacks: ["symbolPacks/a", "symbolPacks/b"] }, checkConfig: { ruleSets: ["rulesets/house"], modules: [] } };
+    const design = { readConfig: { lexicon: "lexicons/board", bomMapping: "", partList: "partLists/x", symbolPacks: ["symbolPacks/c"] } };
+    expect(resolvedConfig(design, project).map((r) => `${r.kind}|${r.ref}|${r.from}`)).toEqual([
+      "Lexicon|lexicons/board|design",
+      "BOM mapping|bomMappings/team|project",
+      "Part list|partLists/x|design",
+      "Symbol pack|symbolPacks/c|design",
+      "Rule set|rulesets/house|project",
+    ]);
+    expect(resolvedConfig({})).toEqual([]);
+  });
+});

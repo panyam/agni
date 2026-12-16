@@ -68,6 +68,7 @@ This page and the pages under it are generated from `agni <command> --help` by `
 
 | Command | What it does |
 |---|---|
+| [config](config/) | Keep a project.yaml's sections on a server, each as a resource of its kind |
 | [connections](connections/) | List, add and remove the sign-ins an agni server reads private repos through |
 | [designs](designs/) | Create, list and change the designs an agni server keeps, and put their artifacts |
 | [healthcheck](healthcheck/) | Probe a running server's /healthz and exit non-zero if it is unhealthy |

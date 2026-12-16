@@ -235,13 +235,13 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
       <Show when={keptSourceWords(pk())} fallback={<p class="lb-meta">Kept on this server.</p>}>
         <p class="lb-meta" data-testid="kept-source">
           From {keptSourceWords(pk())}{" "}
-          <Show when={pk().source?.follow}>
+          <Show when={pk().source?.follow && k.calls().sync}>
             <button
               type="button"
               class="lb-btn"
               onClick={() =>
                 void act(async () => {
-                  const r = await k.calls().sync(p.name);
+                  const r = await k.calls().sync!(p.name);
                   return r.changed ? `Moved to ${r.toVersion.slice(0, 12)}.` : "Already at the source's version.";
                 })
               }
@@ -254,7 +254,7 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
             class="lb-btn"
             onClick={() =>
               void act(async () => {
-                await k.calls().unlink(p.name);
+                await k.calls().unlink!(p.name);
                 return `Unlinked. The ${k.noun} keeps what it holds, and its parts are editable here.`;
               })
             }
@@ -263,16 +263,20 @@ export function PackSource<P extends Kept>(props: { page: PackPage<P>; deleteNot
           </button>
         </p>
       </Show>
-      <details>
-        <summary>{pk().files.length} files</summary>
-        <ul class="lb-files">
-          <For each={pk().files}>{(f) => <li>{f.path}</li>}</For>
-        </ul>
-      </details>
+      <Show when={pk().files}>
+        {(files) => (
+          <details>
+            <summary>{files().length} files</summary>
+            <ul class="lb-files">
+              <For each={files()}>{(f) => <li>{f.path}</li>}</For>
+            </ul>
+          </details>
+        )}
+      </Show>
       <p class="lb-status" data-testid="kept-status">
         {note()}
       </p>
-      <Show when={!keptSourceWords(pk())}>
+      <Show when={!keptSourceWords(pk()) && k.calls().importFiles}>
         <KeptUpload
           kind={k}
           label="Replace from a project folder"

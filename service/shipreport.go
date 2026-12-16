@@ -67,10 +67,20 @@ func (s *DesignService) FreezeDesign(ctx context.Context, req *webapi.FreezeDesi
 			return nil, err
 		}
 	}
+	// The design keeps the version of each lexicon, BOM mapping, part list and symbol pack the ship
+	// report read, as its own read_config, so a later change to them or to its project leaves it
+	// alone (agni issue 2678).
+	readConfig, err := s.pinReadConfig(ctx, r.GetReadConfig())
+	if err != nil {
+		return nil, err
+	}
 	now := time.Now().UTC().Truncate(time.Second)
 	out, err := s.catalog.UpdateDesign(ctx, name, func(rec *DesignRecord) {
 		rec.Ship = &ShipRecord{Report: r.GetName(), Time: now, PinnedRuleSets: ruleSets}
 		freezeLibraries(rec, libraries)
+		if readConfig != nil {
+			rec.ReadConfig = readConfig
+		}
 	})
 	if err != nil {
 		return nil, err
@@ -233,4 +243,38 @@ func freezeLibraries(rec *DesignRecord, pinned []string) {
 	if len(pinned) > 0 {
 		rec.Libraries = pinned
 	}
+}
+
+// pinReadConfig keeps the version of each reference c names, each "{name}@{version}", through the
+// library pinner, which pins every kind a ReadConfig names when it is a Keepers. A nil c pins nothing.
+func (s *DesignService) pinReadConfig(ctx context.Context, c *webapi.ReadConfig) (*webapi.ReadConfig, error) {
+	if len(readConfigRefs(c)) == 0 {
+		return nil, nil
+	}
+	pin := func(ref string) (string, error) {
+		if ref == "" {
+			return "", nil
+		}
+		base, version := SplitVersion(ref)
+		return s.libraryPins.Pin(ctx, base, version)
+	}
+	out := &webapi.ReadConfig{}
+	var err error
+	if out.Lexicon, err = pin(c.GetLexicon()); err != nil {
+		return nil, err
+	}
+	if out.BomMapping, err = pin(c.GetBomMapping()); err != nil {
+		return nil, err
+	}
+	if out.PartList, err = pin(c.GetPartList()); err != nil {
+		return nil, err
+	}
+	for _, n := range c.GetSymbolPacks() {
+		p, err := pin(n)
+		if err != nil {
+			return nil, err
+		}
+		out.SymbolPacks = append(out.SymbolPacks, p)
+	}
+	return out, nil
 }

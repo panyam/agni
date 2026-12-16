@@ -820,6 +820,47 @@ private static final long serialVersionUID = 0L;
     }
   }
 
+  public static final int READ_CONFIG_FIELD_NUMBER = 20;
+  private io.github.panyam.agni.v1.webapi.ReadConfig readConfig_;
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  @java.lang.Override
+  public boolean hasReadConfig() {
+    return ((bitField0_ & 0x00000008) != 0);
+  }
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig() {
+    return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+  }
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder() {
+    return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -884,6 +925,9 @@ private static final long serialVersionUID = 0L;
     }
     if (ignoreDefaultRuleSets_ != false) {
       output.writeBool(19, ignoreDefaultRuleSets_);
+    }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      output.writeMessage(20, getReadConfig());
     }
     getUnknownFields().writeTo(output);
   }
@@ -958,6 +1002,10 @@ private static final long serialVersionUID = 0L;
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(19, ignoreDefaultRuleSets_);
     }
+    if (((bitField0_ & 0x00000008) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(20, getReadConfig());
+    }
     return size;
   }
   @java.lang.Override
@@ -1025,6 +1073,11 @@ private static final long serialVersionUID = 0L;
         != other.getIgnoreDefaultRuleSets()) return false;
     if (!getRoutingKey()
         .equals(other.getRoutingKey())) return false;
+    if (hasReadConfig() != other.hasReadConfig()) return false;
+    if (hasReadConfig()) {
+      if (!getReadConfig()
+          .equals(other.getReadConfig())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1084,6 +1137,10 @@ private static final long serialVersionUID = 0L;
         getIgnoreDefaultRuleSets());
     hash = (37 * hash) + ROUTING_KEY_FIELD_NUMBER;
     hash = (53 * hash) + getRoutingKey().hashCode();
+    if (hasReadConfig()) {
+      hash = (37 * hash) + READ_CONFIG_FIELD_NUMBER;
+      hash = (53 * hash) + getReadConfig().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1223,6 +1280,7 @@ private static final long serialVersionUID = 0L;
         internalGetTiersFieldBuilder();
         internalGetConsistencyFieldBuilder();
         internalGetFilesFieldBuilder();
+        internalGetReadConfigFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1265,6 +1323,11 @@ private static final long serialVersionUID = 0L;
           com.google.protobuf.LazyStringArrayList.emptyList();
       ignoreDefaultRuleSets_ = false;
       routingKey_ = "";
+      readConfig_ = null;
+      if (readConfigBuilder_ != null) {
+        readConfigBuilder_.dispose();
+        readConfigBuilder_ = null;
+      }
       return this;
     }
 
@@ -1369,6 +1432,12 @@ private static final long serialVersionUID = 0L;
       }
       if (((from_bitField0_ & 0x00010000) != 0)) {
         result.routingKey_ = routingKey_;
+      }
+      if (((from_bitField0_ & 0x00020000) != 0)) {
+        result.readConfig_ = readConfigBuilder_ == null
+            ? readConfig_
+            : readConfigBuilder_.build();
+        to_bitField0_ |= 0x00000008;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1481,6 +1550,9 @@ private static final long serialVersionUID = 0L;
         routingKey_ = other.routingKey_;
         bitField0_ |= 0x00010000;
         onChanged();
+      }
+      if (other.hasReadConfig()) {
+        mergeReadConfig(other.getReadConfig());
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1605,6 +1677,13 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00008000;
               break;
             } // case 152
+            case 162: {
+              input.readMessage(
+                  internalGetReadConfigFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x00020000;
+              break;
+            } // case 162
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -3713,6 +3792,170 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x00010000;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.ReadConfig readConfig_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder> readConfigBuilder_;
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     * @return Whether the readConfig field is set.
+     */
+    public boolean hasReadConfig() {
+      return ((bitField0_ & 0x00020000) != 0);
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     * @return The readConfig.
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig() {
+      if (readConfigBuilder_ == null) {
+        return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+      } else {
+        return readConfigBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public Builder setReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
+      if (readConfigBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        readConfig_ = value;
+      } else {
+        readConfigBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x00020000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public Builder setReadConfig(
+        io.github.panyam.agni.v1.webapi.ReadConfig.Builder builderForValue) {
+      if (readConfigBuilder_ == null) {
+        readConfig_ = builderForValue.build();
+      } else {
+        readConfigBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x00020000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public Builder mergeReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
+      if (readConfigBuilder_ == null) {
+        if (((bitField0_ & 0x00020000) != 0) &&
+          readConfig_ != null &&
+          readConfig_ != io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance()) {
+          getReadConfigBuilder().mergeFrom(value);
+        } else {
+          readConfig_ = value;
+        }
+      } else {
+        readConfigBuilder_.mergeFrom(value);
+      }
+      if (readConfig_ != null) {
+        bitField0_ |= 0x00020000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public Builder clearReadConfig() {
+      bitField0_ = (bitField0_ & ~0x00020000);
+      readConfig_ = null;
+      if (readConfigBuilder_ != null) {
+        readConfigBuilder_.dispose();
+        readConfigBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfig.Builder getReadConfigBuilder() {
+      bitField0_ |= 0x00020000;
+      onChanged();
+      return internalGetReadConfigFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder() {
+      if (readConfigBuilder_ != null) {
+        return readConfigBuilder_.getMessageOrBuilder();
+      } else {
+        return readConfig_ == null ?
+            io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+      }
+    }
+    /**
+     * <pre>
+     * read_config replaces, field by field, what the design reads under for this read alone (agni
+     * issue 2678). The rule sets the read is checked under are rule_sets.
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder> 
+        internalGetReadConfigFieldBuilder() {
+      if (readConfigBuilder_ == null) {
+        readConfigBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder>(
+                getReadConfig(),
+                getParentForChildren(),
+                isClean());
+        readConfig_ = null;
+      }
+      return readConfigBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.Snapshot)

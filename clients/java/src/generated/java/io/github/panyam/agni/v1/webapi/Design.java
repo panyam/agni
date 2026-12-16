@@ -1358,6 +1358,73 @@ private static final long serialVersionUID = 0L;
     return pinnedRuleSets_.getByteString(index);
   }
 
+  public static final int READ_CONFIG_FIELD_NUMBER = 43;
+  private io.github.panyam.agni.v1.webapi.ReadConfig readConfig_;
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  @java.lang.Override
+  public boolean hasReadConfig() {
+    return ((bitField0_ & 0x00000040) != 0);
+  }
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig() {
+    return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+  }
+  /**
+   * <pre>
+   * read_config and check_config are what this design reads and is checked under, each field
+   * replacing its project's when set (agni issue 2678).
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder() {
+    return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+  }
+
+  public static final int CHECK_CONFIG_FIELD_NUMBER = 44;
+  private io.github.panyam.agni.v1.webapi.CheckConfig checkConfig_;
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   * @return Whether the checkConfig field is set.
+   */
+  @java.lang.Override
+  public boolean hasCheckConfig() {
+    return ((bitField0_ & 0x00000080) != 0);
+  }
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   * @return The checkConfig.
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.CheckConfig getCheckConfig() {
+    return checkConfig_ == null ? io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance() : checkConfig_;
+  }
+  /**
+   * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+   */
+  @java.lang.Override
+  public io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder getCheckConfigOrBuilder() {
+    return checkConfig_ == null ? io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance() : checkConfig_;
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1452,6 +1519,12 @@ private static final long serialVersionUID = 0L;
     }
     for (int i = 0; i < pinnedRuleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 42, pinnedRuleSets_.getRaw(i));
+    }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      output.writeMessage(43, getReadConfig());
+    }
+    if (((bitField0_ & 0x00000080) != 0)) {
+      output.writeMessage(44, getCheckConfig());
     }
     getUnknownFields().writeTo(output);
   }
@@ -1586,6 +1659,14 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 2 * getPinnedRuleSetsList().size();
     }
+    if (((bitField0_ & 0x00000040) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(43, getReadConfig());
+    }
+    if (((bitField0_ & 0x00000080) != 0)) {
+      size += com.google.protobuf.CodedOutputStream
+        .computeMessageSize(44, getCheckConfig());
+    }
     return size;
   }
   @java.lang.Override
@@ -1681,6 +1762,16 @@ private static final long serialVersionUID = 0L;
     }
     if (!getPinnedRuleSetsList()
         .equals(other.getPinnedRuleSetsList())) return false;
+    if (hasReadConfig() != other.hasReadConfig()) return false;
+    if (hasReadConfig()) {
+      if (!getReadConfig()
+          .equals(other.getReadConfig())) return false;
+    }
+    if (hasCheckConfig() != other.hasCheckConfig()) return false;
+    if (hasCheckConfig()) {
+      if (!getCheckConfig()
+          .equals(other.getCheckConfig())) return false;
+    }
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1774,6 +1865,14 @@ private static final long serialVersionUID = 0L;
     if (getPinnedRuleSetsCount() > 0) {
       hash = (37 * hash) + PINNED_RULE_SETS_FIELD_NUMBER;
       hash = (53 * hash) + getPinnedRuleSetsList().hashCode();
+    }
+    if (hasReadConfig()) {
+      hash = (37 * hash) + READ_CONFIG_FIELD_NUMBER;
+      hash = (53 * hash) + getReadConfig().hashCode();
+    }
+    if (hasCheckConfig()) {
+      hash = (37 * hash) + CHECK_CONFIG_FIELD_NUMBER;
+      hash = (53 * hash) + getCheckConfig().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1921,6 +2020,8 @@ private static final long serialVersionUID = 0L;
         internalGetLibrariesUpdateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
         internalGetFreezeTimeFieldBuilder();
+        internalGetReadConfigFieldBuilder();
+        internalGetCheckConfigFieldBuilder();
       }
     }
     @java.lang.Override
@@ -1995,6 +2096,16 @@ private static final long serialVersionUID = 0L;
       }
       pinnedRuleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
+      readConfig_ = null;
+      if (readConfigBuilder_ != null) {
+        readConfigBuilder_.dispose();
+        readConfigBuilder_ = null;
+      }
+      checkConfig_ = null;
+      if (checkConfigBuilder_ != null) {
+        checkConfigBuilder_.dispose();
+        checkConfigBuilder_ = null;
+      }
       return this;
     }
 
@@ -2148,6 +2259,18 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x04000000) != 0)) {
         pinnedRuleSets_.makeImmutable();
         result.pinnedRuleSets_ = pinnedRuleSets_;
+      }
+      if (((from_bitField0_ & 0x08000000) != 0)) {
+        result.readConfig_ = readConfigBuilder_ == null
+            ? readConfig_
+            : readConfigBuilder_.build();
+        to_bitField0_ |= 0x00000040;
+      }
+      if (((from_bitField0_ & 0x10000000) != 0)) {
+        result.checkConfig_ = checkConfigBuilder_ == null
+            ? checkConfig_
+            : checkConfigBuilder_.build();
+        to_bitField0_ |= 0x00000080;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -2344,6 +2467,12 @@ private static final long serialVersionUID = 0L;
         }
         onChanged();
       }
+      if (other.hasReadConfig()) {
+        mergeReadConfig(other.getReadConfig());
+      }
+      if (other.hasCheckConfig()) {
+        mergeCheckConfig(other.getCheckConfig());
+      }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
       return this;
@@ -2531,6 +2660,20 @@ private static final long serialVersionUID = 0L;
               pinnedRuleSets_.add(input.readStringRequireUtf8());
               break;
             } // case 338
+            case 346: {
+              input.readMessage(
+                  internalGetReadConfigFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x08000000;
+              break;
+            } // case 346
+            case 354: {
+              input.readMessage(
+                  internalGetCheckConfigFieldBuilder().getBuilder(),
+                  extensionRegistry);
+              bitField0_ |= 0x10000000;
+              break;
+            } // case 354
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -6290,6 +6433,289 @@ private static final long serialVersionUID = 0L;
       bitField0_ |= 0x04000000;
       onChanged();
       return this;
+    }
+
+    private io.github.panyam.agni.v1.webapi.ReadConfig readConfig_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder> readConfigBuilder_;
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     * @return Whether the readConfig field is set.
+     */
+    public boolean hasReadConfig() {
+      return ((bitField0_ & 0x08000000) != 0);
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     * @return The readConfig.
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig() {
+      if (readConfigBuilder_ == null) {
+        return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+      } else {
+        return readConfigBuilder_.getMessage();
+      }
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public Builder setReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
+      if (readConfigBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        readConfig_ = value;
+      } else {
+        readConfigBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x08000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public Builder setReadConfig(
+        io.github.panyam.agni.v1.webapi.ReadConfig.Builder builderForValue) {
+      if (readConfigBuilder_ == null) {
+        readConfig_ = builderForValue.build();
+      } else {
+        readConfigBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x08000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public Builder mergeReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
+      if (readConfigBuilder_ == null) {
+        if (((bitField0_ & 0x08000000) != 0) &&
+          readConfig_ != null &&
+          readConfig_ != io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance()) {
+          getReadConfigBuilder().mergeFrom(value);
+        } else {
+          readConfig_ = value;
+        }
+      } else {
+        readConfigBuilder_.mergeFrom(value);
+      }
+      if (readConfig_ != null) {
+        bitField0_ |= 0x08000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public Builder clearReadConfig() {
+      bitField0_ = (bitField0_ & ~0x08000000);
+      readConfig_ = null;
+      if (readConfigBuilder_ != null) {
+        readConfigBuilder_.dispose();
+        readConfigBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfig.Builder getReadConfigBuilder() {
+      bitField0_ |= 0x08000000;
+      onChanged();
+      return internalGetReadConfigFieldBuilder().getBuilder();
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder() {
+      if (readConfigBuilder_ != null) {
+        return readConfigBuilder_.getMessageOrBuilder();
+      } else {
+        return readConfig_ == null ?
+            io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
+      }
+    }
+    /**
+     * <pre>
+     * read_config and check_config are what this design reads and is checked under, each field
+     * replacing its project's when set (agni issue 2678).
+     * </pre>
+     *
+     * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder> 
+        internalGetReadConfigFieldBuilder() {
+      if (readConfigBuilder_ == null) {
+        readConfigBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder>(
+                getReadConfig(),
+                getParentForChildren(),
+                isClean());
+        readConfig_ = null;
+      }
+      return readConfigBuilder_;
+    }
+
+    private io.github.panyam.agni.v1.webapi.CheckConfig checkConfig_;
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.CheckConfig, io.github.panyam.agni.v1.webapi.CheckConfig.Builder, io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder> checkConfigBuilder_;
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     * @return Whether the checkConfig field is set.
+     */
+    public boolean hasCheckConfig() {
+      return ((bitField0_ & 0x10000000) != 0);
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     * @return The checkConfig.
+     */
+    public io.github.panyam.agni.v1.webapi.CheckConfig getCheckConfig() {
+      if (checkConfigBuilder_ == null) {
+        return checkConfig_ == null ? io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance() : checkConfig_;
+      } else {
+        return checkConfigBuilder_.getMessage();
+      }
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public Builder setCheckConfig(io.github.panyam.agni.v1.webapi.CheckConfig value) {
+      if (checkConfigBuilder_ == null) {
+        java.util.Objects.requireNonNull(value);
+        checkConfig_ = value;
+      } else {
+        checkConfigBuilder_.setMessage(value);
+      }
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public Builder setCheckConfig(
+        io.github.panyam.agni.v1.webapi.CheckConfig.Builder builderForValue) {
+      if (checkConfigBuilder_ == null) {
+        checkConfig_ = builderForValue.build();
+      } else {
+        checkConfigBuilder_.setMessage(builderForValue.build());
+      }
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public Builder mergeCheckConfig(io.github.panyam.agni.v1.webapi.CheckConfig value) {
+      if (checkConfigBuilder_ == null) {
+        if (((bitField0_ & 0x10000000) != 0) &&
+          checkConfig_ != null &&
+          checkConfig_ != io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance()) {
+          getCheckConfigBuilder().mergeFrom(value);
+        } else {
+          checkConfig_ = value;
+        }
+      } else {
+        checkConfigBuilder_.mergeFrom(value);
+      }
+      if (checkConfig_ != null) {
+        bitField0_ |= 0x10000000;
+        onChanged();
+      }
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public Builder clearCheckConfig() {
+      bitField0_ = (bitField0_ & ~0x10000000);
+      checkConfig_ = null;
+      if (checkConfigBuilder_ != null) {
+        checkConfigBuilder_.dispose();
+        checkConfigBuilder_ = null;
+      }
+      onChanged();
+      return this;
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.CheckConfig.Builder getCheckConfigBuilder() {
+      bitField0_ |= 0x10000000;
+      onChanged();
+      return internalGetCheckConfigFieldBuilder().getBuilder();
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    public io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder getCheckConfigOrBuilder() {
+      if (checkConfigBuilder_ != null) {
+        return checkConfigBuilder_.getMessageOrBuilder();
+      } else {
+        return checkConfig_ == null ?
+            io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance() : checkConfig_;
+      }
+    }
+    /**
+     * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
+     */
+    private com.google.protobuf.SingleFieldBuilder<
+        io.github.panyam.agni.v1.webapi.CheckConfig, io.github.panyam.agni.v1.webapi.CheckConfig.Builder, io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder> 
+        internalGetCheckConfigFieldBuilder() {
+      if (checkConfigBuilder_ == null) {
+        checkConfigBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+            io.github.panyam.agni.v1.webapi.CheckConfig, io.github.panyam.agni.v1.webapi.CheckConfig.Builder, io.github.panyam.agni.v1.webapi.CheckConfigOrBuilder>(
+                getCheckConfig(),
+                getParentForChildren(),
+                isClean());
+        checkConfig_ = null;
+      }
+      return checkConfigBuilder_;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.Design)

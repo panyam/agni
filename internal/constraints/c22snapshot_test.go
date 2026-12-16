@@ -1,6 +1,7 @@
 package constraints
 
 import (
+	"regexp"
 	"strings"
 	"testing"
 
@@ -18,7 +19,11 @@ import (
 // loaded design: a stored convention or checklist, a set's text, a stored review, a review the caller
 // already holds, or a board's packed layers, keys or features looked up by their content key
 // (GetBoardLayers, GetBoardKeys and GetBoardFeatures, agni issues 2044, 2048 and 2027). That key names the bytes, and a snapshot in the
-// request would make each reload a new URL a browser could not answer from its cache.
+// request would make each reload a new URL a browser could not answer from its cache. LexiconService
+// also serves stored lexicons, "lexicons/{lexicon}" with their assignments and keys (agni issue
+// 2677), which are records rather than questions about a design.
+var storedLexicon = regexp.MustCompile(`^(Create|Get|List|BatchGet|Update|Delete|BatchUpdate)Lexicon(s|Assignments?|Keys?)?$`)
+
 func TestC22AnalysisRequestsNameASnapshot(t *testing.T) {
 	services := []protoreflect.ServiceDescriptor{
 		webapi.File_agni_v1_webapi_checks_proto.Services().ByName("CheckService"),
@@ -44,7 +49,7 @@ func TestC22AnalysisRequestsNameASnapshot(t *testing.T) {
 		for i := 0; i < svc.Methods().Len(); i++ {
 			m := svc.Methods().Get(i)
 			name := string(m.Name())
-			if exempt[name] {
+			if exempt[name] || storedLexicon.MatchString(name) {
 				continue
 			}
 			checked++

@@ -72,7 +72,7 @@ func TestGetLexiconListsACandidate(t *testing.T) {
 		t.Fatal(err)
 	}
 	name := snap.GetName()
-	resp, err := NewLexiconService(checks).GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: name, Candidate: cand})
+	resp, err := NewLexiconService(checks).GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: name, Candidate: cand})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -87,7 +87,7 @@ func TestGetLexiconListsACandidate(t *testing.T) {
 		t.Errorf("convention = %v, want the candidate with its rule", resp.GetConvention())
 	}
 	cand.Lexicon.Net.Rail.Patterns = []string{"("}
-	if _, err := NewLexiconService(checks).GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: name, Candidate: cand}); !errors.Is(err, ErrInvalidArgument) {
+	if _, err := NewLexiconService(checks).GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: name, Candidate: cand}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("a bad pattern: err = %v, want ErrInvalidArgument", err)
 	}
 }
@@ -147,7 +147,7 @@ func TestGetLexiconListsMakerMissesWhenAsked(t *testing.T) {
 		t.Fatal(err)
 	}
 	lex := NewLexiconService(checks)
-	resp, err := lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap.GetName(), MakerMisses: true})
+	resp, err := lex.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snap.GetName(), MakerMisses: true})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -159,7 +159,7 @@ func TestGetLexiconListsMakerMissesWhenAsked(t *testing.T) {
 		!slices.Equal(m.GetDatasheetMakers(), []string{"Acme Semiconductor"}) || !slices.Equal(m.GetRefDes(), []string{"U2", "U10"}) {
 		t.Errorf("the miss = %v; want Acme Semi on U2 and U10 against Acme Semiconductor", m)
 	}
-	resp, err = lex.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap.GetName()})
+	resp, err = lex.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snap.GetName()})
 	if err != nil {
 		t.Fatal(err)
 	}

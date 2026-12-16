@@ -131,7 +131,7 @@ describe("LexiconPresenter", () => {
   function harness(start?: NamingConvention) {
     const sent: NamingConvention[] = [];
     const client: LexiconClient = {
-      getLexicon: vi.fn(async (req) => {
+      getEffectiveLexicon: vi.fn(async (req) => {
         if (req.candidate?.lexicon?.net?.rail?.patterns.includes("(")) throw new Error("[invalid_argument] invalid argument: bad pattern");
         return { entries: [entry("net.rail", "pattern", "x")], convention: req.candidate ?? start } as never;
       }),

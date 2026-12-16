@@ -30,7 +30,8 @@ func openDefault(t *testing.T) *session {
 // The walkthrough says the design's convention adds one rail pattern to the built-ins.
 func TestTheDesignAddsOneRailPattern(t *testing.T) {
 	s := openDefault(t)
-	r, err := s.lex.GetLexicon(context.Background(), &webapi.GetLexiconRequest{Snapshot: s.snap})
+	//lint:ignore SA1019 the deprecated rpc answers until its removal trigger (agni issue 2420)
+	r, err := s.lex.GetEffectiveLexicon(context.Background(), &webapi.GetEffectiveLexiconRequest{Snapshot: s.snap})
 	if err != nil {
 		t.Fatal(err)
 	}

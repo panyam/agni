@@ -1,39 +1,49 @@
-// The two kinds of record a server keeps from a project folder (agni issue 2451): a library, how to
-// read a design, and a rule set, what to check it for. The store's pages for both are one set of
-// panels, and a KeptKind says which kind a page shows: its names, its sections and its calls.
+// The kinds of record a server keeps, and the store's pages show. A library says how to read a design
+// and a rule set what to check it for (agni issue 2451), and both come from a project folder. A
+// lexicon, a BOM mapping and a part list are each one section of how a design reads, kept on their own
+// and edited only here (agni issue 2677). The pages for every kind are one set of panels, and a
+// KeptKind says which kind a page shows: its names, its sections and its calls.
 import type { ArtifactSource } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { Library } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import type { Lexicon } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
+import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
 import type { RuleSet } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import type { SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { libraryClient, ruleSetClient } from "./api.js";
+import { bomMappingClient, lexiconClient, libraryClient, partListClient, ruleSetClient } from "./api.js";
 
-// Kept is what a library and a rule set share, all the panels read beyond their sections.
+// Kept is what every kind shares, all the panels read beyond their sections. A kind kept from a
+// project folder has files and may have a source, and the others have neither.
 export interface Kept {
   name: string;
   title: string;
-  files: SnapshotFile[];
+  files?: SnapshotFile[];
   hash: string;
   updateTime?: Timestamp;
   source?: ArtifactSource;
 }
 
-// KeptCalls are one kind's RPCs, each answering with the record as Kept.
+// KeptCalls are one kind's RPCs, each answering with the record as Kept. A kind kept from a project
+// folder has importFiles, link, unlink and sync, and the pages leave out the controls for a kind
+// without them.
 export interface KeptCalls {
   list(pageToken: string): Promise<{ items: Kept[]; next: string }>;
   get(name: string): Promise<Kept>;
-  importFiles(req: { id: string; title: string; files: SnapshotFile[] }): Promise<Kept>;
-  link(req: { id: string; title: string; source: { mount: string; path: string; ref: string } }): Promise<Kept>;
-  unlink(name: string): Promise<Kept>;
-  sync(name: string): Promise<{ kept?: Kept; changed: boolean; toVersion: string }>;
+  importFiles?(req: { id: string; title: string; files: SnapshotFile[] }): Promise<Kept>;
+  link?(req: { id: string; title: string; source: { mount: string; path: string; ref: string } }): Promise<Kept>;
+  unlink?(name: string): Promise<Kept>;
+  sync?(name: string): Promise<{ kept?: Kept; changed: boolean; toVersion: string }>;
   remove(name: string): Promise<void>;
 }
+
+// StoreSpace is one of the store's URL spaces, the list page of a kind, "/lexicons/".
+export type StoreSpace = "designs" | "projects" | "libraries" | "rulesets" | "lexicons" | "bomMappings" | "partLists";
 
 // KeptKind is one kind as the pages show it.
 export interface KeptKind {
   // list and one are the route kinds of its list page and of one record's page.
-  list: "libraries" | "rulesets";
-  one: "library" | "ruleset";
+  list: Exclude<StoreSpace, "designs" | "projects">;
+  one: "library" | "ruleset" | "lexicon" | "bomMapping" | "partList";
   // prefix starts a record's name, "libraries/", and page is its pages' URL space, "/libraries/".
   prefix: string;
   page: string;
@@ -128,6 +138,87 @@ export const RULE_SETS: KeptKind = {
       },
       remove: async (name) => {
         await c.deleteRuleSet({ name });
+      },
+    };
+  },
+};
+
+export const LEXICONS: KeptKind = {
+  list: "lexicons",
+  one: "lexicon",
+  prefix: "lexicons/",
+  page: "/lexicons/",
+  noun: "lexicon",
+  nouns: "lexicons",
+  tagline: "A lexicon says what a design's names mean: which nets are rails or grounds, and the assignments that stamp properties on nets. A project or a design names the lexicon it reads under.",
+  sections: (k) => {
+    const l = (k as Lexicon).lexicon;
+    return [
+      { label: "Assignments", value: String(l?.assign.length ?? 0) },
+      { label: "Keys", value: String(Object.keys(l?.keys ?? {}).length) },
+    ];
+  },
+  calls: () => {
+    const c = lexiconClient();
+    return {
+      list: async (pageToken) => {
+        const r = await c.listLexicons({ pageToken });
+        return { items: r.lexicons, next: r.nextPageToken };
+      },
+      get: (name) => c.getLexicon({ name }),
+      remove: async (name) => {
+        await c.deleteLexicon({ name });
+      },
+    };
+  },
+};
+
+export const BOM_MAPPINGS: KeptKind = {
+  list: "bomMappings",
+  one: "bomMapping",
+  prefix: "bomMappings/",
+  page: "/bomMappings/",
+  noun: "BOM mapping",
+  nouns: "BOM mappings",
+  tagline: "A BOM mapping says which of a BOM's columns hold the reference designator, the maker part number, the maker and the quantity. A project or a design names the mapping its BOM reads under.",
+  sections: (k) => {
+    const m = (k as BomMapping).mapping;
+    return m?.mpnColumn ? [{ label: "Part number column", value: m.mpnColumn }] : [];
+  },
+  calls: () => {
+    const c = bomMappingClient();
+    return {
+      list: async (pageToken) => {
+        const r = await c.listBomMappings({ pageToken });
+        return { items: r.bomMappings, next: r.nextPageToken };
+      },
+      get: (name) => c.getBomMapping({ name }),
+      remove: async (name) => {
+        await c.deleteBomMapping({ name });
+      },
+    };
+  },
+};
+
+export const PART_LISTS: KeptKind = {
+  list: "partLists",
+  one: "partList",
+  prefix: "partLists/",
+  page: "/partLists/",
+  noun: "part list",
+  nouns: "part lists",
+  tagline: "A part list holds the parts a team approves, each with every maker part it may be built with. A project or a design names the list a check judges its placements against.",
+  sections: () => [],
+  calls: () => {
+    const c = partListClient();
+    return {
+      list: async (pageToken) => {
+        const r = await c.listPartLists({ pageToken });
+        return { items: r.partLists, next: r.nextPageToken };
+      },
+      get: (name) => c.getPartList({ name }),
+      remove: async (name) => {
+        await c.deletePartList({ name });
       },
     };
   },

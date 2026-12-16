@@ -129,7 +129,12 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 	// It names each library and rule set it read with its hash, and the commit each linked one was
 	// read at, so a report after a push says which rules it ran (agni issues 1801, 2451).
 	var libs, sets []*storepb.KeptRecord
+	// A lexicon, BOM mapping, part list or symbol pack goes in its read_config (agni issue 2678).
+	r.ReadConfig = resolvedReadConfig(read)
 	for _, p := range read {
+		if isReadConfigKind(p.GetName()) {
+			continue
+		}
 		if _, ok := librariesKind.id(p.GetName()); ok {
 			libs = append(libs, p)
 			r.Libraries, r.LibraryHashes = append(r.Libraries, p.GetName()), append(r.LibraryHashes, p.GetHash())

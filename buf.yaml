@@ -17,7 +17,32 @@ breaking:
   # LibraryKeyService, and agni 2647 RuleSetService's part reads to the rule set part services.
   # Remove these entries at the first release tag after v0.19.7. Each earlier ignore went once a tag
   # after its change existed (agni issue 2666).
+  # agni 2677 moved a library's assignments, keys, BOM mapping and approved parts into lexicons/,
+  # bomMappings/ and partLists/, and renamed LexiconService.GetLexicon (a snapshot's effective
+  # lexicon) to GetEffectiveLexicon so GetLexicon reads a stored lexicon. v0.19.8 shipped the library
+  # section services, so their move into bom_mappings.proto and part_lists.proto is ignored too.
+  # Remove its entries at the first release tag after v0.19.8.
   ignore_only:
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/libraries.proto
       - protos/agni/v1/webapi/rulesets.proto
+    FIELD_NO_DELETE:
+      - protos/agni/v1/webapi/lexicon.proto
+    FIELD_SAME_CARDINALITY:
+      - protos/agni/v1/webapi/lexicon.proto
+    FIELD_SAME_JSON_NAME:
+      - protos/agni/v1/webapi/lexicon.proto
+    FIELD_SAME_NAME:
+      - protos/agni/v1/webapi/lexicon.proto
+    FIELD_SAME_TYPE:
+      - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/bom_mappings.proto
+      - protos/agni/v1/webapi/part_lists.proto
+    MESSAGE_NO_DELETE:
+      - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/libraries.proto
+    RPC_SAME_RESPONSE_TYPE:
+      - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/bom_mappings.proto
+    FILE_NO_DELETE:
+      - protos/agni/v1/webapi/library_sections.proto

@@ -841,461 +841,6 @@ func (x *SyncLibraryResponse) GetChanged() bool {
 	return false
 }
 
-// LibraryAssignment is one assignment of a library's lexicon. LibraryAssignmentService
-// (library_sections.proto) reads and edits them.
-type LibraryAssignment struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
-	Assignment    *config.Assignment     `protobuf:"bytes,2,opt,name=assignment,proto3" json:"assignment,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *LibraryAssignment) Reset() {
-	*x = LibraryAssignment{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[13]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LibraryAssignment) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LibraryAssignment) ProtoMessage() {}
-
-func (x *LibraryAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[13]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use LibraryAssignment.ProtoReflect.Descriptor instead.
-func (*LibraryAssignment) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{13}
-}
-
-func (x *LibraryAssignment) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *LibraryAssignment) GetAssignment() *config.Assignment {
-	if x != nil {
-		return x.Assignment
-	}
-	return nil
-}
-
-// LibraryKey is one key a library's lexicon declares. LibraryKeyService reads and edits them.
-type LibraryKey struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
-	Spec          *config.KeySpec        `protobuf:"bytes,2,opt,name=spec,proto3" json:"spec,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *LibraryKey) Reset() {
-	*x = LibraryKey{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[14]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *LibraryKey) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*LibraryKey) ProtoMessage() {}
-
-func (x *LibraryKey) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[14]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use LibraryKey.ProtoReflect.Descriptor instead.
-func (*LibraryKey) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{14}
-}
-
-func (x *LibraryKey) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *LibraryKey) GetSpec() *config.KeySpec {
-	if x != nil {
-		return x.Spec
-	}
-	return nil
-}
-
-type ListLibraryAssignmentsRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
-	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListLibraryAssignmentsRequest) Reset() {
-	*x = ListLibraryAssignmentsRequest{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[15]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListLibraryAssignmentsRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListLibraryAssignmentsRequest) ProtoMessage() {}
-
-func (x *ListLibraryAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[15]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListLibraryAssignmentsRequest.ProtoReflect.Descriptor instead.
-func (*ListLibraryAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{15}
-}
-
-func (x *ListLibraryAssignmentsRequest) GetParent() string {
-	if x != nil {
-		return x.Parent
-	}
-	return ""
-}
-
-func (x *ListLibraryAssignmentsRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListLibraryAssignmentsRequest) GetPageToken() string {
-	if x != nil {
-		return x.PageToken
-	}
-	return ""
-}
-
-func (x *ListLibraryAssignmentsRequest) GetDraft() string {
-	if x != nil {
-		return x.Draft
-	}
-	return ""
-}
-
-type ListLibraryAssignmentsResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Assignments   []*LibraryAssignment   `protobuf:"bytes,1,rep,name=assignments,proto3" json:"assignments,omitempty"`
-	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListLibraryAssignmentsResponse) Reset() {
-	*x = ListLibraryAssignmentsResponse{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[16]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListLibraryAssignmentsResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListLibraryAssignmentsResponse) ProtoMessage() {}
-
-func (x *ListLibraryAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[16]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListLibraryAssignmentsResponse.ProtoReflect.Descriptor instead.
-func (*ListLibraryAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{16}
-}
-
-func (x *ListLibraryAssignmentsResponse) GetAssignments() []*LibraryAssignment {
-	if x != nil {
-		return x.Assignments
-	}
-	return nil
-}
-
-func (x *ListLibraryAssignmentsResponse) GetNextPageToken() string {
-	if x != nil {
-		return x.NextPageToken
-	}
-	return ""
-}
-
-type GetLibraryAssignmentRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/assignments/{assignment}"
-	// draft reads it as this draft of the library leaves it.
-	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetLibraryAssignmentRequest) Reset() {
-	*x = GetLibraryAssignmentRequest{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[17]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetLibraryAssignmentRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetLibraryAssignmentRequest) ProtoMessage() {}
-
-func (x *GetLibraryAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[17]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetLibraryAssignmentRequest.ProtoReflect.Descriptor instead.
-func (*GetLibraryAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{17}
-}
-
-func (x *GetLibraryAssignmentRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *GetLibraryAssignmentRequest) GetDraft() string {
-	if x != nil {
-		return x.Draft
-	}
-	return ""
-}
-
-type ListLibraryKeysRequest struct {
-	state     protoimpl.MessageState `protogen:"open.v1"`
-	Parent    string                 `protobuf:"bytes,1,opt,name=parent,proto3" json:"parent,omitempty"` // "libraries/{library}"
-	PageSize  int32                  `protobuf:"varint,2,opt,name=page_size,json=pageSize,proto3" json:"page_size,omitempty"`
-	PageToken string                 `protobuf:"bytes,3,opt,name=page_token,json=pageToken,proto3" json:"page_token,omitempty"`
-	// draft lists them as this draft of the library leaves them, "libraries/{library}/drafts/{draft}".
-	Draft         string `protobuf:"bytes,4,opt,name=draft,proto3" json:"draft,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListLibraryKeysRequest) Reset() {
-	*x = ListLibraryKeysRequest{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[18]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListLibraryKeysRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListLibraryKeysRequest) ProtoMessage() {}
-
-func (x *ListLibraryKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[18]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListLibraryKeysRequest.ProtoReflect.Descriptor instead.
-func (*ListLibraryKeysRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{18}
-}
-
-func (x *ListLibraryKeysRequest) GetParent() string {
-	if x != nil {
-		return x.Parent
-	}
-	return ""
-}
-
-func (x *ListLibraryKeysRequest) GetPageSize() int32 {
-	if x != nil {
-		return x.PageSize
-	}
-	return 0
-}
-
-func (x *ListLibraryKeysRequest) GetPageToken() string {
-	if x != nil {
-		return x.PageToken
-	}
-	return ""
-}
-
-func (x *ListLibraryKeysRequest) GetDraft() string {
-	if x != nil {
-		return x.Draft
-	}
-	return ""
-}
-
-type ListLibraryKeysResponse struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Keys          []*LibraryKey          `protobuf:"bytes,1,rep,name=keys,proto3" json:"keys,omitempty"`
-	NextPageToken string                 `protobuf:"bytes,2,opt,name=next_page_token,json=nextPageToken,proto3" json:"next_page_token,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *ListLibraryKeysResponse) Reset() {
-	*x = ListLibraryKeysResponse{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[19]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *ListLibraryKeysResponse) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*ListLibraryKeysResponse) ProtoMessage() {}
-
-func (x *ListLibraryKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[19]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use ListLibraryKeysResponse.ProtoReflect.Descriptor instead.
-func (*ListLibraryKeysResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{19}
-}
-
-func (x *ListLibraryKeysResponse) GetKeys() []*LibraryKey {
-	if x != nil {
-		return x.Keys
-	}
-	return nil
-}
-
-func (x *ListLibraryKeysResponse) GetNextPageToken() string {
-	if x != nil {
-		return x.NextPageToken
-	}
-	return ""
-}
-
-type GetLibraryKeyRequest struct {
-	state protoimpl.MessageState `protogen:"open.v1"`
-	Name  string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"` // "libraries/{library}/keys/{key}"
-	// draft reads it as this draft of the library leaves it.
-	Draft         string `protobuf:"bytes,2,opt,name=draft,proto3" json:"draft,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
-}
-
-func (x *GetLibraryKeyRequest) Reset() {
-	*x = GetLibraryKeyRequest{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[20]
-	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-	ms.StoreMessageInfo(mi)
-}
-
-func (x *GetLibraryKeyRequest) String() string {
-	return protoimpl.X.MessageStringOf(x)
-}
-
-func (*GetLibraryKeyRequest) ProtoMessage() {}
-
-func (x *GetLibraryKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[20]
-	if x != nil {
-		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
-		if ms.LoadMessageInfo() == nil {
-			ms.StoreMessageInfo(mi)
-		}
-		return ms
-	}
-	return mi.MessageOf(x)
-}
-
-// Deprecated: Use GetLibraryKeyRequest.ProtoReflect.Descriptor instead.
-func (*GetLibraryKeyRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{20}
-}
-
-func (x *GetLibraryKeyRequest) GetName() string {
-	if x != nil {
-		return x.Name
-	}
-	return ""
-}
-
-func (x *GetLibraryKeyRequest) GetDraft() string {
-	if x != nil {
-		return x.Draft
-	}
-	return ""
-}
-
 type RenderLibraryRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// name is a stored library, "libraries/{library}". Give it or config.
@@ -1310,7 +855,7 @@ type RenderLibraryRequest struct {
 
 func (x *RenderLibraryRequest) Reset() {
 	*x = RenderLibraryRequest{}
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[13]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1322,7 +867,7 @@ func (x *RenderLibraryRequest) String() string {
 func (*RenderLibraryRequest) ProtoMessage() {}
 
 func (x *RenderLibraryRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_libraries_proto_msgTypes[13]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1335,7 +880,7 @@ func (x *RenderLibraryRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use RenderLibraryRequest.ProtoReflect.Descriptor instead.
 func (*RenderLibraryRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_libraries_proto_rawDescGZIP(), []int{13}
 }
 
 func (x *RenderLibraryRequest) GetName() string {
@@ -1424,40 +969,7 @@ const file_agni_v1_webapi_libraries_proto_rawDesc = "" +
 	"\ffrom_version\x18\x02 \x01(\tR\vfromVersion\x12\x1d\n" +
 	"\n" +
 	"to_version\x18\x03 \x01(\tR\ttoVersion\x12\x18\n" +
-	"\achanged\x18\x04 \x01(\bR\achanged\"c\n" +
-	"\x11LibraryAssignment\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
-	"\n" +
-	"assignment\x18\x02 \x01(\v2\x1a.agni.v1.config.AssignmentR\n" +
-	"assignment\"M\n" +
-	"\n" +
-	"LibraryKey\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12+\n" +
-	"\x04spec\x18\x02 \x01(\v2\x17.agni.v1.config.KeySpecR\x04spec\"\x89\x01\n" +
-	"\x1dListLibraryAssignmentsRequest\x12\x16\n" +
-	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
-	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
-	"\x05draft\x18\x04 \x01(\tR\x05draft\"\x8d\x01\n" +
-	"\x1eListLibraryAssignmentsResponse\x12C\n" +
-	"\vassignments\x18\x01 \x03(\v2!.agni.v1.webapi.LibraryAssignmentR\vassignments\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"G\n" +
-	"\x1bGetLibraryAssignmentRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05draft\x18\x02 \x01(\tR\x05draft\"\x82\x01\n" +
-	"\x16ListLibraryKeysRequest\x12\x16\n" +
-	"\x06parent\x18\x01 \x01(\tR\x06parent\x12\x1b\n" +
-	"\tpage_size\x18\x02 \x01(\x05R\bpageSize\x12\x1d\n" +
-	"\n" +
-	"page_token\x18\x03 \x01(\tR\tpageToken\x12\x14\n" +
-	"\x05draft\x18\x04 \x01(\tR\x05draft\"q\n" +
-	"\x17ListLibraryKeysResponse\x12.\n" +
-	"\x04keys\x18\x01 \x03(\v2\x1a.agni.v1.webapi.LibraryKeyR\x04keys\x12&\n" +
-	"\x0fnext_page_token\x18\x02 \x01(\tR\rnextPageToken\"@\n" +
-	"\x14GetLibraryKeyRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
-	"\x05draft\x18\x02 \x01(\tR\x05draft\"w\n" +
+	"\achanged\x18\x04 \x01(\bR\achanged\"w\n" +
 	"\x14RenderLibraryRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x125\n" +
 	"\x06config\x18\x02 \x01(\v2\x1d.agni.v1.webapi.LibraryConfigR\x06config\x12\x14\n" +
@@ -1487,91 +999,77 @@ func file_agni_v1_webapi_libraries_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_libraries_proto_rawDescData
 }
 
-var file_agni_v1_webapi_libraries_proto_msgTypes = make([]protoimpl.MessageInfo, 23)
+var file_agni_v1_webapi_libraries_proto_msgTypes = make([]protoimpl.MessageInfo, 15)
 var file_agni_v1_webapi_libraries_proto_goTypes = []any{
-	(*LibraryConfig)(nil),                  // 0: agni.v1.webapi.LibraryConfig
-	(*Library)(nil),                        // 1: agni.v1.webapi.Library
-	(*CreateLibraryRequest)(nil),           // 2: agni.v1.webapi.CreateLibraryRequest
-	(*GetLibraryRequest)(nil),              // 3: agni.v1.webapi.GetLibraryRequest
-	(*ListLibrariesRequest)(nil),           // 4: agni.v1.webapi.ListLibrariesRequest
-	(*ListLibrariesResponse)(nil),          // 5: agni.v1.webapi.ListLibrariesResponse
-	(*UpdateLibraryRequest)(nil),           // 6: agni.v1.webapi.UpdateLibraryRequest
-	(*DeleteLibraryRequest)(nil),           // 7: agni.v1.webapi.DeleteLibraryRequest
-	(*ImportLibraryFilesRequest)(nil),      // 8: agni.v1.webapi.ImportLibraryFilesRequest
-	(*LinkLibraryRequest)(nil),             // 9: agni.v1.webapi.LinkLibraryRequest
-	(*UnlinkLibraryRequest)(nil),           // 10: agni.v1.webapi.UnlinkLibraryRequest
-	(*SyncLibraryRequest)(nil),             // 11: agni.v1.webapi.SyncLibraryRequest
-	(*SyncLibraryResponse)(nil),            // 12: agni.v1.webapi.SyncLibraryResponse
-	(*LibraryAssignment)(nil),              // 13: agni.v1.webapi.LibraryAssignment
-	(*LibraryKey)(nil),                     // 14: agni.v1.webapi.LibraryKey
-	(*ListLibraryAssignmentsRequest)(nil),  // 15: agni.v1.webapi.ListLibraryAssignmentsRequest
-	(*ListLibraryAssignmentsResponse)(nil), // 16: agni.v1.webapi.ListLibraryAssignmentsResponse
-	(*GetLibraryAssignmentRequest)(nil),    // 17: agni.v1.webapi.GetLibraryAssignmentRequest
-	(*ListLibraryKeysRequest)(nil),         // 18: agni.v1.webapi.ListLibraryKeysRequest
-	(*ListLibraryKeysResponse)(nil),        // 19: agni.v1.webapi.ListLibraryKeysResponse
-	(*GetLibraryKeyRequest)(nil),           // 20: agni.v1.webapi.GetLibraryKeyRequest
-	(*RenderLibraryRequest)(nil),           // 21: agni.v1.webapi.RenderLibraryRequest
-	nil,                                    // 22: agni.v1.webapi.LibraryConfig.LibraryDocsEntry
-	(*LibraryModule)(nil),                  // 23: agni.v1.webapi.LibraryModule
-	(*config.BomMapping)(nil),              // 24: agni.v1.config.BomMapping
-	(*config.NamingLexicon)(nil),           // 25: agni.v1.config.NamingLexicon
-	(*ir.ApprovedPart)(nil),                // 26: agni.v1.ir.ApprovedPart
-	(*SnapshotFile)(nil),                   // 27: agni.v1.webapi.SnapshotFile
-	(*timestamppb.Timestamp)(nil),          // 28: google.protobuf.Timestamp
-	(*ArtifactSource)(nil),                 // 29: agni.v1.webapi.ArtifactSource
-	(*fieldmaskpb.FieldMask)(nil),          // 30: google.protobuf.FieldMask
-	(*config.Assignment)(nil),              // 31: agni.v1.config.Assignment
-	(*config.KeySpec)(nil),                 // 32: agni.v1.config.KeySpec
-	(*emptypb.Empty)(nil),                  // 33: google.protobuf.Empty
-	(*RenderedPack)(nil),                   // 34: agni.v1.webapi.RenderedPack
+	(*LibraryConfig)(nil),             // 0: agni.v1.webapi.LibraryConfig
+	(*Library)(nil),                   // 1: agni.v1.webapi.Library
+	(*CreateLibraryRequest)(nil),      // 2: agni.v1.webapi.CreateLibraryRequest
+	(*GetLibraryRequest)(nil),         // 3: agni.v1.webapi.GetLibraryRequest
+	(*ListLibrariesRequest)(nil),      // 4: agni.v1.webapi.ListLibrariesRequest
+	(*ListLibrariesResponse)(nil),     // 5: agni.v1.webapi.ListLibrariesResponse
+	(*UpdateLibraryRequest)(nil),      // 6: agni.v1.webapi.UpdateLibraryRequest
+	(*DeleteLibraryRequest)(nil),      // 7: agni.v1.webapi.DeleteLibraryRequest
+	(*ImportLibraryFilesRequest)(nil), // 8: agni.v1.webapi.ImportLibraryFilesRequest
+	(*LinkLibraryRequest)(nil),        // 9: agni.v1.webapi.LinkLibraryRequest
+	(*UnlinkLibraryRequest)(nil),      // 10: agni.v1.webapi.UnlinkLibraryRequest
+	(*SyncLibraryRequest)(nil),        // 11: agni.v1.webapi.SyncLibraryRequest
+	(*SyncLibraryResponse)(nil),       // 12: agni.v1.webapi.SyncLibraryResponse
+	(*RenderLibraryRequest)(nil),      // 13: agni.v1.webapi.RenderLibraryRequest
+	nil,                               // 14: agni.v1.webapi.LibraryConfig.LibraryDocsEntry
+	(*LibraryModule)(nil),             // 15: agni.v1.webapi.LibraryModule
+	(*config.BomMapping)(nil),         // 16: agni.v1.config.BomMapping
+	(*config.NamingLexicon)(nil),      // 17: agni.v1.config.NamingLexicon
+	(*ir.ApprovedPart)(nil),           // 18: agni.v1.ir.ApprovedPart
+	(*SnapshotFile)(nil),              // 19: agni.v1.webapi.SnapshotFile
+	(*timestamppb.Timestamp)(nil),     // 20: google.protobuf.Timestamp
+	(*ArtifactSource)(nil),            // 21: agni.v1.webapi.ArtifactSource
+	(*fieldmaskpb.FieldMask)(nil),     // 22: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),             // 23: google.protobuf.Empty
+	(*RenderedPack)(nil),              // 24: agni.v1.webapi.RenderedPack
 }
 var file_agni_v1_webapi_libraries_proto_depIdxs = []int32{
-	23, // 0: agni.v1.webapi.LibraryConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
-	22, // 1: agni.v1.webapi.LibraryConfig.library_docs:type_name -> agni.v1.webapi.LibraryConfig.LibraryDocsEntry
-	24, // 2: agni.v1.webapi.LibraryConfig.bom:type_name -> agni.v1.config.BomMapping
-	25, // 3: agni.v1.webapi.LibraryConfig.lexicon:type_name -> agni.v1.config.NamingLexicon
-	26, // 4: agni.v1.webapi.LibraryConfig.approved_parts:type_name -> agni.v1.ir.ApprovedPart
+	15, // 0: agni.v1.webapi.LibraryConfig.library_modules:type_name -> agni.v1.webapi.LibraryModule
+	14, // 1: agni.v1.webapi.LibraryConfig.library_docs:type_name -> agni.v1.webapi.LibraryConfig.LibraryDocsEntry
+	16, // 2: agni.v1.webapi.LibraryConfig.bom:type_name -> agni.v1.config.BomMapping
+	17, // 3: agni.v1.webapi.LibraryConfig.lexicon:type_name -> agni.v1.config.NamingLexicon
+	18, // 4: agni.v1.webapi.LibraryConfig.approved_parts:type_name -> agni.v1.ir.ApprovedPart
 	0,  // 5: agni.v1.webapi.Library.config:type_name -> agni.v1.webapi.LibraryConfig
-	27, // 6: agni.v1.webapi.Library.files:type_name -> agni.v1.webapi.SnapshotFile
-	28, // 7: agni.v1.webapi.Library.update_time:type_name -> google.protobuf.Timestamp
-	29, // 8: agni.v1.webapi.Library.source:type_name -> agni.v1.webapi.ArtifactSource
+	19, // 6: agni.v1.webapi.Library.files:type_name -> agni.v1.webapi.SnapshotFile
+	20, // 7: agni.v1.webapi.Library.update_time:type_name -> google.protobuf.Timestamp
+	21, // 8: agni.v1.webapi.Library.source:type_name -> agni.v1.webapi.ArtifactSource
 	1,  // 9: agni.v1.webapi.CreateLibraryRequest.library:type_name -> agni.v1.webapi.Library
 	1,  // 10: agni.v1.webapi.ListLibrariesResponse.libraries:type_name -> agni.v1.webapi.Library
 	1,  // 11: agni.v1.webapi.UpdateLibraryRequest.library:type_name -> agni.v1.webapi.Library
-	30, // 12: agni.v1.webapi.UpdateLibraryRequest.update_mask:type_name -> google.protobuf.FieldMask
-	27, // 13: agni.v1.webapi.ImportLibraryFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
-	29, // 14: agni.v1.webapi.LinkLibraryRequest.source:type_name -> agni.v1.webapi.ArtifactSource
+	22, // 12: agni.v1.webapi.UpdateLibraryRequest.update_mask:type_name -> google.protobuf.FieldMask
+	19, // 13: agni.v1.webapi.ImportLibraryFilesRequest.files:type_name -> agni.v1.webapi.SnapshotFile
+	21, // 14: agni.v1.webapi.LinkLibraryRequest.source:type_name -> agni.v1.webapi.ArtifactSource
 	1,  // 15: agni.v1.webapi.SyncLibraryResponse.library:type_name -> agni.v1.webapi.Library
-	31, // 16: agni.v1.webapi.LibraryAssignment.assignment:type_name -> agni.v1.config.Assignment
-	32, // 17: agni.v1.webapi.LibraryKey.spec:type_name -> agni.v1.config.KeySpec
-	13, // 18: agni.v1.webapi.ListLibraryAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LibraryAssignment
-	14, // 19: agni.v1.webapi.ListLibraryKeysResponse.keys:type_name -> agni.v1.webapi.LibraryKey
-	0,  // 20: agni.v1.webapi.RenderLibraryRequest.config:type_name -> agni.v1.webapi.LibraryConfig
-	2,  // 21: agni.v1.webapi.LibraryService.CreateLibrary:input_type -> agni.v1.webapi.CreateLibraryRequest
-	3,  // 22: agni.v1.webapi.LibraryService.GetLibrary:input_type -> agni.v1.webapi.GetLibraryRequest
-	4,  // 23: agni.v1.webapi.LibraryService.ListLibraries:input_type -> agni.v1.webapi.ListLibrariesRequest
-	6,  // 24: agni.v1.webapi.LibraryService.UpdateLibrary:input_type -> agni.v1.webapi.UpdateLibraryRequest
-	7,  // 25: agni.v1.webapi.LibraryService.DeleteLibrary:input_type -> agni.v1.webapi.DeleteLibraryRequest
-	8,  // 26: agni.v1.webapi.LibraryService.ImportLibraryFiles:input_type -> agni.v1.webapi.ImportLibraryFilesRequest
-	9,  // 27: agni.v1.webapi.LibraryService.LinkLibrary:input_type -> agni.v1.webapi.LinkLibraryRequest
-	10, // 28: agni.v1.webapi.LibraryService.UnlinkLibrary:input_type -> agni.v1.webapi.UnlinkLibraryRequest
-	11, // 29: agni.v1.webapi.LibraryService.SyncLibrary:input_type -> agni.v1.webapi.SyncLibraryRequest
-	21, // 30: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
-	1,  // 31: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 32: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
-	5,  // 33: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
-	1,  // 34: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
-	33, // 35: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
-	1,  // 36: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
-	1,  // 37: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
-	1,  // 38: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
-	12, // 39: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
-	34, // 40: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
-	31, // [31:41] is the sub-list for method output_type
-	21, // [21:31] is the sub-list for method input_type
-	21, // [21:21] is the sub-list for extension type_name
-	21, // [21:21] is the sub-list for extension extendee
-	0,  // [0:21] is the sub-list for field type_name
+	0,  // 16: agni.v1.webapi.RenderLibraryRequest.config:type_name -> agni.v1.webapi.LibraryConfig
+	2,  // 17: agni.v1.webapi.LibraryService.CreateLibrary:input_type -> agni.v1.webapi.CreateLibraryRequest
+	3,  // 18: agni.v1.webapi.LibraryService.GetLibrary:input_type -> agni.v1.webapi.GetLibraryRequest
+	4,  // 19: agni.v1.webapi.LibraryService.ListLibraries:input_type -> agni.v1.webapi.ListLibrariesRequest
+	6,  // 20: agni.v1.webapi.LibraryService.UpdateLibrary:input_type -> agni.v1.webapi.UpdateLibraryRequest
+	7,  // 21: agni.v1.webapi.LibraryService.DeleteLibrary:input_type -> agni.v1.webapi.DeleteLibraryRequest
+	8,  // 22: agni.v1.webapi.LibraryService.ImportLibraryFiles:input_type -> agni.v1.webapi.ImportLibraryFilesRequest
+	9,  // 23: agni.v1.webapi.LibraryService.LinkLibrary:input_type -> agni.v1.webapi.LinkLibraryRequest
+	10, // 24: agni.v1.webapi.LibraryService.UnlinkLibrary:input_type -> agni.v1.webapi.UnlinkLibraryRequest
+	11, // 25: agni.v1.webapi.LibraryService.SyncLibrary:input_type -> agni.v1.webapi.SyncLibraryRequest
+	13, // 26: agni.v1.webapi.LibraryService.RenderLibrary:input_type -> agni.v1.webapi.RenderLibraryRequest
+	1,  // 27: agni.v1.webapi.LibraryService.CreateLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 28: agni.v1.webapi.LibraryService.GetLibrary:output_type -> agni.v1.webapi.Library
+	5,  // 29: agni.v1.webapi.LibraryService.ListLibraries:output_type -> agni.v1.webapi.ListLibrariesResponse
+	1,  // 30: agni.v1.webapi.LibraryService.UpdateLibrary:output_type -> agni.v1.webapi.Library
+	23, // 31: agni.v1.webapi.LibraryService.DeleteLibrary:output_type -> google.protobuf.Empty
+	1,  // 32: agni.v1.webapi.LibraryService.ImportLibraryFiles:output_type -> agni.v1.webapi.Library
+	1,  // 33: agni.v1.webapi.LibraryService.LinkLibrary:output_type -> agni.v1.webapi.Library
+	1,  // 34: agni.v1.webapi.LibraryService.UnlinkLibrary:output_type -> agni.v1.webapi.Library
+	12, // 35: agni.v1.webapi.LibraryService.SyncLibrary:output_type -> agni.v1.webapi.SyncLibraryResponse
+	24, // 36: agni.v1.webapi.LibraryService.RenderLibrary:output_type -> agni.v1.webapi.RenderedPack
+	27, // [27:37] is the sub-list for method output_type
+	17, // [17:27] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_libraries_proto_init() }
@@ -1588,7 +1086,7 @@ func file_agni_v1_webapi_libraries_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_libraries_proto_rawDesc), len(file_agni_v1_webapi_libraries_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   23,
+			NumMessages:   15,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

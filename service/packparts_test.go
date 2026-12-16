@@ -15,12 +15,13 @@ import (
 	"github.com/panyam/agni/service"
 )
 
-// A library's assignments and keys read one by one, by name, and a missing one is NOT_FOUND. The
-// library renders as a project.yaml that reads back to the same lexicon (agni 2421, 2638).
-func TestALibraryReadsPartByPart(t *testing.T) {
+// A lexicon's assignments and keys read one by one, by name, and a missing one is NOT_FOUND (agni
+// 2421, 2677). A library holding the lexicon renders as a project.yaml that reads back to it.
+func TestALexiconReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
-	libs, sets := libraryAndRuleSets(t, blobs{})
-	_, assigns, keyService, _ := service.NewLibrarySectionServices(service.NewPackDraftService(nil, libs, sets))
+	libs, _ := libraryAndRuleSets(t, blobs{})
+	s := sectionsOver(t)
+	assigns, keyService := s.lex, s.lex
 	lex := &configpb.NamingLexicon{
 		Keys: map[string]*configpb.KeySpec{"zone": {Type: "enum", Values: []string{"pmc", "io"}}, "bank": {Type: "string"}},
 		Assign: []*configpb.Assignment{
@@ -32,34 +33,37 @@ func TestALibraryReadsPartByPart(t *testing.T) {
 	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "house", Library: &webapi.Library{Title: "House", Config: &webapi.LibraryConfig{Lexicon: lex}}}); err != nil {
 		t.Fatal(err)
 	}
-	page, err := assigns.ListLibraryAssignments(ctx, &webapi.ListLibraryAssignmentsRequest{Parent: "libraries/house", PageSize: 2})
+	if _, err := s.lex.CreateLexicon(ctx, &webapi.CreateLexiconRequest{LexiconId: "zones", Lexicon: &webapi.Lexicon{Lexicon: lex}}); err != nil {
+		t.Fatal(err)
+	}
+	page, err := assigns.ListLexiconAssignments(ctx, &webapi.ListLexiconAssignmentsRequest{Parent: "lexicons/zones", PageSize: 2})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(page.GetAssignments()) != 2 || page.GetAssignments()[0].GetName() != "libraries/house/assignments/zone" || page.GetNextPageToken() == "" {
+	if len(page.GetAssignments()) != 2 || page.GetAssignments()[0].GetName() != "lexicons/zones/assignments/zone" || page.GetNextPageToken() == "" {
 		t.Fatalf("first page = %v", page)
 	}
-	rest, err := assigns.ListLibraryAssignments(ctx, &webapi.ListLibraryAssignmentsRequest{Parent: "libraries/house", PageSize: 2, PageToken: page.GetNextPageToken()})
+	rest, err := assigns.ListLexiconAssignments(ctx, &webapi.ListLexiconAssignmentsRequest{Parent: "lexicons/zones", PageSize: 2, PageToken: page.GetNextPageToken()})
 	if err != nil || len(rest.GetAssignments()) != 1 || rest.GetAssignments()[0].GetAssignment().GetName() != "battery" || rest.GetNextPageToken() != "" {
 		t.Fatalf("second page = %v, %v; want battery alone", rest, err)
 	}
-	got, err := assigns.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/assignments/battery"})
+	got, err := assigns.GetLexiconAssignment(ctx, &webapi.GetLexiconAssignmentRequest{Name: "lexicons/zones/assignments/battery"})
 	if err != nil || got.GetAssignment().GetNameIs() != "VBAT" {
-		t.Errorf("GetLibraryAssignment(battery) = %v, %v", got, err)
+		t.Errorf("GetLexiconAssignment(battery) = %v, %v", got, err)
 	}
-	if _, err := assigns.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/assignments/nope"}); !errors.Is(err, service.ErrNotFound) {
+	if _, err := assigns.GetLexiconAssignment(ctx, &webapi.GetLexiconAssignmentRequest{Name: "lexicons/zones/assignments/nope"}); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("a missing assignment = %v, want not found", err)
 	}
-	if _, err := assigns.GetLibraryAssignment(ctx, &webapi.GetLibraryAssignmentRequest{Name: "libraries/house/keys/zone"}); !errors.Is(err, service.ErrInvalidArgument) {
+	if _, err := assigns.GetLexiconAssignment(ctx, &webapi.GetLexiconAssignmentRequest{Name: "lexicons/zones/keys/zone"}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("a key's name as an assignment = %v, want invalid argument", err)
 	}
-	keys, err := keyService.ListLibraryKeys(ctx, &webapi.ListLibraryKeysRequest{Parent: "libraries/house"})
-	if err != nil || len(keys.GetKeys()) != 2 || keys.GetKeys()[0].GetName() != "libraries/house/keys/bank" {
-		t.Errorf("ListLibraryKeys = %v, %v; want bank then zone", keys, err)
+	keys, err := keyService.ListLexiconKeys(ctx, &webapi.ListLexiconKeysRequest{Parent: "lexicons/zones"})
+	if err != nil || len(keys.GetKeys()) != 2 || keys.GetKeys()[0].GetName() != "lexicons/zones/keys/bank" {
+		t.Errorf("ListLexiconKeys = %v, %v; want bank then zone", keys, err)
 	}
-	zone, err := keyService.GetLibraryKey(ctx, &webapi.GetLibraryKeyRequest{Name: "libraries/house/keys/zone"})
+	zone, err := keyService.GetLexiconKey(ctx, &webapi.GetLexiconKeyRequest{Name: "lexicons/zones/keys/zone"})
 	if err != nil || zone.GetSpec().GetType() != "enum" {
-		t.Errorf("GetLibraryKey(zone) = %v, %v", zone, err)
+		t.Errorf("GetLexiconKey(zone) = %v, %v", zone, err)
 	}
 
 	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/house"})

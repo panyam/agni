@@ -3,6 +3,7 @@
 // asks through ConfirmRemove. EntityPage lays out the heading, the store's nav and a menu of the
 // entity's sections. Once a second entity uses them they move to tsappkit-solid.
 
+import type { StoreSpace } from "./keptkinds.js";
 import { createSignal, For, onCleanup, Show, type JSX } from "solid-js";
 import { explain, StoreNav } from "./librarypanels.jsx";
 
@@ -90,7 +91,7 @@ export function ConfirmRemove(props: { what: string; note?: string; onClose: () 
 // EntityPage is one entity's page: the store's nav, a trail back to its list, its title and meta
 // line, a menu of its sections, a bar under the menu, and the section's content.
 export function EntityPage(props: {
-  here: "designs" | "projects" | "libraries" | "rulesets";
+  here: StoreSpace;
   trail: { label: string; href: string };
   title: string;
   meta?: JSX.Element;

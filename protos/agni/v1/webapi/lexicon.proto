@@ -7,28 +7,76 @@ option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
 import "agni/v1/config/naming.proto";
 import "agni/v1/ir/ir.proto";
 import "agni/v1/webapi/tables.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
 
-// This file defines LexiconService, which says how a design's names were read (agni issue 1266).
+// This file defines LexiconService. It keeps stored lexicons, "lexicons/{lexicon}" (agni issues 2677,
+// 2678, docsite architecture/read-config.md), and answers how a design's names were read (agni issue
+// 1266).
 //
-// A run reads net, pin and part names through one naming lexicon. The lexicon starts from the
-// built-in vocabularies, and one winning convention is laid over them. A request's convention wins
-// first, then the design's, then its project's, then the server's --conventions default. These rpcs
-// show that lexicon, explain one net's roles against it, and say what a different convention would
-// change.
+// A stored lexicon is the naming vocabulary, keys and assignments a design reads under when its
+// ReadConfig names it. Each version has a hash. Create and Delete act at once. A change to its
+// lexicon, an assignment or a key goes into one of its drafts, "lexicons/{lexicon}/drafts/{draft}",
+// which PackDraftService tries over the designs that read under it and commits as its next version.
+// Its assignments sit at "lexicons/{lexicon}/assignments/{assignment}" in the lexicon's order, and
+// its keys at "lexicons/{lexicon}/keys/{key}" in name order. A write the lexicon would not load
+// with, such as an assignment setting an undeclared key, is INVALID_ARGUMENT where it is made.
+//
+// The analysis rpcs read through the naming lexicon a snapshot was read with: the built-in
+// vocabularies with one winning convention laid over them. PropertyService answers for every claim,
+// not only the names (agni issue 2420), and each analysis rpc names its successor.
 
-// LexiconService answers questions about the naming lexicon a snapshot was read with.
-//
-// Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
-// here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
-// skill read PropertyService and every rpc's successor exists, and not before, since generated
-// clients in other languages call it from outside the repo. architecture/web-services.md has the
-// policy.
+// LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+// with.
 service LexiconService {
-  // GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
+  // CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+  // does not load is INVALID_ARGUMENT.
+  rpc CreateLexicon(CreateLexiconRequest) returns (Lexicon);
+  // GetLexicon returns one lexicon, as a draft leaves it when one is named.
+  rpc GetLexicon(GetLexiconRequest) returns (Lexicon);
+  // ListLexicons lists the server's lexicons by name.
+  rpc ListLexicons(ListLexiconsRequest) returns (ListLexiconsResponse);
+  // BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+  // batch with NOT_FOUND.
+  rpc BatchGetLexicons(BatchGetLexiconsRequest) returns (BatchGetLexiconsResponse);
+  // UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+  // "lexicon.<field>". An empty mask replaces the whole lexicon.
+  rpc UpdateLexicon(UpdateLexiconRequest) returns (Lexicon);
+  // DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+  // naming the lexicon.
+  rpc DeleteLexicon(DeleteLexiconRequest) returns (google.protobuf.Empty);
+
+  // A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+  // ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+  // and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+  // not at all.
+  rpc GetLexiconAssignment(GetLexiconAssignmentRequest) returns (LexiconAssignment);
+  rpc ListLexiconAssignments(ListLexiconAssignmentsRequest) returns (ListLexiconAssignmentsResponse);
+  rpc BatchGetLexiconAssignments(BatchGetLexiconAssignmentsRequest) returns (BatchGetLexiconAssignmentsResponse);
+  rpc CreateLexiconAssignment(CreateLexiconAssignmentRequest) returns (LexiconAssignment);
+  rpc UpdateLexiconAssignment(UpdateLexiconAssignmentRequest) returns (LexiconAssignment);
+  rpc DeleteLexiconAssignment(DeleteLexiconAssignmentRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateLexiconAssignments(BatchUpdateLexiconAssignmentsRequest) returns (BatchUpdateLexiconAssignmentsResponse);
+
+  // A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+  // unless the engine declares it too.
+  rpc GetLexiconKey(GetLexiconKeyRequest) returns (LexiconKey);
+  rpc ListLexiconKeys(ListLexiconKeysRequest) returns (ListLexiconKeysResponse);
+  rpc BatchGetLexiconKeys(BatchGetLexiconKeysRequest) returns (BatchGetLexiconKeysResponse);
+  rpc CreateLexiconKey(CreateLexiconKeyRequest) returns (LexiconKey);
+  rpc UpdateLexiconKey(UpdateLexiconKeyRequest) returns (LexiconKey);
+  rpc DeleteLexiconKey(DeleteLexiconKeyRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateLexiconKeys(BatchUpdateLexiconKeysRequest) returns (BatchUpdateLexiconKeysResponse);
+
+  // GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+  // from.
   // Given a candidate convention, it lays that over the built-ins instead. So a client editing a
   // convention lists what a read would use, and never merges a convention itself. A pattern that
   // will not compile is INVALID_ARGUMENT.
-  rpc GetLexicon(GetLexiconRequest) returns (GetLexiconResponse);
+  //
+  // Deprecated: PropertyService answers for every claim (agni issue 2420).
+  rpc GetEffectiveLexicon(GetEffectiveLexiconRequest) returns (GetEffectiveLexiconResponse);
   // ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
   // effective lexicon that the net's name matches, exclusions included. So a name that missed a
   // vocabulary shows what stopped it. A name missing from the design is NOT_FOUND.
@@ -46,8 +94,8 @@ service LexiconService {
   // RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
   // to the same message. It asks nothing about a design, so it names no snapshot.
   //
-  // Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-  // file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+  // Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+  // until the viewer's Lexicon panel is gone.
   rpc RenderConvention(RenderConventionRequest) returns (RenderConventionResponse);
 }
 
@@ -87,7 +135,7 @@ message LexiconEntry {
   bool replaced = 6;
 }
 
-message GetLexiconRequest {
+message GetEffectiveLexiconRequest {
   // snapshot names the design and the config it was read with, "snapshots/{snapshot}".
   string snapshot = 1;
   // candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
@@ -111,7 +159,7 @@ message MakerMiss {
   repeated string ref_des = 4;
 }
 
-message GetLexiconResponse {
+message GetEffectiveLexiconResponse {
   // entries are in vocabulary order (net, then pin, then class). Each list has its built-in entries
   // first.
   repeated LexiconEntry entries = 1;
@@ -176,4 +224,192 @@ message RenderConventionResponse {
   string content_type = 2;
   // filename is a name to save under, from the convention's name, such as "house.yaml".
   string filename = 3;
+}
+
+// Lexicon is a stored lexicon, "lexicons/{lexicon}".
+message Lexicon {
+  string name = 1; // "lexicons/{lexicon}"
+  string title = 2;
+  agni.v1.config.NamingLexicon lexicon = 3;
+  // hash names this version, "sha256:<hex>". Output only.
+  string hash = 4;
+  google.protobuf.Timestamp update_time = 5;
+}
+
+message CreateLexiconRequest {
+  // lexicon_id names the lexicon, lowercase letters, digits, '.', '_' or '-'.
+  string lexicon_id = 1;
+  Lexicon lexicon = 2;
+}
+
+message GetLexiconRequest {
+  string name = 1; // "lexicons/{lexicon}"
+  // draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
+  string draft = 2;
+}
+
+message ListLexiconsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListLexiconsResponse {
+  repeated Lexicon lexicons = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetLexiconsRequest {
+  repeated string names = 1;
+}
+
+message BatchGetLexiconsResponse {
+  repeated Lexicon lexicons = 1;
+}
+
+message UpdateLexiconRequest {
+  // lexicon.name names it.
+  Lexicon lexicon = 1;
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3; // "lexicons/{lexicon}/drafts/{draft}"
+}
+
+message DeleteLexiconRequest {
+  string name = 1; // "lexicons/{lexicon}"
+}
+
+// LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.
+message LexiconAssignment {
+  string name = 1; // "lexicons/{lexicon}/assignments/{assignment}"
+  agni.v1.config.Assignment assignment = 2;
+}
+
+// LexiconKey is one key a lexicon declares. LexiconService reads and edits them.
+message LexiconKey {
+  string name = 1; // "lexicons/{lexicon}/keys/{key}"
+  agni.v1.config.KeySpec spec = 2;
+}
+
+message ListLexiconAssignmentsRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  int32 page_size = 2;
+  string page_token = 3;
+  // draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+  string draft = 4;
+}
+
+message ListLexiconAssignmentsResponse {
+  repeated LexiconAssignment assignments = 1;
+  string next_page_token = 2;
+}
+
+message GetLexiconAssignmentRequest {
+  string name = 1; // "lexicons/{lexicon}/assignments/{assignment}"
+  // draft reads it as this draft of the lexicon leaves it.
+  string draft = 2;
+}
+
+message ListLexiconKeysRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  int32 page_size = 2;
+  string page_token = 3;
+  // draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+  string draft = 4;
+}
+
+message ListLexiconKeysResponse {
+  repeated LexiconKey keys = 1;
+  string next_page_token = 2;
+}
+
+message GetLexiconKeyRequest {
+  string name = 1; // "lexicons/{lexicon}/keys/{key}"
+  // draft reads it as this draft of the lexicon leaves it.
+  string draft = 2;
+}
+
+message BatchGetLexiconAssignmentsRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetLexiconAssignmentsResponse {
+  repeated LexiconAssignment assignments = 1;
+}
+
+message CreateLexiconAssignmentRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  // assignment_id is the assignment's name in the lexicon. assignment.assignment.name may be empty, or
+  // must equal it.
+  string assignment_id = 2;
+  LexiconAssignment assignment = 3;
+  string draft = 4;
+}
+
+message UpdateLexiconAssignmentRequest {
+  // assignment.name names it, "lexicons/{lexicon}/assignments/{assignment}".
+  LexiconAssignment assignment = 1;
+  // update_mask names fields of assignment, each "assignment" or "assignment.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteLexiconAssignmentRequest {
+  string name = 1; // "lexicons/{lexicon}/assignments/{assignment}"
+  string draft = 2;
+}
+
+message BatchUpdateLexiconAssignmentsRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateLexiconAssignmentRequest requests = 3;
+}
+
+message BatchUpdateLexiconAssignmentsResponse {
+  // assignments are the written assignments, in the order of the requests.
+  repeated LexiconAssignment assignments = 1;
+}
+
+message BatchGetLexiconKeysRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetLexiconKeysResponse {
+  repeated LexiconKey keys = 1;
+}
+
+message CreateLexiconKeyRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  string key_id = 2;
+  LexiconKey key = 3;
+  string draft = 4;
+}
+
+message UpdateLexiconKeyRequest {
+  // key.name names it, "lexicons/{lexicon}/keys/{key}".
+  LexiconKey key = 1;
+  // update_mask names fields of key, each "spec" or "spec.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteLexiconKeyRequest {
+  string name = 1; // "lexicons/{lexicon}/keys/{key}"
+  string draft = 2;
+}
+
+message BatchUpdateLexiconKeysRequest {
+  string parent = 1; // "lexicons/{lexicon}"
+  string draft = 2;
+  repeated UpdateLexiconKeyRequest requests = 3;
+}
+
+message BatchUpdateLexiconKeysResponse {
+  repeated LexiconKey keys = 1;
 }

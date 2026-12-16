@@ -143,30 +143,22 @@ agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
 - On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
   refused, and each repeated `--rule-set` layers over the one before.
 
-After the first push, the server keeps the library and a team edits it there (agni issue 2638).
-`export` writes its `project.yaml`, and `import` stages a changed one as a draft of the library:
+A lexicon, a BOM mapping and an approved part list are each a resource of their own,
+`lexicons/<id>`, `bomMappings/<id>` and `partLists/<id>`, edited through drafts (agni issue 2677).
+`agni config push` writes a whole `project.yaml` into them, each named after the project. It also
+writes each `symbols:` folder as a symbol pack, each `lib:` module as `modules/<path>`, and the
+checking sections as `rulesets/<id>`, and prints every reference:
 
-```bash
-agni libraries export b200 ./b200-lib --remote http://localhost:8080
-agni libraries import b200 ./b200-lib --remote http://localhost:8080
-agni libraries import b200 ./b200-lib --remote http://localhost:8080 --commit
+```sh
+agni config push ./b200 --remote http://localhost:8080
+agni projects config b200 --lexicon b200 --bom-mapping b200 --rule-set b200 --remote http://localhost:8080
+agni designs config b200-rev-a --part-list b200 --remote http://localhost:8080
 ```
 
-- `import` updates the BOM mapping, keys and assignments the yaml names, adds the missing ones and
-  removes the ones it leaves out. Without `--commit` it prints the draft, which the Pack panel or
-  `TryPackDraft` tries against every design under the library before it commits.
-- A yaml whose `symbols:`, `lib:` or `approved_parts:` differ from the library's is refused. `push`
-  replaces the library whole.
-- `export` writes the `project.yaml` alone, and leaves the library's own files, such as a symbols
-  folder, on the server.
-
-The library's page, `/libraries/<id>`, edits the same sections in the browser (agni issue 2646).
-Its menu has a page for the BOM mapping, the assignments and the keys. Each shows a table, and New,
-Edit or Remove opens a form that saves into the library's one draft. The bar under the menu counts
-the draft's changes. Try on every design reads each design under the library with and without the
-draft, and Commit makes the draft the library's next version. The Draft page lists each change with
-Undo. A linked library's page shows its sections and edits none of them, since the next sync would
-replace an edit. Change the repo and Sync, or Unlink first.
+A push of an unchanged file changes nothing, and a changed lexicon, mapping or module is committed
+through a draft. `projects config` and `designs config` change only the flags given, and an empty
+flag such as `--part-list=` clears that field. `agni libraries export b200 ./b200-lib` still writes
+a library's `project.yaml`.
 
 A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
 (agni issue 2647). The assert form shows only the arguments its template reads, and offers the
@@ -179,8 +171,10 @@ A check reads the design under these, in order (agni issues 2433, 2451, 2607):
 
 1. the default libraries of its series' project
 2. the design's own libraries
-3. the project's default rule sets
-4. the `--rule-set` ones
+3. its read config, each field from the design, else its project (agni issue 2678)
+4. its rule sets, from the design's check config, else the project's check config, else the
+   project's default rule sets
+5. the `--rule-set` ones
 
 A rule set named twice applies once, and `--ignore-default-rule-sets` drops the project's. The
 design's libraries always apply, and a new revision starts with its predecessor's.

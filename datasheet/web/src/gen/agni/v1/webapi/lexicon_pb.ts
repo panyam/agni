@@ -4,19 +4,21 @@
 
 import type { GenEnum, GenFile, GenMessage, GenService } from "@bufbuild/protobuf/codegenv2";
 import { enumDesc, fileDesc, messageDesc, serviceDesc } from "@bufbuild/protobuf/codegenv2";
-import type { NamingConvention, NamingLexicon } from "../config/naming_pb";
+import type { Assignment, KeySpec, NamingConvention, NamingLexicon } from "../config/naming_pb";
 import { file_agni_v1_config_naming } from "../config/naming_pb";
 import type { NetRole, Property } from "../ir/ir_pb";
 import { file_agni_v1_ir_ir } from "../ir/ir_pb";
 import type { Table } from "./tables_pb";
 import { file_agni_v1_webapi_tables } from "./tables_pb";
+import type { EmptySchema, FieldMask, Timestamp } from "@bufbuild/protobuf/wkt";
+import { file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp } from "@bufbuild/protobuf/wkt";
 import type { Message } from "@bufbuild/protobuf";
 
 /**
  * Describes the file agni/v1/webapi/lexicon.proto.
  */
 export const file_agni_v1_webapi_lexicon: GenFile = /*@__PURE__*/
-  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9sZXhpY29uLnByb3RvEg5hZ25pLnYxLndlYmFwaSKUAQoMTGV4aWNvbkVudHJ5EhIKCnZvY2FidWxhcnkYASABKAkSDAoEa2luZBgCIAEoCRINCgV2YWx1ZRgDIAEoCRItCgZzb3VyY2UYBCABKA4yHS5hZ25pLnYxLndlYmFwaS5MZXhpY29uU291cmNlEhIKCmNvbnZlbnRpb24YBSABKAkSEAoIcmVwbGFjZWQYBiABKAgicAoRR2V0TGV4aWNvblJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSMwoJY2FuZGlkYXRlGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIUCgxtYWtlcl9taXNzZXMYAyABKAgiVwoJTWFrZXJNaXNzEgsKA21wbhgBIAEoCRISCgpwYXJ0X21ha2VyGAIgASgJEhgKEGRhdGFzaGVldF9tYWtlcnMYAyADKAkSDwoHcmVmX2RlcxgEIAMoCSLcAQoSR2V0TGV4aWNvblJlc3BvbnNlEi0KB2VudHJpZXMYASADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSMAoJZWZmZWN0aXZlGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhI0Cgpjb252ZW50aW9uGAMgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIvCgxtYWtlcl9taXNzZXMYBCADKAsyGS5hZ25pLnYxLndlYmFwaS5NYWtlck1pc3MiMgoRRXhwbGFpbk5ldFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSCwoDbmV0GAIgASgJIpoBChJFeHBsYWluTmV0UmVzcG9uc2USCwoDbmV0GAEgASgJEiIKBXJvbGVzGAIgAygLMhMuYWduaS52MS5pci5OZXRSb2xlEi0KB21hdGNoZXMYAyADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSJAoGY2xhaW1zGAQgAygLMhQuYWduaS52MS5pci5Qcm9wZXJ0eSJhChZDb21wYXJlTGV4aWNvbnNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEjUKC2NvbnZlbnRpb25zGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiJAChdDb21wYXJlTGV4aWNvbnNSZXNwb25zZRIlCgZ0YWJsZXMYASADKAsyFS5hZ25pLnYxLndlYmFwaS5UYWJsZSJQChdSZW5kZXJDb252ZW50aW9uUmVxdWVzdBI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24iUwoYUmVuZGVyQ29udmVudGlvblJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAwSFAoMY29udGVudF90eXBlGAIgASgJEhAKCGZpbGVuYW1lGAMgASgJKtUBCg1MZXhpY29uU291cmNlEh4KGkxFWElDT05fU09VUkNFX1VOU1BFQ0lGSUVEEAASGgoWTEVYSUNPTl9TT1VSQ0VfQlVJTFRJThABEhkKFUxFWElDT05fU09VUkNFX1NFUlZFUhACEhoKFkxFWElDT05fU09VUkNFX1BST0pFQ1QQAxIZChVMRVhJQ09OX1NPVVJDRV9ERVNJR04QBBIaChZMRVhJQ09OX1NPVVJDRV9SRVFVRVNUEAUSGgoWTEVYSUNPTl9TT1VSQ0VfTElCUkFSWRAGMoUDCg5MZXhpY29uU2VydmljZRJTCgpHZXRMZXhpY29uEiEuYWduaS52MS53ZWJhcGkuR2V0TGV4aWNvblJlcXVlc3QaIi5hZ25pLnYxLndlYmFwaS5HZXRMZXhpY29uUmVzcG9uc2USUwoKRXhwbGFpbk5ldBIhLmFnbmkudjEud2ViYXBpLkV4cGxhaW5OZXRSZXF1ZXN0GiIuYWduaS52MS53ZWJhcGkuRXhwbGFpbk5ldFJlc3BvbnNlEmIKD0NvbXBhcmVMZXhpY29ucxImLmFnbmkudjEud2ViYXBpLkNvbXBhcmVMZXhpY29uc1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5Db21wYXJlTGV4aWNvbnNSZXNwb25zZRJlChBSZW5kZXJDb252ZW50aW9uEicuYWduaS52MS53ZWJhcGkuUmVuZGVyQ29udmVudGlvblJlcXVlc3QaKC5hZ25pLnYxLndlYmFwaS5SZW5kZXJDb252ZW50aW9uUmVzcG9uc2VCLlosZ2l0aHViLmNvbS9wYW55YW0vYWduaS9nZW4vZ28vYWduaS92MS93ZWJhcGliBnByb3RvMw", [file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables]);
+  fileDesc("ChxhZ25pL3YxL3dlYmFwaS9sZXhpY29uLnByb3RvEg5hZ25pLnYxLndlYmFwaSKUAQoMTGV4aWNvbkVudHJ5EhIKCnZvY2FidWxhcnkYASABKAkSDAoEa2luZBgCIAEoCRINCgV2YWx1ZRgDIAEoCRItCgZzb3VyY2UYBCABKA4yHS5hZ25pLnYxLndlYmFwaS5MZXhpY29uU291cmNlEhIKCmNvbnZlbnRpb24YBSABKAkSEAoIcmVwbGFjZWQYBiABKAgieQoaR2V0RWZmZWN0aXZlTGV4aWNvblJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSMwoJY2FuZGlkYXRlGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIUCgxtYWtlcl9taXNzZXMYAyABKAgiVwoJTWFrZXJNaXNzEgsKA21wbhgBIAEoCRISCgpwYXJ0X21ha2VyGAIgASgJEhgKEGRhdGFzaGVldF9tYWtlcnMYAyADKAkSDwoHcmVmX2RlcxgEIAMoCSLlAQobR2V0RWZmZWN0aXZlTGV4aWNvblJlc3BvbnNlEi0KB2VudHJpZXMYASADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSMAoJZWZmZWN0aXZlGAIgASgLMh0uYWduaS52MS5jb25maWcuTmFtaW5nTGV4aWNvbhI0Cgpjb252ZW50aW9uGAMgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbhIvCgxtYWtlcl9taXNzZXMYBCADKAsyGS5hZ25pLnYxLndlYmFwaS5NYWtlck1pc3MiMgoRRXhwbGFpbk5ldFJlcXVlc3QSEAoIc25hcHNob3QYASABKAkSCwoDbmV0GAIgASgJIpoBChJFeHBsYWluTmV0UmVzcG9uc2USCwoDbmV0GAEgASgJEiIKBXJvbGVzGAIgAygLMhMuYWduaS52MS5pci5OZXRSb2xlEi0KB21hdGNoZXMYAyADKAsyHC5hZ25pLnYxLndlYmFwaS5MZXhpY29uRW50cnkSJAoGY2xhaW1zGAQgAygLMhQuYWduaS52MS5pci5Qcm9wZXJ0eSJhChZDb21wYXJlTGV4aWNvbnNSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEjUKC2NvbnZlbnRpb25zGAIgASgLMiAuYWduaS52MS5jb25maWcuTmFtaW5nQ29udmVudGlvbiJAChdDb21wYXJlTGV4aWNvbnNSZXNwb25zZRIlCgZ0YWJsZXMYASADKAsyFS5hZ25pLnYxLndlYmFwaS5UYWJsZSJQChdSZW5kZXJDb252ZW50aW9uUmVxdWVzdBI1Cgtjb252ZW50aW9ucxgBIAEoCzIgLmFnbmkudjEuY29uZmlnLk5hbWluZ0NvbnZlbnRpb24iUwoYUmVuZGVyQ29udmVudGlvblJlc3BvbnNlEg8KB2NvbnRlbnQYASABKAwSFAoMY29udGVudF90eXBlGAIgASgJEhAKCGZpbGVuYW1lGAMgASgJIpUBCgdMZXhpY29uEgwKBG5hbWUYASABKAkSDQoFdGl0bGUYAiABKAkSLgoHbGV4aWNvbhgDIAEoCzIdLmFnbmkudjEuY29uZmlnLk5hbWluZ0xleGljb24SDAoEaGFzaBgEIAEoCRIvCgt1cGRhdGVfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXAiVAoUQ3JlYXRlTGV4aWNvblJlcXVlc3QSEgoKbGV4aWNvbl9pZBgBIAEoCRIoCgdsZXhpY29uGAIgASgLMhcuYWduaS52MS53ZWJhcGkuTGV4aWNvbiIwChFHZXRMZXhpY29uUmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWRyYWZ0GAIgASgJIjwKE0xpc3RMZXhpY29uc1JlcXVlc3QSEQoJcGFnZV9zaXplGAEgASgFEhIKCnBhZ2VfdG9rZW4YAiABKAkiWgoUTGlzdExleGljb25zUmVzcG9uc2USKQoIbGV4aWNvbnMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5MZXhpY29uEhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIoChdCYXRjaEdldExleGljb25zUmVxdWVzdBINCgVuYW1lcxgBIAMoCSJFChhCYXRjaEdldExleGljb25zUmVzcG9uc2USKQoIbGV4aWNvbnMYASADKAsyFy5hZ25pLnYxLndlYmFwaS5MZXhpY29uIoABChRVcGRhdGVMZXhpY29uUmVxdWVzdBIoCgdsZXhpY29uGAEgASgLMhcuYWduaS52MS53ZWJhcGkuTGV4aWNvbhIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2sSDQoFZHJhZnQYAyABKAkiJAoURGVsZXRlTGV4aWNvblJlcXVlc3QSDAoEbmFtZRgBIAEoCSJRChFMZXhpY29uQXNzaWdubWVudBIMCgRuYW1lGAEgASgJEi4KCmFzc2lnbm1lbnQYAiABKAsyGi5hZ25pLnYxLmNvbmZpZy5Bc3NpZ25tZW50IkEKCkxleGljb25LZXkSDAoEbmFtZRgBIAEoCRIlCgRzcGVjGAIgASgLMhcuYWduaS52MS5jb25maWcuS2V5U3BlYyJlCh1MaXN0TGV4aWNvbkFzc2lnbm1lbnRzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSEQoJcGFnZV9zaXplGAIgASgFEhIKCnBhZ2VfdG9rZW4YAyABKAkSDQoFZHJhZnQYBCABKAkicQoeTGlzdExleGljb25Bc3NpZ25tZW50c1Jlc3BvbnNlEjYKC2Fzc2lnbm1lbnRzGAEgAygLMiEuYWduaS52MS53ZWJhcGkuTGV4aWNvbkFzc2lnbm1lbnQSFwoPbmV4dF9wYWdlX3Rva2VuGAIgASgJIjoKG0dldExleGljb25Bc3NpZ25tZW50UmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWRyYWZ0GAIgASgJIl4KFkxpc3RMZXhpY29uS2V5c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEhEKCXBhZ2Vfc2l6ZRgCIAEoBRISCgpwYWdlX3Rva2VuGAMgASgJEg0KBWRyYWZ0GAQgASgJIlwKF0xpc3RMZXhpY29uS2V5c1Jlc3BvbnNlEigKBGtleXMYASADKAsyGi5hZ25pLnYxLndlYmFwaS5MZXhpY29uS2V5EhcKD25leHRfcGFnZV90b2tlbhgCIAEoCSIzChRHZXRMZXhpY29uS2V5UmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWRyYWZ0GAIgASgJIlEKIUJhdGNoR2V0TGV4aWNvbkFzc2lnbm1lbnRzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDQoFbmFtZXMYAiADKAkSDQoFZHJhZnQYAyABKAkiXAoiQmF0Y2hHZXRMZXhpY29uQXNzaWdubWVudHNSZXNwb25zZRI2Cgthc3NpZ25tZW50cxgBIAMoCzIhLmFnbmkudjEud2ViYXBpLkxleGljb25Bc3NpZ25tZW50Io0BCh5DcmVhdGVMZXhpY29uQXNzaWdubWVudFJlcXVlc3QSDgoGcGFyZW50GAEgASgJEhUKDWFzc2lnbm1lbnRfaWQYAiABKAkSNQoKYXNzaWdubWVudBgDIAEoCzIhLmFnbmkudjEud2ViYXBpLkxleGljb25Bc3NpZ25tZW50Eg0KBWRyYWZ0GAQgASgJIq4BCh5VcGRhdGVMZXhpY29uQXNzaWdubWVudFJlcXVlc3QSNQoKYXNzaWdubWVudBgBIAEoCzIhLmFnbmkudjEud2ViYXBpLkxleGljb25Bc3NpZ25tZW50Ei8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzaxINCgVkcmFmdBgDIAEoCRIVCg1hbGxvd19taXNzaW5nGAQgASgIIj0KHkRlbGV0ZUxleGljb25Bc3NpZ25tZW50UmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWRyYWZ0GAIgASgJIocBCiRCYXRjaFVwZGF0ZUxleGljb25Bc3NpZ25tZW50c1JlcXVlc3QSDgoGcGFyZW50GAEgASgJEg0KBWRyYWZ0GAIgASgJEkAKCHJlcXVlc3RzGAMgAygLMi4uYWduaS52MS53ZWJhcGkuVXBkYXRlTGV4aWNvbkFzc2lnbm1lbnRSZXF1ZXN0Il8KJUJhdGNoVXBkYXRlTGV4aWNvbkFzc2lnbm1lbnRzUmVzcG9uc2USNgoLYXNzaWdubWVudHMYASADKAsyIS5hZ25pLnYxLndlYmFwaS5MZXhpY29uQXNzaWdubWVudCJKChpCYXRjaEdldExleGljb25LZXlzUmVxdWVzdBIOCgZwYXJlbnQYASABKAkSDQoFbmFtZXMYAiADKAkSDQoFZHJhZnQYAyABKAkiRwobQmF0Y2hHZXRMZXhpY29uS2V5c1Jlc3BvbnNlEigKBGtleXMYASADKAsyGi5hZ25pLnYxLndlYmFwaS5MZXhpY29uS2V5InEKF0NyZWF0ZUxleGljb25LZXlSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRIOCgZrZXlfaWQYAiABKAkSJwoDa2V5GAMgASgLMhouYWduaS52MS53ZWJhcGkuTGV4aWNvbktleRINCgVkcmFmdBgEIAEoCSKZAQoXVXBkYXRlTGV4aWNvbktleVJlcXVlc3QSJwoDa2V5GAEgASgLMhouYWduaS52MS53ZWJhcGkuTGV4aWNvbktleRIvCgt1cGRhdGVfbWFzaxgCIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE1hc2sSDQoFZHJhZnQYAyABKAkSFQoNYWxsb3dfbWlzc2luZxgEIAEoCCI2ChdEZWxldGVMZXhpY29uS2V5UmVxdWVzdBIMCgRuYW1lGAEgASgJEg0KBWRyYWZ0GAIgASgJInkKHUJhdGNoVXBkYXRlTGV4aWNvbktleXNSZXF1ZXN0Eg4KBnBhcmVudBgBIAEoCRINCgVkcmFmdBgCIAEoCRI5CghyZXF1ZXN0cxgDIAMoCzInLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxleGljb25LZXlSZXF1ZXN0IkoKHkJhdGNoVXBkYXRlTGV4aWNvbktleXNSZXNwb25zZRIoCgRrZXlzGAEgAygLMhouYWduaS52MS53ZWJhcGkuTGV4aWNvbktleSrVAQoNTGV4aWNvblNvdXJjZRIeChpMRVhJQ09OX1NPVVJDRV9VTlNQRUNJRklFRBAAEhoKFkxFWElDT05fU09VUkNFX0JVSUxUSU4QARIZChVMRVhJQ09OX1NPVVJDRV9TRVJWRVIQAhIaChZMRVhJQ09OX1NPVVJDRV9QUk9KRUNUEAMSGQoVTEVYSUNPTl9TT1VSQ0VfREVTSUdOEAQSGgoWTEVYSUNPTl9TT1VSQ0VfUkVRVUVTVBAFEhoKFkxFWElDT05fU09VUkNFX0xJQlJBUlkQBjL3EgoOTGV4aWNvblNlcnZpY2USTgoNQ3JlYXRlTGV4aWNvbhIkLmFnbmkudjEud2ViYXBpLkNyZWF0ZUxleGljb25SZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuTGV4aWNvbhJICgpHZXRMZXhpY29uEiEuYWduaS52MS53ZWJhcGkuR2V0TGV4aWNvblJlcXVlc3QaFy5hZ25pLnYxLndlYmFwaS5MZXhpY29uElkKDExpc3RMZXhpY29ucxIjLmFnbmkudjEud2ViYXBpLkxpc3RMZXhpY29uc1JlcXVlc3QaJC5hZ25pLnYxLndlYmFwaS5MaXN0TGV4aWNvbnNSZXNwb25zZRJlChBCYXRjaEdldExleGljb25zEicuYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRMZXhpY29uc1JlcXVlc3QaKC5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExleGljb25zUmVzcG9uc2USTgoNVXBkYXRlTGV4aWNvbhIkLmFnbmkudjEud2ViYXBpLlVwZGF0ZUxleGljb25SZXF1ZXN0GhcuYWduaS52MS53ZWJhcGkuTGV4aWNvbhJNCg1EZWxldGVMZXhpY29uEiQuYWduaS52MS53ZWJhcGkuRGVsZXRlTGV4aWNvblJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSZgoUR2V0TGV4aWNvbkFzc2lnbm1lbnQSKy5hZ25pLnYxLndlYmFwaS5HZXRMZXhpY29uQXNzaWdubWVudFJlcXVlc3QaIS5hZ25pLnYxLndlYmFwaS5MZXhpY29uQXNzaWdubWVudBJ3ChZMaXN0TGV4aWNvbkFzc2lnbm1lbnRzEi0uYWduaS52MS53ZWJhcGkuTGlzdExleGljb25Bc3NpZ25tZW50c1JlcXVlc3QaLi5hZ25pLnYxLndlYmFwaS5MaXN0TGV4aWNvbkFzc2lnbm1lbnRzUmVzcG9uc2USgwEKGkJhdGNoR2V0TGV4aWNvbkFzc2lnbm1lbnRzEjEuYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRMZXhpY29uQXNzaWdubWVudHNSZXF1ZXN0GjIuYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRMZXhpY29uQXNzaWdubWVudHNSZXNwb25zZRJsChdDcmVhdGVMZXhpY29uQXNzaWdubWVudBIuLmFnbmkudjEud2ViYXBpLkNyZWF0ZUxleGljb25Bc3NpZ25tZW50UmVxdWVzdBohLmFnbmkudjEud2ViYXBpLkxleGljb25Bc3NpZ25tZW50EmwKF1VwZGF0ZUxleGljb25Bc3NpZ25tZW50Ei4uYWduaS52MS53ZWJhcGkuVXBkYXRlTGV4aWNvbkFzc2lnbm1lbnRSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGV4aWNvbkFzc2lnbm1lbnQSYQoXRGVsZXRlTGV4aWNvbkFzc2lnbm1lbnQSLi5hZ25pLnYxLndlYmFwaS5EZWxldGVMZXhpY29uQXNzaWdubWVudFJlcXVlc3QaFi5nb29nbGUucHJvdG9idWYuRW1wdHkSjAEKHUJhdGNoVXBkYXRlTGV4aWNvbkFzc2lnbm1lbnRzEjQuYWduaS52MS53ZWJhcGkuQmF0Y2hVcGRhdGVMZXhpY29uQXNzaWdubWVudHNSZXF1ZXN0GjUuYWduaS52MS53ZWJhcGkuQmF0Y2hVcGRhdGVMZXhpY29uQXNzaWdubWVudHNSZXNwb25zZRJRCg1HZXRMZXhpY29uS2V5EiQuYWduaS52MS53ZWJhcGkuR2V0TGV4aWNvbktleVJlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5MZXhpY29uS2V5EmIKD0xpc3RMZXhpY29uS2V5cxImLmFnbmkudjEud2ViYXBpLkxpc3RMZXhpY29uS2V5c1JlcXVlc3QaJy5hZ25pLnYxLndlYmFwaS5MaXN0TGV4aWNvbktleXNSZXNwb25zZRJuChNCYXRjaEdldExleGljb25LZXlzEiouYWduaS52MS53ZWJhcGkuQmF0Y2hHZXRMZXhpY29uS2V5c1JlcXVlc3QaKy5hZ25pLnYxLndlYmFwaS5CYXRjaEdldExleGljb25LZXlzUmVzcG9uc2USVwoQQ3JlYXRlTGV4aWNvbktleRInLmFnbmkudjEud2ViYXBpLkNyZWF0ZUxleGljb25LZXlSZXF1ZXN0GhouYWduaS52MS53ZWJhcGkuTGV4aWNvbktleRJXChBVcGRhdGVMZXhpY29uS2V5EicuYWduaS52MS53ZWJhcGkuVXBkYXRlTGV4aWNvbktleVJlcXVlc3QaGi5hZ25pLnYxLndlYmFwaS5MZXhpY29uS2V5ElMKEERlbGV0ZUxleGljb25LZXkSJy5hZ25pLnYxLndlYmFwaS5EZWxldGVMZXhpY29uS2V5UmVxdWVzdBoWLmdvb2dsZS5wcm90b2J1Zi5FbXB0eRJ3ChZCYXRjaFVwZGF0ZUxleGljb25LZXlzEi0uYWduaS52MS53ZWJhcGkuQmF0Y2hVcGRhdGVMZXhpY29uS2V5c1JlcXVlc3QaLi5hZ25pLnYxLndlYmFwaS5CYXRjaFVwZGF0ZUxleGljb25LZXlzUmVzcG9uc2USbgoTR2V0RWZmZWN0aXZlTGV4aWNvbhIqLmFnbmkudjEud2ViYXBpLkdldEVmZmVjdGl2ZUxleGljb25SZXF1ZXN0GisuYWduaS52MS53ZWJhcGkuR2V0RWZmZWN0aXZlTGV4aWNvblJlc3BvbnNlElMKCkV4cGxhaW5OZXQSIS5hZ25pLnYxLndlYmFwaS5FeHBsYWluTmV0UmVxdWVzdBoiLmFnbmkudjEud2ViYXBpLkV4cGxhaW5OZXRSZXNwb25zZRJiCg9Db21wYXJlTGV4aWNvbnMSJi5hZ25pLnYxLndlYmFwaS5Db21wYXJlTGV4aWNvbnNSZXF1ZXN0GicuYWduaS52MS53ZWJhcGkuQ29tcGFyZUxleGljb25zUmVzcG9uc2USZQoQUmVuZGVyQ29udmVudGlvbhInLmFnbmkudjEud2ViYXBpLlJlbmRlckNvbnZlbnRpb25SZXF1ZXN0GiguYWduaS52MS53ZWJhcGkuUmVuZGVyQ29udmVudGlvblJlc3BvbnNlQi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_config_naming, file_agni_v1_ir_ir, file_agni_v1_webapi_tables, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * LexiconEntry is one pattern, exclusion, prefix, family or switch of the effective lexicon.
@@ -76,9 +78,9 @@ export const LexiconEntrySchema: GenMessage<LexiconEntry> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_lexicon, 0);
 
 /**
- * @generated from message agni.v1.webapi.GetLexiconRequest
+ * @generated from message agni.v1.webapi.GetEffectiveLexiconRequest
  */
-export type GetLexiconRequest = Message<"agni.v1.webapi.GetLexiconRequest"> & {
+export type GetEffectiveLexiconRequest = Message<"agni.v1.webapi.GetEffectiveLexiconRequest"> & {
   /**
    * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
    *
@@ -104,10 +106,10 @@ export type GetLexiconRequest = Message<"agni.v1.webapi.GetLexiconRequest"> & {
 };
 
 /**
- * Describes the message agni.v1.webapi.GetLexiconRequest.
- * Use `create(GetLexiconRequestSchema)` to create a new message.
+ * Describes the message agni.v1.webapi.GetEffectiveLexiconRequest.
+ * Use `create(GetEffectiveLexiconRequestSchema)` to create a new message.
  */
-export const GetLexiconRequestSchema: GenMessage<GetLexiconRequest> = /*@__PURE__*/
+export const GetEffectiveLexiconRequestSchema: GenMessage<GetEffectiveLexiconRequest> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_lexicon, 1);
 
 /**
@@ -153,9 +155,9 @@ export const MakerMissSchema: GenMessage<MakerMiss> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_lexicon, 2);
 
 /**
- * @generated from message agni.v1.webapi.GetLexiconResponse
+ * @generated from message agni.v1.webapi.GetEffectiveLexiconResponse
  */
-export type GetLexiconResponse = Message<"agni.v1.webapi.GetLexiconResponse"> & {
+export type GetEffectiveLexiconResponse = Message<"agni.v1.webapi.GetEffectiveLexiconResponse"> & {
   /**
    * entries are in vocabulary order (net, then pin, then class). Each list has its built-in entries
    * first.
@@ -192,10 +194,10 @@ export type GetLexiconResponse = Message<"agni.v1.webapi.GetLexiconResponse"> & 
 };
 
 /**
- * Describes the message agni.v1.webapi.GetLexiconResponse.
- * Use `create(GetLexiconResponseSchema)` to create a new message.
+ * Describes the message agni.v1.webapi.GetEffectiveLexiconResponse.
+ * Use `create(GetEffectiveLexiconResponseSchema)` to create a new message.
  */
-export const GetLexiconResponseSchema: GenMessage<GetLexiconResponse> = /*@__PURE__*/
+export const GetEffectiveLexiconResponseSchema: GenMessage<GetEffectiveLexiconResponse> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_lexicon, 3);
 
 /**
@@ -364,6 +366,827 @@ export const RenderConventionResponseSchema: GenMessage<RenderConventionResponse
   messageDesc(file_agni_v1_webapi_lexicon, 9);
 
 /**
+ * Lexicon is a stored lexicon, "lexicons/{lexicon}".
+ *
+ * @generated from message agni.v1.webapi.Lexicon
+ */
+export type Lexicon = Message<"agni.v1.webapi.Lexicon"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string title = 2;
+   */
+  title: string;
+
+  /**
+   * @generated from field: agni.v1.config.NamingLexicon lexicon = 3;
+   */
+  lexicon?: NamingLexicon | undefined;
+
+  /**
+   * hash names this version, "sha256:<hex>". Output only.
+   *
+   * @generated from field: string hash = 4;
+   */
+  hash: string;
+
+  /**
+   * @generated from field: google.protobuf.Timestamp update_time = 5;
+   */
+  updateTime?: Timestamp | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.Lexicon.
+ * Use `create(LexiconSchema)` to create a new message.
+ */
+export const LexiconSchema: GenMessage<Lexicon> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 10);
+
+/**
+ * @generated from message agni.v1.webapi.CreateLexiconRequest
+ */
+export type CreateLexiconRequest = Message<"agni.v1.webapi.CreateLexiconRequest"> & {
+  /**
+   * lexicon_id names the lexicon, lowercase letters, digits, '.', '_' or '-'.
+   *
+   * @generated from field: string lexicon_id = 1;
+   */
+  lexiconId: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.Lexicon lexicon = 2;
+   */
+  lexicon?: Lexicon | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.CreateLexiconRequest.
+ * Use `create(CreateLexiconRequestSchema)` to create a new message.
+ */
+export const CreateLexiconRequestSchema: GenMessage<CreateLexiconRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 11);
+
+/**
+ * @generated from message agni.v1.webapi.GetLexiconRequest
+ */
+export type GetLexiconRequest = Message<"agni.v1.webapi.GetLexiconRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetLexiconRequest.
+ * Use `create(GetLexiconRequestSchema)` to create a new message.
+ */
+export const GetLexiconRequestSchema: GenMessage<GetLexiconRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 12);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconsRequest
+ */
+export type ListLexiconsRequest = Message<"agni.v1.webapi.ListLexiconsRequest"> & {
+  /**
+   * @generated from field: int32 page_size = 1;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 2;
+   */
+  pageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconsRequest.
+ * Use `create(ListLexiconsRequestSchema)` to create a new message.
+ */
+export const ListLexiconsRequestSchema: GenMessage<ListLexiconsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 13);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconsResponse
+ */
+export type ListLexiconsResponse = Message<"agni.v1.webapi.ListLexiconsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.Lexicon lexicons = 1;
+   */
+  lexicons: Lexicon[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconsResponse.
+ * Use `create(ListLexiconsResponseSchema)` to create a new message.
+ */
+export const ListLexiconsResponseSchema: GenMessage<ListLexiconsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 14);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconsRequest
+ */
+export type BatchGetLexiconsRequest = Message<"agni.v1.webapi.BatchGetLexiconsRequest"> & {
+  /**
+   * @generated from field: repeated string names = 1;
+   */
+  names: string[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconsRequest.
+ * Use `create(BatchGetLexiconsRequestSchema)` to create a new message.
+ */
+export const BatchGetLexiconsRequestSchema: GenMessage<BatchGetLexiconsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 15);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconsResponse
+ */
+export type BatchGetLexiconsResponse = Message<"agni.v1.webapi.BatchGetLexiconsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.Lexicon lexicons = 1;
+   */
+  lexicons: Lexicon[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconsResponse.
+ * Use `create(BatchGetLexiconsResponseSchema)` to create a new message.
+ */
+export const BatchGetLexiconsResponseSchema: GenMessage<BatchGetLexiconsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 16);
+
+/**
+ * @generated from message agni.v1.webapi.UpdateLexiconRequest
+ */
+export type UpdateLexiconRequest = Message<"agni.v1.webapi.UpdateLexiconRequest"> & {
+  /**
+   * lexicon.name names it.
+   *
+   * @generated from field: agni.v1.webapi.Lexicon lexicon = 1;
+   */
+  lexicon?: Lexicon | undefined;
+
+  /**
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+
+  /**
+   * "lexicons/{lexicon}/drafts/{draft}"
+   *
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.UpdateLexiconRequest.
+ * Use `create(UpdateLexiconRequestSchema)` to create a new message.
+ */
+export const UpdateLexiconRequestSchema: GenMessage<UpdateLexiconRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 17);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteLexiconRequest
+ */
+export type DeleteLexiconRequest = Message<"agni.v1.webapi.DeleteLexiconRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteLexiconRequest.
+ * Use `create(DeleteLexiconRequestSchema)` to create a new message.
+ */
+export const DeleteLexiconRequestSchema: GenMessage<DeleteLexiconRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 18);
+
+/**
+ * LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.
+ *
+ * @generated from message agni.v1.webapi.LexiconAssignment
+ */
+export type LexiconAssignment = Message<"agni.v1.webapi.LexiconAssignment"> & {
+  /**
+   * "lexicons/{lexicon}/assignments/{assignment}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.config.Assignment assignment = 2;
+   */
+  assignment?: Assignment | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.LexiconAssignment.
+ * Use `create(LexiconAssignmentSchema)` to create a new message.
+ */
+export const LexiconAssignmentSchema: GenMessage<LexiconAssignment> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 19);
+
+/**
+ * LexiconKey is one key a lexicon declares. LexiconService reads and edits them.
+ *
+ * @generated from message agni.v1.webapi.LexiconKey
+ */
+export type LexiconKey = Message<"agni.v1.webapi.LexiconKey"> & {
+  /**
+   * "lexicons/{lexicon}/keys/{key}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: agni.v1.config.KeySpec spec = 2;
+   */
+  spec?: KeySpec | undefined;
+};
+
+/**
+ * Describes the message agni.v1.webapi.LexiconKey.
+ * Use `create(LexiconKeySchema)` to create a new message.
+ */
+export const LexiconKeySchema: GenMessage<LexiconKey> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 20);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconAssignmentsRequest
+ */
+export type ListLexiconAssignmentsRequest = Message<"agni.v1.webapi.ListLexiconAssignmentsRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+
+  /**
+   * draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+   *
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconAssignmentsRequest.
+ * Use `create(ListLexiconAssignmentsRequestSchema)` to create a new message.
+ */
+export const ListLexiconAssignmentsRequestSchema: GenMessage<ListLexiconAssignmentsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 21);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconAssignmentsResponse
+ */
+export type ListLexiconAssignmentsResponse = Message<"agni.v1.webapi.ListLexiconAssignmentsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LexiconAssignment assignments = 1;
+   */
+  assignments: LexiconAssignment[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconAssignmentsResponse.
+ * Use `create(ListLexiconAssignmentsResponseSchema)` to create a new message.
+ */
+export const ListLexiconAssignmentsResponseSchema: GenMessage<ListLexiconAssignmentsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 22);
+
+/**
+ * @generated from message agni.v1.webapi.GetLexiconAssignmentRequest
+ */
+export type GetLexiconAssignmentRequest = Message<"agni.v1.webapi.GetLexiconAssignmentRequest"> & {
+  /**
+   * "lexicons/{lexicon}/assignments/{assignment}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * draft reads it as this draft of the lexicon leaves it.
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetLexiconAssignmentRequest.
+ * Use `create(GetLexiconAssignmentRequestSchema)` to create a new message.
+ */
+export const GetLexiconAssignmentRequestSchema: GenMessage<GetLexiconAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 23);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconKeysRequest
+ */
+export type ListLexiconKeysRequest = Message<"agni.v1.webapi.ListLexiconKeysRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: int32 page_size = 2;
+   */
+  pageSize: number;
+
+  /**
+   * @generated from field: string page_token = 3;
+   */
+  pageToken: string;
+
+  /**
+   * draft lists them as this draft of the lexicon leaves them, "lexicons/{lexicon}/drafts/{draft}".
+   *
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconKeysRequest.
+ * Use `create(ListLexiconKeysRequestSchema)` to create a new message.
+ */
+export const ListLexiconKeysRequestSchema: GenMessage<ListLexiconKeysRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 24);
+
+/**
+ * @generated from message agni.v1.webapi.ListLexiconKeysResponse
+ */
+export type ListLexiconKeysResponse = Message<"agni.v1.webapi.ListLexiconKeysResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LexiconKey keys = 1;
+   */
+  keys: LexiconKey[];
+
+  /**
+   * @generated from field: string next_page_token = 2;
+   */
+  nextPageToken: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.ListLexiconKeysResponse.
+ * Use `create(ListLexiconKeysResponseSchema)` to create a new message.
+ */
+export const ListLexiconKeysResponseSchema: GenMessage<ListLexiconKeysResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 25);
+
+/**
+ * @generated from message agni.v1.webapi.GetLexiconKeyRequest
+ */
+export type GetLexiconKeyRequest = Message<"agni.v1.webapi.GetLexiconKeyRequest"> & {
+  /**
+   * "lexicons/{lexicon}/keys/{key}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * draft reads it as this draft of the lexicon leaves it.
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.GetLexiconKeyRequest.
+ * Use `create(GetLexiconKeyRequestSchema)` to create a new message.
+ */
+export const GetLexiconKeyRequestSchema: GenMessage<GetLexiconKeyRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 26);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconAssignmentsRequest
+ */
+export type BatchGetLexiconAssignmentsRequest = Message<"agni.v1.webapi.BatchGetLexiconAssignmentsRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: repeated string names = 2;
+   */
+  names: string[];
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconAssignmentsRequest.
+ * Use `create(BatchGetLexiconAssignmentsRequestSchema)` to create a new message.
+ */
+export const BatchGetLexiconAssignmentsRequestSchema: GenMessage<BatchGetLexiconAssignmentsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 27);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconAssignmentsResponse
+ */
+export type BatchGetLexiconAssignmentsResponse = Message<"agni.v1.webapi.BatchGetLexiconAssignmentsResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LexiconAssignment assignments = 1;
+   */
+  assignments: LexiconAssignment[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconAssignmentsResponse.
+ * Use `create(BatchGetLexiconAssignmentsResponseSchema)` to create a new message.
+ */
+export const BatchGetLexiconAssignmentsResponseSchema: GenMessage<BatchGetLexiconAssignmentsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 28);
+
+/**
+ * @generated from message agni.v1.webapi.CreateLexiconAssignmentRequest
+ */
+export type CreateLexiconAssignmentRequest = Message<"agni.v1.webapi.CreateLexiconAssignmentRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * assignment_id is the assignment's name in the lexicon. assignment.assignment.name may be empty, or
+   * must equal it.
+   *
+   * @generated from field: string assignment_id = 2;
+   */
+  assignmentId: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.LexiconAssignment assignment = 3;
+   */
+  assignment?: LexiconAssignment | undefined;
+
+  /**
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.CreateLexiconAssignmentRequest.
+ * Use `create(CreateLexiconAssignmentRequestSchema)` to create a new message.
+ */
+export const CreateLexiconAssignmentRequestSchema: GenMessage<CreateLexiconAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 29);
+
+/**
+ * @generated from message agni.v1.webapi.UpdateLexiconAssignmentRequest
+ */
+export type UpdateLexiconAssignmentRequest = Message<"agni.v1.webapi.UpdateLexiconAssignmentRequest"> & {
+  /**
+   * assignment.name names it, "lexicons/{lexicon}/assignments/{assignment}".
+   *
+   * @generated from field: agni.v1.webapi.LexiconAssignment assignment = 1;
+   */
+  assignment?: LexiconAssignment | undefined;
+
+  /**
+   * update_mask names fields of assignment, each "assignment" or "assignment.<field>".
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: bool allow_missing = 4;
+   */
+  allowMissing: boolean;
+};
+
+/**
+ * Describes the message agni.v1.webapi.UpdateLexiconAssignmentRequest.
+ * Use `create(UpdateLexiconAssignmentRequestSchema)` to create a new message.
+ */
+export const UpdateLexiconAssignmentRequestSchema: GenMessage<UpdateLexiconAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 30);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteLexiconAssignmentRequest
+ */
+export type DeleteLexiconAssignmentRequest = Message<"agni.v1.webapi.DeleteLexiconAssignmentRequest"> & {
+  /**
+   * "lexicons/{lexicon}/assignments/{assignment}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteLexiconAssignmentRequest.
+ * Use `create(DeleteLexiconAssignmentRequestSchema)` to create a new message.
+ */
+export const DeleteLexiconAssignmentRequestSchema: GenMessage<DeleteLexiconAssignmentRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 31);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
+ */
+export type BatchUpdateLexiconAssignmentsRequest = Message<"agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * draft is the one draft every request writes into. A request's own draft may be empty, or must
+   * equal it.
+   *
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: repeated agni.v1.webapi.UpdateLexiconAssignmentRequest requests = 3;
+   */
+  requests: UpdateLexiconAssignmentRequest[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.
+ * Use `create(BatchUpdateLexiconAssignmentsRequestSchema)` to create a new message.
+ */
+export const BatchUpdateLexiconAssignmentsRequestSchema: GenMessage<BatchUpdateLexiconAssignmentsRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 32);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
+ */
+export type BatchUpdateLexiconAssignmentsResponse = Message<"agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse"> & {
+  /**
+   * assignments are the written assignments, in the order of the requests.
+   *
+   * @generated from field: repeated agni.v1.webapi.LexiconAssignment assignments = 1;
+   */
+  assignments: LexiconAssignment[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.
+ * Use `create(BatchUpdateLexiconAssignmentsResponseSchema)` to create a new message.
+ */
+export const BatchUpdateLexiconAssignmentsResponseSchema: GenMessage<BatchUpdateLexiconAssignmentsResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 33);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconKeysRequest
+ */
+export type BatchGetLexiconKeysRequest = Message<"agni.v1.webapi.BatchGetLexiconKeysRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: repeated string names = 2;
+   */
+  names: string[];
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconKeysRequest.
+ * Use `create(BatchGetLexiconKeysRequestSchema)` to create a new message.
+ */
+export const BatchGetLexiconKeysRequestSchema: GenMessage<BatchGetLexiconKeysRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 34);
+
+/**
+ * @generated from message agni.v1.webapi.BatchGetLexiconKeysResponse
+ */
+export type BatchGetLexiconKeysResponse = Message<"agni.v1.webapi.BatchGetLexiconKeysResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LexiconKey keys = 1;
+   */
+  keys: LexiconKey[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchGetLexiconKeysResponse.
+ * Use `create(BatchGetLexiconKeysResponseSchema)` to create a new message.
+ */
+export const BatchGetLexiconKeysResponseSchema: GenMessage<BatchGetLexiconKeysResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 35);
+
+/**
+ * @generated from message agni.v1.webapi.CreateLexiconKeyRequest
+ */
+export type CreateLexiconKeyRequest = Message<"agni.v1.webapi.CreateLexiconKeyRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: string key_id = 2;
+   */
+  keyId: string;
+
+  /**
+   * @generated from field: agni.v1.webapi.LexiconKey key = 3;
+   */
+  key?: LexiconKey | undefined;
+
+  /**
+   * @generated from field: string draft = 4;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.CreateLexiconKeyRequest.
+ * Use `create(CreateLexiconKeyRequestSchema)` to create a new message.
+ */
+export const CreateLexiconKeyRequestSchema: GenMessage<CreateLexiconKeyRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 36);
+
+/**
+ * @generated from message agni.v1.webapi.UpdateLexiconKeyRequest
+ */
+export type UpdateLexiconKeyRequest = Message<"agni.v1.webapi.UpdateLexiconKeyRequest"> & {
+  /**
+   * key.name names it, "lexicons/{lexicon}/keys/{key}".
+   *
+   * @generated from field: agni.v1.webapi.LexiconKey key = 1;
+   */
+  key?: LexiconKey | undefined;
+
+  /**
+   * update_mask names fields of key, each "spec" or "spec.<field>".
+   *
+   * @generated from field: google.protobuf.FieldMask update_mask = 2;
+   */
+  updateMask?: FieldMask | undefined;
+
+  /**
+   * @generated from field: string draft = 3;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: bool allow_missing = 4;
+   */
+  allowMissing: boolean;
+};
+
+/**
+ * Describes the message agni.v1.webapi.UpdateLexiconKeyRequest.
+ * Use `create(UpdateLexiconKeyRequestSchema)` to create a new message.
+ */
+export const UpdateLexiconKeyRequestSchema: GenMessage<UpdateLexiconKeyRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 37);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteLexiconKeyRequest
+ */
+export type DeleteLexiconKeyRequest = Message<"agni.v1.webapi.DeleteLexiconKeyRequest"> & {
+  /**
+   * "lexicons/{lexicon}/keys/{key}"
+   *
+   * @generated from field: string name = 1;
+   */
+  name: string;
+
+  /**
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteLexiconKeyRequest.
+ * Use `create(DeleteLexiconKeyRequestSchema)` to create a new message.
+ */
+export const DeleteLexiconKeyRequestSchema: GenMessage<DeleteLexiconKeyRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 38);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateLexiconKeysRequest
+ */
+export type BatchUpdateLexiconKeysRequest = Message<"agni.v1.webapi.BatchUpdateLexiconKeysRequest"> & {
+  /**
+   * "lexicons/{lexicon}"
+   *
+   * @generated from field: string parent = 1;
+   */
+  parent: string;
+
+  /**
+   * @generated from field: string draft = 2;
+   */
+  draft: string;
+
+  /**
+   * @generated from field: repeated agni.v1.webapi.UpdateLexiconKeyRequest requests = 3;
+   */
+  requests: UpdateLexiconKeyRequest[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateLexiconKeysRequest.
+ * Use `create(BatchUpdateLexiconKeysRequestSchema)` to create a new message.
+ */
+export const BatchUpdateLexiconKeysRequestSchema: GenMessage<BatchUpdateLexiconKeysRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 39);
+
+/**
+ * @generated from message agni.v1.webapi.BatchUpdateLexiconKeysResponse
+ */
+export type BatchUpdateLexiconKeysResponse = Message<"agni.v1.webapi.BatchUpdateLexiconKeysResponse"> & {
+  /**
+   * @generated from field: repeated agni.v1.webapi.LexiconKey keys = 1;
+   */
+  keys: LexiconKey[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchUpdateLexiconKeysResponse.
+ * Use `create(BatchUpdateLexiconKeysResponseSchema)` to create a new message.
+ */
+export const BatchUpdateLexiconKeysResponseSchema: GenMessage<BatchUpdateLexiconKeysResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_lexicon, 40);
+
+/**
  * LexiconSource says where a lexicon entry came from.
  *
  * @generated from enum agni.v1.webapi.LexiconSource
@@ -425,29 +1248,211 @@ export const LexiconSourceSchema: GenEnum<LexiconSource> = /*@__PURE__*/
   enumDesc(file_agni_v1_webapi_lexicon, 0);
 
 /**
- * LexiconService answers questions about the naming lexicon a snapshot was read with.
- *
- * Deprecated: PropertyService answers for every claim, not only the names (agni issue 2420). Each rpc
- * here names its successor. The service is removed once the viewer, the CLI and the verify-lexicon
- * skill read PropertyService and every rpc's successor exists, and not before, since generated
- * clients in other languages call it from outside the repo. architecture/web-services.md has the
- * policy.
+ * LexiconService keeps stored lexicons and answers questions about the lexicon a snapshot was read
+ * with.
  *
  * @generated from service agni.v1.webapi.LexiconService
  */
 export const LexiconService: GenService<{
   /**
-   * GetLexicon returns every pattern of the snapshot's effective lexicon, with where it came from.
-   * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
-   * convention lists what a read would use, and never merges a convention itself. A pattern that
-   * will not compile is INVALID_ARGUMENT.
+   * CreateLexicon keeps a new lexicon. An id the server holds is ALREADY_EXISTS, and a lexicon that
+   * does not load is INVALID_ARGUMENT.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.CreateLexicon
+   */
+  createLexicon: {
+    methodKind: "unary";
+    input: typeof CreateLexiconRequestSchema;
+    output: typeof LexiconSchema;
+  },
+  /**
+   * GetLexicon returns one lexicon, as a draft leaves it when one is named.
    *
    * @generated from rpc agni.v1.webapi.LexiconService.GetLexicon
    */
   getLexicon: {
     methodKind: "unary";
     input: typeof GetLexiconRequestSchema;
-    output: typeof GetLexiconResponseSchema;
+    output: typeof LexiconSchema;
+  },
+  /**
+   * ListLexicons lists the server's lexicons by name.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.ListLexicons
+   */
+  listLexicons: {
+    methodKind: "unary";
+    input: typeof ListLexiconsRequestSchema;
+    output: typeof ListLexiconsResponseSchema;
+  },
+  /**
+   * BatchGetLexicons returns the lexicons names lists, in that order. One the server lacks fails the
+   * batch with NOT_FOUND.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.BatchGetLexicons
+   */
+  batchGetLexicons: {
+    methodKind: "unary";
+    input: typeof BatchGetLexiconsRequestSchema;
+    output: typeof BatchGetLexiconsResponseSchema;
+  },
+  /**
+   * UpdateLexicon writes the fields update_mask names into the draft, each "lexicon" or
+   * "lexicon.<field>". An empty mask replaces the whole lexicon.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.UpdateLexicon
+   */
+  updateLexicon: {
+    methodKind: "unary";
+    input: typeof UpdateLexiconRequestSchema;
+    output: typeof LexiconSchema;
+  },
+  /**
+   * DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
+   * naming the lexicon.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.DeleteLexicon
+   */
+  deleteLexicon: {
+    methodKind: "unary";
+    input: typeof DeleteLexiconRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
+   * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
+   * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
+   * not at all.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.GetLexiconAssignment
+   */
+  getLexiconAssignment: {
+    methodKind: "unary";
+    input: typeof GetLexiconAssignmentRequestSchema;
+    output: typeof LexiconAssignmentSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.ListLexiconAssignments
+   */
+  listLexiconAssignments: {
+    methodKind: "unary";
+    input: typeof ListLexiconAssignmentsRequestSchema;
+    output: typeof ListLexiconAssignmentsResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.BatchGetLexiconAssignments
+   */
+  batchGetLexiconAssignments: {
+    methodKind: "unary";
+    input: typeof BatchGetLexiconAssignmentsRequestSchema;
+    output: typeof BatchGetLexiconAssignmentsResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.CreateLexiconAssignment
+   */
+  createLexiconAssignment: {
+    methodKind: "unary";
+    input: typeof CreateLexiconAssignmentRequestSchema;
+    output: typeof LexiconAssignmentSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.UpdateLexiconAssignment
+   */
+  updateLexiconAssignment: {
+    methodKind: "unary";
+    input: typeof UpdateLexiconAssignmentRequestSchema;
+    output: typeof LexiconAssignmentSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.DeleteLexiconAssignment
+   */
+  deleteLexiconAssignment: {
+    methodKind: "unary";
+    input: typeof DeleteLexiconAssignmentRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments
+   */
+  batchUpdateLexiconAssignments: {
+    methodKind: "unary";
+    input: typeof BatchUpdateLexiconAssignmentsRequestSchema;
+    output: typeof BatchUpdateLexiconAssignmentsResponseSchema;
+  },
+  /**
+   * A lexicon's keys, the same way. Removing a key an assignment still sets is INVALID_ARGUMENT,
+   * unless the engine declares it too.
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.GetLexiconKey
+   */
+  getLexiconKey: {
+    methodKind: "unary";
+    input: typeof GetLexiconKeyRequestSchema;
+    output: typeof LexiconKeySchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.ListLexiconKeys
+   */
+  listLexiconKeys: {
+    methodKind: "unary";
+    input: typeof ListLexiconKeysRequestSchema;
+    output: typeof ListLexiconKeysResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.BatchGetLexiconKeys
+   */
+  batchGetLexiconKeys: {
+    methodKind: "unary";
+    input: typeof BatchGetLexiconKeysRequestSchema;
+    output: typeof BatchGetLexiconKeysResponseSchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.CreateLexiconKey
+   */
+  createLexiconKey: {
+    methodKind: "unary";
+    input: typeof CreateLexiconKeyRequestSchema;
+    output: typeof LexiconKeySchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.UpdateLexiconKey
+   */
+  updateLexiconKey: {
+    methodKind: "unary";
+    input: typeof UpdateLexiconKeyRequestSchema;
+    output: typeof LexiconKeySchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.DeleteLexiconKey
+   */
+  deleteLexiconKey: {
+    methodKind: "unary";
+    input: typeof DeleteLexiconKeyRequestSchema;
+    output: typeof EmptySchema;
+  },
+  /**
+   * @generated from rpc agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys
+   */
+  batchUpdateLexiconKeys: {
+    methodKind: "unary";
+    input: typeof BatchUpdateLexiconKeysRequestSchema;
+    output: typeof BatchUpdateLexiconKeysResponseSchema;
+  },
+  /**
+   * GetEffectiveLexicon returns every pattern of the snapshot's effective lexicon, with where it came
+   * from.
+   * Given a candidate convention, it lays that over the built-ins instead. So a client editing a
+   * convention lists what a read would use, and never merges a convention itself. A pattern that
+   * will not compile is INVALID_ARGUMENT.
+   *
+   * Deprecated: PropertyService answers for every claim (agni issue 2420).
+   *
+   * @generated from rpc agni.v1.webapi.LexiconService.GetEffectiveLexicon
+   */
+  getEffectiveLexicon: {
+    methodKind: "unary";
+    input: typeof GetEffectiveLexiconRequestSchema;
+    output: typeof GetEffectiveLexiconResponseSchema;
   },
   /**
    * ExplainNet returns one net's roles with their reasons. It also returns every pattern of the
@@ -483,8 +1488,8 @@ export const LexiconService: GenService<{
    * RenderConvention writes a convention as a project's YAML file. naming.Parse reads that file back
    * to the same message. It asks nothing about a design, so it names no snapshot.
    *
-   * Deprecated: use LibraryService.RenderLibrary, which writes a whole library as a project.yaml, the
-   * file the Pack panel saves (agni issue 2421). It answers until the viewer's Lexicon panel is gone.
+   * Deprecated: a stored lexicon replaces a convention sent as a value (agni issue 2677). It answers
+   * until the viewer's Lexicon panel is gone.
    *
    * @generated from rpc agni.v1.webapi.LexiconService.RenderConvention
    */

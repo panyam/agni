@@ -1,0 +1,163 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/ir/ir.proto";
+import "google/protobuf/empty.proto";
+import "google/protobuf/field_mask.proto";
+import "google/protobuf/timestamp.proto";
+
+// A part list says which maker parts a team may build each of its part numbers with, so a check
+// judges a placement against every approved source (agni issues 2503, 2677, docsite
+// architecture/read-config.md). A design names one in its ReadConfig.
+//
+// A list is versioned. Create and Delete act at once. A change to its parts goes into one of its
+// drafts, "partLists/{list}/drafts/{draft}", which PackDraftService commits. Its parts sit at
+// "partLists/{list}/parts/{approved_part}", named by their own id or else their part number,
+// path-escaped, in the list's order.
+
+// PartListService keeps "partLists/{list}" and its parts.
+service PartListService {
+  // CreatePartList keeps a new list, with parts as its first parts. An id the server holds is
+  // ALREADY_EXISTS.
+  rpc CreatePartList(CreatePartListRequest) returns (PartList);
+  // GetPartList returns one list.
+  rpc GetPartList(GetPartListRequest) returns (PartList);
+  // ListPartLists lists the server's lists by name.
+  rpc ListPartLists(ListPartListsRequest) returns (ListPartListsResponse);
+  // BatchGetPartLists returns the lists names lists, in that order. One the server lacks fails the
+  // batch with NOT_FOUND.
+  rpc BatchGetPartLists(BatchGetPartListsRequest) returns (BatchGetPartListsResponse);
+  // DeletePartList removes a list and its drafts.
+  rpc DeletePartList(DeletePartListRequest) returns (google.protobuf.Empty);
+
+  // A list's parts. One the list lacks is NOT_FOUND, and a create of one it has is ALREADY_EXISTS. A
+  // part number two parts share is INVALID_ARGUMENT. An update writes the fields update_mask names,
+  // keeping the part's place, and allow_missing adds a missing one at the end. A batch applies in
+  // order to one draft, whole or not at all.
+  rpc GetApprovedPart(GetApprovedPartRequest) returns (ApprovedPart);
+  rpc ListApprovedParts(ListApprovedPartsRequest) returns (ListApprovedPartsResponse);
+  rpc BatchGetApprovedParts(BatchGetApprovedPartsRequest) returns (BatchGetApprovedPartsResponse);
+  rpc CreateApprovedPart(CreateApprovedPartRequest) returns (ApprovedPart);
+  rpc UpdateApprovedPart(UpdateApprovedPartRequest) returns (ApprovedPart);
+  rpc DeleteApprovedPart(DeleteApprovedPartRequest) returns (google.protobuf.Empty);
+  rpc BatchUpdateApprovedParts(BatchUpdateApprovedPartsRequest) returns (BatchUpdateApprovedPartsResponse);
+}
+
+// PartList is one list, "partLists/{list}". Its parts are read through ListApprovedParts.
+message PartList {
+  string name = 1; // "partLists/{list}"
+  string title = 2;
+  // hash names this version, "sha256:<hex>". Output only.
+  string hash = 3;
+  google.protobuf.Timestamp update_time = 4;
+}
+
+message CreatePartListRequest {
+  string part_list_id = 1;
+  PartList part_list = 2;
+  // parts are the list's first parts.
+  repeated agni.v1.ir.ApprovedPart parts = 3;
+}
+
+message GetPartListRequest {
+  string name = 1; // "partLists/{list}"
+  // draft reads the list as this draft leaves it, "partLists/{list}/drafts/{draft}".
+  string draft = 2;
+}
+
+message ListPartListsRequest {
+  int32 page_size = 1;
+  string page_token = 2;
+}
+
+message ListPartListsResponse {
+  repeated PartList part_lists = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetPartListsRequest {
+  repeated string names = 1;
+}
+
+message BatchGetPartListsResponse {
+  repeated PartList part_lists = 1;
+}
+
+message DeletePartListRequest {
+  string name = 1; // "partLists/{list}"
+}
+
+// ApprovedPart is one part a list approves, "partLists/{list}/parts/{approved_part}": a team part
+// number with the maker parts it may be built with.
+message ApprovedPart {
+  string name = 1; // "partLists/{list}/parts/{approved_part}"
+  agni.v1.ir.ApprovedPart part = 2;
+}
+
+message GetApprovedPartRequest {
+  string name = 1; // "partLists/{list}/parts/{approved_part}"
+  // draft reads it as this draft of the list leaves it.
+  string draft = 2;
+}
+
+message ListApprovedPartsRequest {
+  string parent = 1; // "partLists/{list}"
+  int32 page_size = 2;
+  string page_token = 3;
+  // draft lists them as this draft of the list leaves them, "partLists/{list}/drafts/{draft}".
+  string draft = 4;
+}
+
+message ListApprovedPartsResponse {
+  repeated ApprovedPart approved_parts = 1;
+  string next_page_token = 2;
+}
+
+message BatchGetApprovedPartsRequest {
+  string parent = 1; // "partLists/{list}"
+  repeated string names = 2;
+  string draft = 3;
+}
+
+message BatchGetApprovedPartsResponse {
+  repeated ApprovedPart approved_parts = 1;
+}
+
+message CreateApprovedPartRequest {
+  string parent = 1; // "partLists/{list}"
+  // approved_part_id names the part. Empty takes its part number, path-escaped. One given must have no
+  // "/", and approved_part.part.id may be empty or must equal it.
+  string approved_part_id = 2;
+  ApprovedPart approved_part = 3;
+  string draft = 4;
+}
+
+message UpdateApprovedPartRequest {
+  // approved_part.name names it, "partLists/{list}/parts/{approved_part}".
+  ApprovedPart approved_part = 1;
+  // update_mask names fields of approved_part, each "part" or "part.<field>".
+  google.protobuf.FieldMask update_mask = 2;
+  string draft = 3;
+  bool allow_missing = 4;
+}
+
+message DeleteApprovedPartRequest {
+  string name = 1; // "partLists/{list}/parts/{approved_part}"
+  string draft = 2;
+}
+
+message BatchUpdateApprovedPartsRequest {
+  string parent = 1; // "partLists/{list}"
+  // draft is the one draft every request writes into. A request's own draft may be empty, or must
+  // equal it.
+  string draft = 2;
+  repeated UpdateApprovedPartRequest requests = 3;
+}
+
+message BatchUpdateApprovedPartsResponse {
+  // approved_parts are the written parts, in the order of the requests.
+  repeated ApprovedPart approved_parts = 1;
+}

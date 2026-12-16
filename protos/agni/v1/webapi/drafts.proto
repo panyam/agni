@@ -93,6 +93,9 @@ message PackOperation {
     string remove_symbol = 16;
     // put_module_config replaces a module's config (agni issue 2644).
     ModuleConfig put_module_config = 17;
+    // put_lexicon_vocab replaces every field of a lexicon but its assignments and keys, such as its
+    // net, pin and class vocabularies. Its assign and keys are ignored (agni issue 2677).
+    agni.v1.config.NamingLexicon put_lexicon_vocab = 18;
   }
 }
 

@@ -60,7 +60,8 @@ func main() {
 		if err != nil {
 			return demokit.Errf("%v", err)
 		}
-		r, err := s.lex.GetLexicon(context.Background(), &webapi.GetLexiconRequest{Snapshot: s.snap})
+		//lint:ignore SA1019 the deprecated rpc answers until its removal trigger (agni issue 2420)
+		r, err := s.lex.GetEffectiveLexicon(context.Background(), &webapi.GetEffectiveLexiconRequest{Snapshot: s.snap})
 		if err != nil {
 			return demokit.Errf("%v", err)
 		}
@@ -149,7 +150,7 @@ func sourceOf(e *webapi.LexiconEntry) string {
 
 // lexiconLines counts the entries by where they came from, then lists the rail vocabulary. This
 // design's convention adds to that vocabulary.
-func lexiconLines(r *webapi.GetLexiconResponse) string {
+func lexiconLines(r *webapi.GetEffectiveLexiconResponse) string {
 	var b strings.Builder
 	counts := map[string]int{}
 	var order []string

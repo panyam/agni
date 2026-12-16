@@ -12,62 +12,41 @@ public interface GetLexiconRequestOrBuilder extends
 
   /**
    * <pre>
-   * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+   * "lexicons/{lexicon}"
    * </pre>
    *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The snapshot.
+   * <code>string name = 1 [json_name = "name"];</code>
+   * @return The name.
    */
-  java.lang.String getSnapshot();
+  java.lang.String getName();
   /**
    * <pre>
-   * snapshot names the design and the config it was read with, "snapshots/{snapshot}".
+   * "lexicons/{lexicon}"
    * </pre>
    *
-   * <code>string snapshot = 1 [json_name = "snapshot"];</code>
-   * @return The bytes for snapshot.
+   * <code>string name = 1 [json_name = "name"];</code>
+   * @return The bytes for name.
    */
   com.google.protobuf.ByteString
-      getSnapshotBytes();
+      getNameBytes();
 
   /**
    * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
+   * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
    * </pre>
    *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   * @return Whether the candidate field is set.
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The draft.
    */
-  boolean hasCandidate();
+  java.lang.String getDraft();
   /**
    * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
+   * draft reads the lexicon as this draft leaves it, "lexicons/{lexicon}/drafts/{draft}".
    * </pre>
    *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   * @return The candidate.
+   * <code>string draft = 2 [json_name = "draft"];</code>
+   * @return The bytes for draft.
    */
-  io.github.panyam.agni.v1.config.NamingConvention getCandidate();
-  /**
-   * <pre>
-   * candidate lists this convention in place of the snapshot's. Its entries have source REQUEST.
-   * It reads nothing of the design.
-   * </pre>
-   *
-   * <code>.agni.v1.config.NamingConvention candidate = 2 [json_name = "candidate"];</code>
-   */
-  io.github.panyam.agni.v1.config.NamingConventionOrBuilder getCandidateOrBuilder();
-
-  /**
-   * <pre>
-   * maker_misses asks for the response's maker_misses. Working them out reads the design and its
-   * datasheets, so a request that wants only the lexicon leaves it false (agni issue 2551).
-   * </pre>
-   *
-   * <code>bool maker_misses = 3 [json_name = "makerMisses"];</code>
-   * @return The makerMisses.
-   */
-  boolean getMakerMisses();
+  com.google.protobuf.ByteString
+      getDraftBytes();
 }

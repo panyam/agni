@@ -118,6 +118,10 @@ type DesignRecord struct {
 	BomMapping *configpb.BomMapping
 	// Ship is how the design was frozen, and nil on a design that is not (agni issue 2434).
 	Ship *ShipRecord
+	// ReadConfig and CheckConfig name what the design reads and is checked under, each field
+	// replacing its project's when set (agni issue 2678). Nil names nothing.
+	ReadConfig  *webapi.ReadConfig
+	CheckConfig *webapi.CheckConfig
 }
 
 // ShipRecord is how FreezeDesign froze a design (agni issue 2434).

@@ -83,20 +83,26 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 	designSvc.WithRouting(testDesignKeys)
 	mux := http.NewServeMux()
 	libs, sets, ops := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets), service.NewMemoryOperations()
+	drafts := service.NewPackDraftService(nil, libs, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops)
 	server.API{
-		Workspace: service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),
-		Project:   projectSvc,
-		Design:    designSvc,
-		Library:   libs,
-		RuleSet:   sets,
-		PackDraft: service.NewPackDraftService(nil, libs, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops),
-		Operation: service.NewOperationService(ops),
-		Snapshot:  checkSvc.Snapshots(),
-		Check:     checkSvc,
-		Diff:      service.NewDiffService(loader, resolver),
-		Query:     service.NewQueryService(loader, nil, resolver),
-		Review:    reviewSvc,
-		Mark:      service.NewMarkService(checkSvc, recordsMarkStore{recs: marks}),
+		Workspace:  service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),
+		Project:    projectSvc,
+		Design:     designSvc,
+		Library:    libs,
+		RuleSet:    sets,
+		Lexicons:   packSvc.lexicons,
+		PackDraft:  drafts,
+		SymbolPack: service.NewSymbolPackService(packSvc.symbolPacks, drafts),
+		Module:     service.NewModuleService(packSvc.modules, drafts),
+		BomMapping: service.NewBomMappingService(packSvc.bomMappings, drafts),
+		PartList:   service.NewPartListService(packSvc.partLists, drafts),
+		Operation:  service.NewOperationService(ops),
+		Snapshot:   checkSvc.Snapshots(),
+		Check:      checkSvc,
+		Diff:       service.NewDiffService(loader, resolver),
+		Query:      service.NewQueryService(loader, nil, resolver),
+		Review:     reviewSvc,
+		Mark:       service.NewMarkService(checkSvc, recordsMarkStore{recs: marks}),
 	}.Register(mux)
 	srv := httptest.NewServer(mux)
 	t.Cleanup(srv.Close)

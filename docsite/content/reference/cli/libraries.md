@@ -16,7 +16,6 @@ agni libraries link house packs@main --remote http://localhost:8080
 |---|---|
 | [export](#agni-libraries-export) | Write a library as a project.yaml in a folder |
 | [get](#agni-libraries-get) | Print a library, its sections and its files |
-| [import](#agni-libraries-import) | Stage a project.yaml's library sections as a draft of a library |
 | [link](#agni-libraries-link) | Read a library from a project folder in a mount, and follow its branch |
 | [list](#agni-libraries-list) | List the libraries the server keeps |
 | [push](#agni-libraries-push) | Keep a project.yaml's library part on the server |
@@ -46,20 +45,6 @@ Print a library, its sections and its files
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--remote` string |  | the agni serve that keeps the libraries, such as http://localhost:8080 (required) |
-
-## agni libraries import
-
-import reads a project.yaml and writes its BOM mapping, keys, assignments and approved parts into a draft of the library, so the library ends up as the yaml says once the draft commits. It updates each entry the yaml names, adds the ones the library lacks, and removes the ones the yaml leaves out. An existing assignment keeps its place, and a new one goes at the end. The library is created, empty, when the server lacks it. Try the draft with the viewer's Pack panel or TryPackDraft, and commit it there, or pass `--commit`.
-
-Symbol and library folders have no section service yet (agni issue 2644). A yaml whose symbols or lib differ from the library's is refused; agni libraries push replaces a library whole.
-
-`agni libraries import <id> <project.yaml or its folder> [flags]`
-
-| Flag | Default | What it does |
-|---|---|---|
-| `--commit` |  | commit the draft, making it the library's next version |
-| `--draft` string |  | the draft's id; `import-<time>` when empty |
 | `--remote` string |  | the agni serve that keeps the libraries, such as http://localhost:8080 (required) |
 
 ## agni libraries link

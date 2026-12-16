@@ -24,13 +24,16 @@ type keepers struct {
 	libraries, ruleSets *service.KeptService
 	// symbolPacks and modules keep "symbolPacks/{pack}" and "modules/{module}" (agni issue 2644).
 	symbolPacks, modules *service.KeptService
+	// lexicons, bomMappings and partLists keep the three kinds a read changes the model with beside
+	// symbol packs (agni issue 2677).
+	lexicons, bomMappings, partLists *service.KeptService
 	// writes hears each write to the store's projects, series, libraries and rule sets, or is nil
 	// without a store.
 	writes *packWrites
 }
 
 func (k *keepers) all() []*service.KeptService {
-	return []*service.KeptService{k.libraries, k.ruleSets, k.symbolPacks, k.modules}
+	return []*service.KeptService{k.libraries, k.ruleSets, k.symbolPacks, k.modules, k.lexicons, k.bomMappings, k.partLists}
 }
 
 // lookup finds a library or a rule set by its name.

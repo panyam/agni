@@ -124,7 +124,18 @@ func (ks Keepers) Kept(ctx context.Context, name string) (*storepb.KeptRecord, e
 			return k.Kept(ctx, name)
 		}
 	}
-	return nil, fmt.Errorf("%w: %q is neither a library, libraries/{library}, nor a rule set, rulesets/{rule_set}", ErrInvalidArgument, name)
+	return nil, fmt.Errorf("%w: %q names no kind the server keeps: a library, a rule set, a lexicon, a BOM mapping, a part list, a symbol pack or a module", ErrInvalidArgument, name)
+}
+
+// Pin keeps the version of name that hash names, through the keeper whose kind name is, and
+// returns "{name}@{version}".
+func (ks Keepers) Pin(ctx context.Context, name, hash string) (string, error) {
+	for _, k := range ks {
+		if k != nil && strings.HasPrefix(name, k.kind.prefix) {
+			return k.Pin(ctx, name, hash)
+		}
+	}
+	return "", fmt.Errorf("%w: %q names no kind the server keeps", ErrInvalidArgument, name)
 }
 
 // ResolveKept looks up the packs names lists, in the order named. A name listed twice is

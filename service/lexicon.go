@@ -16,6 +16,7 @@ import (
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"google.golang.org/protobuf/encoding/protojson"
 	"google.golang.org/protobuf/proto"
 	"gopkg.in/yaml.v3"
@@ -25,7 +26,12 @@ import (
 // CheckService of the same host, since comparing two lexicons runs that service's catalog over the
 // same loader, corpus and projects, and a host cannot then serve the two over different ones.
 type LexiconService struct {
+	webapiconnect.UnimplementedLexiconServiceHandler
 	checks *CheckService
+	// k keeps stored lexicons and s writes them through their drafts, once WithStore sets them
+	// (agni issue 2677).
+	k *KeptService
+	s *sections
 }
 
 // NewLexiconService returns the lexicon questions over checks' loader, catalog and projects.
@@ -58,8 +64,8 @@ func lexiconEntries(conv *configpb.NamingConvention, src webapi.LexiconSource) [
 	return out
 }
 
-// GetLexicon lists the snapshot's effective lexicon with each entry's source.
-func (s *LexiconService) GetLexicon(ctx context.Context, req *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error) {
+// GetEffectiveLexicon lists the snapshot's effective lexicon with each entry's source.
+func (s *LexiconService) GetEffectiveLexicon(ctx context.Context, req *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error) {
 	_, snap, err := s.checks.projects.Snapshot(ctx, req.GetSnapshot())
 	if err != nil {
 		return nil, err
@@ -71,7 +77,7 @@ func (s *LexiconService) GetLexicon(ctx context.Context, req *webapi.GetLexiconR
 		}
 		conv, src = cand, webapi.LexiconSource_LEXICON_SOURCE_REQUEST
 	}
-	resp := &webapi.GetLexiconResponse{
+	resp := &webapi.GetEffectiveLexiconResponse{
 		Entries:    lexiconEntries(conv, src),
 		Effective:  classify.EffectiveLexicon(conv.GetLexicon()),
 		Convention: conv,

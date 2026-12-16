@@ -23,7 +23,7 @@ import (
 
 // lexiconAPI is what `agni lexicon` asks, in process or of a --remote server.
 type lexiconAPI interface {
-	GetLexicon(context.Context, *webapi.GetLexiconRequest) (*webapi.GetLexiconResponse, error)
+	GetEffectiveLexicon(context.Context, *webapi.GetEffectiveLexiconRequest) (*webapi.GetEffectiveLexiconResponse, error)
 	ExplainNet(context.Context, *webapi.ExplainNetRequest) (*webapi.ExplainNetResponse, error)
 	CompareLexicons(context.Context, *webapi.CompareLexiconsRequest) (*webapi.CompareLexiconsResponse, error)
 }
@@ -126,16 +126,16 @@ func lexiconCmd() *cobra.Command {
 					writeLexiconChanges(out, r)
 				}
 			case makers:
-				r, err := svc.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap, MakerMisses: true})
+				r, err := svc.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snap, MakerMisses: true})
 				if err != nil {
 					return rpcFailed(err)
 				}
-				resp = &webapi.GetLexiconResponse{MakerMisses: r.GetMakerMisses()}
+				resp = &webapi.GetEffectiveLexiconResponse{MakerMisses: r.GetMakerMisses()}
 				if format == "text" {
 					writeMakerMisses(out, r.GetMakerMisses())
 				}
 			default:
-				r, err := svc.GetLexicon(ctx, &webapi.GetLexiconRequest{Snapshot: snap})
+				r, err := svc.GetEffectiveLexicon(ctx, &webapi.GetEffectiveLexiconRequest{Snapshot: snap})
 				if err != nil {
 					return rpcFailed(err)
 				}
@@ -189,7 +189,7 @@ func sourceLabel(e *webapi.LexiconEntry) string {
 	return s
 }
 
-func writeLexicon(w io.Writer, r *webapi.GetLexiconResponse) {
+func writeLexicon(w io.Writer, r *webapi.GetEffectiveLexiconResponse) {
 	tw := tabwriter.NewWriter(w, 0, 0, 2, ' ', 0)
 	last := ""
 	for _, e := range r.GetEntries() {

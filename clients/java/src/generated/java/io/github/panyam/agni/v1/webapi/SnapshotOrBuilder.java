@@ -466,4 +466,34 @@ public interface SnapshotOrBuilder extends
    */
   com.google.protobuf.ByteString
       getRoutingKeyBytes();
+
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   * @return Whether the readConfig field is set.
+   */
+  boolean hasReadConfig();
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   * @return The readConfig.
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfig getReadConfig();
+  /**
+   * <pre>
+   * read_config replaces, field by field, what the design reads under for this read alone (agni
+   * issue 2678). The rule sets the read is checked under are rule_sets.
+   * </pre>
+   *
+   * <code>.agni.v1.webapi.ReadConfig read_config = 20 [json_name = "readConfig"];</code>
+   */
+  io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder();
 }

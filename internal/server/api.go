@@ -39,6 +39,11 @@ type API struct {
 	// serves none, over PackDraft's drafts.
 	SymbolPack *service.SymbolPackService
 	Module     *service.ModuleService
+	// BomMapping and PartList serve "bomMappings/{mapping}" and "partLists/{list}", and Lexicons keeps
+	// "lexicons/{lexicon}" for LexiconService (agni issue 2677). Nil keeps none.
+	BomMapping *service.BomMappingService
+	PartList   *service.PartListService
+	Lexicons   *service.KeptService
 	// Operation answers the server's operations, "operations/{operation}" (agni issue 2318). Nil
 	// answers an empty store.
 	Operation *service.OperationService
@@ -153,13 +158,19 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	}
 	add(webapiconnect.NewSymbolPackServiceHandler(symbolPacks, timed))
 	add(webapiconnect.NewModuleServiceHandler(modules, timed))
-	// A library's sections are edited through its drafts, so their services sit over the draft
-	// service (agni issue 2638).
-	bomMapping, libAssignments, libKeys, approvedParts := service.NewLibrarySectionServices(drafts)
-	add(webapiconnect.NewBomMappingServiceHandler(bomMapping, timed))
-	add(webapiconnect.NewLibraryAssignmentServiceHandler(libAssignments, timed))
-	add(webapiconnect.NewLibraryKeyServiceHandler(libKeys, timed))
-	add(webapiconnect.NewApprovedPartServiceHandler(approvedParts, timed))
+	// BOM mappings and part lists are edited through drafts of their own (agni issue 2677).
+	bomMappings, partLists, lexicons := a.BomMapping, a.PartList, a.Lexicons
+	if bomMappings == nil {
+		bomMappings = service.NewBomMappingService(service.NewBomMappingKeeper(nil, nil), drafts)
+	}
+	if partLists == nil {
+		partLists = service.NewPartListService(service.NewPartListKeeper(nil, nil), drafts)
+	}
+	if lexicons == nil {
+		lexicons = service.NewLexiconKeeper(nil, nil)
+	}
+	add(webapiconnect.NewBomMappingServiceHandler(bomMappings, timed))
+	add(webapiconnect.NewPartListServiceHandler(partLists, timed))
 	// A rule set's parts are edited through its drafts the same way (agni issue 2647).
 	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(drafts)
 	add(webapiconnect.NewRuleSetEdgeClassServiceHandler(edgeClasses, timed))
@@ -180,7 +191,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	add(pick(a.Check == nil, func() (string, http.Handler) {
 		return webapiconnect.NewLexiconServiceHandler(webapiconnect.UnimplementedLexiconServiceHandler{}, queried...)
 	}, func() (string, http.Handler) {
-		return webapiconnect.NewLexiconServiceHandler(service.NewLexiconService(a.Check), queried...)
+		return webapiconnect.NewLexiconServiceHandler(service.NewLexiconService(a.Check).WithStore(lexicons, drafts), queried...)
 	}))
 	// The property questions also run the check service's catalog over its loader (agni issue 2420).
 	add(pick(a.Check == nil, func() (string, http.Handler) {

@@ -1454,6 +1454,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// Symbol packs and modules write through drafts of their own (agni issue 2644).
 	symbolPackSvc := service.NewSymbolPackService(packSvc.symbolPacks, draftSvc)
 	moduleSvc := service.NewModuleService(packSvc.modules, draftSvc)
+	// So do lexicons, BOM mappings and part lists (agni issue 2677).
+	bomMappingSvc := service.NewBomMappingService(packSvc.bomMappings, draftSvc)
+	partListSvc := service.NewPartListService(packSvc.partLists, draftSvc)
 	answerCache := server.NewAnswerCache(copies)
 	if o.onCaches != nil {
 		o.onCaches(cache, answerCache)
@@ -1469,6 +1472,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		PackDraft:    draftSvc,
 		SymbolPack:   symbolPackSvc,
 		Module:       moduleSvc,
+		BomMapping:   bomMappingSvc,
+		PartList:     partListSvc,
+		Lexicons:     packSvc.lexicons,
 		// A private source is read through a connection the server keeps (agni issue 1724).
 		Connection: connSvc,
 		Snapshot:   snapshots,
@@ -1799,6 +1805,11 @@ const (
 	// storeSymbolPacksDir and storeModulesDir keep symbol packs and modules (agni issue 2644).
 	storeSymbolPacksDir = "symbolpacks"
 	storeModulesDir     = "modules"
+	// storeLexiconsDir, storeBomMappingsDir and storePartListsDir keep lexicons, BOM mappings and
+	// part lists (agni issue 2677).
+	storeLexiconsDir    = "lexicons"
+	storeBomMappingsDir = "bommappings"
+	storePartListsDir   = "partlists"
 	// storeDraftsDir holds the pack drafts, each under its pack's name (agni issue 2422).
 	storeDraftsDir  = "drafts"
 	storeReportsDir = "reports"

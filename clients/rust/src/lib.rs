@@ -45,10 +45,9 @@ use agni::v1::webapi::check_service_client::CheckServiceClient;
 use agni::v1::webapi::connection_service_client::ConnectionServiceClient;
 use agni::v1::webapi::design_service_client::DesignServiceClient;
 use agni::v1::webapi::design_view_service_client::DesignViewServiceClient;
-use agni::v1::webapi::library_assignment_service_client::LibraryAssignmentServiceClient;
-use agni::v1::webapi::library_key_service_client::LibraryKeyServiceClient;
 use agni::v1::webapi::library_service_client::LibraryServiceClient;
 use agni::v1::webapi::pack_draft_service_client::PackDraftServiceClient;
+use agni::v1::webapi::part_list_service_client::PartListServiceClient;
 use agni::v1::webapi::query_service_client::QueryServiceClient;
 use agni::v1::webapi::rule_set_assert_service_client::RuleSetAssertServiceClient;
 use agni::v1::webapi::rule_set_edge_class_service_client::RuleSetEdgeClassServiceClient;
@@ -238,22 +237,16 @@ impl Client {
         LibraryServiceClient::new(self.transport())
     }
 
-    /// `agni.v1.webapi.BomMappingService`, a library's BOM mapping, edited through its drafts (agni
-    /// issue 2638).
+    /// `agni.v1.webapi.BomMappingService`, BOM mappings, edited through their drafts (agni issue
+    /// 2677).
     pub fn bom_mappings(&self) -> BomMappingServiceClient<Transport> {
         BomMappingServiceClient::new(self.transport())
     }
 
-    /// `agni.v1.webapi.LibraryAssignmentService`, a library's assignments, edited through its drafts
-    /// (agni issue 2638).
-    pub fn library_assignments(&self) -> LibraryAssignmentServiceClient<Transport> {
-        LibraryAssignmentServiceClient::new(self.transport())
-    }
-
-    /// `agni.v1.webapi.LibraryKeyService`, the keys a library declares, edited through its drafts
-    /// (agni issue 2638).
-    pub fn library_keys(&self) -> LibraryKeyServiceClient<Transport> {
-        LibraryKeyServiceClient::new(self.transport())
+    /// `agni.v1.webapi.PartListService`, part lists and their parts, edited through their drafts
+    /// (agni issue 2677).
+    pub fn part_lists(&self) -> PartListServiceClient<Transport> {
+        PartListServiceClient::new(self.transport())
     }
 
     /// `agni.v1.webapi.RuleSetService`, what to check a design for (agni issue 2451).

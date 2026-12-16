@@ -316,8 +316,15 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 	if err != nil {
 		return nil, err
 	}
-	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Libraries: packs, Predecessor: d.GetPredecessor()}
+	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Libraries: packs, Predecessor: d.GetPredecessor(),
+		ReadConfig: nilIfEmptyRead(d.GetReadConfig()), CheckConfig: nilIfEmptyCheck(d.GetCheckConfig())}
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
+		return nil, err
+	}
+	if err := checkReadConfig(d.GetReadConfig()); err != nil {
+		return nil, err
+	}
+	if err := checkCheckConfig(d.GetCheckConfig()); err != nil {
 		return nil, err
 	}
 	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
@@ -381,8 +388,18 @@ func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesig
 		if p == "series" {
 			return nil, nil, fmt.Errorf("%w: a design's series never changes; save it into another series as a new revision", ErrInvalidArgument)
 		}
-		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "libraries" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" {
-			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, libraries, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
+		if p != "title" && p != "flatten_hierarchy" && p != "config.intent" && p != "libraries" && p != "on_source_change" && p != "predecessor" && p != "related" && p != "archived" && p != "read_config" && p != "check_config" {
+			return nil, nil, fmt.Errorf("%w: update_mask path %q; a design's title, flatten_hierarchy, config.intent, libraries, read_config, check_config, on_source_change, predecessor, related and archived can be changed", ErrInvalidArgument, p)
+		}
+		if p == "read_config" {
+			if err := checkReadConfig(in.GetReadConfig()); err != nil {
+				return nil, nil, err
+			}
+		}
+		if p == "check_config" {
+			if err := checkCheckConfig(in.GetCheckConfig()); err != nil {
+				return nil, nil, err
+			}
 		}
 		if p == "libraries" {
 			if _, err := keptNames(librariesKind, in.GetLibraries()); err != nil {
@@ -450,6 +467,10 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 					r.LibrariesUpdateTime = time.Now().UTC().Truncate(time.Second)
 				}
 				r.Libraries = in.GetLibraries()
+			case "read_config":
+				r.ReadConfig = nilIfEmptyRead(in.GetReadConfig())
+			case "check_config":
+				r.CheckConfig = nilIfEmptyCheck(in.GetCheckConfig())
 			case "on_source_change":
 				r.OnSourceChange = in.GetOnSourceChange()
 			case "predecessor":

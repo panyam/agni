@@ -830,8 +830,11 @@ func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot)
 			return nil, ruleSetsKind.badName(n)
 		}
 	}
+	if err := checkReadConfig(def.GetReadConfig()); err != nil {
+		return nil, err
+	}
 	if def.GetDesign() == "" || s.projects == nil {
-		return def.GetRuleSets(), nil
+		return appendNew(readConfigRefs(def.GetReadConfig()), def.GetRuleSets()...), nil
 	}
 	var attached []string
 	switch {
@@ -847,7 +850,9 @@ func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot)
 		}
 		attached = d.GetLibraries()
 	}
-	return appendNew(attached, def.GetRuleSets()...), nil
+	// The request's read_config replaces, kind by kind, what the design and its project name (agni
+	// issue 2678).
+	return appendNew(withReadConfig(attached, def.GetReadConfig()), def.GetRuleSets()...), nil
 }
 
 // appendNew appends each of more that list does not hold yet, in order.

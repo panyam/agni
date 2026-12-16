@@ -8,6 +8,7 @@ import "agni/v1/webapi/config.proto";
 import "google/protobuf/field_mask.proto";
 import "google/protobuf/empty.proto";
 import "google/protobuf/timestamp.proto";
+import "agni/v1/webapi/read_config.proto";
 
 // This file defines ProjectService. It answers "which design is this, and whose design is it"
 // (agni issue 170).
@@ -142,6 +143,10 @@ message Project {
   // project lists a project's designs (agni issue 2441). 11 was default_packs (agni issue 2451).
   reserved 4, 5, 6, 7, 8, 10, 11;
   reserved "designs", "default_packs";
+  // read_config and check_config are the defaults every design in this project reads and is checked
+  // under, field by field, unless the design sets its own (agni issue 2678).
+  ReadConfig read_config = 14;
+  CheckConfig check_config = 15;
 }
 
 // Design is one declared design: an identity, an entry file, and its companion views.
@@ -271,6 +276,10 @@ message Design {
   // series_latest, which a series' highest revision replaced (agni issue 2430).
   reserved 6, 8, 12, 15, 27;
   reserved "revisions", "series_latest", "packs", "packs_update_time";
+  // read_config and check_config are what this design reads and is checked under, each field
+  // replacing its project's when set (agni issue 2678).
+  ReadConfig read_config = 43;
+  CheckConfig check_config = 44;
 }
 
 // RelatedDesign is a link from one design to another that is not its predecessor (agni issue 2430).

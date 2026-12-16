@@ -1,11 +1,14 @@
 ---
 title: "What a design reads under"
-description: "A proposed model in which a design names each artifact it reads under by kind, and a read resolves each one from the design, its project or the server."
+description: "How a design names each artifact it reads under by kind, and how a read resolves each one from the request, the design or its project."
 ---
 
-This page is a proposal for mission #2637, and none of it is built yet. Its questions are decided, under "Decided" at the end. It replaces the library as a
-stored container with typed references, one per kind of artifact. "What exists today" says what it
-changes.
+This page sets out mission #2637's model. It replaces the library as a stored container with typed
+references, one per kind of artifact. Its questions are decided, under "Decided" at the end. agni
+issues 2677 and 2678 built the resources, `ReadConfig` and `CheckConfig`, their resolution, `agni
+config push`, and a page per resource. Libraries still work beside them, and a read layers what a
+`ReadConfig` names after its libraries. Converting stored libraries and removing `libraries/` is
+agni issue 2692, and `lexicons/default` is agni issue 2679. "What exists today" says what changes.
 
 ## Two libraries, one BOM
 
@@ -67,9 +70,9 @@ A resource that holds a list names each item under it as `/{collection}/{list}/{
 `lexicons/{lexicon}/assignments/{assignment}` and `.../keys/{key}`. Each item type has Get, List,
 Create, Update and Delete, and BatchGet and BatchUpdate for reading or writing many items in one
 call. A write to an item goes into a draft of the resource that holds it.
-The part services #2638 and #2647 built keep their shapes and change parent. For example,
-`LibraryAssignmentService` serves `lexicons/{lexicon}/assignments/{assignment}`. Try on a draft reads
-every design whose resolved config names that resource.
+The part rpcs #2638 and #2647 built keep their shapes and change parent. For example,
+`LexiconService` serves `lexicons/{lexicon}/assignments/{assignment}`. Try on a draft reads every
+design whose resolved config names that resource.
 
 A lexicon's assignments set only keys it declares, and both sit in one resource. Approved parts look
 up a BOM line by the mapping's `part_number_column`, which crosses two resources. A read with an
@@ -147,7 +150,7 @@ from.
 
 - **A part list's name.** `partLists/{list}`, with its parts at `partLists/{list}/parts/{part_number}`.
   A list is a resource a `ReadConfig` names, and one a person opens to see its parts. The
-  `ApprovedPartService` shapes from agni issue 2645 move under it unchanged.
+  approved part rpcs from agni issue 2645 move onto `PartListService` unchanged.
 - **No inherit marker.** A design's list replaces its project's whole, as "A read resolves each
   field" says.
 - **The built-in lexicon is a stored lexicon.** `lexicons/default` holds the built-in vocabulary, and
