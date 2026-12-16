@@ -9,8 +9,10 @@ Agni issue 1613 decided this design, and mission #1611's tickets build it. These
   Checks panel (#2397).
 - Marks on a part, a pin or a net in the viewer, with their changed and missing readings, and
   `agni open`'s per-user marks folder (#1594, #1616).
+- Resolving and reopening a mark, and hiding the resolved ones in the Marks panel (#1615).
+- A link to a mark, `?mark=marks/<id>`, that opens the design at it (#1614).
 
-Personal marks wait on #2398, resolving on #1615, links on #1614, and points and areas on #1617.
+Personal marks wait on #2398, and points and areas on #1617.
 `make -C exercises markup` walks the mission, and each step still to come waits on its ticket.
 
 Picture a review of Jetson's cut. The engineer marks C38, C34 and the debug UART's TX net. A check
@@ -127,6 +129,22 @@ read missing. Points and areas join the anchor as fields 4 and 5 with #1617.
 A stored design's series is its own. A mount design's series is the mount plus the `series:` label in
 its `design.yaml`, such as `mount://probe#jetson-cut`. A design in no series is its own series.
 
+## A link to a mark
+
+A mark's link is the address of the design the reader has open, plus `mark=marks/<id>`. It keeps
+the page's own knobs, such as an attached board or a flattened netlist, and leaves out the sheet and
+the renderer. The viewer reads the series' marks on that design as it opens, and finds the mark
+among them by name. No other rpc is needed.
+
+- When the anchor resolves, the viewer selects and frames it, and highlights its row.
+- When the anchor reads missing, the design opens with nothing selected, and a note on the drawing
+  says so. A mark made on another mount design also offers a link to that design, where it resolves.
+  A stored design's page has no address of its own, so that offer waits on one.
+- When no mark has the name, the note says the mark was deleted.
+
+A link opens the revision it was copied on, rather than the one the mark was made on, so a teammate
+sees the reading the reviewer saw.
+
 ## Where marks are kept
 
 {{ includeFile "figures/design-marks-store.svg" }}
@@ -141,6 +159,7 @@ Marks are one more kind of record under `agni serve --store`. `service.MarkStore
 - Design mounts stay read-only. A mark never writes into a project folder, an archive or an upload.
 - The serve role keeps the mark writes, since a mark changes no design.
 - Proposed with #2174, an export of the series' marks as one file, so marks travel between machines.
+  The file keeps each mark's status, so a resolved mark imports resolved.
 
 ## What agni keeps already
 

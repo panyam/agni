@@ -271,6 +271,16 @@ says what became of what it marks:
 
 A mark made on another revision names its design. **delete** removes a mark from every revision.
 
+Press **resolve** on a mark once you've checked it. It stays resolved on later revisions, whatever
+became of what it marks, and **reopen** puts it back. Open marks list first. Once any mark is
+resolved, **hide N resolved** at the top of the panel takes the resolved ones out of the list.
+
+**link** copies a link to a mark. Say a teammate should look at C38. Copy its link on
+`boards/jetson-cut-r2` and paste it in a chat. The link opens that revision with C38 selected and
+framed, and its mark highlighted in the Marks panel. When the revision has nothing with the mark's
+name, the design still opens, and a note on the drawing says the mark is missing. When the mark was
+made on another revision, the note also offers to open it there.
+
 | Started with | Keeps marks in |
 |---|---|
 | `agni open` | a folder of your own, one per project, or `--marks-dir` |

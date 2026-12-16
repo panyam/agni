@@ -15,8 +15,9 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
-import { MarkService, MarkReading, MarkScope, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
-import { anchorOf, markRow, type MarkRow, type MarksView } from "./marks.js";
+import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { markArrival, markNote, withLinks, type MarkNote } from "./marklink.js";
+import { anchorOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
@@ -189,6 +190,11 @@ export interface ViewSink {
   // marks receives the marks on the open design's series (agni issue 1594). Optional, so a host
   // without the panel constructs the presenter unchanged.
   marks?: MarksView;
+  // openMark selects and frames a mark's anchor in every linked view and brings the Marks panel
+  // forward, for a link to the mark (agni issue 1614).
+  openMark?: (row: MarkRow) => void;
+  // markNote shows the toast for a link to a mark that could not be selected, or clears it on null.
+  markNote?: (note: MarkNote | null) => void;
   // expectationCaption receives the conformance sidecar's non-anchored verdict (WS9-045), meaning
   // the set-equality counts and the fires:{} silent assertion, shown as a canvas strip. null hides
   // it when there is no sidecar. The anchored assertions render as the status-colored highlight
@@ -232,7 +238,7 @@ export interface ViewSink {
   // showPanel brings a panel's tab forward, for a link whose answer appears there rather than on the
   // drawing (agni issue 1236). A saved layout can leave a query link's answer behind the Trace tab.
   // Optional like compare, since a host without a dock shows every panel it has.
-  showPanel?: (panel: "query" | "trace") => void;
+  showPanel?: (panel: "query" | "trace" | "marks") => void;
   // overview receives the per-sheet violation tiles (WS9-025) whenever the findings or the
   // shown sheet change. Optional like query.
   overview?: OverviewView;
@@ -340,6 +346,8 @@ export class ViewerPresenter {
   // host keeps marks at all.
   private markRows: MarkRow[] = [];
   private marksAvailable = false;
+  // focusedMark is the mark a link opened the page at, "" when none. Its row is highlighted.
+  private focusedMark = "";
   private canAcknowledge = false;
   private selectedSubject = "";
   // selectedNetId is the per-instance net id of the focused finding (WS9), so focusing one of two
@@ -482,7 +490,8 @@ export class ViewerPresenter {
       }
       this.acks = acks;
       this.canAcknowledge = true;
-      this.markRows = rows;
+      const here = this.currentLoc();
+      this.markRows = sortMarks(rows).map((r) => withLinks(r, this.doc.mount, this.doc.path, here));
       this.marksAvailable = true;
     } catch {
       this.acks = new Map();
@@ -494,7 +503,7 @@ export class ViewerPresenter {
   }
 
   private pushMarks(error = ""): void {
-    this.views.marks?.setState({ marks: this.markRows, available: this.marksAvailable, error });
+    this.views.marks?.setState({ marks: this.markRows, available: this.marksAvailable, error, focused: this.focusedMark });
   }
 
   // markSelection keeps a team mark on a part, a pin or a net with the reader's note, and lists it
@@ -516,6 +525,37 @@ export class ViewerPresenter {
     if (!this.marks) return;
     await this.marks.deleteMark({ name });
     await this.loadMarks();
+  }
+
+  // setMarkResolved resolves a mark, or reopens it, on every revision of the series (agni issue
+  // 1615). Someone else's change in between answers ABORTED, and the panel reloads and says so.
+  async setMarkResolved(name: string, resolved: boolean): Promise<void> {
+    if (!this.marks) return;
+    try {
+      await this.marks.updateMark({ mark: { name, status: resolved ? MarkStatus.RESOLVED : MarkStatus.OPEN }, updateMask: { paths: ["status"] } });
+    } catch (e) {
+      await this.loadMarks();
+      const aborted = e instanceof ConnectError && e.code === Code.Aborted;
+      return this.pushMarks(aborted ? "Someone else changed this mark at the same time. The list is reloaded, so try again." : `The mark was not changed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    await this.loadMarks();
+  }
+
+  // arriveAtMark opens the page at the mark a link names (agni issue 1614). It selects the mark's
+  // anchor and shows its row when the open revision has it. Otherwise a toast says the anchor is missing, and offers
+  // the revision the mark was made on, or says the mark was deleted. A host that keeps no marks
+  // answers nothing, since it cannot tell a deleted mark from one it never read.
+  private arriveAtMark(name: string): void {
+    if (!this.marksAvailable) return;
+    const a = markArrival(this.markRows, name);
+    this.focusedMark = a.kind === "deleted" ? "" : a.row.name;
+    this.pushMarks();
+    this.views.markNote?.(markNote(a));
+    // The Marks drawer would cover the toast and its offer, so only a mark found here brings it
+    // forward.
+    if (a.kind !== "found") return;
+    this.views.showPanel?.("marks");
+    this.views.openMark?.(a.row);
   }
 
   // acknowledge keeps a team acknowledgement of a finding with the reader's reason, and lists the
@@ -1457,6 +1497,7 @@ export class ViewerPresenter {
     }
     // A walk link holds the question as a trace link does, so the viewer walks it again.
     if (loc.walk?.start) await this.runWalk(loc.walk);
+    if (loc.mark) this.arriveAtMark(loc.mark);
     // A query link holds the question too (agni issue 634). The panel opens a tab holding it, asks it
     // whole as `agni query` did, and comes forward, since the answer appears there rather than on
     // the drawing (agni issue 1236).

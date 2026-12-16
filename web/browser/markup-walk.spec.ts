@@ -20,7 +20,9 @@
 // - a click on a row selects its entity in every linked view (#1594)
 // - a row's data-action="resolve" resolves it, and the panel's data-action="hide-resolved" hides
 //   the resolved rows (#1615)
-// - a row's data-mark-link holds a link that opens the design at the mark (#1614)
+// - a row's data-mark-link holds a link that opens the design at the mark, and focuses its row with
+//   data-mark-focused. A link to a mark the revision lacks says so in #mark-note, whose
+//   data-action="open-made-on" opens the revision the mark was made on (#1614)
 // - a finding row's data-action="acknowledge" opens [data-ack-reason], with ack and cancel. Once
 //   personal acknowledgements exist, [data-ack-scope] chooses team or personal. The acknowledged row moves into [data-checks-group="acknowledged"] and carries
 //   data-ack-state, one of acknowledged, changed and missing (#2397, #2398)
@@ -295,10 +297,16 @@ for (const name of chosen) {
           return `${found.map((m) => m.title).join(", ")} each selected from its mark`;
         });
 
-        await step("resolve two marks and hide them", { needs: ["each mark reads what changed"], waitsOn: ["#1615"] }, async () => {
+        await step("resolve two marks and hide them", { needs: ["each mark reads what changed"] }, async () => {
           for (const key of walk.resolve) {
             await markRow(page, key).locator('[data-action="resolve"]').click({ timeout: 5_000 });
-            if ((await markRow(page, key).getAttribute("data-mark-state")) !== "resolved") throw new Error(`${key} did not resolve`);
+            // The server keeps the status, so the row turns resolved once it answers.
+            await page
+              .locator(`[data-dock-panel="marks"] [data-mark][data-mark-key="${key.replace(/"/g, '\\"')}"][data-mark-state="resolved"]`)
+              .waitFor({ state: "attached", timeout: 10_000 })
+              .catch(() => {
+                throw new Error(`${key} did not resolve`);
+              });
           }
           await page.locator('[data-dock-panel="marks"] [data-action="hide-resolved"]').click({ timeout: 5_000 });
           for (const key of walk.resolve) if (await markRow(page, key).isVisible()) throw new Error(`${key} is resolved and still shown`);
@@ -325,14 +333,51 @@ for (const name of chosen) {
           return "none";
         });
 
-        // This one leaves the page, so it goes after the page error check.
+        // These open links in a fresh browser, as a teammate does, so they go after the page error
+        // check.
         const linked = walk.marks.find((m) => m.key === walk.link)!;
-        await step(`open ${linked.title} by its mark's link`, { needs: ["each mark reads what changed"], waitsOn: ["#1614"] }, async () => {
+        const fresh = async (href: string, body: (p: Page) => Promise<string>): Promise<string> => {
+          const ctx = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+          try {
+            const p = await ctx.newPage();
+            await p.goto(new URL(href, base()).toString(), { waitUntil: "networkidle" });
+            try {
+              return await body(p);
+            } finally {
+              // The step's own screenshot is of the reviewer's page, so the teammate's gets its own.
+              if (out) await p.screenshot({ path: join(out, `markup-${n}-link.png`) }).catch(() => {});
+            }
+          } finally {
+            await ctx.close();
+          }
+        };
+        await step(`open ${linked.title} by its mark's link`, { needs: ["each mark reads what changed"] }, async () => {
           const href = await markRow(page, linked.key).getAttribute("data-mark-link");
           if (!href) throw new Error(`${linked.key}'s row has no data-mark-link`);
-          await page.goto(new URL(href, base()).toString(), { waitUntil: "networkidle" });
-          await picked(page, linked.title);
-          return `${href} opened with ${linked.title} selected`;
+          return fresh(href, async (p) => {
+            await picked(p, linked.title);
+            await markRow(p, linked.key).and(p.locator("[data-mark-focused]")).waitFor({ state: "visible", timeout: 10_000 });
+            return `${href} opened in a fresh browser with ${linked.title} selected and its note showing`;
+          });
+        });
+
+        // A link to a mark this revision lacks opens the design, says so, and offers the revision
+        // the mark was made on, where the link selects it.
+        const lost = walk.marks.find((m) => m.after === "missing")!;
+        await step(`open ${lost.title} by its mark's link, and where it was made`, { needs: ["each mark reads what changed"] }, async () => {
+          const href = await markRow(page, lost.key).getAttribute("data-mark-link");
+          if (!href) throw new Error(`${lost.key}'s row has no data-mark-link`);
+          return fresh(href, async (p) => {
+            const note = p.locator("#mark-note.on");
+            await note.waitFor({ state: "visible", timeout: 30_000 });
+            const said = ((await note.textContent()) ?? "").trim();
+            if (!said.includes("missing")) throw new Error(`the toast says "${said}"`);
+            if (out) await p.screenshot({ path: join(out, `markup-${n}-missing.png`) }).catch(() => {});
+            await note.locator('[data-action="open-made-on"]').click({ timeout: 5_000 });
+            await p.waitForURL((u) => u.pathname.includes(`/${walk.path}/view`), { timeout: 30_000 });
+            await picked(p, lost.title);
+            return `"${said}", then selected on ${walk.path}`;
+          });
         });
       } finally {
         const report = `## Markup walk, ${walk.about}\n\n${table(rows)}\n`;
