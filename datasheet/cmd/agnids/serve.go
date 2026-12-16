@@ -126,7 +126,7 @@ func serveCmd() *cobra.Command {
 			}
 			// A datasheet's preparing is an operation where agni keeps its own, so either server
 			// answers for it (agni issue 2577).
-			ops, err := openOperations(st)
+			ops, err := openOperations(st, role != roleServe)
 			if err != nil {
 				return err
 			}
