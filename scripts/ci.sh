@@ -5,7 +5,8 @@
 #
 #   scripts/ci.sh scan           the workflows check and make testall-scan (job scan)
 #   scripts/ci.sh go             make testall-go (job testall-go)
-#   scripts/ci.sh web-docs       make testall-web and make testall-docs (job testall-web-docs)
+#   scripts/ci.sh web            make testall-web (job testall-web)
+#   scripts/ci.sh docs           make testall-docs (job testall-docs)
 #   scripts/ci.sh dist           make testall-dist (job testall-dist)
 #   scripts/ci.sh stores         make testall-stores, on containers of its own, one backend when
 #                                BACKENDS is set (Docker; job testall-stores)
@@ -23,7 +24,7 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 # shellcheck disable=SC2046
 unset $(git rev-parse --local-env-vars)
 
-groups_all=(scan go web-docs dist stores browser-test clients)
+groups_all=(scan go web docs dist stores browser-test clients)
 group=${1:-all}
 case " all windows ${groups_all[*]} " in *" $group "*) ;; *) echo "usage: $0 [all|windows|${groups_all[*]// /|}]" >&2; exit 2 ;; esac
 
@@ -181,9 +182,12 @@ run_group() {
       deps
       step testall-go make testall-go
       ;;
-    web-docs)
+    web)
       deps
       step testall-web make testall-web
+      ;;
+    docs)
+      deps
       step testall-docs make testall-docs
       ;;
     dist)

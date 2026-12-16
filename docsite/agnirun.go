@@ -10,9 +10,9 @@ import (
 	"path"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"sort"
 	"strings"
-
 	"sync"
 
 	"gopkg.in/yaml.v3"
@@ -47,6 +47,42 @@ func AgniRun(relativePath string) string {
 		return "```\nagniRun " + relativePath + " failed: " + err.Error() + "\n```"
 	}
 	return out
+}
+
+// warmRuns brings every capture under root up to date before the site renders. The renderer calls
+// agniRun one page at a time, so a build with every capture stale ran 145 specs in a row. Here they
+// run on GOMAXPROCS workers, and each page then reads a fresh capture.
+//
+// Each spec runs in a scratch directory of its own and writes only its own capture, so two specs
+// never share a file. A spec that fails here is left alone, and agniRun runs it again and puts the
+// error in the page as before.
+func warmRuns(root string) {
+	if storedRunsOnly() {
+		return
+	}
+	var specs []string
+	_ = filepath.WalkDir(root, func(p string, d os.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && filepath.Ext(p) == ".yaml" && filepath.Base(filepath.Dir(p)) == "runs" {
+			specs = append(specs, p)
+		}
+		return nil
+	})
+	work := make(chan string)
+	var wg sync.WaitGroup
+	for range runtime.GOMAXPROCS(0) {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for p := range work {
+				_, _, _ = runOrLoad(p)
+			}
+		}()
+	}
+	for _, p := range specs {
+		work <- p
+	}
+	close(work)
+	wg.Wait()
 }
 
 // renderRun composes the blocks, each command as the reader types it followed by what it printed.

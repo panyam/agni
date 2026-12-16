@@ -727,7 +727,7 @@ ci-changes:
 
 # CI's groups (scripts/ci.sh, panyam/ci-actions local-ci). Each job in .github/workflows/ci.yml sets up
 # tools and runs one make ci-<group>. make ci runs every group but windows, which windows.yml runs.
-CI_GROUPS = scan go web-docs dist stores browser-test clients windows
+CI_GROUPS = scan go web docs dist stores browser-test clients windows
 .PHONY: $(addprefix ci-,$(CI_GROUPS))
 ci:
 	@bash scripts/ci.sh all
@@ -750,11 +750,13 @@ testall-test: testall-go testall-web testall-dist testall-stores
 # and ui leave behind, so each part below starts with those two.
 #
 # testall-go is the Go engine and the generated-tree checks. tidyall-check comes first, so "updates to
-# go.mod needed" is diagnosed there rather than as a later test failure.
-testall-go: tidyall-check ir-model-check fixture-copies-check proto-check samples-oracle ui test datasheet-test
+# go.mod needed" is diagnosed there rather than as a later test failure. wasm-test is the wasm engine's
+# Go tests, and it sits here because its engine imports most of the packages test covers.
+testall-go: tidyall-check ir-model-check fixture-copies-check proto-check samples-oracle ui test datasheet-test wasm-test
 
-# testall-web is the wasm engine and the three web packages' unit suites.
-testall-web: samples-oracle ui wasm-test web-test
+# testall-web is the three web packages' TypeScript suites. It runs no Go, so a Go-only change skips
+# its CI job.
+testall-web: samples-oracle ui web-test
 
 # testall-dist is the examples, the Python client and the release archives.
 testall-dist: samples-oracle ui examples-test python-test python-dist-check dist-check
@@ -763,8 +765,8 @@ testall-dist: samples-oracle ui examples-test python-test python-dist-check dist
 testall-scan: vet lint seccheck secrets binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercises-check go-test-check
 
 # testall-docs regenerates what the docsite captures and draws, and checks the committed copies still
-# match. tutorial-runs-check is the slowest single step of the gate, which is why this is a job of its
-# own.
+# match. An engine change can alter what agni prints, so CI runs it for most Go changes, in a job of
+# its own. tutorial-runs-check runs its 145 specs on one worker per core.
 testall-docs: samples-oracle catalog-docs-check docsite-test tutorial-runs-check docsite-images-check
 
 # Web viewer dev server. Builds the browser bundle, then serves it plus the Connect API with

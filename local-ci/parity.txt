@@ -1,5 +1,5 @@
 # old command -> where it went, or why it's gone
-make testall-web testall-docs -> scripts/ci.sh web-docs, steps testall-web and testall-docs
+make testall-web testall-docs -> scripts/ci.sh web and scripts/ci.sh docs, one step each
 make browser-test SHARD=${{ matrix.shard }}/5 -> scripts/ci.sh browser-test, make browser-test SHARD=$SHARD, with SHARD set from the matrix on the make ci-browser-test step
 git config --global core.autocrlf false -> .github/workflows/windows.yml (github-only), still a step before the checkout
 go test -v ./... > go-test.log 2>&1 || true -> scripts/ci.sh windows_go_test, the same go test into $log_dir/windows/go-test.log

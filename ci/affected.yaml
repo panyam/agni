@@ -78,7 +78,8 @@ groups:
 
   # make testall-go: tidyall-check, ir-model-check, fixture-copies-check (hack/fixture_copies.txt),
   # proto-check (the clients' and the workbench's generated code), ui (the viewer bundle), make test
-  # and datasheet-test. cmd/agni's tests read web/templates, docsite/, demo/ and
+  # and datasheet-test, then wasm-test (cmd/agni-wasm, GOOS=js). go list on the host leaves out
+  # cmd/agni-wasm, so a path claims it. cmd/agni's tests read web/templates, docsite/, demo/ and
   # clients/wirefixtures. deploy's tests read deploy/helm, deploy/enterprise and deploy/team.
   # plugins' test reads the marketplace files. internal/constraints reads every CLAUDE.md.
   go:
@@ -95,24 +96,27 @@ groups:
       - .claude-plugin/**
       - .cursor-plugin/**
       - exercises/series-legacy/**
+      - cmd/agni-wasm/**
       - "**/CLAUDE.md"
     go: ["./..."]
 
-  # make testall-web: wasm-test (cmd/agni-wasm, GOOS=js) and web-test (web, web-shared,
-  # datasheet/web). The viewer imports the TypeScript client. make testall-docs: catalog-docs-check,
-  # docsite-test (the docsite module), and tutorial-runs-check and docsite-images-check, which run
-  # bin/agni over the examples. go list on the host leaves out cmd/agni-wasm, so a path claims it.
-  # docsite's TestRPCTableMatchesTheProtos reads protos/agni/v1/webapi (agni issue 2641).
-  web-docs:
+  # make testall-web: ui and web-test, the TypeScript suites of web, web-shared and datasheet/web.
+  # The viewer imports the TypeScript client. It runs no Go.
+  web:
     paths:
       - web/**
-      - protos/agni/v1/webapi/**
       - web-shared/**
-      - docsite/**
       - datasheet/web/**
       - clients/ts/**
-      - cmd/agni-wasm/**
-    go: ["./cmd/agni/...", "./internal/wasmengine/..."]
+
+  # make testall-docs: catalog-docs-check, docsite-test (the docsite module), and tutorial-runs-check
+  # and docsite-images-check, which run bin/agni and agnids over the examples. docsite's
+  # TestRPCTableMatchesTheProtos reads protos/agni/v1/webapi (agni issue 2641).
+  docs:
+    paths:
+      - docsite/**
+      - protos/agni/v1/webapi/**
+    go: ["./cmd/agni/...", "./datasheet/cmd/agnids/..."]
 
   # make testall-dist: examples-test builds each example module against this one, python-test and
   # python-dist-check run the Python client against bin/agni, and dist-check packs agni, agnids and
