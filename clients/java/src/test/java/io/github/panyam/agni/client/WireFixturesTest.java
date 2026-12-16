@@ -18,6 +18,7 @@ import io.github.panyam.agni.v1.webapi.BlobsMissing;
 import io.github.panyam.agni.v1.webapi.CheckDesignRequest;
 import io.github.panyam.agni.v1.webapi.DeleteSnapshotRequest;
 import io.github.panyam.agni.v1.webapi.IngestRequest;
+import io.github.panyam.agni.v1.webapi.PartsUnprepared;
 import io.github.panyam.agni.v1.webapi.Snapshot;
 import io.github.panyam.agni.v1.webapi.SnapshotUnavailable;
 import io.github.panyam.agni.v1.webapi.TextPosition;
@@ -276,7 +277,8 @@ class WireFixturesTest {
       Map.of(
           TextPosition.getDescriptor().getFullName(), AgniErrors::textPosition,
           SnapshotUnavailable.getDescriptor().getFullName(), AgniErrors::snapshotUnavailable,
-          BlobsMissing.getDescriptor().getFullName(), AgniErrors::blobsMissing);
+          BlobsMissing.getDescriptor().getFullName(), AgniErrors::blobsMissing,
+          PartsUnprepared.getDescriptor().getFullName(), AgniErrors::partsUnprepared);
 
   /** Clears a field named by its proto name, dotted through singular messages. */
   private static void clearPath(Message.Builder b, String path) {

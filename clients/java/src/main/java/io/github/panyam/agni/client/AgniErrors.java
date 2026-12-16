@@ -4,6 +4,7 @@ import com.google.protobuf.Any;
 import com.google.protobuf.InvalidProtocolBufferException;
 import com.google.protobuf.Message;
 import io.github.panyam.agni.v1.webapi.BlobsMissing;
+import io.github.panyam.agni.v1.webapi.PartsUnprepared;
 import io.github.panyam.agni.v1.webapi.SnapshotUnavailable;
 import io.github.panyam.agni.v1.webapi.TextPosition;
 import io.grpc.Status;
@@ -23,6 +24,8 @@ import java.util.Optional;
  *       names the snapshot and says whether it is missing or stale.
  *   <li>{@link BlobsMissing} comes with {@code failed_precondition} from an ingest of uploaded
  *       files. It lists the contents to upload before ingesting again.
+ *   <li>{@link PartsUnprepared} comes with {@code failed_precondition} from a {@code --role serve}
+ *       host. It names a snapshot nobody prepared there and the parts it lacked.
  * </ul>
  *
  * <p>Each method takes the {@link Throwable} a stub threw, usually a {@link
@@ -80,6 +83,16 @@ public final class AgniErrors {
   /** The file contents to upload before ingesting again, from a {@code failed_precondition}. */
   public static Optional<BlobsMissing> blobsMissing(Throwable t) {
     return detail(t, BlobsMissing.class);
+  }
+
+  /**
+   * Which snapshot a {@code --role serve} host refused because nobody prepared its parts, and which
+   * parts it lacked, from a {@code failed_precondition} (agni issue 2628). A host that lists the
+   * {@code prepare_on_demand} feature takes {@code SnapshotService.PrepareSnapshot} for it, and the
+   * call can be asked again once that operation is done.
+   */
+  public static Optional<PartsUnprepared> partsUnprepared(Throwable t) {
+    return detail(t, PartsUnprepared.class);
   }
 
   private static Status statusOf(Throwable t) {

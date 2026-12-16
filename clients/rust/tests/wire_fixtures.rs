@@ -23,8 +23,8 @@ use agni_client::agni::v1::webapi::{
     AddDesignsRequest, AddDesignsResponse, BlobsMissing, CheckDesignRequest, CheckDesignResponse,
     DeleteSnapshotRequest, Design, GetBoardGeometryRequest, GetBoardGeometryResponse,
     GetDesignRequest, GetServerInfoRequest, GetSummaryRequest, GetSummaryResponse, IngestRequest,
-    LocateSubjectsRequest, LocateSubjectsResponse, RunQueryRequest, RunQueryResponse, ServerInfo,
-    Snapshot, SnapshotUnavailable, TextPosition,
+    LocateSubjectsRequest, LocateSubjectsResponse, PartsUnprepared, RunQueryRequest,
+    RunQueryResponse, ServerInfo, Snapshot, SnapshotUnavailable, TextPosition,
 };
 use agni_client::{Client, Detail};
 use serde::Serialize;
@@ -296,6 +296,7 @@ where
                         same_message::<SnapshotUnavailable>(m, &w.value, &[])
                     }
                     Detail::BlobsMissing(m) => same_message::<BlobsMissing>(m, &w.value, &[]),
+                    Detail::PartsUnprepared(m) => same_message::<PartsUnprepared>(m, &w.value, &[]),
                     Detail::Other(_) => Err("is a type this client does not decode".to_string()),
                 };
                 same.map_err(|e| format!("detail {i} {}: {e}", w.type_name))?;

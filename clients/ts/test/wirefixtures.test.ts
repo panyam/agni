@@ -25,7 +25,7 @@ import {
 } from "@bufbuild/protobuf";
 import { reflect, type ReflectMessage } from "@bufbuild/protobuf/reflect";
 import { afterAll, beforeAll, describe, expect, test } from "vitest";
-import { Code, ConnectError, blobsMissing, snapshotUnavailable, textPosition, type AgniClient } from "../src/index.js";
+import { Code, ConnectError, blobsMissing, partsUnprepared, snapshotUnavailable, textPosition, type AgniClient } from "../src/index.js";
 import { createAgniClient, type NodeClientOptions } from "../src/node.js";
 import { file_agni_v1_param_service } from "../src/gen/agni/v1/param/service_pb.js";
 import { file_agni_v1_viewer_page } from "../src/gen/agni/v1/viewer/page_pb.js";
@@ -200,6 +200,7 @@ const detailReaders: Record<string, (err: unknown) => unknown> = {
   "agni.v1.webapi.TextPosition": textPosition,
   "agni.v1.webapi.SnapshotUnavailable": snapshotUnavailable,
   "agni.v1.webapi.BlobsMissing": blobsMissing,
+  "agni.v1.webapi.PartsUnprepared": partsUnprepared,
 };
 
 const transports: Record<string, NodeClientOptions> = {

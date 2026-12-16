@@ -35,8 +35,8 @@ st = client.Stub<webapi::SnapshotService>()->Ingest(&ctx, ingest, &snap);
 - `Stub<Service>()` returns any agni service's stub on the client's channel. Each call takes its own
   `grpc::ClientContext`, as gRPC's C++ library always does.
 - A failed call returns a `grpc::Status`. `CodeName` names its code as Connect does, such as
-  `not_found`. `TextPositionOf`, `SnapshotUnavailableOf` and `BlobsMissingOf` read the details the
-  server attached, and `ErrorDetails` returns all of them.
+  `not_found`. `TextPositionOf`, `SnapshotUnavailableOf`, `BlobsMissingOf` and `PartsUnpreparedOf`
+  read the details the server attached, and `ErrorDetails` returns all of them.
 
 The client keeps no snapshot state. A server with `snapshot_recovery` ingests an evicted snapshot
 again by itself.

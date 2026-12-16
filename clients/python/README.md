@@ -39,6 +39,11 @@ that snapshot, and ingests again with the key. Every later request naming the sn
 the key as `X-Agni-Design`, so the router sends it to the replica holding the snapshot. A comparison
 sends its newer snapshot's key. A single server ignores the header (agni issue 2151).
 
+A replica run with `--role serve` builds no parts. A question about a snapshot nobody prepared there
+raises `AgniError` with code `failed_precondition`, and `AgniError.parts_unprepared` names the
+snapshot and the parts it lacked (agni issue 2628). A server listing the `prepare_on_demand` feature
+takes `SnapshotService.PrepareSnapshot` for it.
+
 The guide, `docsite/content/build/other-languages.md`, covers choosing a transport, which rpcs the
 CLI covers, where the two differ today, and writing tables to xlsx.
 
