@@ -44,7 +44,11 @@ Last pruned 2026-12-16, at `d993ed469`.
   mappings and part lists as resources. On #2637 this session asked for a datasheets field in
   `ReadConfig` and a browser-engine ticket for store-only resources.
   #2683 (the symbol pack and module pages) waits on #2677's widened page kit. The library session
-  builds #2677 and #2678 as one PR.
+  builds #2677 and #2678 as one PR, PR 2687. #2648 (TryPackDraft for a BOM mapping change) waits
+  for 2687 to merge, since 2687 moves BOM mappings to `bomMappings/{m}` and adds ReadConfig.
+- PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
+  unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
+  `web-services.md` to the webapi protos. PR 2687 adds its new services' rows.
 - **#2544, PR CI time** (P1, open). PR 2548 (df1fbf504) did step 1: a PR run picks its jobs and Go
   packages with ciaffected (panyam/devloop, pinned by `CIAFFECTED_VERSION` in the Makefile) from
   `ci/affected.yaml`, and batches and main run everything. PR 2545 (cf601e418) did step 2, the Go
