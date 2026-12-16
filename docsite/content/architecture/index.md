@@ -12,6 +12,8 @@ any order.
 
 - **[Projects and designs](projects-and-designs/)** names a design and a set of designs, so "which
   file is this design" and "whose config applies" stop being guesses.
+- **[What a design reads under](read-config/)** proposes naming each artifact a design reads under
+  by kind, in place of an ordered list of libraries.
 - **[Series and revisions](series-and-revisions/)** links each saved revision of a board to the one
   before. Ship reports are still proposals.
 - **[Marks and acknowledgements](design-marks/)** keeps notes and acknowledged findings under
