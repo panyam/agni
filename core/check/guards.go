@@ -49,15 +49,39 @@ func citationText(spec *parampb.PartSpec, prov *parampb.ParamProvenance) string 
 // documentRef names the document a citation points at, and never returns a blank. It gives the
 // printed title when the corpus has one, else the PART with "revision unrecorded", else "unknown
 // source". The missing revision is stated because page numbers move between revisions, so a bare
-// "page 4" can point at a page the reader's copy does not have (agni issue 290).
+// "page 4" can point at a page the reader's copy does not have (agni issue 290). An unrecorded
+// revision names the file's content hash when the spec records one, which pins the exact PDF read,
+// such as a datasheet pushed with no listing row.
 func documentRef(spec *parampb.PartSpec, docRef string) string {
 	if title := DocTitle(spec, docRef); title != "" {
 		return fmt.Sprintf("datasheet %q", title)
 	}
+	unrecorded := "revision unrecorded"
+	if h := docHash(spec, docRef); h != "" {
+		unrecorded += ", " + h
+	}
 	if mpn := spec.GetMpn(); mpn != "" {
-		return fmt.Sprintf("datasheet for %s (revision unrecorded)", mpn)
+		return fmt.Sprintf("datasheet for %s (%s)", mpn, unrecorded)
 	}
 	return `datasheet "unknown source"`
+}
+
+// docHash is the short content hash of the document docRef names, "sha256:3f2a91c4", or "".
+func docHash(spec *parampb.PartSpec, docRef string) string {
+	for _, d := range spec.GetDocs() {
+		if d.GetId() != docRef || d.GetContentHash() == "" {
+			continue
+		}
+		algo, hex, ok := strings.Cut(d.GetContentHash(), ":")
+		if !ok {
+			algo, hex = "sha256", d.GetContentHash()
+		}
+		if len(hex) > 8 {
+			hex = hex[:8]
+		}
+		return algo + ":" + hex
+	}
+	return ""
 }
 
 // DiffConventionPresent reports whether the design uses differential pairs at all. That means it
