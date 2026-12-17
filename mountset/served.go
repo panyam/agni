@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"sync"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/goutils/mountfs"
@@ -74,53 +73,52 @@ func (t *Table) serve(m mounts.Mount) fs.FS {
 
 // rootFS is a mount's host folder, opened as an os.Root, so a link inside the folder reads and one
 // that leaves it is refused, as Resolve refuses it. A GitHub snapshot builds its view the first time
-// it is read, so the folder is opened on the first read rather than when the mount is listed.
+// it is read, so the folder is found on each read rather than when the mount is listed.
+//
+// Each read opens the root and closes it once the read has its answer. A file it opens stays open
+// after the root closes. Windows refuses to remove or rename a folder while a handle is open on it,
+// so a root kept open for the server's life locked every mounted folder.
 type rootFS struct {
-	t    *Table
-	m    mounts.Mount
-	mu   sync.Mutex
-	root *os.Root
+	t *Table
+	m mounts.Mount
 }
 
-func (f *rootFS) dir() (fs.FS, error) {
-	f.mu.Lock()
-	defer f.mu.Unlock()
-	if f.root == nil {
-		dir := f.t.Root(f.m)
-		if dir == "" {
-			return nil, fmt.Errorf("%w: the mount %q has no files here", service.ErrNotFound, f.m.Name)
-		}
-		r, err := os.OpenRoot(dir)
-		if err != nil {
-			return nil, err
-		}
-		f.root = r
+// with opens the mount's folder as an os.Root, runs fn over it, and closes it.
+func (f *rootFS) with(op, name string, fn func(fs.FS) error) error {
+	dir := f.t.Root(f.m)
+	if dir == "" {
+		return &fs.PathError{Op: op, Path: name, Err: fmt.Errorf("%w: the mount %q has no files here", service.ErrNotFound, f.m.Name)}
 	}
-	return f.root.FS(), nil
-}
-
-func (f *rootFS) Open(name string) (fs.File, error) {
-	d, err := f.dir()
+	r, err := os.OpenRoot(dir)
 	if err != nil {
-		return nil, &fs.PathError{Op: "open", Path: name, Err: err}
+		return &fs.PathError{Op: op, Path: name, Err: err}
 	}
-	return d.Open(name)
+	defer r.Close()
+	return fn(r.FS())
 }
 
-func (f *rootFS) Stat(name string) (fs.FileInfo, error) {
-	d, err := f.dir()
-	if err != nil {
-		return nil, &fs.PathError{Op: "stat", Path: name, Err: err}
-	}
-	return fs.Stat(d, name)
+func (f *rootFS) Open(name string) (file fs.File, err error) {
+	err = f.with("open", name, func(d fs.FS) error {
+		file, err = d.Open(name)
+		return err
+	})
+	return file, err
 }
 
-func (f *rootFS) ReadDir(name string) ([]fs.DirEntry, error) {
-	d, err := f.dir()
-	if err != nil {
-		return nil, &fs.PathError{Op: "readdir", Path: name, Err: err}
-	}
-	return fs.ReadDir(d, name)
+func (f *rootFS) Stat(name string) (info fs.FileInfo, err error) {
+	err = f.with("stat", name, func(d fs.FS) error {
+		info, err = fs.Stat(d, name)
+		return err
+	})
+	return info, err
+}
+
+func (f *rootFS) ReadDir(name string) (entries []fs.DirEntry, err error) {
+	err = f.with("readdir", name, func(d fs.FS) error {
+		entries, err = fs.ReadDir(d, name)
+		return err
+	})
+	return entries, err
 }
 
 // neighboursFS is a lazy mount's files. Opening a file fetches the folder holding it first.

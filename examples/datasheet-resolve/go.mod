@@ -13,7 +13,7 @@ require (
 	github.com/panyam/agni/datasheet v0.0.0-00010101000000-000000000000
 	github.com/panyam/agni/examples/common v0.0.0-00010101000000-000000000000
 	github.com/panyam/demokit v0.0.36
-	github.com/panyam/goapplib/storage v0.8.35
+	github.com/panyam/goapplib/storage v0.8.38
 )
 
 require (
@@ -54,7 +54,7 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.36 // indirect
-	github.com/panyam/goapplib v0.8.36 // indirect
+	github.com/panyam/goapplib v0.8.38 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect
