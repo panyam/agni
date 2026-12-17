@@ -28,7 +28,9 @@
 //   data-ack-state, one of acknowledged, changed and missing (#2397, #2398)
 // - the Marks panel's .marks-list-pick chooses the list shown, Acknowledgements included.
 //   [data-marks-file] takes a CSV that becomes a list named after the file, the role="status" line
-//   says what the import did, and data-action="export-marks" saves the list shown as CSV (#2174)
+//   says what the import did, and data-action="export-marks" saves the list shown as CSV (#2174).
+//   data-action="rename-list" opens [data-list-rename], and data-action="delete-list" deletes a named
+//   list on its second click (#2720)
 //
 // After the next revision opens, the reader imports a bring-up list someone sent as CSV: five parts,
 // a net, a pin and a misspelt row. Every name is on both revisions of both walks, since the cut is
@@ -395,6 +397,25 @@ for (const name of chosen) {
           await pick.selectOption("");
           if (mine !== walk.marks.length) throw new Error(`Marks shows ${mine} marks, want ${walk.marks.length}`);
           return `Marks holds ${mine}, bring-up holds ${BRING_UP_MARKS}`;
+        });
+
+        await step("rename the bring-up list, then delete it with its marks", { needs: ["two lists keep their marks apart across a reload"] }, async () => {
+          const pick = marksPanel.locator(".marks-list-pick");
+          await pick.selectOption("bring-up");
+          await marksPanel.locator('[data-action="rename-list"]').click({ timeout: 5_000 });
+          await marksPanel.locator("[data-list-rename]").fill("bench");
+          await page.keyboard.press("Enter");
+          await page.waitForFunction(() => (document.querySelector<HTMLSelectElement>('[data-dock-panel="marks"] .marks-list-pick')?.value ?? "") === "bench", null, { timeout: 10_000 });
+          const moved = await shownRows();
+          if (moved !== BRING_UP_MARKS) throw new Error(`bench shows ${moved} marks after the rename, want ${BRING_UP_MARKS}`);
+          const del = marksPanel.locator('[data-action="delete-list"]');
+          await del.click({ timeout: 5_000 });
+          await del.click({ timeout: 5_000 });
+          await page.waitForFunction(() => /^Deleted bench/.test(document.querySelector('[data-dock-panel="marks"] [role="status"]')?.textContent ?? ""), null, { timeout: 10_000 });
+          const lists = await pick.evaluate((el: HTMLSelectElement) => [...el.options].map((o) => o.value));
+          if (lists.includes("bench") || lists.includes("bring-up")) throw new Error(`the picker still offers ${JSON.stringify(lists)}`);
+          if ((await shownRows()) !== walk.marks.length) throw new Error(`Marks shows ${await shownRows()} marks after the delete, want ${walk.marks.length}`);
+          return `bring-up renamed to bench with its ${moved} marks, then deleted; Marks keeps ${walk.marks.length}`;
         });
 
         await step("no page errors", {}, async () => {
