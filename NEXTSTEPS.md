@@ -51,7 +51,7 @@ Last pruned 2026-12-17, at `7e047320c`.
   the read config were raised on #2637.
 - Mission #2637 (libraries) closed 2026-12-17: `make -C exercises libraries` passes 40 of 40 at
   30d19b146, after PRs 2709, 2711 and 2715. #2716 waits on v0.20.0 to remove the legacy library
-  reads and the `buf.yaml` ignores. No mission is active in its place yet.
+  reads and the `buf.yaml` ignores.
 - PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
   unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
   `web-services.md` to the webapi protos.
