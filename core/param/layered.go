@@ -2,6 +2,7 @@ package param
 
 import (
 	"context"
+	"slices"
 	"strings"
 
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -178,9 +179,9 @@ var (
 )
 
 // Fetches reports whether reading p goes beyond the process. It is true when p, or any layer of a
-// Layered, fetches over the network, meaning it is a Prefetcher other than Layered itself. A local
-// set, a nil provider, and a Layered of only those do not fetch. Layered implements Prefetch to
-// forward to its layers, so asking whether a provider is a Prefetcher says nothing about whether it
+// Layered, fetches over the network, meaning it is a Prefetcher other than Layered or Merged. A local set,
+// a nil provider, and a Layered or Merged of only those do not fetch. Both implement Prefetch to
+// forward to what they hold, so asking whether a provider is a Prefetcher says nothing about whether it
 // fetches. A cache deciding whether an answer can outlive the request asks Fetches instead (agni
 // issue 915).
 func Fetches(p ParamProvider) bool {
@@ -194,6 +195,8 @@ func Fetches(p ParamProvider) bool {
 			}
 		}
 		return false
+	case *Merged:
+		return slices.ContainsFunc(v.members, Fetches)
 	case Prefetcher:
 		return true
 	}
