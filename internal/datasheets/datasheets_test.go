@@ -151,6 +151,36 @@ func TestTheFirstServiceThatSeedsAPartAnswersForIt(t *testing.T) {
 	}
 }
 
+// A project's two folders merge by parameter, so a value only the second states still answers
+// (agni issue 2706).
+func TestALaterServiceFillsAValueTheFirstLacks(t *testing.T) {
+	pool := NewPool(Options{Agnids: agnids})
+	t.Cleanup(func() { _ = pool.Close() })
+	over, under := folder(t, "regulator"), folder(t, "ldo")
+	extra := `parameters { symbol: "UVLO" limit_kind: LIMIT_KIND_CHARACTERISTIC value { typ: 2.4 } unit: "V" prov { doc_ref: "snos412q" page: 5 method: "hand" confidence: 1 } }`
+	f, err := os.OpenFile(filepath.Join(under, "lm1117.textproto"), os.O_APPEND|os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteString("\n" + extra + "\n"); err != nil {
+		t.Fatal(err)
+	}
+	_ = f.Close()
+	p, err := pool.Layer(context.Background(), param.CorpusProject, []string{fileurl.FromPath(over), fileurl.FromPath(under)})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := lookup(t, p, "LM1117"); got != "regulator" {
+		t.Fatalf("LM1117's class = %q, want the first folder's regulator", got)
+	}
+	if !param.StatedSymbols(p.Lookup("LM1117"))["UVLO"] {
+		t.Error("the second folder's UVLO is missing, so the first folder hid it")
+	}
+	if n := len(p.Lookup("LM1117").GetParameters()); n != 8 {
+		t.Errorf("the merged LM1117 has %d rows, want the first folder's 7 and UVLO", n)
+	}
+}
+
 func TestCloseStopsTheLocalService(t *testing.T) {
 	pool := NewPool(Options{Agnids: agnids})
 	if _, err := pool.Open(context.Background(), fileurl.FromPath(folder(t, "ldo"))); err != nil {

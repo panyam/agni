@@ -90,8 +90,10 @@ func noteDatasheets(line string) {
 const datasheetsFlagHelp = "a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first"
 
 // flagDatasheets opens the services --datasheets names, as the shared corpus a run layers its
-// project's under (agni issue 2523). A value with no scheme is a folder on this machine. It returns
-// the corpus, nil for no values, and each service, so a server can watch their generations.
+// project's under (agni issue 2523). A value with no scheme is a folder on this machine. Two or more
+// services merge by parameter, the first one's value winning, so a workbench fills what a seeded
+// folder lacks (agni issue 2706). It returns the corpus, nil for no values, and each service, so a
+// server can watch their generations.
 func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, []datasheets.Service, error) {
 	if len(values) == 0 {
 		return nil, nil, nil
@@ -99,7 +101,7 @@ func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, 
 	if ctx == nil {
 		ctx = context.Background()
 	}
-	var out param.Layered
+	var members []param.ParamProvider
 	var services []datasheets.Service
 	for _, v := range values {
 		uri := strings.TrimSpace(v)
@@ -118,15 +120,15 @@ func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, 
 			return nil, nil, fmt.Errorf("--datasheets %s: %w", v, err)
 		}
 		services = append(services, svc)
-		out = append(out, param.Layer{Name: param.CorpusShared, Provider: svc})
+		members = append(members, svc)
 	}
-	switch len(out) {
+	switch len(members) {
 	case 0:
 		return nil, nil, nil
 	case 1:
-		return out[0].Provider, services, nil
+		return members[0], services, nil
 	}
-	return out, services, nil
+	return param.Layered{{Name: param.CorpusShared, Provider: param.Merge(members...)}}, services, nil
 }
 
 // speclibCorpus reads every spec the services --datasheets names publish, the first service's spec
