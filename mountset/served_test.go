@@ -58,3 +58,36 @@ func TestServedKeepsAMountsFileSystemAcrossReads(t *testing.T) {
 		t.Errorf("a second Served made the mount a new file system, so an archive it opened is opened again")
 	}
 }
+
+// A served folder holds no handle between reads, since Windows will not remove or rename a folder
+// while one is open. The test counts this process's open descriptors, which Windows has no
+// /dev/fd for. The Windows job's own TempDir cleanup checks it there.
+func TestServedHoldsNoHandleOnAFolderBetweenReads(t *testing.T) {
+	if _, err := os.ReadDir("/dev/fd"); err != nil {
+		t.Skip("no /dev/fd to count open descriptors:", err)
+	}
+	open := func() int {
+		fds, err := os.ReadDir("/dev/fd")
+		if err != nil {
+			t.Fatal(err)
+		}
+		return len(fds)
+	}
+	root := t.TempDir()
+	write(t, filepath.Join(root, "designs", "top.kicad_sch"), "(kicad_sch)")
+	table := mountset.NewTable(mountset.Folder("lab", root))
+	fsys := served(t, table, "lab")
+	before := open()
+	if _, err := fs.ReadFile(fsys, "designs/top.kicad_sch"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fs.ReadDir(fsys, "designs"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := fs.Stat(fsys, "designs/top.kicad_sch"); err != nil {
+		t.Fatal(err)
+	}
+	if after := open(); after != before {
+		t.Errorf("%d descriptors open after three reads, %d before; a read kept one", after, before)
+	}
+}
