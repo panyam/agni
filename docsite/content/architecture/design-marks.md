@@ -126,10 +126,19 @@ the design and series from it.
 | `CreateMark` | records the anchor's fields from the snapshot's design, and stamps the author and times |
 | `UpdateMark` | changes `note`, `status` or `acknowledgement.reason` under an update mask |
 | `DeleteMark` | removes a mark, which takes an acknowledgement back |
+| `BatchCreateMarks` | makes up to 1,000 marks on one snapshot's design, and lists the index of each anchor the design lacks |
+| `RenameMarkList` | moves every mark in one list of the series into another list |
+| `DeleteMarkList` | deletes every mark in one list of the series |
 
 CreateMark answers NOT_FOUND for an anchor the design does not hold, since such a mark could only
-read missing. It answers RESOURCE_EXHAUSTED past 2,000 marks in one list or 10,000 on one series.
-An import makes one CreateMark per row, so the caps keep a bad file from filling the store. Points and areas join the anchor as fields 4 and 5 with #1617.
+read missing. It answers RESOURCE_EXHAUSTED past 2,000 marks in one list or 10,000 on one series,
+so a bad import can't fill the store. A pin anchor is found when the pin is on a net, or when its
+part's type declares it (#2720).
+
+An import sends its rows in BatchCreateMarks, so the server reads the design and lists the series
+once a batch to count against the caps. When a batch would pass a cap, it makes nothing. When the design
+lacks a row's anchor, the batch leaves the row out and puts its index in `not_found`. The import
+shows that row with the rows that matched nothing. Any other refusal refuses the whole batch. Points and areas join the anchor as fields 4 and 5 with #1617.
 
 A stored design's series is its own. A mount design's series is the mount plus the `series:` label in
 its `design.yaml`, such as `mount://probe#jetson-cut`. A design in no series is its own series.
@@ -171,7 +180,9 @@ ticked. The viewer reads and writes that file, and the server keeps only the mar
 
 - A row is `mark,note,status`. The mark is a part's reference, a pin as REF.PIN or by its
   functional name, or a net's name. The browser matches it against the names Properties loaded,
-  without regard to case, in that order, and sends the design's own spelling to CreateMark.
+  without regard to case, in that order, and sends the design's own spelling to BatchCreateMarks.
+  Those names hold only pins on a net. So a known part's other pin goes to the server as typed, and
+  the server says whether the part's type declares it.
 - An imported file becomes a list named after it. When the list already marks a row's anchor, the
   row adds nothing, so a second import of the same file adds nothing.
 - An export writes the list on show in the same columns, with each mark's status, so a resolved
@@ -179,7 +190,8 @@ ticked. The viewer reads and writes that file, and the server keeps only the mar
 - The acknowledgements export as one more list. Their first column is the verdict id, and the note
   is the reason. An import matches the verdict ids of the last check run.
 - A list exists while a mark is in it. The page also offers a list it made and has not filled yet.
-  Nothing renames or deletes a list yet.
+  RenameMarkList and DeleteMarkList act on a whole list. An acknowledgement is in no list, so
+  neither moves or deletes one, even from the default list.
 
 Nothing yet moves every mark of a series to another server in one file. A list's CSV has the
 anchor, the note and the status, and leaves the author and times behind.

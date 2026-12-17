@@ -302,14 +302,18 @@ skipped. The line under the picker says how many marks the import added. It also
 that matched nothing, here `line 6 R1l9`. Importing the same file again adds nothing new.
 
 The picker at the top of the panel switches between lists, and **new list…** makes one. A mark you
-make goes into the list on show. **export** saves that list as the same three columns, so it can go
+make goes into the list on show. **rename** moves the list on show, marks and all, to a new name,
+and a name another list already has merges the two. **delete list** deletes a named list and every
+mark in it, once you press it a second time to confirm. **export** saves that list as the same three columns, so it can go
 back to whoever sent it with each mark's status.
 
 **Acknowledgements** in the picker imports and exports the team's acknowledgements the same way. The
 first column is the finding's verdict id, such as `bulk-cap:(net:/Power/USBPD1_HV)`, and the note is
 the reason. An import matches findings of the last check run, so run the checks first.
 
-A list holds at most 2,000 marks, and a series at most 10,000.
+You can mark an unconnected pin too, when its part's type declares it. An import of such a
+pin matches it on the server, so a row for a pin the part lacks is listed with the rows that matched
+nothing. A list holds at most 2,000 marks, and a series at most 10,000.
 
 | Started with | Keeps marks in |
 |---|---|
