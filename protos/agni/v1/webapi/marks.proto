@@ -24,7 +24,9 @@ service MarkService {
   rpc GetMark(GetMarkRequest) returns (Mark);
   // CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
   // times, and records the anchor's fields from that design. An anchor the design does not hold is
-  // NOT_FOUND, since a mark on nothing could never read as anything but missing.
+  // NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+  // marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+  // fill the store.
   rpc CreateMark(CreateMarkRequest) returns (Mark);
   // UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
   // Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
@@ -63,6 +65,10 @@ message Mark {
   // reading_reason names each recorded field that differs, with its old and new value, or why the
   // anchor is missing. Output only.
   string reading_reason = 14;
+  // list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+  // shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+  // is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+  string list = 15;
 }
 
 // MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
