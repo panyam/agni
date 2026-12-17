@@ -181,8 +181,8 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
       "\022:\n\nassignment\030\001 \001(\0132\032.agni.v1.config.As" +
       "signmentR\nassignment\0220\n\005layer\030\002 \001(\0162\032.ag" +
       "ni.v1.webapi.ClaimLayerR\005layer\022\035\n\nlayer_" +
-      "name\030\003 \001(\tR\tlayerName\022\030\n\007library\030\004 \001(\tR\007" +
-      "library\022=\n\010patterns\030\005 \003(\0132!.agni.v1.weba" +
+      "name\030\003 \001(\tR\tlayerName\022\030\n\007lexicon\030\004 \001(\tR\007" +
+      "lexicon\022=\n\010patterns\030\005 \003(\0132!.agni.v1.weba" +
       "pi.AssignmentPatternR\010patterns\"_\n\021Assign" +
       "mentPattern\022\030\n\007pattern\030\001 \001(\tR\007pattern\0220\n" +
       "\005layer\030\002 \001(\0162\032.agni.v1.webapi.ClaimLayer" +
@@ -199,7 +199,7 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
       "agrees\030\003 \001(\010R\tdisagrees*\242\002\n\nClaimLayer\022\033" +
       "\n\027CLAIM_LAYER_UNSPECIFIED\020\000\022\027\n\023CLAIM_LAY" +
       "ER_BUILTIN\020\001\022\026\n\022CLAIM_LAYER_SERVER\020\002\022\027\n\023" +
-      "CLAIM_LAYER_LIBRARY\020\003\022\027\n\023CLAIM_LAYER_PRO" +
+      "CLAIM_LAYER_LEXICON\020\003\022\027\n\023CLAIM_LAYER_PRO" +
       "JECT\020\004\022\026\n\022CLAIM_LAYER_DESIGN\020\005\022\027\n\023CLAIM_" +
       "LAYER_REQUEST\020\006\022\026\n\022CLAIM_LAYER_INTENT\020\007\022" +
       "\031\n\025CLAIM_LAYER_DATASHEET\020\010\022\026\n\022CLAIM_LAYE" +
@@ -312,7 +312,7 @@ public final class PropertiesProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_EffectiveAssignment_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_EffectiveAssignment_descriptor,
-        new java.lang.String[] { "Assignment", "Layer", "LayerName", "Library", "Patterns", });
+        new java.lang.String[] { "Assignment", "Layer", "LayerName", "Lexicon", "Patterns", });
     internal_static_agni_v1_webapi_AssignmentPattern_descriptor =
       getDescriptor().getMessageType(13);
     internal_static_agni_v1_webapi_AssignmentPattern_fieldAccessorTable = new

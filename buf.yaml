@@ -26,7 +26,8 @@ breaking:
   # agni 2692 removed libraries.proto with LibraryService, Project.default_libraries,
   # Design.libraries and libraries_update_time, and Report's library fields. A project names its
   # read config instead. v0.19.9 still ships them, so remove these entries at the first release tag
-  # that does not.
+  # that does not. The follow-up to agni 2692 renamed LexiconSource's and ClaimLayer's LIBRARY values
+  # to LEXICON, and EffectiveAssignment.library to lexicon, under the same rule.
   ignore_only:
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/rulesets.proto
@@ -38,8 +39,13 @@ breaking:
       - protos/agni/v1/webapi/lexicon.proto
     FIELD_SAME_JSON_NAME:
       - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/properties.proto
     FIELD_SAME_NAME:
       - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/properties.proto
+    ENUM_VALUE_SAME_NAME:
+      - protos/agni/v1/webapi/lexicon.proto
+      - protos/agni/v1/webapi/properties.proto
     FIELD_SAME_TYPE:
       - protos/agni/v1/webapi/lexicon.proto
       - protos/agni/v1/webapi/bom_mappings.proto

@@ -61,13 +61,13 @@ public enum LexiconSource
   LEXICON_SOURCE_REQUEST(5),
   /**
    * <pre>
-   * The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
-   * request's replaces it. The value's name is from when a library held the lexicon.
+   * The stored lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692).
+   * The request's replaces it.
    * </pre>
    *
-   * <code>LEXICON_SOURCE_LIBRARY = 6;</code>
+   * <code>LEXICON_SOURCE_LEXICON = 6;</code>
    */
-  LEXICON_SOURCE_LIBRARY(6),
+  LEXICON_SOURCE_LEXICON(6),
   UNRECOGNIZED(-1),
   ;
 
@@ -126,13 +126,13 @@ public enum LexiconSource
   public static final int LEXICON_SOURCE_REQUEST_VALUE = 5;
   /**
    * <pre>
-   * The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
-   * request's replaces it. The value's name is from when a library held the lexicon.
+   * The stored lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692).
+   * The request's replaces it.
    * </pre>
    *
-   * <code>LEXICON_SOURCE_LIBRARY = 6;</code>
+   * <code>LEXICON_SOURCE_LEXICON = 6;</code>
    */
-  public static final int LEXICON_SOURCE_LIBRARY_VALUE = 6;
+  public static final int LEXICON_SOURCE_LEXICON_VALUE = 6;
 
 
   public final int getNumber() {
@@ -165,7 +165,7 @@ public enum LexiconSource
       case 3: return LEXICON_SOURCE_PROJECT;
       case 4: return LEXICON_SOURCE_DESIGN;
       case 5: return LEXICON_SOURCE_REQUEST;
-      case 6: return LEXICON_SOURCE_LIBRARY;
+      case 6: return LEXICON_SOURCE_LEXICON;
       default: return null;
     }
   }

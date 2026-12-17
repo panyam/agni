@@ -381,7 +381,7 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
       "ON_SOURCE_SERVER\020\002\022\032\n\026LEXICON_SOURCE_PRO" +
       "JECT\020\003\022\031\n\025LEXICON_SOURCE_DESIGN\020\004\022\032\n\026LEX" +
       "ICON_SOURCE_REQUEST\020\005\022\032\n\026LEXICON_SOURCE_" +
-      "LIBRARY\020\0062\323\023\n\016LexiconService\022N\n\rCreateLe" +
+      "LEXICON\020\0062\323\023\n\016LexiconService\022N\n\rCreateLe" +
       "xicon\022$.agni.v1.webapi.CreateLexiconRequ" +
       "est\032\027.agni.v1.webapi.Lexicon\022H\n\nGetLexic" +
       "on\022!.agni.v1.webapi.GetLexiconRequest\032\027." +

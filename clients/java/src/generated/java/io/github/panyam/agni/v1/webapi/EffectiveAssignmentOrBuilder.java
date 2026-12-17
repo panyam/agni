@@ -83,25 +83,25 @@ public interface EffectiveAssignmentOrBuilder extends
 
   /**
    * <pre>
-   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
    * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
-   * <code>string library = 4 [json_name = "library"];</code>
-   * @return The library.
+   * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+   * @return The lexicon.
    */
-  java.lang.String getLibrary();
+  java.lang.String getLexicon();
   /**
    * <pre>
-   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
    * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
-   * <code>string library = 4 [json_name = "library"];</code>
-   * @return The bytes for library.
+   * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+   * @return The bytes for lexicon.
    */
   com.google.protobuf.ByteString
-      getLibraryBytes();
+      getLexiconBytes();
 
   /**
    * <pre>

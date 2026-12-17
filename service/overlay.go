@@ -802,7 +802,7 @@ func overlayWithRequest(ctx context.Context, resolver ConfigResolver, req *webap
 		out.Lexicon = reqOv.Lexicon
 		out.Convention, out.ConventionSource = reqCfg.GetConventions(), webapi.LexiconSource_LEXICON_SOURCE_REQUEST
 		if chained {
-			out.ConventionSource = webapi.LexiconSource_LEXICON_SOURCE_LIBRARY
+			out.ConventionSource = webapi.LexiconSource_LEXICON_SOURCE_LEXICON
 		}
 	}
 	// Replacement is by source NAME. Keeping both would run two vocabularies at once, and when they

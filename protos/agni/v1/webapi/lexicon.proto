@@ -117,9 +117,9 @@ enum LexiconSource {
   LEXICON_SOURCE_DESIGN = 4;
   // The request. The CLI sends its --conventions file this way.
   LEXICON_SOURCE_REQUEST = 5;
-  // The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
-  // request's replaces it. The value's name is from when a library held the lexicon.
-  LEXICON_SOURCE_LIBRARY = 6;
+  // The stored lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692).
+  // The request's replaces it.
+  LEXICON_SOURCE_LEXICON = 6;
 }
 
 // LexiconEntry is one pattern, exclusion, prefix, family or switch of the effective lexicon.

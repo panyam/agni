@@ -34,7 +34,7 @@ private static final long serialVersionUID = 0L;
   private EffectiveAssignment() {
     layer_ = 0;
     layerName_ = "";
-    library_ = "";
+    lexicon_ = "";
     patterns_ = java.util.Collections.emptyList();
   }
 
@@ -173,49 +173,49 @@ private static final long serialVersionUID = 0L;
     }
   }
 
-  public static final int LIBRARY_FIELD_NUMBER = 4;
+  public static final int LEXICON_FIELD_NUMBER = 4;
   @SuppressWarnings("serial")
-  private volatile java.lang.Object library_ = "";
+  private volatile java.lang.Object lexicon_ = "";
   /**
    * <pre>
-   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
    * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
-   * <code>string library = 4 [json_name = "library"];</code>
-   * @return The library.
+   * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+   * @return The lexicon.
    */
   @java.lang.Override
-  public java.lang.String getLibrary() {
-    java.lang.Object ref = library_;
+  public java.lang.String getLexicon() {
+    java.lang.Object ref = lexicon_;
     if (ref instanceof java.lang.String) {
       return (java.lang.String) ref;
     } else {
       com.google.protobuf.ByteString bs = 
           (com.google.protobuf.ByteString) ref;
       java.lang.String s = bs.toStringUtf8();
-      library_ = s;
+      lexicon_ = s;
       return s;
     }
   }
   /**
    * <pre>
-   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
    * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
-   * <code>string library = 4 [json_name = "library"];</code>
-   * @return The bytes for library.
+   * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+   * @return The bytes for lexicon.
    */
   @java.lang.Override
   public com.google.protobuf.ByteString
-      getLibraryBytes() {
-    java.lang.Object ref = library_;
+      getLexiconBytes() {
+    java.lang.Object ref = lexicon_;
     if (ref instanceof java.lang.String) {
       com.google.protobuf.ByteString b = 
           com.google.protobuf.ByteString.copyFromUtf8(
               (java.lang.String) ref);
-      library_ = b;
+      lexicon_ = b;
       return b;
     } else {
       return (com.google.protobuf.ByteString) ref;
@@ -306,8 +306,8 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layerName_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 3, layerName_);
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(library_)) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 4, library_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(lexicon_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 4, lexicon_);
     }
     for (int i = 0; i < patterns_.size(); i++) {
       output.writeMessage(5, patterns_.get(i));
@@ -327,8 +327,8 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(layerName_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(3, layerName_);
     }
-    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(library_)) {
-      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, library_);
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(lexicon_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(4, lexicon_);
     }
 
         {
@@ -371,8 +371,8 @@ private static final long serialVersionUID = 0L;
     if (layer_ != other.layer_) return false;
     if (!getLayerName()
         .equals(other.getLayerName())) return false;
-    if (!getLibrary()
-        .equals(other.getLibrary())) return false;
+    if (!getLexicon()
+        .equals(other.getLexicon())) return false;
     if (!getPatternsList()
         .equals(other.getPatternsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -394,8 +394,8 @@ private static final long serialVersionUID = 0L;
     hash = (53 * hash) + layer_;
     hash = (37 * hash) + LAYER_NAME_FIELD_NUMBER;
     hash = (53 * hash) + getLayerName().hashCode();
-    hash = (37 * hash) + LIBRARY_FIELD_NUMBER;
-    hash = (53 * hash) + getLibrary().hashCode();
+    hash = (37 * hash) + LEXICON_FIELD_NUMBER;
+    hash = (53 * hash) + getLexicon().hashCode();
     if (getPatternsCount() > 0) {
       hash = (37 * hash) + PATTERNS_FIELD_NUMBER;
       hash = (53 * hash) + getPatternsList().hashCode();
@@ -549,7 +549,7 @@ private static final long serialVersionUID = 0L;
       }
       layer_ = 0;
       layerName_ = "";
-      library_ = "";
+      lexicon_ = "";
       if (patternsBuilder_ == null) {
         patterns_ = java.util.Collections.emptyList();
       } else {
@@ -617,7 +617,7 @@ private static final long serialVersionUID = 0L;
         result.layerName_ = layerName_;
       }
       if (((from_bitField0_ & 0x00000008) != 0)) {
-        result.library_ = library_;
+        result.lexicon_ = lexicon_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -645,8 +645,8 @@ private static final long serialVersionUID = 0L;
         bitField0_ |= 0x00000004;
         onChanged();
       }
-      if (!other.getLibrary().isEmpty()) {
-        library_ = other.library_;
+      if (!other.getLexicon().isEmpty()) {
+        lexicon_ = other.lexicon_;
         bitField0_ |= 0x00000008;
         onChanged();
       }
@@ -718,7 +718,7 @@ private static final long serialVersionUID = 0L;
               break;
             } // case 26
             case 34: {
-              library_ = input.readStringRequireUtf8();
+              lexicon_ = input.readStringRequireUtf8();
               bitField0_ |= 0x00000008;
               break;
             } // case 34
@@ -1085,23 +1085,23 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private java.lang.Object library_ = "";
+    private java.lang.Object lexicon_ = "";
     /**
      * <pre>
-     * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+     * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
      * one, so a client opens its page. It is "" otherwise.
      * </pre>
      *
-     * <code>string library = 4 [json_name = "library"];</code>
-     * @return The library.
+     * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+     * @return The lexicon.
      */
-    public java.lang.String getLibrary() {
-      java.lang.Object ref = library_;
+    public java.lang.String getLexicon() {
+      java.lang.Object ref = lexicon_;
       if (!(ref instanceof java.lang.String)) {
         com.google.protobuf.ByteString bs =
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        library_ = s;
+        lexicon_ = s;
         return s;
       } else {
         return (java.lang.String) ref;
@@ -1109,21 +1109,21 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+     * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
      * one, so a client opens its page. It is "" otherwise.
      * </pre>
      *
-     * <code>string library = 4 [json_name = "library"];</code>
-     * @return The bytes for library.
+     * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+     * @return The bytes for lexicon.
      */
     public com.google.protobuf.ByteString
-        getLibraryBytes() {
-      java.lang.Object ref = library_;
+        getLexiconBytes() {
+      java.lang.Object ref = lexicon_;
       if (ref instanceof String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        library_ = b;
+        lexicon_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -1131,52 +1131,52 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+     * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
      * one, so a client opens its page. It is "" otherwise.
      * </pre>
      *
-     * <code>string library = 4 [json_name = "library"];</code>
-     * @param value The library to set.
+     * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+     * @param value The lexicon to set.
      * @return This builder for chaining.
      */
-    public Builder setLibrary(
+    public Builder setLexicon(
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
-      library_ = value;
+      lexicon_ = value;
       bitField0_ |= 0x00000008;
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+     * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
      * one, so a client opens its page. It is "" otherwise.
      * </pre>
      *
-     * <code>string library = 4 [json_name = "library"];</code>
+     * <code>string lexicon = 4 [json_name = "lexicon"];</code>
      * @return This builder for chaining.
      */
-    public Builder clearLibrary() {
-      library_ = getDefaultInstance().getLibrary();
+    public Builder clearLexicon() {
+      lexicon_ = getDefaultInstance().getLexicon();
       bitField0_ = (bitField0_ & ~0x00000008);
       onChanged();
       return this;
     }
     /**
      * <pre>
-     * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+     * lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
      * one, so a client opens its page. It is "" otherwise.
      * </pre>
      *
-     * <code>string library = 4 [json_name = "library"];</code>
-     * @param value The bytes for library to set.
+     * <code>string lexicon = 4 [json_name = "lexicon"];</code>
+     * @param value The bytes for lexicon to set.
      * @return This builder for chaining.
      */
-    public Builder setLibraryBytes(
+    public Builder setLexiconBytes(
         com.google.protobuf.ByteString value) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
-      library_ = value;
+      lexicon_ = value;
       bitField0_ |= 0x00000008;
       onChanged();
       return this;

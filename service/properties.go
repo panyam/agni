@@ -187,8 +187,8 @@ func conventionLayer(src webapi.LexiconSource) webapi.ClaimLayer {
 	switch src {
 	case webapi.LexiconSource_LEXICON_SOURCE_SERVER:
 		return webapi.ClaimLayer_CLAIM_LAYER_SERVER
-	case webapi.LexiconSource_LEXICON_SOURCE_LIBRARY:
-		return webapi.ClaimLayer_CLAIM_LAYER_LIBRARY
+	case webapi.LexiconSource_LEXICON_SOURCE_LEXICON:
+		return webapi.ClaimLayer_CLAIM_LAYER_LEXICON
 	case webapi.LexiconSource_LEXICON_SOURCE_PROJECT:
 		return webapi.ClaimLayer_CLAIM_LAYER_PROJECT
 	case webapi.LexiconSource_LEXICON_SOURCE_DESIGN:
@@ -624,15 +624,15 @@ func (s *PropertyService) effectiveAssignments(ctx context.Context, name string)
 	}
 	conv, _ := conventionOf(snap)
 	layers := newLayerReader(snap)
-	library := ""
-	if layers.tier == webapi.ClaimLayer_CLAIM_LAYER_LIBRARY {
-		library = conventionLibrary(snap)
+	lexicon := ""
+	if layers.tier == webapi.ClaimLayer_CLAIM_LAYER_LEXICON {
+		lexicon = conventionLexicon(snap)
 	}
 	var out []*webapi.EffectiveAssignment
 	for _, v := range classify.AssignmentViews(conv.GetLexicon()) {
 		e := &webapi.EffectiveAssignment{Assignment: v.Assignment, Layer: webapi.ClaimLayer_CLAIM_LAYER_BUILTIN}
 		if !v.Builtin {
-			e.Layer, e.LayerName, e.Library = layers.tier, layers.convention, library
+			e.Layer, e.LayerName, e.Lexicon = layers.tier, layers.convention, lexicon
 		}
 		for i, pat := range v.Assignment.GetMatch() {
 			p := &webapi.AssignmentPattern{Pattern: pat, Layer: webapi.ClaimLayer_CLAIM_LAYER_BUILTIN}
@@ -646,13 +646,14 @@ func (s *PropertyService) effectiveAssignments(ctx context.Context, name string)
 	return out, nil
 }
 
-// conventionLibrary is the stored library whose lexicon the snapshot reads under: the last library it
-// was read under that declares one, as a later library's convention replaces an earlier one's.
-func conventionLibrary(snap Snap) string {
+// conventionLexicon is the stored lexicon snap's convention came from, "lexicons/{lexicon}" without its
+// version, or "" when no stored lexicon supplied one (agni issue 2692).
+func conventionLexicon(snap Snap) string {
 	name := ""
 	for _, p := range snap.Packs {
-		if strings.HasPrefix(p.GetName(), "libraries/") && p.GetConfig().GetConventions().GetLexicon() != nil {
-			name = p.GetName()
+		base, _ := SplitVersion(p.GetName())
+		if hasKind(lexiconsKind.keptKind, base) && p.GetConfig().GetConventions().GetLexicon() != nil {
+			name = base
 		}
 	}
 	return name

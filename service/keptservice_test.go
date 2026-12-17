@@ -119,8 +119,8 @@ func TestPacksLayerBetweenTheDesignAndTheRequest(t *testing.T) {
 		domain string
 	}{
 		{"no packs", nil, nil, "board", webapi.LexiconSource_LEXICON_SOURCE_DESIGN, "design"},
-		{"one pack", []*storepb.KeptRecord{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
-		{"a later pack with no convention keeps the earlier one's", []*storepb.KeptRecord{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LIBRARY, "a"},
+		{"one pack", []*storepb.KeptRecord{a}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LEXICON, "a"},
+		{"a later pack with no convention keeps the earlier one's", []*storepb.KeptRecord{a, b}, nil, "a", webapi.LexiconSource_LEXICON_SOURCE_LEXICON, "a"},
 		{"the request over the packs", []*storepb.KeptRecord{a}, &webapi.OverlayConfig{Config: &webapi.AnalysisConfig{Conventions: conv("try", "^R$"), Intent: intentFor("request")}},
 			"try", webapi.LexiconSource_LEXICON_SOURCE_REQUEST, "request"},
 	} {
