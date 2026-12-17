@@ -35,6 +35,8 @@ type Host struct {
 	sums  SumCache
 	// hashRoot is what DesignHash walks, when it differs from root. WithHashMounts says why.
 	hashRoot fs.FS
+	// guard refuses a read the caller may not make. WithGuard sets it.
+	guard *service.AccessGuard
 }
 
 // Source lists the mounts a Host serves. A Host asks it on every read, so a server's mount table,
@@ -75,6 +77,23 @@ func NewFrom(src Source) *Host {
 func (h *Host) compose(ms []Mount) view {
 	root := Root(ms)
 	return view{mounts: ms, root: root, loader: &formats.Loader{FS: root, SourceName: withinMount}}
+}
+
+// WithGuard has every read check g first, so a caller who may not read a mount gets g's refusal
+// rather than its files (agni issues 1728, 864). Nil reads everything.
+func (h *Host) WithGuard(g *service.AccessGuard) *Host {
+	h.guard = g
+	return h
+}
+
+// at is the view a read of uri sees and uri's name in it, once the guard lets the caller read uri.
+func (h *Host) at(ctx context.Context, uri mounts.URI) (view, string, error) {
+	if err := h.guard.URI(ctx, uri); err != nil {
+		return view{}, "", err
+	}
+	v := h.view()
+	n, err := v.name(uri)
+	return v, n, err
 }
 
 // view returns the mounts as they stand now.
@@ -124,8 +143,7 @@ func (v view) name(uri mounts.URI) (string, error) {
 
 // Design reads the netlist IR.
 func (h *Host) Design(ctx context.Context, uri mounts.URI, opts ...service.ReadOption) (*ir.Design, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -134,9 +152,8 @@ func (h *Host) Design(ctx context.Context, uri mounts.URI, opts ...service.ReadO
 
 // InputBytes is the size of the files a read of uri takes in, for the design cache's budget (agni
 // issue 1972). archivefs.FSInputBytes says what it counts.
-func (h *Host) InputBytes(_ context.Context, uri mounts.URI) (int64, error) {
-	v := h.view()
-	n, err := v.name(uri)
+func (h *Host) InputBytes(ctx context.Context, uri mounts.URI) (int64, error) {
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return 0, err
 	}
@@ -146,8 +163,7 @@ func (h *Host) InputBytes(_ context.Context, uri mounts.URI) (int64, error) {
 // Geometry draws a netlist's companion schematic where it has one, else the design's own geometry or
 // an auto-layout.
 func (h *Host) Geometry(ctx context.Context, uri mounts.URI, layout string, faithfulSymbols bool, opts ...service.ReadOption) (*geom.SchematicGeometry, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -160,8 +176,7 @@ func (h *Host) Geometry(ctx context.Context, uri mounts.URI, layout string, fait
 
 // Report classifies how an auto-layout draws each component.
 func (h *Host) Report(ctx context.Context, uri mounts.URI, faithfulSymbols bool, opts ...service.ReadOption) (*graph.ConversionReport, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -171,8 +186,7 @@ func (h *Host) Report(ctx context.Context, uri mounts.URI, faithfulSymbols bool,
 // Bom reads a design's bill of materials under mapping, through the loader so a kept read records
 // the file (agni issue 373).
 func (h *Host) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMapping) ([]*ir.BomLine, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -182,8 +196,7 @@ func (h *Host) Bom(ctx context.Context, uri mounts.URI, mapping *configpb.BomMap
 // BoardProject applies a KiCad board companion's project to d, through the loader so a kept read
 // records the `.kicad_pro` (agni issue 1107).
 func (h *Host) BoardProject(ctx context.Context, d *ir.Design, uri mounts.URI) error {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return err
 	}
@@ -192,9 +205,8 @@ func (h *Host) BoardProject(ctx context.Context, d *ir.Design, uri mounts.URI) e
 }
 
 // Expectations loads a `<design>.expect.yaml` sidecar, and (nil, nil) when there is none.
-func (h *Host) Expectations(_ context.Context, uri mounts.URI) (*expect.Expectations, error) {
-	v := h.view()
-	n, err := v.name(uri)
+func (h *Host) Expectations(ctx context.Context, uri mounts.URI) (*expect.Expectations, error) {
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -210,8 +222,7 @@ func (h *Host) Expectations(_ context.Context, uri mounts.URI) (*expect.Expectat
 
 // Board reads the physical board sidecar for a format that carries one, and (nil, nil) otherwise.
 func (h *Host) Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -220,8 +231,7 @@ func (h *Host) Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, 
 
 // BoardMeshes reads model meshes by the keys in a board's model_instances (agni issue 1652).
 func (h *Host) BoardMeshes(ctx context.Context, uri mounts.URI, keys []string) (map[string]*mesh.Mesh, map[string]string, error) {
-	v := h.view()
-	n, err := v.name(uri)
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -230,9 +240,8 @@ func (h *Host) BoardMeshes(ctx context.Context, uri mounts.URI, keys []string) (
 }
 
 // Manifest parses a review checklist. Absent is an error, since a manifest is a required input.
-func (h *Host) Manifest(_ context.Context, uri mounts.URI) (review.Manifest, error) {
-	v := h.view()
-	n, err := v.name(uri)
+func (h *Host) Manifest(ctx context.Context, uri mounts.URI) (review.Manifest, error) {
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return review.Manifest{}, err
 	}
@@ -242,9 +251,8 @@ func (h *Host) Manifest(_ context.Context, uri mounts.URI) (review.Manifest, err
 }
 
 // Convention parses a naming-convention config. Absent is an error once named.
-func (h *Host) Convention(_ context.Context, uri mounts.URI) (*configpb.NamingConvention, error) {
-	v := h.view()
-	n, err := v.name(uri)
+func (h *Host) Convention(ctx context.Context, uri mounts.URI) (*configpb.NamingConvention, error) {
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -257,9 +265,8 @@ func (h *Host) Convention(_ context.Context, uri mounts.URI) (*configpb.NamingCo
 
 // DesignHash is FileSetHash over the folder that holds the design's entry, or "" for an unreadable
 // entry inside the mount. The caller passes a resolved tier (see service.Loader).
-func (h *Host) DesignHash(_ context.Context, uri mounts.URI) (string, error) {
-	v := h.view()
-	n, err := v.name(uri)
+func (h *Host) DesignHash(ctx context.Context, uri mounts.URI) (string, error) {
+	v, n, err := h.at(ctx, uri)
 	if err != nil {
 		return "", err
 	}
@@ -311,9 +318,8 @@ func (w workspace) Mounts() []service.MountInfo { return w.h.MountInfo() }
 
 // ListDir reads one directory level. An unknown mount or a missing directory is an error, and the
 // service maps it to NotFound.
-func (w workspace) ListDir(_ context.Context, uri mounts.URI) ([]service.DirEntry, error) {
-	v := w.h.view()
-	n, err := v.name(uri)
+func (w workspace) ListDir(ctx context.Context, uri mounts.URI) ([]service.DirEntry, error) {
+	v, n, err := w.h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}
@@ -329,9 +335,8 @@ func (w workspace) ListDir(_ context.Context, uri mounts.URI) ([]service.DirEntr
 }
 
 // ReadFile reads one file inside its mount, for service.FileReader.
-func (w workspace) ReadFile(_ context.Context, uri mounts.URI) ([]byte, error) {
-	v := w.h.view()
-	n, err := v.name(uri)
+func (w workspace) ReadFile(ctx context.Context, uri mounts.URI) ([]byte, error) {
+	v, n, err := w.h.at(ctx, uri)
 	if err != nil {
 		return nil, err
 	}

@@ -3,6 +3,7 @@ package fshost
 import (
 	"context"
 	"errors"
+	"fmt"
 	"go/parser"
 	"go/token"
 	"os"
@@ -110,5 +111,34 @@ func TestAHostOverASourceServesItsMountsAsTheyStandAtEachRead(t *testing.T) {
 	src.ms = nil
 	if _, err := h.Workspace().ReadFile(ctx, u); !errors.Is(err, service.ErrNotFound) {
 		t.Errorf("a read after the mount was dropped = %v, want not found", err)
+	}
+}
+
+// privateMounts guards the mount "private" with a source no caller may read.
+type privateMounts struct{}
+
+func (privateMounts) Guarding(mount string) string {
+	if mount == "private" {
+		return "github://acme/private"
+	}
+	return ""
+}
+
+func (privateMounts) CanRead(context.Context, string) error {
+	return fmt.Errorf("%w: not yours", service.ErrPermissionDenied)
+}
+
+func TestAGuardedHostRefusesAMountTheCallerMayNotRead(t *testing.T) {
+	files := fstest.MapFS{"board.kicad_sch": {Data: []byte("(kicad_sch)")}}
+	h := New(Mount{Name: "private", FS: files}, Mount{Name: "open", FS: files}).WithGuard(service.NewAccessGuard(privateMounts{}, ""))
+	ctx := context.Background()
+	if _, err := h.DesignHash(ctx, mounts.URI{Mount: "private", Path: "board.kicad_sch"}); !errors.Is(err, service.ErrPermissionDenied) {
+		t.Errorf("DesignHash in the private mount = %v, want permission denied", err)
+	}
+	if _, err := h.Workspace().ReadFile(ctx, mounts.URI{Mount: "private", Path: "board.kicad_sch"}); !errors.Is(err, service.ErrPermissionDenied) {
+		t.Errorf("ReadFile in the private mount = %v, want permission denied", err)
+	}
+	if hash, err := h.DesignHash(ctx, mounts.URI{Mount: "open", Path: "board.kicad_sch"}); err != nil || hash == "" {
+		t.Errorf("DesignHash in the open mount = %q, %v; want a hash", hash, err)
 	}
 }

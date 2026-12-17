@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/panyam/agni/internal/records"
@@ -141,12 +142,15 @@ type Stores struct {
 // a second. Every OS-backed adapter resolves through a Table, so a mount made at runtime is
 // reachable at once.
 type Table struct {
-	reg     *mounts.Registry
-	conns   connections.Store
-	fixed   []mounts.Mount
-	blobs   blobs.Linker
-	uploads string
-	upMount string
+	reg *mounts.Registry
+	// served keeps the fs.FS Served gives each mount, while it holds one version.
+	servedMu sync.Mutex
+	served   map[string]servedFS
+	conns    connections.Store
+	fixed    []mounts.Mount
+	blobs    blobs.Linker
+	uploads  string
+	upMount  string
 	// svc gives connections' tokens and asks GitHub whether a person can read a repo, and users
 	// holds people's sealed tokens. Both are nil without Connections.
 	svc   *connections.Service
