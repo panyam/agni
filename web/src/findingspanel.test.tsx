@@ -715,6 +715,18 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     }
   });
 
+  it("lists an acknowledgement the run no longer raises apart, saying its subject is missing", () => {
+    const gone = { ...rail, ack: { ...ack, state: "missing" as const, why: "nothing in the revision matches", audience: ["carol"] } };
+    const { el, onUnacknowledge } = mountAck({ findings: [], notRaised: [gone], canAcknowledge: true }, carol);
+    const row = el.querySelector<HTMLElement>('[data-checks-group="not-raised"] tr[data-ack-state="missing"]')!;
+    expect(row.querySelector<HTMLButtonElement>('.check-locate[title="locate net VBUS"]')!.disabled).toBe(true);
+    expect(row.querySelector(".check-ack-gone")!.textContent).toBe("missing on this revision: nothing in the revision matches");
+    expect(row.querySelector(".check-ack-for")!.textContent).toBe("only you");
+    expect(el.querySelector('[data-checks-group="acknowledged"]')).toBeNull();
+    row.querySelector<HTMLButtonElement>('[data-action="unacknowledge"]')!.click();
+    expect(onUnacknowledge).toHaveBeenCalledWith("marks/k.m1234567");
+  });
+
   it("reads the signed-in reader and their groups from the viewer shell", () => {
     expect(signedInFrom({ person: "", groups: "" })).toBeUndefined();
     expect(signedInFrom(undefined)).toBeUndefined();

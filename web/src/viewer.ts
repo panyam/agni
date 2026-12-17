@@ -11,6 +11,7 @@ import { emptyProject, type ProjectState, type ProjectBarView } from "./project.
 import { artifactUri, uriPath } from "@agni/web-shared/uri.js";
 import { DesignViewService, SheetFormat, SymbolSource, type SheetRef, type ConversionReport, type GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { CheckService, CheckReportFormat, CheckDesignResponseSchema, type CheckDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
+import { FindingSchema, type Finding } from "@panyam/agni-client/gen/agni/v1/checks/checks_pb";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
@@ -342,6 +343,10 @@ export class ViewerPresenter {
   private marks?: MarkClient;
   // acks are the open revision's acknowledgements by verdict id, from the last ListMarks.
   private acks = new Map<string, AckView>();
+  // ackedFindings is each acknowledged finding as its mark recorded it, so an acknowledgement whose
+  // finding the run no longer raises can still be listed (agni issue 2397's design table).
+  private ackedFindings: FindingItem[] = [];
+  private notRaised: FindingItem[] = [];
   // markRows are the Marks panel's rows from the last ListMarks, and marksAvailable says whether the
   // host keeps marks at all.
   private markRows: MarkRow[] = [];
@@ -481,20 +486,26 @@ export class ViewerPresenter {
     try {
       const resp = await this.marks.listMarks({ snapshot: await this.checked() });
       const acks = new Map<string, AckView>();
+      const acked: FindingItem[] = [];
       const rows: MarkRow[] = [];
       for (const m of resp.marks) {
         const view = ackView(m);
-        if (view) acks.set(view.id, view.ack);
+        if (view) {
+          acks.set(view.id, view.ack);
+          acked.push({ ...this.doc.findingItem(view.finding), ack: view.ack });
+        }
         const row = markRow(m, design);
         if (row) rows.push(row);
       }
       this.acks = acks;
+      this.ackedFindings = acked;
       this.canAcknowledge = true;
       const here = this.currentLoc();
       this.markRows = sortMarks(rows).map((r) => withLinks(r, this.doc.mount, this.doc.path, here));
       this.marksAvailable = true;
     } catch {
       this.acks = new Map();
+      this.ackedFindings = [];
       this.canAcknowledge = false;
       this.markRows = [];
       this.marksAvailable = false;
@@ -1820,6 +1831,10 @@ export class ViewerPresenter {
         return ack ? { ...f, ack } : f;
       });
     this.acknowledged = all.filter((f) => f.ack?.state === "acknowledged");
+    // An acknowledgement of a rule the run answered, on a finding it no longer raises, is listed
+    // apart, saying whether its subject is missing or no longer fails.
+    const raised = new Set(all.flatMap((f) => f.verdictIds ?? []));
+    this.notRaised = this.ackedFindings.filter((f) => selected.has(f.rule) && this.doc.ran(f.rule) && !(f.verdictIds ?? []).some((id) => raised.has(id)));
     this.findings = all
       .filter((f) => f.ack?.state !== "acknowledged")
       .sort((a, b) => (a.rule !== b.rule ? (a.rule < b.rule ? -1 : 1) : a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
@@ -1849,6 +1864,7 @@ export class ViewerPresenter {
     const state: FindingsState = {
       findings: this.findings,
       acknowledged: this.acknowledged,
+      notRaised: this.notRaised,
       canAcknowledge: this.canAcknowledge,
       verdicts: this.doc.panelVerdictList(),
       focusedVerdict: this.focusedVerdict,
@@ -3049,9 +3065,11 @@ function paintIfShown(phases: OpenPhases): Promise<void> {
 
 // ackView reads a mark that acknowledges a finding as the Checks panel shows it, keyed by the
 // finding's verdict id, or undefined for any other mark.
-function ackView(m: Mark): { id: string; ack: AckView } | undefined {
+function ackView(m: Mark): { id: string; ack: AckView; finding: Finding } | undefined {
   if (m.anchor?.kind.case !== "finding" || !m.acknowledgement) return undefined;
   const state = m.reading === MarkReading.CHANGED ? "changed" : m.reading === MarkReading.MISSING ? "missing" : "acknowledged";
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { id: m.anchor.kind.value.verdictId, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason, audience: [...(m.visibleTo ?? [])] } };
+  const fin = m.anchor.kind.value;
+  const finding = create(FindingSchema, { rule: fin.rule, subject: fin.subject, verdictIds: [fin.verdictId] });
+  return { id: fin.verdictId, finding, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason, audience: [...(m.visibleTo ?? [])] } };
 }

@@ -341,6 +341,7 @@ function ChecksPanel(props: {
         </Show>
       </Show>
       <Acknowledged items={() => props.state().acknowledged ?? []} person={props.signedIn?.person ?? ""} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
+      <NotRaised items={() => props.state().notRaised ?? []} person={props.signedIn?.person ?? ""} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
     </div>
   );
 }
@@ -371,6 +372,47 @@ function Acknowledged(props: { items: () => FindingItem[]; person: string; onSel
                     <Show when={audienceLabel(f.ack?.audience ?? [], props.person)}>{(label) => <span class="check-ack-for">{label()}</span>}</Show>
                     <Show when={props.onUnacknowledge}>
                       <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back, and list the finding as failing again" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
+                        take back
+                      </button>
+                    </Show>
+                  </td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+    </Show>
+  );
+}
+
+// NotRaised lists the acknowledgements whose finding the run no longer raises, as
+// architecture/design-marks.md's table has them (agni issue 2397). Each says whether its subject is
+// missing on this revision, or is there and no longer fails. A missing subject has nothing to locate.
+function NotRaised(props: { items: () => FindingItem[]; person: string; onSelect: (subject: string, sheet?: string, netId?: string) => void; onUnacknowledge?: (name: string) => void }) {
+  return (
+    <Show when={props.items().length > 0}>
+      <div class="checks-acked" data-checks-group="not-raised">
+        <div class="checks-acked-head">No longer raised ({props.items().length})</div>
+        <table class="checks-table">
+          <tbody>
+            <For each={props.items()}>
+              {(f) => (
+                <tr class="check-row acked" data-ack-state={f.ack?.state} data-ack-audience={audienceKind(f.ack?.audience ?? [], props.person)}>
+                  <td class="check-subject">
+                    <button type="button" class="check-locate" title={`locate ${f.kind} ${f.subject}`} disabled={f.ack?.state === "missing"} onClick={() => props.onSelect(f.subject, undefined, f.netId || f.busId)}>
+                      {f.subject}
+                      {f.pin ? `.${f.pin}` : ""}
+                    </button>
+                  </td>
+                  <td class="check-rule">{f.rule}</td>
+                  <td class="check-msg">
+                    <span class="check-ack-gone">{f.ack?.state === "missing" ? `missing on this revision${f.ack.why ? `: ${f.ack.why}` : ""}` : "no longer raised"}</span>
+                    <span class="check-ack-reason">{ackReason(f.ack?.reason)}</span>
+                    <span class="check-ack-by">{[f.ack?.author, f.ack?.when].filter((x) => x).join(", ")}</span>
+                    <Show when={audienceLabel(f.ack?.audience ?? [], props.person)}>{(label) => <span class="check-ack-for">{label()}</span>}</Show>
+                    <Show when={props.onUnacknowledge}>
+                      <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
                         take back
                       </button>
                     </Show>
