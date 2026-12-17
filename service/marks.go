@@ -357,7 +357,7 @@ func (s *MarkService) RenameMarkList(ctx context.Context, req *webapi.RenameMark
 			return nil, err
 		}
 	}
-	return &webapi.RenameMarkListResponse{Moved: int32(len(moving))}, nil
+	return &webapi.RenameMarkListResponse{Moved: int32(len(moving))}, nil // #nosec G115 -- a series holds at most seriesCap marks
 }
 
 // DeleteMarkList deletes every mark in one list of the snapshot's series (agni issue 2720).
@@ -375,7 +375,7 @@ func (s *MarkService) DeleteMarkList(ctx context.Context, req *webapi.DeleteMark
 			return nil, err
 		}
 	}
-	return &webapi.DeleteMarkListResponse{Deleted: int32(len(doomed))}, nil
+	return &webapi.DeleteMarkListResponse{Deleted: int32(len(doomed))}, nil // #nosec G115 -- a series holds at most seriesCap marks
 }
 
 // listed returns list's marks on the snapshot's series and every mark on the series, from one list
