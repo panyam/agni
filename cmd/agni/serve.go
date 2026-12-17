@@ -978,16 +978,19 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	// One key numbers a design for --diagnostics and for the routing key every answer about it
 	// carries, so a router in front of replicas sends its requests to one (agni issue 1827).
 	keys := o.diagnostics.designKeys()
+	// The server reads every design through the mount table as an fs.FS (agni issue 864).
+	host := servedHost(table, guard)
+	checkAnswer := func(fp []byte) (*formats.Touched, bool) {
+		return formats.CheckFingerprint(host.Root(), fp)
+	}
 	// --answers-store keeps what the cache builds past a restart, and for every replica over the same
-	// store (agni issue 2045). The server reads its files by host path, so an entry is checked against
-	// those paths' contents.
+	// store (agni issue 2045). An entry names each file by its path in the served tree, and is checked
+	// against what that path holds now.
 	if o.answers != nil {
 		if o.answersVersion == "" {
 			lines.Printf("note: --answers-store keeps nothing, since this build names no version; build it with make agni")
 		}
-		cache.PersistHost(o.answers, func(fp []byte) (*formats.Touched, bool) {
-			return formats.CheckHostFingerprint(nil, fp)
-		}, o.answersVersion)
+		cache.Persist(o.answers, checkAnswer, o.answersVersion)
 	}
 	// With --parts and no --answers-store, the cache keeps what it builds in a temp folder that a stop
 	// removes, so it can drop the parsed board once the board's parts are written and restore it for
@@ -1007,11 +1010,9 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		if version == "" {
 			version = "this-process"
 		}
-		cache.PersistHost(local, func(fp []byte) (*formats.Touched, bool) {
-			return formats.CheckHostFingerprint(nil, fp)
-		}, version)
+		cache.Persist(local, checkAnswer, version)
 	}
-	loader := service.NewCachingLoader(&osLoader{mounts: table, loader: servedLoader(table), guard: guard}, cache).WithGuard(guard)
+	loader := service.NewCachingLoader(host, cache).WithGuard(guard)
 	// The board's parts live on disk beside --answers-store's answers, or in a temp folder, and
 	// /parts/{hash} sends them as files (agni issue 2237).
 	parts, closeParts, err := storeurl.OpenParts(cmd.Context(), o.partsURL, storeurl.WithEndpoints(o.s3Endpoint, o.gcsEndpoint), storeurl.WithAzBlobEndpoint(o.azblobEndpoint), storeurl.WithPartsCache(o.partsCache))
@@ -1105,7 +1106,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	})
 	// One resolver for every rule-running surface. Per-design config reaches a run through this,
 	// and the startup flags below are only the DEFAULT for a design with no project (agni issue 173).
-	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax, Routing: keys}
+	projectResolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: table, served: true}, Guard: guard, Cache: loader.Cache(), DesignFilesMaxBytes: o.designFilesMax, Routing: keys}
 	if diag != nil {
 		diag.NamesSnapshots(projectResolver.SnapshotDesign)
 	}

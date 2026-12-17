@@ -108,8 +108,8 @@ func servedAPIReading(t *testing.T, cli, ms []mounts.Mount, specs param.ParamPro
 		cliMountSpecs, cliWSVal, cliWSErr = prevSpecs, prevVal, prevErr
 		cliWSOnce = sync.Once{}
 	})
-	loader := &osLoader{mounts: tableOf(ms), loader: servedLoader(tableOf(ms))}
-	resolver := &service.ProjectResolver{Store: projects.NewFSStore(projectTrees(ms)...), Config: &osProjectConfig{mounts: tableOf(ms)}, Uploads: uploadedHost}
+	loader := servedHost(tableOf(ms), nil)
+	resolver := &service.ProjectResolver{Store: projects.NewFSStore(projectTrees(ms)...), Config: &osProjectConfig{mounts: tableOf(ms), served: true}, Uploads: uploadedHost}
 	check, review, _, err := serveRuleServices(loader, nil, specs, resolver, nil)
 	if err != nil {
 		t.Fatal(err)

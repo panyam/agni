@@ -69,7 +69,7 @@ func TestReviewTakesAChecklistFolder(t *testing.T) {
 // returns the folder's items (agni issue 1836).
 func TestTheServerLoaderReadsAManifestNamingItemsDir(t *testing.T) {
 	dir := writeItemsChecklist(t)
-	l := &osLoader{mounts: tableOf([]mounts.Mount{mountset.Folder("t", dir)}), loader: newLoader()}
+	l := servedHost(tableOf([]mounts.Mount{mountset.Folder("t", dir)}), nil)
 	read := func(name string) review.Manifest {
 		t.Helper()
 		u, err := mounts.NewURI("t", name)

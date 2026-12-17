@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/panyam/agni/internal/records"
@@ -86,8 +87,7 @@ type Config struct {
 	GitHubApp *oauth2.Config
 	// Stores, when set, hold the runtime mount records, the connections and people's tokens in place
 	// of the Records, Connections and UserTokens folders, as `--store sqlite://` does (agni issue
-	// 1733). A records folder that an older agni wrote is migrated, and a Stores is not, since no
-	// older agni wrote one.
+	// 1733).
 	Stores *Stores
 	// HidePrivate leaves out every mount that reads through a connection, from List and from
 	// Resolve, for a server that asks who its callers are but can't check their connections. agnids
@@ -142,12 +142,15 @@ type Stores struct {
 // a second. Every OS-backed adapter resolves through a Table, so a mount made at runtime is
 // reachable at once.
 type Table struct {
-	reg     *mounts.Registry
-	conns   connections.Store
-	fixed   []mounts.Mount
-	blobs   blobs.Linker
-	uploads string
-	upMount string
+	reg *mounts.Registry
+	// served keeps the fs.FS Served gives each mount, while it holds one version.
+	servedMu sync.Mutex
+	served   map[string]servedFS
+	conns    connections.Store
+	fixed    []mounts.Mount
+	blobs    blobs.Linker
+	uploads  string
+	upMount  string
 	// svc gives connections' tokens and asks GitHub whether a person can read a repo, and users
 	// holds people's sealed tokens. Both are nil without Connections.
 	svc   *connections.Service
@@ -186,8 +189,7 @@ func NewTable(fixed ...mounts.Mount) *Table {
 	return t
 }
 
-// Open returns the table cfg describes. With Records and Uploads it first rewrites any record an
-// older agni wrote (see migrate).
+// Open returns the table cfg describes.
 func Open(cfg Config) (*Table, error) {
 	t := &Table{fixed: slices.Clone(cfg.Fixed), uploads: cfg.Uploads, upMount: cfg.UploadsMount, hidePrivate: cfg.HidePrivate}
 	folderOpts := []folder.Option{folder.WithLinksInside()}
@@ -251,17 +253,6 @@ func Open(cfg Config) (*Table, error) {
 			// A read-only reader can't make the folder, so it waits for agni serve to (laterStore).
 			store = &laterStore{dir: cfg.Records}
 		} else if cfg.Records != "" {
-			// Records an older agni wrote sit beside a folder of blobs, never a bucket's.
-			if d, ok := t.blobs.(*blobs.Dir); ok {
-				if err := migrate(context.Background(), cfg.Records, d, cfg.Log); err != nil {
-					return nil, fmt.Errorf("--store: %w", err)
-				}
-			}
-			// #1758 kept git blob ids in <uploads>/links/git. goapplib keeps them as blob aliases,
-			// so nothing reads that folder now (agni issue 1761).
-			if err := os.RemoveAll(filepath.Join(cfg.Uploads, "links")); err != nil {
-				return nil, fmt.Errorf("--uploads: %w", err)
-			}
 			var err error
 			if store, err = fsstore.New(cfg.Records); err != nil {
 				return nil, fmt.Errorf("--store: %w", err)
@@ -465,33 +456,6 @@ func (t *Table) Root(m mounts.Mount) string {
 		return ""
 	}
 	return p
-}
-
-// Rel names the file at host path abs by its path in the mount that serves it, and reports false
-// when no mount does. It builds and fetches nothing. A runtime mount's view is a folder under
-// <uploads>/mounts/<name>/, one per version, so a file there is named by its path below that
-// version's folder. A folder mount's files sit under its own path, and the longest root wins (agni
-// issues 2691, 2704).
-func (t *Table) Rel(abs string) (string, bool) {
-	var roots []string
-	views := map[string]bool{}
-	for _, m := range t.List() {
-		switch {
-		case m.Kind == mounts.KindFolder:
-			roots = append(roots, m.Source)
-		case snapshotKind(m.Kind):
-			views[m.Name] = true
-		}
-	}
-	if t.uploads != "" && len(views) > 0 {
-		if under, ok := Within([]string{filepath.Join(t.uploads, SnapshotsDir)}, abs); ok {
-			// under is <name>/<version>/<path>.
-			if parts := strings.SplitN(under, "/", 3); len(parts) == 3 && views[parts[0]] {
-				return parts[2], true
-			}
-		}
-	}
-	return Within(roots, abs)
 }
 
 // noMaker is why a table with no store refuses CreateMount and DeleteMount.

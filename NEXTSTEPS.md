@@ -9,14 +9,18 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-16, at `90bf528c1`.
+Last pruned 2026-12-16, at `639117a68`.
 
 ## At a glance
 
 - Retriage 2026-12-16: open issues 102 to 83. Older P3 orphans parked under #1806 or a mission's
-  Later list, #866 and #1369 closed as done, #1761 and #1393 unparked at P3, and #374 unblocked
-  (jaala#281 and #280 shipped). Bundle neighbouring issues into one PR, validated by a checked-in
-  test. Next bundle candidates: #1761 + #864 + #1498 (store and loader cleanup), #374 + #796 (reach).
+  Later list, #866 and #1369 closed as done, #1393 unparked at P3, and #374 unblocked (jaala#281 and
+  #280 shipped). Bundle neighbouring issues into one PR, validated by a checked-in test. Next bundle
+  candidate: #374 + #796 (reach), on #1709, which is not active.
+- PR 2710 (639117a68) closed #1761, #864 and #1498: `agni serve` reads through `fshost.Host` over
+  `mountset.Table.Served`, `osLoader` is gone, and a design's identity hashes every file in its
+  entry's folder. `make -C exercises mounts` and `design-store` fail on main as before it, filed as
+  #2712 (P2): a `series-move` lease file in the store, and a report stale after a restart.
 - Mission #2276 (MCP sign-in) closed 2026-12-14: `make -C exercises mcp-oauth` passes steps 1 to 5,
   and real Claude Code signed in to a local `agni serve --mcp` for step 6. It signs in with a client
   ID metadata document, which the exercise doesn't cover (#2540). #2521 moved to #1806.

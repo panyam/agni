@@ -14,6 +14,7 @@ import (
 	"github.com/panyam/agni/internal/native"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/mountset"
+	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/storage/mounts"
 )
@@ -30,7 +31,7 @@ func newDesignSvcNative(mounts []mounts.Mount, enabled map[string]bool) *service
 		// The loader's newLoader() matches serve.go. Leaving it nil was survivable only because the
 		// edif fixtures resolve no external symbol library, so the nil reader was never
 		// dereferenced; a kicad schematic with a sym-lib reference panics on it.
-		&osLoader{mounts: tableOf(mounts), loader: newLoader()},
+		servedHost(tableOf(mounts), nil),
 		&osNative{mounts: tableOf(mounts), enabled: enabled, cache: native.NewCache()},
 		render.Style{},
 		testProjectResolver(mounts),
@@ -43,13 +44,13 @@ func newDesignSvcNative(mounts []mounts.Mount, enabled map[string]bool) *service
 func testProjectResolver(ms []mounts.Mount) *service.ProjectResolver {
 	return &service.ProjectResolver{
 		Store:  projects.NewFSStore(projectTrees(ms)...),
-		Config: &osProjectConfig{mounts: tableOf(ms)},
+		Config: &osProjectConfig{mounts: tableOf(ms), served: true},
 	}
 }
 
 // newCheckSvc builds a CheckService over the same os-backed loader, with the built-in catalog.
 func newCheckSvc(mounts []mounts.Mount) *service.CheckService {
-	return service.NewCheckService(&osLoader{mounts: tableOf(mounts), loader: newLoader()}, check.DefaultCatalog(), nil, "", nil, nil)
+	return service.NewCheckService(servedHost(tableOf(mounts), nil), check.DefaultCatalog(), nil, "", nil, nil)
 }
 
 // designFixtureSvc mounts the shared edif testdata (basic.edn netlist, sample.eds geometry)
@@ -380,11 +381,11 @@ func TestDesignViewServiceGetLayoutReport(t *testing.T) {
 }
 
 func TestSymbolsFor(t *testing.T) {
-	if got := symbolsFor(true); got != symbolsFaithful {
-		t.Errorf("symbolsFor(true) = %q, want %q", got, symbolsFaithful)
+	if got := formats.SymbolsFor(true); got != symbolsFaithful {
+		t.Errorf("formats.SymbolsFor(true) = %q, want %q", got, symbolsFaithful)
 	}
-	if got := symbolsFor(false); got != symbolsGlyph {
-		t.Errorf("symbolsFor(false) = %q, want %q", got, symbolsGlyph)
+	if got := formats.SymbolsFor(false); got != symbolsGlyph {
+		t.Errorf("formats.SymbolsFor(false) = %q, want %q", got, symbolsGlyph)
 	}
 }
 

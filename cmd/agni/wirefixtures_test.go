@@ -73,7 +73,7 @@ var wireCalls = []wireFixture{
 	{Name: "run-query", Service: "agni.v1.webapi.QueryService", Method: "RunQuery", Request: json.RawMessage(`{"snapshot":"snapshots/wire","query":"component.class(?c, \"resistor\") => ?c"}`)},
 	// The board's second page at a one-byte budget, one placement, after a first page of the header
 	// alone. The token is the one that first page answers.
-	{Name: "board-geometry-page", Service: "agni.v1.webapi.DesignViewService", Method: "GetBoardGeometry", Request: json.RawMessage(`{"snapshot":"snapshots/wire","maxBytes":"1","pageToken":"YjF8ZjgwZGY3N2EyN2NhN2Q5MHwwfDA"}`)},
+	{Name: "board-geometry-page", Service: "agni.v1.webapi.DesignViewService", Method: "GetBoardGeometry", Request: json.RawMessage(`{"snapshot":"snapshots/wire","maxBytes":"1","pageToken":"YjF8ZTc4OTNkMDc2ODYyMGExN3wwfDA"}`)},
 	// C133 sits on the cut's back, so a board view follows it to the back with B.Cu and B.SilkS on
 	// (agni issue 1635).
 	{Name: "locate-on-board", Service: "agni.v1.webapi.DesignViewService", Method: "LocateSubjects", Request: json.RawMessage(`{"snapshot":"snapshots/wire","subjects":[{"kind":"component","ref":"C133"}],"board":true}`)},
