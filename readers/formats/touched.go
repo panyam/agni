@@ -1,14 +1,17 @@
 package formats
 
 import (
+	"context"
 	"crypto/sha256"
 	"errors"
-	"github.com/panyam/agni/internal/archivefs"
 	"io/fs"
 	"os"
+	"reflect"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/panyam/agni/internal/archivefs"
 )
 
 // Touched records every name a Loader opened, read, walked or looked for and did not find. It also
@@ -36,6 +39,9 @@ type Touched struct {
 type touch struct {
 	fsys fs.FS
 	s    stamp
+	// archive says name is an archive a read went into, stamped as the file it is beneath fsys's
+	// Expand layer (archivefs.StatFile).
+	archive bool
 }
 
 type stamp struct {
@@ -100,7 +106,16 @@ func (t *Touched) Merge(other *Touched) {
 
 // Unchanged reports whether every recorded name still stamps as it did. An empty recorder is never
 // unchanged, for the reason Len gives.
-func (t *Touched) Unchanged() bool {
+func (t *Touched) Unchanged() bool { return t.unchanged(nil) }
+
+// UnchangedIn is Unchanged under the stamp memo ctx carries, from WithStampMemo. A name another check
+// under the same memo already stamped is not stamped again. With no memo it is Unchanged.
+func (t *Touched) UnchangedIn(ctx context.Context) bool {
+	m, _ := ctx.Value(stampMemoKey{}).(*stampMemo)
+	return t.unchanged(m)
+}
+
+func (t *Touched) unchanged(memo *stampMemo) bool {
 	if t == nil {
 		return false
 	}
@@ -116,11 +131,59 @@ func (t *Touched) Unchanged() bool {
 		return false
 	}
 	for i, n := range names {
-		if takeStamp(want[i].fsys, n) != want[i].s {
+		if want[i].stampNow(memo, n) != want[i].s {
 			return false
 		}
 	}
 	return true
+}
+
+// WithStampMemo returns ctx with a memo of stamps, for one request. Every UnchangedIn under it stamps
+// a name once. A server checks each kept part of a design on an Ingest, and the parts read the same
+// files. Through a served mount each stat walks the path into its archive and opens the mount's
+// folder, so without the memo a warm Ingest of Jetson's packed ODB++ board spent about 20 ms
+// stamping one archive's members again and again (agni issue 2724).
+//
+// A file edited while the request runs may read as it was when the memo first stamped it, and the
+// next request sees the edit. A ctx that already carries a memo is returned as it is.
+func WithStampMemo(ctx context.Context) context.Context {
+	if _, ok := ctx.Value(stampMemoKey{}).(*stampMemo); ok {
+		return ctx
+	}
+	return context.WithValue(ctx, stampMemoKey{}, &stampMemo{m: map[memoKey]stamp{}})
+}
+
+type stampMemoKey struct{}
+
+// stampMemo keeps each name's stamp by the name space it was read in. A nil memo keeps nothing.
+type stampMemo struct {
+	mu sync.Mutex
+	m  map[memoKey]stamp
+}
+
+type memoKey struct {
+	fsys fs.FS
+	name string
+}
+
+// stamp is takeStamp, kept for the memo's life. A name space that can't be a map key, such as an
+// fstest.MapFS, is stamped every time.
+func (m *stampMemo) stamp(fsys fs.FS, name string) stamp {
+	if m == nil || (fsys != nil && !reflect.ValueOf(fsys).Comparable()) {
+		return takeStamp(fsys, name)
+	}
+	k := memoKey{fsys, name}
+	m.mu.Lock()
+	s, ok := m.m[k]
+	m.mu.Unlock()
+	if ok {
+		return s
+	}
+	s = takeStamp(fsys, name)
+	m.mu.Lock()
+	m.m[k] = s
+	m.mu.Unlock()
+	return s
 }
 
 // Changed returns every recorded name that no longer stamps as it did, sorted. A stale snapshot names
@@ -137,7 +200,7 @@ func (t *Touched) Changed() []string {
 	t.mu.Unlock()
 	var out []string
 	for n, v := range seen {
-		if takeStamp(v.fsys, n) != v.s {
+		if v.stampNow(nil, n) != v.s {
 			out = append(out, n)
 		}
 	}
@@ -152,12 +215,17 @@ func (t *Touched) note(fsys fs.FS, name string) {
 	if t == nil {
 		return
 	}
-	// A member of an archive on the host filesystem has no stamp of its own, so the archive file
-	// stands for it (agni issue 1591).
+	// A member of an archive has no stamp of its own, so the archive file stands for it (agni issue
+	// 1591). Through a served mount a member's stat also walks into the archive and opens the mount's
+	// folder, so Jetson's packed ODB++ board cost about 20 ms of stamps on each warm Ingest (agni
+	// issue 2724).
+	archive := false
 	if fsys == nil {
 		if c := archivefs.Container(name); c != "" {
 			name = c
 		}
+	} else if c, ok := archivefs.ContainerIn(fsys, name); ok {
+		name, archive = c, true
 	}
 	t.mu.Lock()
 	_, ok := t.seen[name]
@@ -165,12 +233,25 @@ func (t *Touched) note(fsys fs.FS, name string) {
 	if ok {
 		return
 	}
-	s := takeStamp(fsys, name)
+	tc := touch{fsys: fsys, archive: archive}
+	tc.s = tc.stampNow(nil, name)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if _, ok := t.seen[name]; !ok {
-		t.seen[name] = touch{fsys, s}
+		t.seen[name] = tc
 	}
+}
+
+// stampNow stamps name as tc was recorded: an archive as its file, anything else by takeStamp.
+func (tc touch) stampNow(memo *stampMemo, name string) stamp {
+	if tc.archive {
+		fi, ok := archivefs.StatFile(tc.fsys, name)
+		if !ok {
+			return stamp{}
+		}
+		return stamp{exists: true, size: fi.Size(), mod: fi.ModTime()}
+	}
+	return memo.stamp(tc.fsys, name)
 }
 
 func takeStamp(fsys fs.FS, name string) stamp {
@@ -249,14 +330,23 @@ func (t *Touched) Rebase(fsys fs.FS, name func(host string) (string, bool)) (*To
 		if v.fsys == nil {
 			n, ok = name(host)
 		}
-		if !ok || takeStamp(v.fsys, host) != v.s {
+		if !ok || v.stampNow(nil, host) != v.s {
 			return nil, false
 		}
-		s := takeStamp(fsys, n)
+		// An archive stays an archive in fsys when fsys can stat it as a file, and is stamped as
+		// anything else otherwise.
+		tc := touch{fsys: fsys}
+		if v.archive {
+			if _, ok := archivefs.StatFile(fsys, n); ok {
+				tc.archive = true
+			}
+		}
+		s := tc.stampNow(nil, n)
 		if s.exists != v.s.exists || s.dir != v.s.dir || (s.dir && s.names != v.s.names) {
 			return nil, false
 		}
-		out.seen[n] = touch{fsys, s}
+		tc.s = s
+		out.seen[n] = tc
 	}
 	return out, true
 }

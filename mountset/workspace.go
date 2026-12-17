@@ -95,8 +95,9 @@ func (w *Workspace) ListDir(_ context.Context, uri mounts.URI) ([]service.DirEnt
 }
 
 // Stamp reports a file's size and modification time without reading it, for service.FileStamper. A
-// file in a lazy mount, a member inside an archive, and a directory report false, so a listing reads
-// them as it always has.
+// member inside an archive reports its own size and its archive file's modification time, since a
+// member changes only when its archive is written again (agni issue 2724). A file in a lazy mount and
+// a directory report false, so a listing reads them as it always has.
 func (w *Workspace) Stamp(_ context.Context, uri mounts.URI) (int64, time.Time, bool) {
 	if _, ok := w.t.lazyMount(uri); ok {
 		return 0, time.Time{}, false
@@ -106,10 +107,27 @@ func (w *Workspace) Stamp(_ context.Context, uri mounts.URI) (int64, time.Time, 
 		return 0, time.Time{}, false
 	}
 	fi, err := os.Stat(abs)
-	if err != nil || !fi.Mode().IsRegular() {
+	if err == nil {
+		if !fi.Mode().IsRegular() {
+			return 0, time.Time{}, false
+		}
+		return fi.Size(), fi.ModTime(), true
+	}
+	container := archivefs.Container(abs)
+	if container == "" {
 		return 0, time.Time{}, false
 	}
-	return fi.Size(), fi.ModTime(), true
+	// The archive is stamped before the member is looked up, so an archive written in between reads
+	// as moved on the next listing.
+	ast, err := os.Stat(container)
+	if err != nil {
+		return 0, time.Time{}, false
+	}
+	mfi, err := archivefs.OSStat(abs)
+	if err != nil || !mfi.Mode().IsRegular() {
+		return 0, time.Time{}, false
+	}
+	return mfi.Size(), ast.ModTime(), true
 }
 
 // ReadFile reads one file inside its mount, for service.FileReader. A directory is an error.

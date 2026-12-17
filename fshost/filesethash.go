@@ -122,9 +122,19 @@ func (c *SumCache) sum(fsys fs.FS, name string) string {
 	if err != nil {
 		return ""
 	}
+	// An archive that fsys reads as a folder is hashed by its file beneath, so a host that expands
+	// archives names the same design as one that doesn't (agni issue 2724).
+	hfs, hname := fsys, name
 	if st.IsDir() {
-		// An archive fsys reads as a folder, and that no summer knew. Its members' names stand in for
-		// its bytes, which this fsys can't give.
+		if base, inner, ok := archivefs.Beneath(fsys, name); ok {
+			if bst, err := fs.Stat(base, inner); err == nil && bst.Mode().IsRegular() {
+				hfs, hname, st = base, inner, bst
+			}
+		}
+	}
+	if st.IsDir() {
+		// An archive fsys reads as a folder, that no summer knew, and that no file system beneath
+		// gives. Its members' names stand in for its bytes.
 		entries, _ := fs.ReadDir(fsys, name)
 		h := sha256.New()
 		for _, e := range entries {
@@ -143,7 +153,7 @@ func (c *SumCache) sum(fsys fs.FS, name string) string {
 			return e.sum
 		}
 	}
-	sum := ContentHash(fsys, name)
+	sum := ContentHash(hfs, hname)
 	if key != "" && sum != "" {
 		c.mu.Lock()
 		if c.m == nil || len(c.m) >= maxSums {

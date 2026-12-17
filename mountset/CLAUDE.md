@@ -23,6 +23,10 @@ registry holds, and the host paths the engine reads through.
   as `Resolve` does: a folder opens as an `os.Root`, so a link out of it is refused, a path runs
   into an archive, and a lazy mount fetches a file's folder first. A mount keeps one `fs.FS` per
   version, so an archive's index survives between reads.
+- **A stamp of an archive member is its archive's stamp** (agni 2724). `Workspace.Stamp` answers a
+  member's size and its archive file's modification time, and `formats.Touched` records the archive
+  through `archivefs.Beneath`. Stat a member through the served `fs.FS` only when no stamp will do,
+  since each stat walks into the archive and opens the mount's folder.
 - **agnids sees only what agni serve fetched** from a lazy mount, since it opens the uploads
   read-only (#1880).
 - **`Table.CanRead` is the one place a grant is checked** (agni 1889, 1896). It hands goapplib the

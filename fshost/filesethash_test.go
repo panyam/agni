@@ -1,9 +1,19 @@
 package fshost_test
 
 import (
+	"archive/tar"
+	"bytes"
+	"compress/gzip"
 	"context"
+	"io/fs"
+	"maps"
+	"os"
+	"path/filepath"
+	"slices"
 	"testing"
 	"testing/fstest"
+
+	"github.com/panyam/agni/internal/archivefs"
 
 	"github.com/panyam/agni/fshost"
 	"github.com/panyam/goapplib/storage/mounts"
@@ -78,5 +88,58 @@ func TestAHostsDesignHashMovesWhenASubSheetChanges(t *testing.T) {
 	after, err := fshost.New(fshost.Mount{Name: "p", FS: edited}).DesignHash(ctx, u)
 	if err != nil || after == before {
 		t.Errorf("after the sub-sheet's edit DesignHash = %q, %v; want other than %s", after, err, before)
+	}
+}
+
+// writeTgz writes a gzipped tar holding files to path.
+func writeTgz(t *testing.T, path string, files map[string]string) {
+	t.Helper()
+	var buf bytes.Buffer
+	zw := gzip.NewWriter(&buf)
+	tw := tar.NewWriter(zw)
+	for _, n := range slices.Sorted(maps.Keys(files)) {
+		if err := tw.WriteHeader(&tar.Header{Name: n, Mode: 0o644, Size: int64(len(files[n]))}); err != nil {
+			t.Fatal(err)
+		}
+		if _, err := tw.Write([]byte(files[n])); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := tw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, buf.Bytes(), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// A design whose folder holds a packed board has one identity on every host. agni serve reads it
+// through a mount that expands archives, and `agni check --url-base` reads the plain folder. Hashing
+// the archive by its members' names gave the two different revisions (agni issue 2724).
+func TestFileSetHashIsOneValueWhetherArchivesExpandOrNot(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "cut.kicad_sch"), []byte("(kicad_sch root)"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeTgz(t, filepath.Join(dir, "odb.tgz"), map[string]string{"job/matrix/matrix": "m", "job/misc/info": "i"})
+	plain := fshost.FileSetHash(os.DirFS(dir), "cut.kicad_sch", nil)
+	if plain == "" {
+		t.Fatal("the plain folder hashed to nothing")
+	}
+	for _, c := range []struct {
+		name  string
+		fsys  fs.FS
+		entry string
+	}{
+		{"archivefs.Expand", archivefs.Expand(os.DirFS(dir)), "cut.kicad_sch"},
+		{"fshost.ExpandArchives", fshost.ExpandArchives(os.DirFS(dir)), "cut.kicad_sch"},
+		{"a mount over archivefs.Expand", fshost.Root([]fshost.Mount{{Name: "m", FS: archivefs.Expand(os.DirFS(dir))}}), "m/cut.kicad_sch"},
+	} {
+		if got := fshost.FileSetHash(c.fsys, c.entry, &fshost.SumCache{}); got != plain {
+			t.Errorf("through %s the design is %s, and %s in the plain folder", c.name, got, plain)
+		}
 	}
 }

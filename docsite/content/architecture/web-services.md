@@ -253,6 +253,23 @@ anyone listing it.
 2. A read that recorded nothing went around the Loader and is never kept. A new host must read
    through `LoaderIn`, or nothing it reads is cached.
 
+A warm open checks each kept entry it reuses, and each check stats every name the entry recorded.
+Three rules hold down the number of stats (agni issue 2724).
+
+- A member of an archive has no stamp of its own, so the recorder stamps the archive file for it.
+  It finds the file beneath the mount's expanding layer through `archivefs.Beneath`. A check of a
+  packed ODB++ board then makes one stat. Its 127 members took about 20 ms of stats through a served
+  mount.
+- One request stamps each name once. The API's interceptors and `SnapshotService.Ingest` put a
+  memo on the request's context (`formats.WithStampMemo`), and a check reads it through
+  `Touched.UnchangedIn`.
+- `ListDesignFiles` keeps each file's hash under its stamp, and an archive member stamps with its
+  own size and its archive's modification time. A warm listing then reads no member's bytes.
+
+`TestAWarmOpenOfAStoredDesignReadsNoFileBytes` holds a warm open to reading none of the design's
+bytes. It inverts every stored file at the size and time it had, and the second open must answer as
+the first did.
+
 ### Memory budget
 
 The cache bounds its entries by count, and by bytes when the host sets a budget (agni issue 1972,

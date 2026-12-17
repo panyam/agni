@@ -462,7 +462,18 @@ func OSReadDir(name string) ([]fs.DirEntry, error) {
 // IsArchiveFile reports whether the host file at name starts as an archive does. It reads the file's
 // first bytes alone, so a listing of a folder of large archives opens none of them. A file that
 // starts like one and does not open fails when it is read.
+//
+// An archive already open and unchanged since answers without a read, so a listing that runs again
+// reads none of its bytes (agni issue 2724).
 func IsArchiveFile(name string) bool {
+	if st, err := os.Stat(name); err == nil {
+		osMu.Lock()
+		a := osOpen[filepath.Clean(name)]
+		osMu.Unlock()
+		if a != nil && a.size == st.Size() && a.mod.Equal(st.ModTime()) {
+			return true
+		}
+	}
 	f, err := os.Open(name) // #nosec G304 -- a host path the caller resolved through its mounts
 	if err != nil {
 		return false
