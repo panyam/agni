@@ -5,15 +5,16 @@ description: "A note anchored in a design, kept beside it on the server, and rea
 
 Agni issue 1613 decided this design, and mission #1611's tickets build it. These parts are built.
 
-- MarkService, the store, the part, pin, net and finding anchors, and team acknowledgements in the
+- MarkService, the store, the part, pin, net and finding anchors, and acknowledgements in the
   Checks panel (#2397).
+- Who sees a mark: everyone, its author alone, or users and groups by name (#2398).
 - Marks on a part, a pin or a net in the viewer, with their changed and missing readings, and
   `agni open`'s per-user marks folder (#1594, #1616).
 - Resolving and reopening a mark, and hiding the resolved ones in the Marks panel (#1615).
 - A link to a mark, `?mark=marks/<id>`, that opens the design at it (#1614).
 
-Personal marks wait on #2398, and points and areas on #1617.
-`make -C exercises markup` walks the mission, and each step still to come waits on its ticket.
+Points and areas wait on #1617. `make -C exercises markup` walks the mission as alice, with bob as
+the teammate, and each step still to come waits on its ticket.
 
 Picture a review of Jetson's cut. The engineer marks C38, C34 and the debug UART's TX net. A check
 flags `bulk-cap` on `/Power/USBPD1_HV`, and the load cap is fitted at assembly. So the engineer
@@ -49,8 +50,7 @@ A checklist item is no anchor, since its note belongs to one run.
 
 - The note, plain text.
 - A status, open or resolved, which people set.
-- A scope, team or personal. A team mark shows to everyone who can read the design. A personal mark
-  shows only to its author. `CreateMark` refuses personal marks until #2398.
+- Who sees it besides its author, `visible_to`. See [Who sees a mark](#who-sees-a-mark).
 - The author, from `service.CallerFrom`. With no sign-in every mark has the same empty author.
 - Its create and update times, the design it was made on, and that design's series.
 - For an acknowledgement, the reason.
@@ -104,8 +104,33 @@ run raises the finding.
 | no | missing | not listed. The mark says missing |
 
 Counts of failing findings leave out the acknowledged ones. The verdict itself never changes, so a
-consumer of the check-result document sees the same verdicts with or without marks. A personal
-acknowledgement groups the finding apart for its author alone, and everyone else sees it red.
+consumer of the check-result document sees the same verdicts with or without marks. An
+acknowledgement groups the finding apart only for the readers who see it, and everyone else sees it
+red. The viewer lists the two "not listed" rows under "No longer raised", for the rules the run
+answered.
+
+## Who sees a mark
+
+Say alice acknowledges `single-pin-net` on the debug UART's TX net for herself. She sees it under
+Acknowledged. bob sees the finding failing, and no sign that alice acknowledged it.
+
+`visible_to` lists who sees a mark besides its author. Each entry is one of three things.
+
+- `"*"` is everyone who can read the design. The design's own access check still comes first.
+- A user's subject, such as `alice`.
+- A claim their sign-in carries, such as `oidc:group:hw` or `github:org:acme`. These match as an
+  operator's source grants match them.
+
+`CreateMark` keeps an empty list as the author alone, so a mark that names no audience stays
+private. A pattern such as `oidc:*` is refused. A server with no sign-in tells nobody apart, so it
+keeps every mark as `["*"]` and refuses any other entry. `agni open` is such a server.
+
+List, Get, Update and Delete treat a mark the caller cannot see as absent, NOT_FOUND. Nobody can
+change `visible_to` after a mark is made.
+
+The viewer shell names the signed-in reader and their claims in `data-person` and `data-groups`. The
+acknowledge form offers everyone, only me, and each of those groups. Naming another person waits on
+a list of the server's users.
 
 ## The resource
 

@@ -752,8 +752,18 @@ Enter or **ack**. The reason is optional, and without one it reads "no reason gi
 
 It holds on later revisions in the same series. It records what the check judged, such as the
 capacitors and their values. When one changes, the finding fails again and says what changed, such
-as "C38 value C_100n_0402 to C_220n_0402".
+as "C38 value C_100n_0402 to C_220n_0402". When a later revision no longer raises the finding, it
+moves to a "No longer raised" section. That section says "missing on this revision" when the
+subject is gone.
 
-Each acknowledgement is a record in `marks/`. A server with no `--store`, and the browser engine,
-offer none. Personal acknowledgements come with agni issue 2398.
+On a server with sign-in, the form also asks who sees the acknowledgement.
+
+- **everyone**, the default, groups the finding for anyone who can read the design.
+- **only me** groups it for you alone. It reads "only you", and everyone else still sees it failing.
+- Each group your sign-in carries, such as `oidc:group:hw`, groups it for that group. It reads
+  "for oidc:group:hw".
+
+A server with no sign-in, such as `agni open`, shows every acknowledgement to everyone and asks
+nothing. Each acknowledgement is a record in `marks/`. A server with no `--store`, and the browser
+engine, offer none.
 [Marks and acknowledgements](../../architecture/design-marks/) has the design.
