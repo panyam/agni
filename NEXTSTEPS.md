@@ -26,12 +26,12 @@ Last pruned 2026-12-17, at `7e047320c`.
   ID metadata document, which the exercise doesn't cover (#2540). #2521 moved to #1806.
 - **#2162, nodes**. Its one ticket, #2168, is P3 for now. Design doc PR 2169 merged at
   `c00270983`, and #2168 stays open.
-- **#1611, markup** (8 of 14, active). PR 2685 (3213fb1e0) closed #1615 and #1614: resolving and
-  hiding marks, and a link per mark that opens the design at it. `make -C exercises markup` passes
-  at 3213fb1e0, and with `WALK_DESIGN=jetson` at the PR's d143bcdff. Only the #2398 steps still
-  wait. Next ready is #2174, then #2398. #1615's export clause moved to #2174. #2703 is the
-  golden-test trap the Jetson walk sets. #2512 carries marks into the browser engine, and the
-  demokit example for marks waits on the viewer work.
+- **#1611, markup** (9 of 15, active). PR 2718 (77904d2f8) closed #2174 and #2720: CSV import and
+  export into named lists, acknowledgements included, BatchCreateMarks, list rename and delete, and
+  marks on unconnected pins. It also fixed Dependabot alert 289 (vite 8.4.4). `make -C exercises
+  markup` passes 29 steps at 77904d2f8, and only the #2398 steps wait. Next ready is #2398. #2703 is
+  the golden-test trap the Jetson walk sets, so run `git clean -Xf examples/jetson-project/boards`
+  after one. #2512 carries marks into the browser engine.
 - Mission #1711 (datasheets) closed 2026-12-17 at 21 of 21. `make -C exercises datasheets` passes
   whole at d6071f617. Its 18 Later lines and the parked #2640 are on #1806's Later list.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
