@@ -1,14 +1,17 @@
 package formats
 
 import (
+	"context"
 	"crypto/sha256"
 	"errors"
-	"github.com/panyam/agni/internal/archivefs"
 	"io/fs"
 	"os"
+	"reflect"
 	"sort"
 	"sync"
 	"time"
+
+	"github.com/panyam/agni/internal/archivefs"
 )
 
 // Touched records every name a Loader opened, read, walked or looked for and did not find. It also
@@ -100,7 +103,16 @@ func (t *Touched) Merge(other *Touched) {
 
 // Unchanged reports whether every recorded name still stamps as it did. An empty recorder is never
 // unchanged, for the reason Len gives.
-func (t *Touched) Unchanged() bool {
+func (t *Touched) Unchanged() bool { return t.unchanged(nil) }
+
+// UnchangedIn is Unchanged under the stamp memo ctx carries, from WithStampMemo. A name another check
+// under the same memo already stamped is not stamped again. With no memo it is Unchanged.
+func (t *Touched) UnchangedIn(ctx context.Context) bool {
+	m, _ := ctx.Value(stampMemoKey{}).(*stampMemo)
+	return t.unchanged(m)
+}
+
+func (t *Touched) unchanged(memo *stampMemo) bool {
 	if t == nil {
 		return false
 	}
@@ -116,11 +128,59 @@ func (t *Touched) Unchanged() bool {
 		return false
 	}
 	for i, n := range names {
-		if takeStamp(want[i].fsys, n) != want[i].s {
+		if memo.stamp(want[i].fsys, n) != want[i].s {
 			return false
 		}
 	}
 	return true
+}
+
+// WithStampMemo returns ctx with a memo of stamps, for one request. Every UnchangedIn under it stamps
+// a name once. A server checks each kept part of a design on an Ingest, and the parts read the same
+// files. Through a served mount each stat walks the path into its archive and opens the mount's
+// folder, so without the memo a warm Ingest of Jetson's packed ODB++ board spent about 20 ms
+// stamping one archive's members again and again (agni issue 2724).
+//
+// A file edited while the request runs may read as it was when the memo first stamped it, and the
+// next request sees the edit. A ctx that already carries a memo is returned as it is.
+func WithStampMemo(ctx context.Context) context.Context {
+	if _, ok := ctx.Value(stampMemoKey{}).(*stampMemo); ok {
+		return ctx
+	}
+	return context.WithValue(ctx, stampMemoKey{}, &stampMemo{m: map[memoKey]stamp{}})
+}
+
+type stampMemoKey struct{}
+
+// stampMemo keeps each name's stamp by the name space it was read in. A nil memo keeps nothing.
+type stampMemo struct {
+	mu sync.Mutex
+	m  map[memoKey]stamp
+}
+
+type memoKey struct {
+	fsys fs.FS
+	name string
+}
+
+// stamp is takeStamp, kept for the memo's life. A name space that can't be a map key, such as an
+// fstest.MapFS, is stamped every time.
+func (m *stampMemo) stamp(fsys fs.FS, name string) stamp {
+	if m == nil || (fsys != nil && !reflect.ValueOf(fsys).Comparable()) {
+		return takeStamp(fsys, name)
+	}
+	k := memoKey{fsys, name}
+	m.mu.Lock()
+	s, ok := m.m[k]
+	m.mu.Unlock()
+	if ok {
+		return s
+	}
+	s = takeStamp(fsys, name)
+	m.mu.Lock()
+	m.m[k] = s
+	m.mu.Unlock()
+	return s
 }
 
 // Changed returns every recorded name that no longer stamps as it did, sorted. A stale snapshot names
