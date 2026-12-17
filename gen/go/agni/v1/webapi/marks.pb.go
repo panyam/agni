@@ -211,6 +211,10 @@ type Mark struct {
 	// reading_reason names each recorded field that differs, with its old and new value, or why the
 	// anchor is missing. Output only.
 	ReadingReason string `protobuf:"bytes,14,opt,name=reading_reason,json=readingReason,proto3" json:"reading_reason,omitempty"`
+	// list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+	// shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+	// is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+	List          string `protobuf:"bytes,15,opt,name=list,proto3" json:"list,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -339,6 +343,13 @@ func (x *Mark) GetReading() MarkReading {
 func (x *Mark) GetReadingReason() string {
 	if x != nil {
 		return x.ReadingReason
+	}
+	return ""
+}
+
+func (x *Mark) GetList() string {
+	if x != nil {
+		return x.List
 	}
 	return ""
 }
@@ -761,8 +772,8 @@ type CreateMarkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// snapshot names the snapshot whose design the mark is made on.
 	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	// mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-	// by the server.
+	// mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+	// resolved when it is made resolved. Every other field is set by the server.
 	Mark          *Mark `protobuf:"bytes,2,opt,name=mark,proto3" json:"mark,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -908,11 +919,325 @@ func (x *DeleteMarkRequest) GetName() string {
 	return ""
 }
 
+type BatchCreateMarksRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// snapshot names the snapshot whose design every mark is made on.
+	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	// marks carry what CreateMark's mark carries, each with its own list and status.
+	Marks         []*Mark `protobuf:"bytes,2,rep,name=marks,proto3" json:"marks,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateMarksRequest) Reset() {
+	*x = BatchCreateMarksRequest{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[11]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateMarksRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateMarksRequest) ProtoMessage() {}
+
+func (x *BatchCreateMarksRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[11]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateMarksRequest.ProtoReflect.Descriptor instead.
+func (*BatchCreateMarksRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{11}
+}
+
+func (x *BatchCreateMarksRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *BatchCreateMarksRequest) GetMarks() []*Mark {
+	if x != nil {
+		return x.Marks
+	}
+	return nil
+}
+
+type BatchCreateMarksResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// marks are the marks made, in the order asked, without the ones listed in not_found.
+	Marks []*Mark `protobuf:"bytes,1,rep,name=marks,proto3" json:"marks,omitempty"`
+	// not_found lists the index in the request of each mark whose anchor the design does not hold.
+	NotFound      []int32 `protobuf:"varint,2,rep,packed,name=not_found,json=notFound,proto3" json:"not_found,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *BatchCreateMarksResponse) Reset() {
+	*x = BatchCreateMarksResponse{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[12]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *BatchCreateMarksResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*BatchCreateMarksResponse) ProtoMessage() {}
+
+func (x *BatchCreateMarksResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[12]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use BatchCreateMarksResponse.ProtoReflect.Descriptor instead.
+func (*BatchCreateMarksResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{12}
+}
+
+func (x *BatchCreateMarksResponse) GetMarks() []*Mark {
+	if x != nil {
+		return x.Marks
+	}
+	return nil
+}
+
+func (x *BatchCreateMarksResponse) GetNotFound() []int32 {
+	if x != nil {
+		return x.NotFound
+	}
+	return nil
+}
+
+type RenameMarkListRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// snapshot names the snapshot whose series holds the list.
+	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	// list is the list to rename, and new_list the name its marks move to. Either may be empty, the
+	// default list.
+	List          string `protobuf:"bytes,2,opt,name=list,proto3" json:"list,omitempty"`
+	NewList       string `protobuf:"bytes,3,opt,name=new_list,json=newList,proto3" json:"new_list,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameMarkListRequest) Reset() {
+	*x = RenameMarkListRequest{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[13]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameMarkListRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameMarkListRequest) ProtoMessage() {}
+
+func (x *RenameMarkListRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[13]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameMarkListRequest.ProtoReflect.Descriptor instead.
+func (*RenameMarkListRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{13}
+}
+
+func (x *RenameMarkListRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *RenameMarkListRequest) GetList() string {
+	if x != nil {
+		return x.List
+	}
+	return ""
+}
+
+func (x *RenameMarkListRequest) GetNewList() string {
+	if x != nil {
+		return x.NewList
+	}
+	return ""
+}
+
+type RenameMarkListResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// moved counts the marks moved.
+	Moved         int32 `protobuf:"varint,1,opt,name=moved,proto3" json:"moved,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *RenameMarkListResponse) Reset() {
+	*x = RenameMarkListResponse{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[14]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *RenameMarkListResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*RenameMarkListResponse) ProtoMessage() {}
+
+func (x *RenameMarkListResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[14]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use RenameMarkListResponse.ProtoReflect.Descriptor instead.
+func (*RenameMarkListResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{14}
+}
+
+func (x *RenameMarkListResponse) GetMoved() int32 {
+	if x != nil {
+		return x.Moved
+	}
+	return 0
+}
+
+type DeleteMarkListRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// snapshot names the snapshot whose series holds the list.
+	Snapshot      string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
+	List          string `protobuf:"bytes,2,opt,name=list,proto3" json:"list,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMarkListRequest) Reset() {
+	*x = DeleteMarkListRequest{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[15]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMarkListRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMarkListRequest) ProtoMessage() {}
+
+func (x *DeleteMarkListRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[15]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMarkListRequest.ProtoReflect.Descriptor instead.
+func (*DeleteMarkListRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{15}
+}
+
+func (x *DeleteMarkListRequest) GetSnapshot() string {
+	if x != nil {
+		return x.Snapshot
+	}
+	return ""
+}
+
+func (x *DeleteMarkListRequest) GetList() string {
+	if x != nil {
+		return x.List
+	}
+	return ""
+}
+
+type DeleteMarkListResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// deleted counts the marks deleted.
+	Deleted       int32 `protobuf:"varint,1,opt,name=deleted,proto3" json:"deleted,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *DeleteMarkListResponse) Reset() {
+	*x = DeleteMarkListResponse{}
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[16]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *DeleteMarkListResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*DeleteMarkListResponse) ProtoMessage() {}
+
+func (x *DeleteMarkListResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_marks_proto_msgTypes[16]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use DeleteMarkListResponse.ProtoReflect.Descriptor instead.
+func (*DeleteMarkListResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{16}
+}
+
+func (x *DeleteMarkListResponse) GetDeleted() int32 {
+	if x != nil {
+		return x.Deleted
+	}
+	return 0
+}
+
 var File_agni_v1_webapi_marks_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\n" +
-	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x05\n" +
+	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x05\n" +
 	"\x04Mark\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06design\x18\x02 \x01(\tR\x06design\x12\x16\n" +
@@ -930,7 +1255,8 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"updateTime\x12>\n" +
 	"\brecorded\x18\f \x03(\v2\".agni.v1.webapi.Mark.RecordedEntryR\brecorded\x125\n" +
 	"\areading\x18\r \x01(\x0e2\x1b.agni.v1.webapi.MarkReadingR\areading\x12%\n" +
-	"\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x1a;\n" +
+	"\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x12\x12\n" +
+	"\x04list\x18\x0f \x01(\tR\x04list\x1a;\n" +
 	"\rRecordedEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xae\x01\n" +
@@ -965,7 +1291,24 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\vupdate_mask\x18\x02 \x01(\v2\x1a.google.protobuf.FieldMaskR\n" +
 	"updateMask\"'\n" +
 	"\x11DeleteMarkRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name*Y\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"a\n" +
+	"\x17BatchCreateMarksRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12*\n" +
+	"\x05marks\x18\x02 \x03(\v2\x14.agni.v1.webapi.MarkR\x05marks\"c\n" +
+	"\x18BatchCreateMarksResponse\x12*\n" +
+	"\x05marks\x18\x01 \x03(\v2\x14.agni.v1.webapi.MarkR\x05marks\x12\x1b\n" +
+	"\tnot_found\x18\x02 \x03(\x05R\bnotFound\"b\n" +
+	"\x15RenameMarkListRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x12\n" +
+	"\x04list\x18\x02 \x01(\tR\x04list\x12\x19\n" +
+	"\bnew_list\x18\x03 \x01(\tR\anewList\".\n" +
+	"\x16RenameMarkListResponse\x12\x14\n" +
+	"\x05moved\x18\x01 \x01(\x05R\x05moved\"G\n" +
+	"\x15DeleteMarkListRequest\x12\x1a\n" +
+	"\bsnapshot\x18\x01 \x01(\tR\bsnapshot\x12\x12\n" +
+	"\x04list\x18\x02 \x01(\tR\x04list\"2\n" +
+	"\x16DeleteMarkListResponse\x12\x18\n" +
+	"\adeleted\x18\x01 \x01(\x05R\adeleted*Y\n" +
 	"\n" +
 	"MarkStatus\x12\x1b\n" +
 	"\x17MARK_STATUS_UNSPECIFIED\x10\x00\x12\x14\n" +
@@ -979,12 +1322,15 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\x18MARK_READING_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16MARK_READING_UNCHANGED\x10\x01\x12\x18\n" +
 	"\x14MARK_READING_CHANGED\x10\x02\x12\x18\n" +
-	"\x14MARK_READING_MISSING\x10\x032\xf7\x02\n" +
+	"\x14MARK_READING_MISSING\x10\x032\xa0\x05\n" +
 	"\vMarkService\x12P\n" +
 	"\tListMarks\x12 .agni.v1.webapi.ListMarksRequest\x1a!.agni.v1.webapi.ListMarksResponse\x12?\n" +
 	"\aGetMark\x12\x1e.agni.v1.webapi.GetMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12E\n" +
 	"\n" +
-	"CreateMark\x12!.agni.v1.webapi.CreateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12E\n" +
+	"CreateMark\x12!.agni.v1.webapi.CreateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12e\n" +
+	"\x10BatchCreateMarks\x12'.agni.v1.webapi.BatchCreateMarksRequest\x1a(.agni.v1.webapi.BatchCreateMarksResponse\x12_\n" +
+	"\x0eRenameMarkList\x12%.agni.v1.webapi.RenameMarkListRequest\x1a&.agni.v1.webapi.RenameMarkListResponse\x12_\n" +
+	"\x0eDeleteMarkList\x12%.agni.v1.webapi.DeleteMarkListRequest\x1a&.agni.v1.webapi.DeleteMarkListResponse\x12E\n" +
 	"\n" +
 	"UpdateMark\x12!.agni.v1.webapi.UpdateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12G\n" +
 	"\n" +
@@ -1003,59 +1349,73 @@ func file_agni_v1_webapi_marks_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_marks_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
-var file_agni_v1_webapi_marks_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
+var file_agni_v1_webapi_marks_proto_msgTypes = make([]protoimpl.MessageInfo, 18)
 var file_agni_v1_webapi_marks_proto_goTypes = []any{
-	(MarkStatus)(0),               // 0: agni.v1.webapi.MarkStatus
-	(MarkScope)(0),                // 1: agni.v1.webapi.MarkScope
-	(MarkReading)(0),              // 2: agni.v1.webapi.MarkReading
-	(*Mark)(nil),                  // 3: agni.v1.webapi.Mark
-	(*MarkAnchor)(nil),            // 4: agni.v1.webapi.MarkAnchor
-	(*MarkPin)(nil),               // 5: agni.v1.webapi.MarkPin
-	(*MarkFinding)(nil),           // 6: agni.v1.webapi.MarkFinding
-	(*Acknowledgement)(nil),       // 7: agni.v1.webapi.Acknowledgement
-	(*ListMarksRequest)(nil),      // 8: agni.v1.webapi.ListMarksRequest
-	(*ListMarksResponse)(nil),     // 9: agni.v1.webapi.ListMarksResponse
-	(*GetMarkRequest)(nil),        // 10: agni.v1.webapi.GetMarkRequest
-	(*CreateMarkRequest)(nil),     // 11: agni.v1.webapi.CreateMarkRequest
-	(*UpdateMarkRequest)(nil),     // 12: agni.v1.webapi.UpdateMarkRequest
-	(*DeleteMarkRequest)(nil),     // 13: agni.v1.webapi.DeleteMarkRequest
-	nil,                           // 14: agni.v1.webapi.Mark.RecordedEntry
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
-	(*checks.Subject)(nil),        // 16: agni.v1.checks.Subject
-	(*fieldmaskpb.FieldMask)(nil), // 17: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),         // 18: google.protobuf.Empty
+	(MarkStatus)(0),                  // 0: agni.v1.webapi.MarkStatus
+	(MarkScope)(0),                   // 1: agni.v1.webapi.MarkScope
+	(MarkReading)(0),                 // 2: agni.v1.webapi.MarkReading
+	(*Mark)(nil),                     // 3: agni.v1.webapi.Mark
+	(*MarkAnchor)(nil),               // 4: agni.v1.webapi.MarkAnchor
+	(*MarkPin)(nil),                  // 5: agni.v1.webapi.MarkPin
+	(*MarkFinding)(nil),              // 6: agni.v1.webapi.MarkFinding
+	(*Acknowledgement)(nil),          // 7: agni.v1.webapi.Acknowledgement
+	(*ListMarksRequest)(nil),         // 8: agni.v1.webapi.ListMarksRequest
+	(*ListMarksResponse)(nil),        // 9: agni.v1.webapi.ListMarksResponse
+	(*GetMarkRequest)(nil),           // 10: agni.v1.webapi.GetMarkRequest
+	(*CreateMarkRequest)(nil),        // 11: agni.v1.webapi.CreateMarkRequest
+	(*UpdateMarkRequest)(nil),        // 12: agni.v1.webapi.UpdateMarkRequest
+	(*DeleteMarkRequest)(nil),        // 13: agni.v1.webapi.DeleteMarkRequest
+	(*BatchCreateMarksRequest)(nil),  // 14: agni.v1.webapi.BatchCreateMarksRequest
+	(*BatchCreateMarksResponse)(nil), // 15: agni.v1.webapi.BatchCreateMarksResponse
+	(*RenameMarkListRequest)(nil),    // 16: agni.v1.webapi.RenameMarkListRequest
+	(*RenameMarkListResponse)(nil),   // 17: agni.v1.webapi.RenameMarkListResponse
+	(*DeleteMarkListRequest)(nil),    // 18: agni.v1.webapi.DeleteMarkListRequest
+	(*DeleteMarkListResponse)(nil),   // 19: agni.v1.webapi.DeleteMarkListResponse
+	nil,                              // 20: agni.v1.webapi.Mark.RecordedEntry
+	(*timestamppb.Timestamp)(nil),    // 21: google.protobuf.Timestamp
+	(*checks.Subject)(nil),           // 22: agni.v1.checks.Subject
+	(*fieldmaskpb.FieldMask)(nil),    // 23: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),            // 24: google.protobuf.Empty
 }
 var file_agni_v1_webapi_marks_proto_depIdxs = []int32{
 	4,  // 0: agni.v1.webapi.Mark.anchor:type_name -> agni.v1.webapi.MarkAnchor
 	0,  // 1: agni.v1.webapi.Mark.status:type_name -> agni.v1.webapi.MarkStatus
 	1,  // 2: agni.v1.webapi.Mark.scope:type_name -> agni.v1.webapi.MarkScope
 	7,  // 3: agni.v1.webapi.Mark.acknowledgement:type_name -> agni.v1.webapi.Acknowledgement
-	15, // 4: agni.v1.webapi.Mark.create_time:type_name -> google.protobuf.Timestamp
-	15, // 5: agni.v1.webapi.Mark.update_time:type_name -> google.protobuf.Timestamp
-	14, // 6: agni.v1.webapi.Mark.recorded:type_name -> agni.v1.webapi.Mark.RecordedEntry
+	21, // 4: agni.v1.webapi.Mark.create_time:type_name -> google.protobuf.Timestamp
+	21, // 5: agni.v1.webapi.Mark.update_time:type_name -> google.protobuf.Timestamp
+	20, // 6: agni.v1.webapi.Mark.recorded:type_name -> agni.v1.webapi.Mark.RecordedEntry
 	2,  // 7: agni.v1.webapi.Mark.reading:type_name -> agni.v1.webapi.MarkReading
 	5,  // 8: agni.v1.webapi.MarkAnchor.pin:type_name -> agni.v1.webapi.MarkPin
 	6,  // 9: agni.v1.webapi.MarkAnchor.finding:type_name -> agni.v1.webapi.MarkFinding
-	16, // 10: agni.v1.webapi.MarkFinding.subject:type_name -> agni.v1.checks.Subject
+	22, // 10: agni.v1.webapi.MarkFinding.subject:type_name -> agni.v1.checks.Subject
 	3,  // 11: agni.v1.webapi.ListMarksResponse.marks:type_name -> agni.v1.webapi.Mark
 	3,  // 12: agni.v1.webapi.CreateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
 	3,  // 13: agni.v1.webapi.UpdateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
-	17, // 14: agni.v1.webapi.UpdateMarkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	8,  // 15: agni.v1.webapi.MarkService.ListMarks:input_type -> agni.v1.webapi.ListMarksRequest
-	10, // 16: agni.v1.webapi.MarkService.GetMark:input_type -> agni.v1.webapi.GetMarkRequest
-	11, // 17: agni.v1.webapi.MarkService.CreateMark:input_type -> agni.v1.webapi.CreateMarkRequest
-	12, // 18: agni.v1.webapi.MarkService.UpdateMark:input_type -> agni.v1.webapi.UpdateMarkRequest
-	13, // 19: agni.v1.webapi.MarkService.DeleteMark:input_type -> agni.v1.webapi.DeleteMarkRequest
-	9,  // 20: agni.v1.webapi.MarkService.ListMarks:output_type -> agni.v1.webapi.ListMarksResponse
-	3,  // 21: agni.v1.webapi.MarkService.GetMark:output_type -> agni.v1.webapi.Mark
-	3,  // 22: agni.v1.webapi.MarkService.CreateMark:output_type -> agni.v1.webapi.Mark
-	3,  // 23: agni.v1.webapi.MarkService.UpdateMark:output_type -> agni.v1.webapi.Mark
-	18, // 24: agni.v1.webapi.MarkService.DeleteMark:output_type -> google.protobuf.Empty
-	20, // [20:25] is the sub-list for method output_type
-	15, // [15:20] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	23, // 14: agni.v1.webapi.UpdateMarkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 15: agni.v1.webapi.BatchCreateMarksRequest.marks:type_name -> agni.v1.webapi.Mark
+	3,  // 16: agni.v1.webapi.BatchCreateMarksResponse.marks:type_name -> agni.v1.webapi.Mark
+	8,  // 17: agni.v1.webapi.MarkService.ListMarks:input_type -> agni.v1.webapi.ListMarksRequest
+	10, // 18: agni.v1.webapi.MarkService.GetMark:input_type -> agni.v1.webapi.GetMarkRequest
+	11, // 19: agni.v1.webapi.MarkService.CreateMark:input_type -> agni.v1.webapi.CreateMarkRequest
+	14, // 20: agni.v1.webapi.MarkService.BatchCreateMarks:input_type -> agni.v1.webapi.BatchCreateMarksRequest
+	16, // 21: agni.v1.webapi.MarkService.RenameMarkList:input_type -> agni.v1.webapi.RenameMarkListRequest
+	18, // 22: agni.v1.webapi.MarkService.DeleteMarkList:input_type -> agni.v1.webapi.DeleteMarkListRequest
+	12, // 23: agni.v1.webapi.MarkService.UpdateMark:input_type -> agni.v1.webapi.UpdateMarkRequest
+	13, // 24: agni.v1.webapi.MarkService.DeleteMark:input_type -> agni.v1.webapi.DeleteMarkRequest
+	9,  // 25: agni.v1.webapi.MarkService.ListMarks:output_type -> agni.v1.webapi.ListMarksResponse
+	3,  // 26: agni.v1.webapi.MarkService.GetMark:output_type -> agni.v1.webapi.Mark
+	3,  // 27: agni.v1.webapi.MarkService.CreateMark:output_type -> agni.v1.webapi.Mark
+	15, // 28: agni.v1.webapi.MarkService.BatchCreateMarks:output_type -> agni.v1.webapi.BatchCreateMarksResponse
+	17, // 29: agni.v1.webapi.MarkService.RenameMarkList:output_type -> agni.v1.webapi.RenameMarkListResponse
+	19, // 30: agni.v1.webapi.MarkService.DeleteMarkList:output_type -> agni.v1.webapi.DeleteMarkListResponse
+	3,  // 31: agni.v1.webapi.MarkService.UpdateMark:output_type -> agni.v1.webapi.Mark
+	24, // 32: agni.v1.webapi.MarkService.DeleteMark:output_type -> google.protobuf.Empty
+	25, // [25:33] is the sub-list for method output_type
+	17, // [17:25] is the sub-list for method input_type
+	17, // [17:17] is the sub-list for extension type_name
+	17, // [17:17] is the sub-list for extension extendee
+	0,  // [0:17] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_marks_proto_init() }
@@ -1075,7 +1435,7 @@ func file_agni_v1_webapi_marks_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_marks_proto_rawDesc), len(file_agni_v1_webapi_marks_proto_rawDesc)),
 			NumEnums:      3,
-			NumMessages:   12,
+			NumMessages:   18,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

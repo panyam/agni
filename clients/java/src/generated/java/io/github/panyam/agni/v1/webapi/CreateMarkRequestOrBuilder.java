@@ -32,8 +32,8 @@ public interface CreateMarkRequestOrBuilder extends
 
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -42,8 +42,8 @@ public interface CreateMarkRequestOrBuilder extends
   boolean hasMark();
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -52,8 +52,8 @@ public interface CreateMarkRequestOrBuilder extends
   io.github.panyam.agni.v1.webapi.Mark getMark();
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>

@@ -26,7 +26,18 @@
 // - a finding row's data-action="acknowledge" opens [data-ack-reason], with ack and cancel. Once
 //   personal acknowledgements exist, [data-ack-scope] chooses team or personal. The acknowledged row moves into [data-checks-group="acknowledged"] and carries
 //   data-ack-state, one of acknowledged, changed and missing (#2397, #2398)
+// - the Marks panel's .marks-list-pick chooses the list shown, Acknowledgements included.
+//   [data-marks-file] takes a CSV that becomes a list named after the file, the role="status" line
+//   says what the import did, and data-action="export-marks" saves the list shown as CSV (#2174).
+//   data-action="rename-list" opens [data-list-rename], and data-action="delete-list" deletes a named
+//   list on its second click (#2720)
 //
+// After the next revision opens, the reader imports a bring-up list someone sent as CSV: five parts,
+// a net, a pin and a misspelt row. Every name is on both revisions of both walks, since the cut is
+// taken from Jetson and rev B changes neither.
+const BRING_UP = ["mark,note", "C38,check its value", "c44,", "U6,ran hot", "R119,", "TP76,probe here", "GND,return", "R123.1,TX side", "R1l9,a typo for R119"].join("\n") + "\n";
+const BRING_UP_MARKS = 7;
+
 // The gate walks the cut of Jetson (examples/cross-probe-project) and reopens it at boards/jetson-cut-r2,
 // which removes C34, renames UART3_DEBUG.TX and changes C38's value. WALK_DESIGN=jetson walks the
 // whole board (examples/jetson-project) and reopens it at rev B, which fits R357 and renames
@@ -327,6 +338,85 @@ for (const name of chosen) {
             return `${state}${(await note.count()) > 0 ? `: ${((await note.first().textContent()) ?? "").trim()}` : ""}`;
           });
         }
+
+        // A list someone sent comes in as CSV and goes back out the same way (agni issue 2174).
+        const marksPanel = page.locator('[data-dock-panel="marks"]');
+        const importCsv = async (): Promise<string> => {
+          await showPanel(page, "marks");
+          await marksPanel.locator("[data-marks-file]").setInputFiles({ name: "bring-up.csv", mimeType: "text/csv", buffer: Buffer.from(BRING_UP) });
+          const said = marksPanel.locator('[role="status"]');
+          await said.waitFor({ state: "visible", timeout: 30_000 });
+          await page.waitForFunction(() => /added to/.test(document.querySelector('[data-dock-panel="marks"] [role="status"]')?.textContent ?? ""), null, { timeout: 30_000 });
+          return ((await said.textContent()) ?? "").trim();
+        };
+        const shownRows = () => marksPanel.locator("[data-mark]").count();
+        await step("import a bring-up list of five parts, a net, a pin and a typo", { needs: ["open the next revision"] }, async () => {
+          const said = await importCsv();
+          if (!said.startsWith(`${BRING_UP_MARKS} marks added to bring-up`) || !said.includes("R1l9")) throw new Error(`the import says "${said}"`);
+          if ((await shownRows()) !== BRING_UP_MARKS) throw new Error(`the bring-up list shows ${await shownRows()} marks`);
+          return said;
+        });
+        await step("importing the same file again adds nothing", { needs: ["import a bring-up list of five parts, a net, a pin and a typo"] }, async () => {
+          const said = await importCsv();
+          if (!said.startsWith(`0 marks added to bring-up; ${BRING_UP_MARKS} already marked`)) throw new Error(`the second import says "${said}"`);
+          return said;
+        });
+        const exported = async (): Promise<string> => {
+          const [dl] = await Promise.all([page.waitForEvent("download", { timeout: 10_000 }), marksPanel.locator('[data-action="export-marks"]').click({ timeout: 5_000 })]);
+          const chunks: Buffer[] = [];
+          for await (const c of await dl.createReadStream()) chunks.push(c as Buffer);
+          return Buffer.concat(chunks).toString("utf8");
+        };
+        await step("export writes the list's rows back", { needs: ["import a bring-up list of five parts, a net, a pin and a typo"] }, async () => {
+          const rows = (await exported()).trim().split("\n");
+          const marks = rows.slice(1).map((r) => r.split(",")[0]).sort();
+          const want = ["C38", "C44", "GND", "R119", "R123.1", "TP76", "U6"];
+          if (rows[0] !== "mark,note,status" || JSON.stringify(marks) !== JSON.stringify(want)) throw new Error(`the file holds ${JSON.stringify(rows)}`);
+          return `${rows.length - 1} rows: ${marks.join(", ")}`;
+        });
+        const team = walk.acks.find((a) => a.scope === "team")!;
+        await step("the acknowledgements export with their reasons", { needs: ["open the next revision", `acknowledge ${team.rule} on ${team.subject} for the team`] }, async () => {
+          await showPanel(page, "marks");
+          const pick = marksPanel.locator(".marks-list-pick");
+          const ackValue = await pick.evaluate((el: HTMLSelectElement) => [...el.options].find((o) => o.textContent?.startsWith("Acknowledgements"))?.value ?? "");
+          await pick.selectOption(ackValue);
+          const text = await exported();
+          const row = text.split("\n").find((r) => r.includes(team.subject));
+          if (!row || !row.startsWith(`${team.rule}:`) || !row.includes(team.reason)) throw new Error(`the file holds ${JSON.stringify(text)}`);
+          await pick.selectOption("");
+          return row;
+        });
+        await step("two lists keep their marks apart across a reload", { needs: ["import a bring-up list of five parts, a net, a pin and a typo"] }, async () => {
+          await open(page, next);
+          await showPanel(page, "marks");
+          const pick = marksPanel.locator(".marks-list-pick");
+          await marksPanel.locator("[data-mark]").first().waitFor({ state: "attached", timeout: 30_000 });
+          const mine = await shownRows();
+          await pick.selectOption("bring-up");
+          await page.waitForFunction((n) => document.querySelectorAll('[data-dock-panel="marks"] [data-mark]').length === n, BRING_UP_MARKS, { timeout: 10_000 });
+          await pick.selectOption("");
+          if (mine !== walk.marks.length) throw new Error(`Marks shows ${mine} marks, want ${walk.marks.length}`);
+          return `Marks holds ${mine}, bring-up holds ${BRING_UP_MARKS}`;
+        });
+
+        await step("rename the bring-up list, then delete it with its marks", { needs: ["two lists keep their marks apart across a reload"] }, async () => {
+          const pick = marksPanel.locator(".marks-list-pick");
+          await pick.selectOption("bring-up");
+          await marksPanel.locator('[data-action="rename-list"]').click({ timeout: 5_000 });
+          await marksPanel.locator("[data-list-rename]").fill("bench");
+          await page.keyboard.press("Enter");
+          await page.waitForFunction(() => (document.querySelector<HTMLSelectElement>('[data-dock-panel="marks"] .marks-list-pick')?.value ?? "") === "bench", null, { timeout: 10_000 });
+          const moved = await shownRows();
+          if (moved !== BRING_UP_MARKS) throw new Error(`bench shows ${moved} marks after the rename, want ${BRING_UP_MARKS}`);
+          const del = marksPanel.locator('[data-action="delete-list"]');
+          await del.click({ timeout: 5_000 });
+          await del.click({ timeout: 5_000 });
+          await page.waitForFunction(() => /^Deleted bench/.test(document.querySelector('[data-dock-panel="marks"] [role="status"]')?.textContent ?? ""), null, { timeout: 10_000 });
+          const lists = await pick.evaluate((el: HTMLSelectElement) => [...el.options].map((o) => o.value));
+          if (lists.includes("bench") || lists.includes("bring-up")) throw new Error(`the picker still offers ${JSON.stringify(lists)}`);
+          if ((await shownRows()) !== walk.marks.length) throw new Error(`Marks shows ${await shownRows()} marks after the delete, want ${walk.marks.length}`);
+          return `bring-up renamed to bench with its ${moved} marks, then deleted; Marks keeps ${walk.marks.length}`;
+        });
 
         await step("no page errors", {}, async () => {
           if (pageErrors.length) throw new Error(pageErrors.join("; "));

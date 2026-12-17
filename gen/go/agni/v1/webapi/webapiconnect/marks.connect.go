@@ -40,6 +40,15 @@ const (
 	MarkServiceGetMarkProcedure = "/agni.v1.webapi.MarkService/GetMark"
 	// MarkServiceCreateMarkProcedure is the fully-qualified name of the MarkService's CreateMark RPC.
 	MarkServiceCreateMarkProcedure = "/agni.v1.webapi.MarkService/CreateMark"
+	// MarkServiceBatchCreateMarksProcedure is the fully-qualified name of the MarkService's
+	// BatchCreateMarks RPC.
+	MarkServiceBatchCreateMarksProcedure = "/agni.v1.webapi.MarkService/BatchCreateMarks"
+	// MarkServiceRenameMarkListProcedure is the fully-qualified name of the MarkService's
+	// RenameMarkList RPC.
+	MarkServiceRenameMarkListProcedure = "/agni.v1.webapi.MarkService/RenameMarkList"
+	// MarkServiceDeleteMarkListProcedure is the fully-qualified name of the MarkService's
+	// DeleteMarkList RPC.
+	MarkServiceDeleteMarkListProcedure = "/agni.v1.webapi.MarkService/DeleteMarkList"
 	// MarkServiceUpdateMarkProcedure is the fully-qualified name of the MarkService's UpdateMark RPC.
 	MarkServiceUpdateMarkProcedure = "/agni.v1.webapi.MarkService/UpdateMark"
 	// MarkServiceDeleteMarkProcedure is the fully-qualified name of the MarkService's DeleteMark RPC.
@@ -56,8 +65,23 @@ type MarkServiceClient interface {
 	GetMark(context.Context, *webapi.GetMarkRequest) (*webapi.Mark, error)
 	// CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
 	// times, and records the anchor's fields from that design. An anchor the design does not hold is
-	// NOT_FOUND, since a mark on nothing could never read as anything but missing.
+	// NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+	// marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+	// fill the store. A mark is made open unless it asks to be resolved.
 	CreateMark(context.Context, *webapi.CreateMarkRequest) (*webapi.Mark, error)
+	// BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+	// 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+	// read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+	// index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+	// pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+	BatchCreateMarks(context.Context, *webapi.BatchCreateMarksRequest) (*webapi.BatchCreateMarksResponse, error)
+	// RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+	// may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+	// nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+	RenameMarkList(context.Context, *webapi.RenameMarkListRequest) (*webapi.RenameMarkListResponse, error)
+	// DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+	// existing, since a list exists while a mark is in it (agni issue 2720).
+	DeleteMarkList(context.Context, *webapi.DeleteMarkListRequest) (*webapi.DeleteMarkListResponse, error)
 	// UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
 	// Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
 	UpdateMark(context.Context, *webapi.UpdateMarkRequest) (*webapi.Mark, error)
@@ -94,6 +118,24 @@ func NewMarkServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 			connect.WithSchema(markServiceMethods.ByName("CreateMark")),
 			connect.WithClientOptions(opts...),
 		),
+		batchCreateMarks: connect.NewClient[webapi.BatchCreateMarksRequest, webapi.BatchCreateMarksResponse](
+			httpClient,
+			baseURL+MarkServiceBatchCreateMarksProcedure,
+			connect.WithSchema(markServiceMethods.ByName("BatchCreateMarks")),
+			connect.WithClientOptions(opts...),
+		),
+		renameMarkList: connect.NewClient[webapi.RenameMarkListRequest, webapi.RenameMarkListResponse](
+			httpClient,
+			baseURL+MarkServiceRenameMarkListProcedure,
+			connect.WithSchema(markServiceMethods.ByName("RenameMarkList")),
+			connect.WithClientOptions(opts...),
+		),
+		deleteMarkList: connect.NewClient[webapi.DeleteMarkListRequest, webapi.DeleteMarkListResponse](
+			httpClient,
+			baseURL+MarkServiceDeleteMarkListProcedure,
+			connect.WithSchema(markServiceMethods.ByName("DeleteMarkList")),
+			connect.WithClientOptions(opts...),
+		),
 		updateMark: connect.NewClient[webapi.UpdateMarkRequest, webapi.Mark](
 			httpClient,
 			baseURL+MarkServiceUpdateMarkProcedure,
@@ -111,11 +153,14 @@ func NewMarkServiceClient(httpClient connect.HTTPClient, baseURL string, opts ..
 
 // markServiceClient implements MarkServiceClient.
 type markServiceClient struct {
-	listMarks  *connect.Client[webapi.ListMarksRequest, webapi.ListMarksResponse]
-	getMark    *connect.Client[webapi.GetMarkRequest, webapi.Mark]
-	createMark *connect.Client[webapi.CreateMarkRequest, webapi.Mark]
-	updateMark *connect.Client[webapi.UpdateMarkRequest, webapi.Mark]
-	deleteMark *connect.Client[webapi.DeleteMarkRequest, emptypb.Empty]
+	listMarks        *connect.Client[webapi.ListMarksRequest, webapi.ListMarksResponse]
+	getMark          *connect.Client[webapi.GetMarkRequest, webapi.Mark]
+	createMark       *connect.Client[webapi.CreateMarkRequest, webapi.Mark]
+	batchCreateMarks *connect.Client[webapi.BatchCreateMarksRequest, webapi.BatchCreateMarksResponse]
+	renameMarkList   *connect.Client[webapi.RenameMarkListRequest, webapi.RenameMarkListResponse]
+	deleteMarkList   *connect.Client[webapi.DeleteMarkListRequest, webapi.DeleteMarkListResponse]
+	updateMark       *connect.Client[webapi.UpdateMarkRequest, webapi.Mark]
+	deleteMark       *connect.Client[webapi.DeleteMarkRequest, emptypb.Empty]
 }
 
 // ListMarks calls agni.v1.webapi.MarkService.ListMarks.
@@ -139,6 +184,33 @@ func (c *markServiceClient) GetMark(ctx context.Context, req *webapi.GetMarkRequ
 // CreateMark calls agni.v1.webapi.MarkService.CreateMark.
 func (c *markServiceClient) CreateMark(ctx context.Context, req *webapi.CreateMarkRequest) (*webapi.Mark, error) {
 	response, err := c.createMark.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// BatchCreateMarks calls agni.v1.webapi.MarkService.BatchCreateMarks.
+func (c *markServiceClient) BatchCreateMarks(ctx context.Context, req *webapi.BatchCreateMarksRequest) (*webapi.BatchCreateMarksResponse, error) {
+	response, err := c.batchCreateMarks.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// RenameMarkList calls agni.v1.webapi.MarkService.RenameMarkList.
+func (c *markServiceClient) RenameMarkList(ctx context.Context, req *webapi.RenameMarkListRequest) (*webapi.RenameMarkListResponse, error) {
+	response, err := c.renameMarkList.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// DeleteMarkList calls agni.v1.webapi.MarkService.DeleteMarkList.
+func (c *markServiceClient) DeleteMarkList(ctx context.Context, req *webapi.DeleteMarkListRequest) (*webapi.DeleteMarkListResponse, error) {
+	response, err := c.deleteMarkList.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -173,8 +245,23 @@ type MarkServiceHandler interface {
 	GetMark(context.Context, *webapi.GetMarkRequest) (*webapi.Mark, error)
 	// CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
 	// times, and records the anchor's fields from that design. An anchor the design does not hold is
-	// NOT_FOUND, since a mark on nothing could never read as anything but missing.
+	// NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+	// marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+	// fill the store. A mark is made open unless it asks to be resolved.
 	CreateMark(context.Context, *webapi.CreateMarkRequest) (*webapi.Mark, error)
+	// BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+	// 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+	// read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+	// index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+	// pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+	BatchCreateMarks(context.Context, *webapi.BatchCreateMarksRequest) (*webapi.BatchCreateMarksResponse, error)
+	// RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+	// may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+	// nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+	RenameMarkList(context.Context, *webapi.RenameMarkListRequest) (*webapi.RenameMarkListResponse, error)
+	// DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+	// existing, since a list exists while a mark is in it (agni issue 2720).
+	DeleteMarkList(context.Context, *webapi.DeleteMarkListRequest) (*webapi.DeleteMarkListResponse, error)
 	// UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
 	// Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
 	UpdateMark(context.Context, *webapi.UpdateMarkRequest) (*webapi.Mark, error)
@@ -207,6 +294,24 @@ func NewMarkServiceHandler(svc MarkServiceHandler, opts ...connect.HandlerOption
 		connect.WithSchema(markServiceMethods.ByName("CreateMark")),
 		connect.WithHandlerOptions(opts...),
 	)
+	markServiceBatchCreateMarksHandler := connect.NewUnaryHandlerSimple(
+		MarkServiceBatchCreateMarksProcedure,
+		svc.BatchCreateMarks,
+		connect.WithSchema(markServiceMethods.ByName("BatchCreateMarks")),
+		connect.WithHandlerOptions(opts...),
+	)
+	markServiceRenameMarkListHandler := connect.NewUnaryHandlerSimple(
+		MarkServiceRenameMarkListProcedure,
+		svc.RenameMarkList,
+		connect.WithSchema(markServiceMethods.ByName("RenameMarkList")),
+		connect.WithHandlerOptions(opts...),
+	)
+	markServiceDeleteMarkListHandler := connect.NewUnaryHandlerSimple(
+		MarkServiceDeleteMarkListProcedure,
+		svc.DeleteMarkList,
+		connect.WithSchema(markServiceMethods.ByName("DeleteMarkList")),
+		connect.WithHandlerOptions(opts...),
+	)
 	markServiceUpdateMarkHandler := connect.NewUnaryHandlerSimple(
 		MarkServiceUpdateMarkProcedure,
 		svc.UpdateMark,
@@ -227,6 +332,12 @@ func NewMarkServiceHandler(svc MarkServiceHandler, opts ...connect.HandlerOption
 			markServiceGetMarkHandler.ServeHTTP(w, r)
 		case MarkServiceCreateMarkProcedure:
 			markServiceCreateMarkHandler.ServeHTTP(w, r)
+		case MarkServiceBatchCreateMarksProcedure:
+			markServiceBatchCreateMarksHandler.ServeHTTP(w, r)
+		case MarkServiceRenameMarkListProcedure:
+			markServiceRenameMarkListHandler.ServeHTTP(w, r)
+		case MarkServiceDeleteMarkListProcedure:
+			markServiceDeleteMarkListHandler.ServeHTTP(w, r)
 		case MarkServiceUpdateMarkProcedure:
 			markServiceUpdateMarkHandler.ServeHTTP(w, r)
 		case MarkServiceDeleteMarkProcedure:
@@ -250,6 +361,18 @@ func (UnimplementedMarkServiceHandler) GetMark(context.Context, *webapi.GetMarkR
 
 func (UnimplementedMarkServiceHandler) CreateMark(context.Context, *webapi.CreateMarkRequest) (*webapi.Mark, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.MarkService.CreateMark is not implemented"))
+}
+
+func (UnimplementedMarkServiceHandler) BatchCreateMarks(context.Context, *webapi.BatchCreateMarksRequest) (*webapi.BatchCreateMarksResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.MarkService.BatchCreateMarks is not implemented"))
+}
+
+func (UnimplementedMarkServiceHandler) RenameMarkList(context.Context, *webapi.RenameMarkListRequest) (*webapi.RenameMarkListResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.MarkService.RenameMarkList is not implemented"))
+}
+
+func (UnimplementedMarkServiceHandler) DeleteMarkList(context.Context, *webapi.DeleteMarkListRequest) (*webapi.DeleteMarkListResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.MarkService.DeleteMarkList is not implemented"))
 }
 
 func (UnimplementedMarkServiceHandler) UpdateMark(context.Context, *webapi.UpdateMarkRequest) (*webapi.Mark, error) {

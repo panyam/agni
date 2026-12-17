@@ -101,8 +101,8 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.webapi.Mark mark_;
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -114,8 +114,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -127,8 +127,8 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
    * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -576,8 +576,8 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.webapi.Mark, io.github.panyam.agni.v1.webapi.Mark.Builder, io.github.panyam.agni.v1.webapi.MarkOrBuilder> markBuilder_;
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -588,8 +588,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -604,8 +604,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -623,8 +623,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -642,8 +642,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -668,8 +668,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -686,8 +686,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -699,8 +699,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>
@@ -715,8 +715,8 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-     * by the server.
+     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
      * <code>.agni.v1.webapi.Mark mark = 2 [json_name = "mark"];</code>

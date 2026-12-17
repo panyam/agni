@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/marks.proto.
  */
 export const file_agni_v1_webapi_marks: GenFile = /*@__PURE__*/
-  fileDesc("ChphZ25pL3YxL3dlYmFwaS9tYXJrcy5wcm90bxIOYWduaS52MS53ZWJhcGkinQQKBE1hcmsSDAoEbmFtZRgBIAEoCRIOCgZkZXNpZ24YAiABKAkSDgoGc2VyaWVzGAMgASgJEioKBmFuY2hvchgEIAEoCzIaLmFnbmkudjEud2ViYXBpLk1hcmtBbmNob3ISDAoEbm90ZRgFIAEoCRIqCgZzdGF0dXMYBiABKA4yGi5hZ25pLnYxLndlYmFwaS5NYXJrU3RhdHVzEigKBXNjb3BlGAcgASgOMhkuYWduaS52MS53ZWJhcGkuTWFya1Njb3BlEjgKD2Fja25vd2xlZGdlbWVudBgIIAEoCzIfLmFnbmkudjEud2ViYXBpLkFja25vd2xlZGdlbWVudBIOCgZhdXRob3IYCSABKAkSLwoLY3JlYXRlX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CghyZWNvcmRlZBgMIAMoCzIiLmFnbmkudjEud2ViYXBpLk1hcmsuUmVjb3JkZWRFbnRyeRIsCgdyZWFkaW5nGA0gASgOMhsuYWduaS52MS53ZWJhcGkuTWFya1JlYWRpbmcSFgoOcmVhZGluZ19yZWFzb24YDiABKAkaLwoNUmVjb3JkZWRFbnRyeRILCgNrZXkYASABKAkSDQoFdmFsdWUYAiABKAk6AjgBIpABCgpNYXJrQW5jaG9yEhMKCWNvbXBvbmVudBgBIAEoCUgAEiYKA3BpbhgCIAEoCzIXLmFnbmkudjEud2ViYXBpLk1hcmtQaW5IABINCgNuZXQYAyABKAlIABIuCgdmaW5kaW5nGAYgASgLMhsuYWduaS52MS53ZWJhcGkuTWFya0ZpbmRpbmdIAEIGCgRraW5kIiMKB01hcmtQaW4SCwoDcmVmGAEgASgJEgsKA3BpbhgCIAEoCSJZCgtNYXJrRmluZGluZxISCgp2ZXJkaWN0X2lkGAEgASgJEgwKBHJ1bGUYAiABKAkSKAoHc3ViamVjdBgDIAEoCzIXLmFnbmkudjEuY2hlY2tzLlN1YmplY3QiIQoPQWNrbm93bGVkZ2VtZW50Eg4KBnJlYXNvbhgBIAEoCSIkChBMaXN0TWFya3NSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJIjgKEUxpc3RNYXJrc1Jlc3BvbnNlEiMKBW1hcmtzGAEgAygLMhQuYWduaS52MS53ZWJhcGkuTWFyayIeCg5HZXRNYXJrUmVxdWVzdBIMCgRuYW1lGAEgASgJIkkKEUNyZWF0ZU1hcmtSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEiIKBG1hcmsYAiABKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrImgKEVVwZGF0ZU1hcmtSZXF1ZXN0EiIKBG1hcmsYASABKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrEi8KC3VwZGF0ZV9tYXNrGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLkZpZWxkTWFzayIhChFEZWxldGVNYXJrUmVxdWVzdBIMCgRuYW1lGAEgASgJKlkKCk1hcmtTdGF0dXMSGwoXTUFSS19TVEFUVVNfVU5TUEVDSUZJRUQQABIUChBNQVJLX1NUQVRVU19PUEVOEAESGAoUTUFSS19TVEFUVVNfUkVTT0xWRUQQAipVCglNYXJrU2NvcGUSGgoWTUFSS19TQ09QRV9VTlNQRUNJRklFRBAAEhMKD01BUktfU0NPUEVfVEVBTRABEhcKE01BUktfU0NPUEVfUEVSU09OQUwQAip7CgtNYXJrUmVhZGluZxIcChhNQVJLX1JFQURJTkdfVU5TUEVDSUZJRUQQABIaChZNQVJLX1JFQURJTkdfVU5DSEFOR0VEEAESGAoUTUFSS19SRUFESU5HX0NIQU5HRUQQAhIYChRNQVJLX1JFQURJTkdfTUlTU0lORxADMvcCCgtNYXJrU2VydmljZRJQCglMaXN0TWFya3MSIC5hZ25pLnYxLndlYmFwaS5MaXN0TWFya3NSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlzdE1hcmtzUmVzcG9uc2USPwoHR2V0TWFyaxIeLmFnbmkudjEud2ViYXBpLkdldE1hcmtSZXF1ZXN0GhQuYWduaS52MS53ZWJhcGkuTWFyaxJFCgpDcmVhdGVNYXJrEiEuYWduaS52MS53ZWJhcGkuQ3JlYXRlTWFya1JlcXVlc3QaFC5hZ25pLnYxLndlYmFwaS5NYXJrEkUKClVwZGF0ZU1hcmsSIS5hZ25pLnYxLndlYmFwaS5VcGRhdGVNYXJrUmVxdWVzdBoULmFnbmkudjEud2ViYXBpLk1hcmsSRwoKRGVsZXRlTWFyaxIhLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1hcmtSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Qi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("ChphZ25pL3YxL3dlYmFwaS9tYXJrcy5wcm90bxIOYWduaS52MS53ZWJhcGkiqwQKBE1hcmsSDAoEbmFtZRgBIAEoCRIOCgZkZXNpZ24YAiABKAkSDgoGc2VyaWVzGAMgASgJEioKBmFuY2hvchgEIAEoCzIaLmFnbmkudjEud2ViYXBpLk1hcmtBbmNob3ISDAoEbm90ZRgFIAEoCRIqCgZzdGF0dXMYBiABKA4yGi5hZ25pLnYxLndlYmFwaS5NYXJrU3RhdHVzEigKBXNjb3BlGAcgASgOMhkuYWduaS52MS53ZWJhcGkuTWFya1Njb3BlEjgKD2Fja25vd2xlZGdlbWVudBgIIAEoCzIfLmFnbmkudjEud2ViYXBpLkFja25vd2xlZGdlbWVudBIOCgZhdXRob3IYCSABKAkSLwoLY3JlYXRlX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CghyZWNvcmRlZBgMIAMoCzIiLmFnbmkudjEud2ViYXBpLk1hcmsuUmVjb3JkZWRFbnRyeRIsCgdyZWFkaW5nGA0gASgOMhsuYWduaS52MS53ZWJhcGkuTWFya1JlYWRpbmcSFgoOcmVhZGluZ19yZWFzb24YDiABKAkSDAoEbGlzdBgPIAEoCRovCg1SZWNvcmRlZEVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEikAEKCk1hcmtBbmNob3ISEwoJY29tcG9uZW50GAEgASgJSAASJgoDcGluGAIgASgLMhcuYWduaS52MS53ZWJhcGkuTWFya1BpbkgAEg0KA25ldBgDIAEoCUgAEi4KB2ZpbmRpbmcYBiABKAsyGy5hZ25pLnYxLndlYmFwaS5NYXJrRmluZGluZ0gAQgYKBGtpbmQiIwoHTWFya1BpbhILCgNyZWYYASABKAkSCwoDcGluGAIgASgJIlkKC01hcmtGaW5kaW5nEhIKCnZlcmRpY3RfaWQYASABKAkSDAoEcnVsZRgCIAEoCRIoCgdzdWJqZWN0GAMgASgLMhcuYWduaS52MS5jaGVja3MuU3ViamVjdCIhCg9BY2tub3dsZWRnZW1lbnQSDgoGcmVhc29uGAEgASgJIiQKEExpc3RNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkiOAoRTGlzdE1hcmtzUmVzcG9uc2USIwoFbWFya3MYASADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIh4KDkdldE1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiSQoRQ3JlYXRlTWFya1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIgoEbWFyaxgCIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsiaAoRVXBkYXRlTWFya1JlcXVlc3QSIgoEbWFyaxgBIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiEKEURlbGV0ZU1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiUAoXQmF0Y2hDcmVhdGVNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIwoFbWFya3MYAiADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIlIKGEJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRIjCgVtYXJrcxgBIAMoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSEQoJbm90X2ZvdW5kGAIgAygFIkkKFVJlbmFtZU1hcmtMaXN0UmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIMCgRsaXN0GAIgASgJEhAKCG5ld19saXN0GAMgASgJIicKFlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USDQoFbW92ZWQYASABKAUiNwoVRGVsZXRlTWFya0xpc3RSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEgwKBGxpc3QYAiABKAkiKQoWRGVsZXRlTWFya0xpc3RSZXNwb25zZRIPCgdkZWxldGVkGAEgASgFKlkKCk1hcmtTdGF0dXMSGwoXTUFSS19TVEFUVVNfVU5TUEVDSUZJRUQQABIUChBNQVJLX1NUQVRVU19PUEVOEAESGAoUTUFSS19TVEFUVVNfUkVTT0xWRUQQAipVCglNYXJrU2NvcGUSGgoWTUFSS19TQ09QRV9VTlNQRUNJRklFRBAAEhMKD01BUktfU0NPUEVfVEVBTRABEhcKE01BUktfU0NPUEVfUEVSU09OQUwQAip7CgtNYXJrUmVhZGluZxIcChhNQVJLX1JFQURJTkdfVU5TUEVDSUZJRUQQABIaChZNQVJLX1JFQURJTkdfVU5DSEFOR0VEEAESGAoUTUFSS19SRUFESU5HX0NIQU5HRUQQAhIYChRNQVJLX1JFQURJTkdfTUlTU0lORxADMqAFCgtNYXJrU2VydmljZRJQCglMaXN0TWFya3MSIC5hZ25pLnYxLndlYmFwaS5MaXN0TWFya3NSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlzdE1hcmtzUmVzcG9uc2USPwoHR2V0TWFyaxIeLmFnbmkudjEud2ViYXBpLkdldE1hcmtSZXF1ZXN0GhQuYWduaS52MS53ZWJhcGkuTWFyaxJFCgpDcmVhdGVNYXJrEiEuYWduaS52MS53ZWJhcGkuQ3JlYXRlTWFya1JlcXVlc3QaFC5hZ25pLnYxLndlYmFwaS5NYXJrEmUKEEJhdGNoQ3JlYXRlTWFya3MSJy5hZ25pLnYxLndlYmFwaS5CYXRjaENyZWF0ZU1hcmtzUmVxdWVzdBooLmFnbmkudjEud2ViYXBpLkJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRJfCg5SZW5hbWVNYXJrTGlzdBIlLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVxdWVzdBomLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USXwoORGVsZXRlTWFya0xpc3QSJS5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlc3BvbnNlEkUKClVwZGF0ZU1hcmsSIS5hZ25pLnYxLndlYmFwaS5VcGRhdGVNYXJrUmVxdWVzdBoULmFnbmkudjEud2ViYXBpLk1hcmsSRwoKRGVsZXRlTWFyaxIhLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1hcmtSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Qi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * Mark is a note anchored to one place in a design.
@@ -113,6 +113,15 @@ export type Mark = Message<"agni.v1.webapi.Mark"> & {
    * @generated from field: string reading_reason = 14;
    */
   readingReason: string;
+
+  /**
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   *
+   * @generated from field: string list = 15;
+   */
+  list: string;
 };
 
 /**
@@ -311,8 +320,8 @@ export type CreateMarkRequest = Message<"agni.v1.webapi.CreateMarkRequest"> & {
   snapshot: string;
 
   /**
-   * mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-   * by the server.
+   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * resolved when it is made resolved. Every other field is set by the server.
    *
    * @generated from field: agni.v1.webapi.Mark mark = 2;
    */
@@ -364,6 +373,152 @@ export type DeleteMarkRequest = Message<"agni.v1.webapi.DeleteMarkRequest"> & {
  */
 export const DeleteMarkRequestSchema: GenMessage<DeleteMarkRequest> = /*@__PURE__*/
   messageDesc(file_agni_v1_webapi_marks, 10);
+
+/**
+ * @generated from message agni.v1.webapi.BatchCreateMarksRequest
+ */
+export type BatchCreateMarksRequest = Message<"agni.v1.webapi.BatchCreateMarksRequest"> & {
+  /**
+   * snapshot names the snapshot whose design every mark is made on.
+   *
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * marks carry what CreateMark's mark carries, each with its own list and status.
+   *
+   * @generated from field: repeated agni.v1.webapi.Mark marks = 2;
+   */
+  marks: Mark[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchCreateMarksRequest.
+ * Use `create(BatchCreateMarksRequestSchema)` to create a new message.
+ */
+export const BatchCreateMarksRequestSchema: GenMessage<BatchCreateMarksRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 11);
+
+/**
+ * @generated from message agni.v1.webapi.BatchCreateMarksResponse
+ */
+export type BatchCreateMarksResponse = Message<"agni.v1.webapi.BatchCreateMarksResponse"> & {
+  /**
+   * marks are the marks made, in the order asked, without the ones listed in not_found.
+   *
+   * @generated from field: repeated agni.v1.webapi.Mark marks = 1;
+   */
+  marks: Mark[];
+
+  /**
+   * not_found lists the index in the request of each mark whose anchor the design does not hold.
+   *
+   * @generated from field: repeated int32 not_found = 2;
+   */
+  notFound: number[];
+};
+
+/**
+ * Describes the message agni.v1.webapi.BatchCreateMarksResponse.
+ * Use `create(BatchCreateMarksResponseSchema)` to create a new message.
+ */
+export const BatchCreateMarksResponseSchema: GenMessage<BatchCreateMarksResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 12);
+
+/**
+ * @generated from message agni.v1.webapi.RenameMarkListRequest
+ */
+export type RenameMarkListRequest = Message<"agni.v1.webapi.RenameMarkListRequest"> & {
+  /**
+   * snapshot names the snapshot whose series holds the list.
+   *
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * list is the list to rename, and new_list the name its marks move to. Either may be empty, the
+   * default list.
+   *
+   * @generated from field: string list = 2;
+   */
+  list: string;
+
+  /**
+   * @generated from field: string new_list = 3;
+   */
+  newList: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RenameMarkListRequest.
+ * Use `create(RenameMarkListRequestSchema)` to create a new message.
+ */
+export const RenameMarkListRequestSchema: GenMessage<RenameMarkListRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 13);
+
+/**
+ * @generated from message agni.v1.webapi.RenameMarkListResponse
+ */
+export type RenameMarkListResponse = Message<"agni.v1.webapi.RenameMarkListResponse"> & {
+  /**
+   * moved counts the marks moved.
+   *
+   * @generated from field: int32 moved = 1;
+   */
+  moved: number;
+};
+
+/**
+ * Describes the message agni.v1.webapi.RenameMarkListResponse.
+ * Use `create(RenameMarkListResponseSchema)` to create a new message.
+ */
+export const RenameMarkListResponseSchema: GenMessage<RenameMarkListResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 14);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteMarkListRequest
+ */
+export type DeleteMarkListRequest = Message<"agni.v1.webapi.DeleteMarkListRequest"> & {
+  /**
+   * snapshot names the snapshot whose series holds the list.
+   *
+   * @generated from field: string snapshot = 1;
+   */
+  snapshot: string;
+
+  /**
+   * @generated from field: string list = 2;
+   */
+  list: string;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteMarkListRequest.
+ * Use `create(DeleteMarkListRequestSchema)` to create a new message.
+ */
+export const DeleteMarkListRequestSchema: GenMessage<DeleteMarkListRequest> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 15);
+
+/**
+ * @generated from message agni.v1.webapi.DeleteMarkListResponse
+ */
+export type DeleteMarkListResponse = Message<"agni.v1.webapi.DeleteMarkListResponse"> & {
+  /**
+   * deleted counts the marks deleted.
+   *
+   * @generated from field: int32 deleted = 1;
+   */
+  deleted: number;
+};
+
+/**
+ * Describes the message agni.v1.webapi.DeleteMarkListResponse.
+ * Use `create(DeleteMarkListResponseSchema)` to create a new message.
+ */
+export const DeleteMarkListResponseSchema: GenMessage<DeleteMarkListResponse> = /*@__PURE__*/
+  messageDesc(file_agni_v1_webapi_marks, 16);
 
 /**
  * @generated from enum agni.v1.webapi.MarkStatus
@@ -494,7 +649,9 @@ export const MarkService: GenService<{
   /**
    * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
    * times, and records the anchor's fields from that design. An anchor the design does not hold is
-   * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+   * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+   * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+   * fill the store. A mark is made open unless it asks to be resolved.
    *
    * @generated from rpc agni.v1.webapi.MarkService.CreateMark
    */
@@ -502,6 +659,43 @@ export const MarkService: GenService<{
     methodKind: "unary";
     input: typeof CreateMarkRequestSchema;
     output: typeof MarkSchema;
+  },
+  /**
+   * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+   * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+   * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+   * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+   * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+   *
+   * @generated from rpc agni.v1.webapi.MarkService.BatchCreateMarks
+   */
+  batchCreateMarks: {
+    methodKind: "unary";
+    input: typeof BatchCreateMarksRequestSchema;
+    output: typeof BatchCreateMarksResponseSchema;
+  },
+  /**
+   * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+   * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+   * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+   *
+   * @generated from rpc agni.v1.webapi.MarkService.RenameMarkList
+   */
+  renameMarkList: {
+    methodKind: "unary";
+    input: typeof RenameMarkListRequestSchema;
+    output: typeof RenameMarkListResponseSchema;
+  },
+  /**
+   * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+   * existing, since a list exists while a mark is in it (agni issue 2720).
+   *
+   * @generated from rpc agni.v1.webapi.MarkService.DeleteMarkList
+   */
+  deleteMarkList: {
+    methodKind: "unary";
+    input: typeof DeleteMarkListRequestSchema;
+    output: typeof DeleteMarkListResponseSchema;
   },
   /**
    * UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.

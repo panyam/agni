@@ -1,5 +1,6 @@
 import { EveryLayerSetting } from "./boardlayers.js";
 import { MarkReading, MarkStatus } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { ACK_LIST } from "./marks.js";
 import type { FindingItem } from "./findings.js";
 import { emptyLocation } from "./router.js";
 import { Code, ConnectError } from "@connectrpc/connect";
@@ -880,6 +881,101 @@ describe("ViewerPresenter", () => {
     await gone.presenter.restore({ ...emptyLocation(), mount: "m", path: "board.edn", mark: "marks/k.gone" });
     expect(gone.onOpenMark).not.toHaveBeenCalled();
     expect(gone.onMarkNote.mock.calls[gone.onMarkNote.mock.calls.length - 1][0].text).toContain("deleted");
+  });
+
+  // An imported CSV becomes a list named after its file, and the panel shows that list (agni issue
+  // 2174). A row the list already holds adds nothing, a row that matches nothing is named, and a
+  // resolved row comes in resolved.
+  it("imports a CSV into a list of its own, once, and exports it in the same shape", async () => {
+    const h = harness();
+    const fake = fakeMarks();
+    h.presenter.useMarks(fake as never);
+    h.presenter.useMarkNames(async () => ({
+      part: (n) => ({ c38: "C38", u1: "U1" })[n.toLowerCase()],
+      net: (n) => (n.toLowerCase() === "gnd" ? "GND" : undefined),
+      pin: (ref, pin) => (ref === "U1" && pin === "1" ? "1" : undefined),
+    }));
+    await h.presenter.openFile("m", "board.edn");
+    const last = () => h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+    const file = "mark,note,status\nc38,suspect,resolved\nU1.1,probe\ngnd\nC83,typo\n";
+    await h.presenter.importMarks("bring-up.csv", file);
+    expect(fake.marks.map((m) => [m.list, m.anchor.kind.case, m.note, m.status])).toEqual([
+      ["bring-up", "component", "suspect", MarkStatus.RESOLVED],
+      ["bring-up", "pin", "probe", MarkStatus.OPEN],
+      ["bring-up", "net", "", MarkStatus.OPEN],
+    ]);
+    expect(last().list).toBe("bring-up");
+    expect(last().lists).toEqual(["", "bring-up"]);
+    expect(last().marks).toHaveLength(3);
+    expect(last().note).toBe("3 marks added to bring-up; 1 matched nothing: line 5 C83.");
+
+    await h.presenter.importMarks("bring-up.csv", file);
+    expect(fake.marks).toHaveLength(3);
+    expect(last().note).toBe("0 marks added to bring-up; 3 already marked; 1 matched nothing: line 5 C83.");
+
+    await h.presenter.markSelection({ kind: "component", ref: "U1" }, "hot");
+    expect(fake.marks[3].list).toBe("bring-up");
+    h.presenter.showMarkList("");
+    expect(last().marks).toHaveLength(0);
+    h.presenter.showMarkList("bring-up");
+    const csv = new TextDecoder().decode(h.presenter.marksCsv().content);
+    expect(h.presenter.marksCsv().filename).toBe("bring-up.csv");
+    // The rows come in the panel's order, the resolved ones last.
+    expect(csv).toBe("mark,note,status\nU1.1,probe,open\nGND,,open\nU1,hot,open\nC38,suspect,resolved\n");
+  });
+
+  // A known part's pin on no net goes to the server as typed, and one the server can't find is
+  // listed with the rows that matched nothing. A list renames and deletes with its marks (agni
+  // issue 2720).
+  it("lists a pin the server can't find as unmatched, and renames and deletes a list", async () => {
+    const h = harness();
+    const fake = fakeMarks((a) => a.kind.case === "pin" && a.kind.value.pin === "9");
+    h.presenter.useMarks(fake as never);
+    h.presenter.useMarkNames(async () => ({ part: (n) => (n.toLowerCase() === "u1" ? "U1" : undefined), net: () => undefined, pin: () => undefined }));
+    await h.presenter.openFile("m", "board.edn");
+    const last = () => h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+    await h.presenter.importMarks("probe.csv", "U1.7,unconnected\nU1.9,no such pin\n");
+    expect(fake.batchCreateMarks).toHaveBeenCalledTimes(1);
+    expect(fake.marks.map((m) => m.anchor.kind.value.pin)).toEqual(["7"]);
+    expect(last().note).toBe("1 mark added to probe; 1 matched nothing: line 2 U1.9.");
+
+    await h.presenter.renameMarkList("bench");
+    expect(fake.renameMarkList).toHaveBeenCalledWith(expect.objectContaining({ list: "probe", newList: "bench" }));
+    expect(last().list).toBe("bench");
+    expect(last().lists).toEqual(["", "bench"]);
+    expect(last().marks).toHaveLength(1);
+
+    await h.presenter.deleteMarkList();
+    expect(fake.marks).toHaveLength(0);
+    expect(last().list).toBe("");
+    expect(last().lists).toEqual([""]);
+    expect(last().note).toBe("Deleted bench and its 1 mark.");
+  });
+
+  // The Acknowledgements entry imports each row as an acknowledgement of a finding of the last run,
+  // with the note as its reason (agni issue 2174).
+  it("imports acknowledgements against the last check run, and asks for a run before one", async () => {
+    const h = harness();
+    const fake = fakeMarks();
+    h.presenter.useMarks(fake as never);
+    await h.presenter.openFile("m", "board.edn");
+    const last = () => h.onMarks.mock.calls[h.onMarks.mock.calls.length - 1][0];
+    h.presenter.showMarkList(ACK_LIST);
+    const file = "single-pin-net:(net:A),load fitted at assembly\nsingle-pin-net:(net:Z),gone\n";
+    await h.presenter.importMarks("acks.csv", file);
+    expect(last().error).toContain("Run the checks first");
+    expect(last().note).toBe("");
+    expect(fake.marks).toHaveLength(0);
+
+    const finding = { rule: "single-pin-net", severity: "info", subject: { kind: "net", ref: "A", pin: "" }, message: "stub", verdictIds: ["single-pin-net:(net:A)"] };
+    h.checkDesign.mockResolvedValueOnce({ findings: [finding] });
+    await openAndCheck(h, "m", "board.edn");
+    h.presenter.showMarkList(ACK_LIST);
+    await h.presenter.importMarks("acks.csv", file);
+    expect(fake.marks.map((m) => [m.anchor.kind.value.verdictId, m.acknowledgement?.reason, m.list ?? ""])).toEqual([["single-pin-net:(net:A)", "load fitted at assembly", ""]]);
+    expect(last().note).toBe("1 mark added to Acknowledgements; 1 matched nothing: line 2 single-pin-net:(net:Z).");
+    expect(lastFindings(h).acknowledged.map((f: FindingItem) => f.subject)).toEqual(["A"]);
+    expect(new TextDecoder().decode(h.presenter.marksCsv().content)).toBe("mark,note,status\nsingle-pin-net:(net:A),load fitted at assembly,open\n");
   });
 
   it("offers no acknowledgement when the server keeps no marks", async () => {
@@ -2687,3 +2783,50 @@ describe("opening a design on its board", () => {
     expect(last).toMatchObject({ activeId: "s1" });
   });
 });
+
+// fakeMarks keeps marks in memory as a MarkService would, enough for an import to read back what it
+// made (agni issues 2174, 2720). lacks says which anchors the design does not hold.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function fakeMarks(lacks: (anchor: any) => boolean = () => false) {
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const marks: any[] = [];
+  let n = 0;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const make = (m: any) => {
+    const made = { list: "", ...m, name: `marks/k.m${n++}`, status: m.status === MarkStatus.RESOLVED ? MarkStatus.RESOLVED : MarkStatus.OPEN };
+    marks.push(made);
+    return made;
+  };
+  const inList = (m: { list?: string; acknowledgement?: unknown }, list: string) => !m.acknowledgement && (m.list ?? "") === list;
+  return {
+    marks,
+    listMarks: vi.fn(async () => ({ marks: marks.map((m) => ({ ...m, reading: MarkReading.UNCHANGED, design: "mount://m/board.edn" })) })),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    createMark: vi.fn(async (req: { mark: any }) => make(req.mark)),
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    batchCreateMarks: vi.fn(async (req: { marks: any[] }) => {
+      const notFound: number[] = [];
+      const made = [];
+      for (const [i, m] of req.marks.entries()) {
+        if (lacks(m.anchor)) notFound.push(i);
+        else made.push(make(m));
+      }
+      return { marks: made, notFound };
+    }),
+    renameMarkList: vi.fn(async (req: { list: string; newList: string }) => {
+      const moving = marks.filter((m) => inList(m, req.list));
+      for (const m of moving) m.list = req.newList;
+      return { moved: moving.length };
+    }),
+    deleteMarkList: vi.fn(async (req: { list: string }) => {
+      const before = marks.length;
+      marks.splice(0, marks.length, ...marks.filter((m) => !inList(m, req.list)));
+      return { deleted: before - marks.length };
+    }),
+    updateMark: vi.fn(async (req: { mark: { name: string; status: MarkStatus } }) => {
+      const m = marks.find((x) => x.name === req.mark.name);
+      m.status = req.mark.status;
+      return m;
+    }),
+  };
+}

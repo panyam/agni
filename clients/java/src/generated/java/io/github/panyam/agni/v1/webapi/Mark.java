@@ -41,6 +41,7 @@ private static final long serialVersionUID = 0L;
     author_ = "";
     reading_ = 0;
     readingReason_ = "";
+    list_ = "";
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -635,6 +636,57 @@ java.lang.String defaultValue) {
     }
   }
 
+  public static final int LIST_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private volatile java.lang.Object list_ = "";
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The list.
+   */
+  @java.lang.Override
+  public java.lang.String getList() {
+    java.lang.Object ref = list_;
+    if (ref instanceof java.lang.String) {
+      return (java.lang.String) ref;
+    } else {
+      com.google.protobuf.ByteString bs = 
+          (com.google.protobuf.ByteString) ref;
+      java.lang.String s = bs.toStringUtf8();
+      list_ = s;
+      return s;
+    }
+  }
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The bytes for list.
+   */
+  @java.lang.Override
+  public com.google.protobuf.ByteString
+      getListBytes() {
+    java.lang.Object ref = list_;
+    if (ref instanceof java.lang.String) {
+      com.google.protobuf.ByteString b = 
+          com.google.protobuf.ByteString.copyFromUtf8(
+              (java.lang.String) ref);
+      list_ = b;
+      return b;
+    } else {
+      return (com.google.protobuf.ByteString) ref;
+    }
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -693,6 +745,9 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(readingReason_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, readingReason_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(list_)) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, list_);
     }
     getUnknownFields().writeTo(output);
   }
@@ -753,6 +808,9 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(readingReason_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, readingReason_);
+    }
+    if (!com.google.protobuf.GeneratedMessage.isStringEmpty(list_)) {
+      size += com.google.protobuf.GeneratedMessage.computeStringSize(15, list_);
     }
     return size;
   }
@@ -815,6 +873,8 @@ java.lang.String defaultValue) {
     if (reading_ != other.reading_) return false;
     if (!getReadingReason()
         .equals(other.getReadingReason())) return false;
+    if (!getList()
+        .equals(other.getList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -864,6 +924,8 @@ java.lang.String defaultValue) {
     hash = (53 * hash) + reading_;
     hash = (37 * hash) + READING_REASON_FIELD_NUMBER;
     hash = (53 * hash) + getReadingReason().hashCode();
+    hash = (37 * hash) + LIST_FIELD_NUMBER;
+    hash = (53 * hash) + getList().hashCode();
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -1060,6 +1122,7 @@ java.lang.String defaultValue) {
       internalGetMutableRecorded().clear();
       reading_ = 0;
       readingReason_ = "";
+      list_ = "";
       return this;
     }
 
@@ -1149,6 +1212,9 @@ java.lang.String defaultValue) {
       if (((from_bitField0_ & 0x00002000) != 0)) {
         result.readingReason_ = readingReason_;
       }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        result.list_ = list_;
+      }
       result.bitField0_ |= to_bitField0_;
     }
 
@@ -1216,6 +1282,11 @@ java.lang.String defaultValue) {
       if (!other.getReadingReason().isEmpty()) {
         readingReason_ = other.readingReason_;
         bitField0_ |= 0x00002000;
+        onChanged();
+      }
+      if (!other.getList().isEmpty()) {
+        list_ = other.list_;
+        bitField0_ |= 0x00004000;
         onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
@@ -1324,6 +1395,11 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00002000;
               break;
             } // case 114
+            case 122: {
+              list_ = input.readStringRequireUtf8();
+              bitField0_ |= 0x00004000;
+              break;
+            } // case 122
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2744,6 +2820,108 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       readingReason_ = value;
       bitField0_ |= 0x00002000;
+      onChanged();
+      return this;
+    }
+
+    private java.lang.Object list_ = "";
+    /**
+     * <pre>
+     * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+     * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+     * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+     * </pre>
+     *
+     * <code>string list = 15 [json_name = "list"];</code>
+     * @return The list.
+     */
+    public java.lang.String getList() {
+      java.lang.Object ref = list_;
+      if (!(ref instanceof java.lang.String)) {
+        com.google.protobuf.ByteString bs =
+            (com.google.protobuf.ByteString) ref;
+        java.lang.String s = bs.toStringUtf8();
+        list_ = s;
+        return s;
+      } else {
+        return (java.lang.String) ref;
+      }
+    }
+    /**
+     * <pre>
+     * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+     * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+     * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+     * </pre>
+     *
+     * <code>string list = 15 [json_name = "list"];</code>
+     * @return The bytes for list.
+     */
+    public com.google.protobuf.ByteString
+        getListBytes() {
+      java.lang.Object ref = list_;
+      if (ref instanceof String) {
+        com.google.protobuf.ByteString b = 
+            com.google.protobuf.ByteString.copyFromUtf8(
+                (java.lang.String) ref);
+        list_ = b;
+        return b;
+      } else {
+        return (com.google.protobuf.ByteString) ref;
+      }
+    }
+    /**
+     * <pre>
+     * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+     * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+     * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+     * </pre>
+     *
+     * <code>string list = 15 [json_name = "list"];</code>
+     * @param value The list to set.
+     * @return This builder for chaining.
+     */
+    public Builder setList(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      list_ = value;
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+     * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+     * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+     * </pre>
+     *
+     * <code>string list = 15 [json_name = "list"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearList() {
+      list_ = getDefaultInstance().getList();
+      bitField0_ = (bitField0_ & ~0x00004000);
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+     * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+     * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+     * </pre>
+     *
+     * <code>string list = 15 [json_name = "list"];</code>
+     * @param value The bytes for list to set.
+     * @return This builder for chaining.
+     */
+    public Builder setListBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      list_ = value;
+      bitField0_ |= 0x00004000;
       onChanged();
       return this;
     }

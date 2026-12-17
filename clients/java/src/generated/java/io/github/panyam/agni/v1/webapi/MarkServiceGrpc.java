@@ -112,6 +112,99 @@ public final class MarkServiceGrpc {
     return getCreateMarkMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest,
+      io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> getBatchCreateMarksMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "BatchCreateMarks",
+      requestType = io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest,
+      io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> getBatchCreateMarksMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest, io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> getBatchCreateMarksMethod;
+    if ((getBatchCreateMarksMethod = MarkServiceGrpc.getBatchCreateMarksMethod) == null) {
+      synchronized (MarkServiceGrpc.class) {
+        if ((getBatchCreateMarksMethod = MarkServiceGrpc.getBatchCreateMarksMethod) == null) {
+          MarkServiceGrpc.getBatchCreateMarksMethod = getBatchCreateMarksMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest, io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "BatchCreateMarks"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new MarkServiceMethodDescriptorSupplier("BatchCreateMarks"))
+              .build();
+        }
+      }
+    }
+    return getBatchCreateMarksMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenameMarkListRequest,
+      io.github.panyam.agni.v1.webapi.RenameMarkListResponse> getRenameMarkListMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "RenameMarkList",
+      requestType = io.github.panyam.agni.v1.webapi.RenameMarkListRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RenameMarkListResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenameMarkListRequest,
+      io.github.panyam.agni.v1.webapi.RenameMarkListResponse> getRenameMarkListMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenameMarkListRequest, io.github.panyam.agni.v1.webapi.RenameMarkListResponse> getRenameMarkListMethod;
+    if ((getRenameMarkListMethod = MarkServiceGrpc.getRenameMarkListMethod) == null) {
+      synchronized (MarkServiceGrpc.class) {
+        if ((getRenameMarkListMethod = MarkServiceGrpc.getRenameMarkListMethod) == null) {
+          MarkServiceGrpc.getRenameMarkListMethod = getRenameMarkListMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.RenameMarkListRequest, io.github.panyam.agni.v1.webapi.RenameMarkListResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "RenameMarkList"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenameMarkListRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenameMarkListResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new MarkServiceMethodDescriptorSupplier("RenameMarkList"))
+              .build();
+        }
+      }
+    }
+    return getRenameMarkListMethod;
+  }
+
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteMarkListRequest,
+      io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> getDeleteMarkListMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "DeleteMarkList",
+      requestType = io.github.panyam.agni.v1.webapi.DeleteMarkListRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.DeleteMarkListResponse.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteMarkListRequest,
+      io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> getDeleteMarkListMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.DeleteMarkListRequest, io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> getDeleteMarkListMethod;
+    if ((getDeleteMarkListMethod = MarkServiceGrpc.getDeleteMarkListMethod) == null) {
+      synchronized (MarkServiceGrpc.class) {
+        if ((getDeleteMarkListMethod = MarkServiceGrpc.getDeleteMarkListMethod) == null) {
+          MarkServiceGrpc.getDeleteMarkListMethod = getDeleteMarkListMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.DeleteMarkListRequest, io.github.panyam.agni.v1.webapi.DeleteMarkListResponse>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "DeleteMarkList"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteMarkListRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.DeleteMarkListResponse.getDefaultInstance()))
+              .setSchemaDescriptor(new MarkServiceMethodDescriptorSupplier("DeleteMarkList"))
+              .build();
+        }
+      }
+    }
+    return getDeleteMarkListMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.UpdateMarkRequest,
       io.github.panyam.agni.v1.webapi.Mark> getUpdateMarkMethod;
 
@@ -270,12 +363,51 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store. A mark is made open unless it asks to be resolved.
      * </pre>
      */
     default void createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Mark> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCreateMarkMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+     * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+     * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+     * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+     * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+     * </pre>
+     */
+    default void batchCreateMarks(io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getBatchCreateMarksMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+     * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+     * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+     * </pre>
+     */
+    default void renameMarkList(io.github.panyam.agni.v1.webapi.RenameMarkListRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenameMarkListResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getRenameMarkListMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+     * existing, since a list exists while a mark is in it (agni issue 2720).
+     * </pre>
+     */
+    default void deleteMarkList(io.github.panyam.agni.v1.webapi.DeleteMarkListRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getDeleteMarkListMethod(), responseObserver);
     }
 
     /**
@@ -369,13 +501,55 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store. A mark is made open unless it asks to be resolved.
      * </pre>
      */
     public void createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request,
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Mark> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getCreateMarkMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+     * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+     * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+     * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+     * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+     * </pre>
+     */
+    public void batchCreateMarks(io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getBatchCreateMarksMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+     * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+     * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+     * </pre>
+     */
+    public void renameMarkList(io.github.panyam.agni.v1.webapi.RenameMarkListRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenameMarkListResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getRenameMarkListMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+     * existing, since a list exists while a mark is in it (agni issue 2720).
+     * </pre>
+     */
+    public void deleteMarkList(io.github.panyam.agni.v1.webapi.DeleteMarkListRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getDeleteMarkListMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -451,12 +625,51 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store. A mark is made open unless it asks to be resolved.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Mark createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request) throws io.grpc.StatusException {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getCreateMarkMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+     * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+     * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+     * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+     * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse batchCreateMarks(io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getBatchCreateMarksMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+     * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+     * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenameMarkListResponse renameMarkList(io.github.panyam.agni.v1.webapi.RenameMarkListRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getRenameMarkListMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+     * existing, since a list exists while a mark is in it (agni issue 2720).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.DeleteMarkListResponse deleteMarkList(io.github.panyam.agni.v1.webapi.DeleteMarkListRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getDeleteMarkListMethod(), getCallOptions(), request);
     }
 
     /**
@@ -530,12 +743,51 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store. A mark is made open unless it asks to be resolved.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Mark createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getCreateMarkMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+     * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+     * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+     * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+     * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse batchCreateMarks(io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getBatchCreateMarksMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+     * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+     * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenameMarkListResponse renameMarkList(io.github.panyam.agni.v1.webapi.RenameMarkListRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getRenameMarkListMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+     * existing, since a list exists while a mark is in it (agni issue 2720).
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.DeleteMarkListResponse deleteMarkList(io.github.panyam.agni.v1.webapi.DeleteMarkListRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getDeleteMarkListMethod(), getCallOptions(), request);
     }
 
     /**
@@ -611,13 +863,55 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store. A mark is made open unless it asks to be resolved.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Mark> createMark(
         io.github.panyam.agni.v1.webapi.CreateMarkRequest request) {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getCreateMarkMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+     * 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+     * read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+     * index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+     * pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse> batchCreateMarks(
+        io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getBatchCreateMarksMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+     * may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+     * nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RenameMarkListResponse> renameMarkList(
+        io.github.panyam.agni.v1.webapi.RenameMarkListRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getRenameMarkListMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
+     * DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+     * existing, since a list exists while a mark is in it (agni issue 2720).
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.DeleteMarkListResponse> deleteMarkList(
+        io.github.panyam.agni.v1.webapi.DeleteMarkListRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getDeleteMarkListMethod(), getCallOptions()), request);
     }
 
     /**
@@ -647,8 +941,11 @@ public final class MarkServiceGrpc {
   private static final int METHODID_LIST_MARKS = 0;
   private static final int METHODID_GET_MARK = 1;
   private static final int METHODID_CREATE_MARK = 2;
-  private static final int METHODID_UPDATE_MARK = 3;
-  private static final int METHODID_DELETE_MARK = 4;
+  private static final int METHODID_BATCH_CREATE_MARKS = 3;
+  private static final int METHODID_RENAME_MARK_LIST = 4;
+  private static final int METHODID_DELETE_MARK_LIST = 5;
+  private static final int METHODID_UPDATE_MARK = 6;
+  private static final int METHODID_DELETE_MARK = 7;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -678,6 +975,18 @@ public final class MarkServiceGrpc {
         case METHODID_CREATE_MARK:
           serviceImpl.createMark((io.github.panyam.agni.v1.webapi.CreateMarkRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Mark>) responseObserver);
+          break;
+        case METHODID_BATCH_CREATE_MARKS:
+          serviceImpl.batchCreateMarks((io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse>) responseObserver);
+          break;
+        case METHODID_RENAME_MARK_LIST:
+          serviceImpl.renameMarkList((io.github.panyam.agni.v1.webapi.RenameMarkListRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenameMarkListResponse>) responseObserver);
+          break;
+        case METHODID_DELETE_MARK_LIST:
+          serviceImpl.deleteMarkList((io.github.panyam.agni.v1.webapi.DeleteMarkListRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.DeleteMarkListResponse>) responseObserver);
           break;
         case METHODID_UPDATE_MARK:
           serviceImpl.updateMark((io.github.panyam.agni.v1.webapi.UpdateMarkRequest) request,
@@ -726,6 +1035,27 @@ public final class MarkServiceGrpc {
               io.github.panyam.agni.v1.webapi.CreateMarkRequest,
               io.github.panyam.agni.v1.webapi.Mark>(
                 service, METHODID_CREATE_MARK)))
+        .addMethod(
+          getBatchCreateMarksMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.BatchCreateMarksRequest,
+              io.github.panyam.agni.v1.webapi.BatchCreateMarksResponse>(
+                service, METHODID_BATCH_CREATE_MARKS)))
+        .addMethod(
+          getRenameMarkListMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.RenameMarkListRequest,
+              io.github.panyam.agni.v1.webapi.RenameMarkListResponse>(
+                service, METHODID_RENAME_MARK_LIST)))
+        .addMethod(
+          getDeleteMarkListMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.DeleteMarkListRequest,
+              io.github.panyam.agni.v1.webapi.DeleteMarkListResponse>(
+                service, METHODID_DELETE_MARK_LIST)))
         .addMethod(
           getUpdateMarkMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -791,6 +1121,9 @@ public final class MarkServiceGrpc {
               .addMethod(getListMarksMethod())
               .addMethod(getGetMarkMethod())
               .addMethod(getCreateMarkMethod())
+              .addMethod(getBatchCreateMarksMethod())
+              .addMethod(getRenameMarkListMethod())
+              .addMethod(getDeleteMarkListMethod())
               .addMethod(getUpdateMarkMethod())
               .addMethod(getDeleteMarkMethod())
               .build();

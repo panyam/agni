@@ -42,18 +42,29 @@ func Component(m model.Model, ref string) (map[string]string, bool) {
 	return out, true
 }
 
-// Pin records a pin by its part's ref-des and pin number: the net it is on and its part's value. It
-// reports false when the part is gone or has no such pin on any net.
+// Pin records a pin by its part's ref-des and pin number: the net it is on and its part's value. A
+// pin its part type declares and no net reaches records no net (agni issue 2720). It reports false
+// when the part is gone, or when the pin is on no net and its part type does not declare it.
 func Pin(m model.Model, ref, pin string) (map[string]string, bool) {
 	c := component(m, ref)
 	if c == nil {
 		return nil, false
 	}
 	net, ok := pinNets(m, ref)[pin]
-	if !ok {
+	if !ok && !declared(m, ref, pin) {
 		return nil, false
 	}
 	return map[string]string{"net": net, "part value": c.GetAttributes()["Value"]}, true
+}
+
+// declared says the model lists the pin, which it does for each pin a part's type declares.
+func declared(m model.Model, ref, pin string) bool {
+	for _, p := range m.Pins() {
+		if p.Component.GetRefDes() == ref && p.Designator == pin {
+			return true
+		}
+	}
+	return false
 }
 
 // Net records a net by its name: each member pin, as "member R1.2", and each member part's value,

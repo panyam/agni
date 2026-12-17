@@ -24,8 +24,23 @@ service MarkService {
   rpc GetMark(GetMarkRequest) returns (Mark);
   // CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
   // times, and records the anchor's fields from that design. An anchor the design does not hold is
-  // NOT_FOUND, since a mark on nothing could never read as anything but missing.
+  // NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+  // marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+  // fill the store. A mark is made open unless it asks to be resolved.
   rpc CreateMark(CreateMarkRequest) returns (Mark);
+  // BatchCreateMarks makes many marks on one snapshot's design, as a CSV import does (agni issue
+  // 2720). It reads the design and lists the series once for the whole batch, so the caps cost one
+  // read and not one per mark. A mark whose anchor the design does not hold is left out, and its
+  // index is listed in not_found. Any other refusal refuses the whole batch, and a batch that would
+  // pass either cap is RESOURCE_EXHAUSTED with nothing made. A batch holds at most 1,000 marks.
+  rpc BatchCreateMarks(BatchCreateMarksRequest) returns (BatchCreateMarksResponse);
+  // RenameMarkList moves every mark in one list of the snapshot's series into another list, which
+  // may already hold marks. A move that would put the target past its cap is RESOURCE_EXHAUSTED with
+  // nothing moved. Renaming the default list, or into it, is allowed (agni issue 2720).
+  rpc RenameMarkList(RenameMarkListRequest) returns (RenameMarkListResponse);
+  // DeleteMarkList deletes every mark in one list of the snapshot's series. The list then stops
+  // existing, since a list exists while a mark is in it (agni issue 2720).
+  rpc DeleteMarkList(DeleteMarkListRequest) returns (DeleteMarkListResponse);
   // UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
   // Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
   rpc UpdateMark(UpdateMarkRequest) returns (Mark);
@@ -63,6 +78,10 @@ message Mark {
   // reading_reason names each recorded field that differs, with its old and new value, or why the
   // anchor is missing. Output only.
   string reading_reason = 14;
+  // list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+  // shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+  // is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+  string list = 15;
 }
 
 // MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
@@ -140,8 +159,8 @@ message GetMarkRequest {
 message CreateMarkRequest {
   // snapshot names the snapshot whose design the mark is made on.
   string snapshot = 1;
-  // mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-  // by the server.
+  // mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+  // resolved when it is made resolved. Every other field is set by the server.
   Mark mark = 2;
 }
 
@@ -152,4 +171,43 @@ message UpdateMarkRequest {
 
 message DeleteMarkRequest {
   string name = 1;
+}
+
+message BatchCreateMarksRequest {
+  // snapshot names the snapshot whose design every mark is made on.
+  string snapshot = 1;
+  // marks carry what CreateMark's mark carries, each with its own list and status.
+  repeated Mark marks = 2;
+}
+
+message BatchCreateMarksResponse {
+  // marks are the marks made, in the order asked, without the ones listed in not_found.
+  repeated Mark marks = 1;
+  // not_found lists the index in the request of each mark whose anchor the design does not hold.
+  repeated int32 not_found = 2;
+}
+
+message RenameMarkListRequest {
+  // snapshot names the snapshot whose series holds the list.
+  string snapshot = 1;
+  // list is the list to rename, and new_list the name its marks move to. Either may be empty, the
+  // default list.
+  string list = 2;
+  string new_list = 3;
+}
+
+message RenameMarkListResponse {
+  // moved counts the marks moved.
+  int32 moved = 1;
+}
+
+message DeleteMarkListRequest {
+  // snapshot names the snapshot whose series holds the list.
+  string snapshot = 1;
+  string list = 2;
+}
+
+message DeleteMarkListResponse {
+  // deleted counts the marks deleted.
+  int32 deleted = 1;
 }

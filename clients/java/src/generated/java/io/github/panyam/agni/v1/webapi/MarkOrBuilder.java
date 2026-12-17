@@ -303,4 +303,28 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getReadingReasonBytes();
+
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The list.
+   */
+  java.lang.String getList();
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The bytes for list.
+   */
+  com.google.protobuf.ByteString
+      getListBytes();
 }
