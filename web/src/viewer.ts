@@ -2549,7 +2549,7 @@ export class ViewerPresenter {
 
   // refreshParts fetches the datasheet-params join for the open design (WS9-035) and pushes it to
   // the parts panel, a no-op when the panel is unwired. A design with no joined specs pushes an
-  // empty state, and so do a serve started without --params and a fetch failure. The panel then
+  // empty state, and so do a serve started without --datasheets and a fetch failure. The panel then
   // shows its empty hint rather than stale parts from the previous design.
   private async refreshParts(): Promise<void> {
     if (!this.views.parts) return;

@@ -12,6 +12,7 @@ import { datasheetClient, datasheetStoreClient, listingClient, partFetcher } fro
 import { openPushedPages, type PartPages } from "./partpages.js";
 import type { DsResolve } from "@agni/web-shared/dsrouter.js";
 import { sameMpn } from "./resolve.js";
+import { groupGaps, type GapsState } from "./gaps.js";
 import type { PdfSource, PDFDocumentProxy, RenderedPage } from "./pdfsource.js";
 import {
   wheelZoomFactor,
@@ -176,6 +177,7 @@ function downloadText(name: string, text: string): void {
 function Workbench(props: {
   state: () => RegionViewState | null;
   onParamsChange: (p: Parameter[]) => void;
+  onGaps?: (g: GapsState) => void;
   bridge: { locate: (p: number, r: string) => void };
   pdf: PdfSource;
 }) {
@@ -241,6 +243,36 @@ function Workbench(props: {
   // folder.
   let partPages: PartPages | null = null;
 
+  // askGaps asks the server to run the corpus's recipes over the document just loaded, for mpn, and
+  // pushes what the run did not extract to the gaps panel (agni issue 1212). A slower answer for a
+  // document already replaced is dropped.
+  let gapsAsked = 0;
+  const askGaps = (s: RegionViewState, extracted: boolean, docIR: Document | undefined, mpn: string): void => {
+    const push = props.onGaps;
+    if (!push) return;
+    const asked = ++gapsAsked;
+    if (!extracted) {
+      push({ status: "unextracted" });
+      return;
+    }
+    push({ status: "loading" });
+    datasheetClient()
+      .getDerivation({ ...docTarget(s), mpn })
+      .then((r) => {
+        if (asked !== gapsAsked) return;
+        if (!r.extracted) push({ status: "unextracted" });
+        else if (!r.derives) push({ status: "noderive" });
+        else {
+          const gaps = r.manifest?.gaps ?? [];
+          push({ status: "ok", groups: groupGaps(gaps, docIR), total: gaps.length });
+        }
+      })
+      .catch((e) => {
+        console.error("asking for the derive run failed", e);
+        if (asked === gapsAsked) push({ status: "error", message: "Asking for the derive run failed (see console)." });
+      });
+  };
+
   // The outer load fetches the PDF document, its doc-IR, the saved PartSpec (shared, server) and the
   // per-user UI state (localStorage). Pages render on demand in pageImg below. `reload` is part of
   // the source so bumping it after an extract re-fetches.
@@ -299,9 +331,12 @@ function Workbench(props: {
       types = ui.types;
       otherRegions = otherUserRegions(ann.sets, author);
       saveUiState(...uiKey(s), ui);
+      const total = doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1;
+      setNumPages(total);
+      // A link that cites a page opens the document there (agni issue 1212). The page is set before
+      // the document, so the first raster is of that page rather than of page 1.
+      setPageNum(clampPage(s.want?.page ?? 1, total));
       setPdfDoc(doc);
-      setNumPages(doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1);
-      setPageNum(1);
       setShown(null);
       setRenderScale(BASE_SCALE);
       setView({ tx: 0, ty: 0, scale: BASE_SCALE });
@@ -310,6 +345,7 @@ function Workbench(props: {
       setNote(loadNote);
       // A pushed datasheet may have some pages read, and says how many of how many.
       const pushed = partPages ? { present: docResp.pagesPresent, total: partPages.pageCount, spans: partPages.spans() } : null;
+      askGaps(s, docResp.extracted, docIR, d?.mpn || wanted);
       return { extracted: docResp.extracted, doc: docIR, extractAvailable: docResp.extractAvailable, pushed };
     },
   );
@@ -1226,10 +1262,11 @@ export function workbenchIsland(
   eventBus: EventBus | null,
   onParamsChange: (p: Parameter[]) => void,
   pdf: PdfSource,
+  onGaps?: (g: GapsState) => void,
 ): { island: SolidIsland; view: RegionView } {
   const [state, setState] = signalView<RegionViewState | null>(null);
   const bridge = { locate: (_p: number, _r: string) => {} };
-  const island = new SolidIsland("ds-view", el, () => <Workbench state={state} onParamsChange={onParamsChange} bridge={bridge} pdf={pdf} />, eventBus);
+  const island = new SolidIsland("ds-view", el, () => <Workbench state={state} onParamsChange={onParamsChange} bridge={bridge} pdf={pdf} onGaps={onGaps} />, eventBus);
   return {
     island,
     view: {

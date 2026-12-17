@@ -58,6 +58,19 @@ describe("dsrouter", () => {
     expect(parseResolveUrl("/datasheets/resolve/LM1117", "?maker=")).toEqual({ mpn: "LM1117", symbol: "" });
   });
 
+  // agni issue 1212: the viewer's parts panel links a cited parameter to its page.
+  it("round-trips the page a citation names, and drops one that is not a page", () => {
+    const r = { mpn: "LM1117", symbol: "VIN", maker: "Texas Instruments", page: 5 };
+    const url = resolveToUrl(r);
+    expect(url).toBe("/datasheets/resolve/LM1117/VIN?maker=Texas+Instruments&page=5");
+    const at = new URL(url, "https://example.test");
+    expect(parseResolveUrl(at.pathname, at.search)).toEqual(r);
+    expect(resolveToUrl({ mpn: "LM1117", symbol: "VIN", page: 0 })).toBe("/datasheets/resolve/LM1117/VIN");
+    expect(parseResolveUrl("/datasheets/resolve/LM1117/VIN", "?page=0")).toEqual({ mpn: "LM1117", symbol: "VIN" });
+    expect(parseResolveUrl("/datasheets/resolve/LM1117/VIN", "?page=x")).toEqual({ mpn: "LM1117", symbol: "VIN" });
+    expect(parseResolveUrl("/datasheets/resolve/LM1117/VIN", "?page=2.5")).toEqual({ mpn: "LM1117", symbol: "VIN" });
+  });
+
   it("reads no part from a URL that is not a resolve URL", () => {
     expect(parseResolveUrl("/datasheets/resolve/")).toBeNull();
     expect(parseResolveUrl("/datasheets/mounts/ds/ti/LM1117.pdf")).toBeNull();

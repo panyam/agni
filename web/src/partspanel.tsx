@@ -3,6 +3,8 @@ import { SolidIsland, signalView } from "@panyam/tsappkit-solid";
 import type { EventBus } from "@panyam/tsappkit";
 import { type PartsState, type PartsView, emptyParts } from "./parts.js";
 import type { Parameter, PartSpec } from "@panyam/agni-client/gen/agni/v1/param/param_pb";
+import { resolveToUrl } from "@agni/web-shared/dsrouter.js";
+import type { PartRow } from "./parts.js";
 
 // LIMIT_LABEL maps the PartSpec LimitKind enum (0 unspecified / 1 abs-max / 2 recommended /
 // 3 characteristic) to the short badge a parameter row shows; the `lk-<n>` class colors it.
@@ -44,8 +46,7 @@ function fmtPins(p: Parameter, spec: PartSpec | undefined): string {
   return p.pinRefs.map((r) => names.get(r) || r).join(", ");
 }
 
-// fmtCitation renders the provenance back to the datasheet as doc ref + page + table/figure. It is
-// plain text; the deep-link to the extraction page is WS9-034.
+// fmtCitation renders the provenance back to the datasheet as doc ref + page + table/figure.
 function fmtCitation(p: Parameter): string {
   const pr = p.prov;
   if (!pr) return "";
@@ -56,11 +57,25 @@ function fmtCitation(p: Parameter): string {
   return bits.join(" ");
 }
 
+// partUrl opens the part's document in the workbench at datasheetsUrl, found through the corpus
+// listing as a review's unmet link finds it (agni issue 1212).
+export function partUrl(datasheetsUrl: string, part: PartRow): string {
+  return datasheetsUrl + resolveToUrl({ mpn: part.mpn, symbol: "", maker: part.spec?.manufacturer });
+}
+
+// citationUrl opens the part's document at the page a parameter cites, asking for the parameter's
+// symbol, so the workbench proposes the rows derive reads for it. A parameter citing no page opens the
+// document at its first.
+export function citationUrl(datasheetsUrl: string, part: PartRow, p: Parameter): string {
+  return datasheetsUrl + resolveToUrl({ mpn: part.mpn, symbol: p.symbol, maker: part.spec?.manufacturer, page: p.prov?.page });
+}
+
 // PartsPanel lists every datasheet-backed component (ref-des + MPN + parameter count). Clicking the
 // ref-des locates the component on the canvas (onLocate); the ▸ toggle expands the row into its
 // parameter tree (name/symbol, value, limit-kind, conditions, citation). A design with no joined
-// specs shows an empty-state hint.
-function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string) => void; staticHost: boolean }) {
+// specs shows an empty-state hint. With datasheetsUrl set, each MPN and citation links to the
+// workbench there, and with it "" both are plain text.
+function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string) => void; staticHost: boolean; datasheetsUrl: string }) {
   const [open, setOpen] = createSignal<Set<string>>(new Set());
   const toggle = (ref: string) =>
     setOpen((s) => {
@@ -77,7 +92,7 @@ function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string)
           <div class="parts-empty">
             {props.staticHost
               ? "No datasheet-backed parts in this design."
-              : "No datasheet-backed parts in this design. Serve with --params to enable."}
+              : "No datasheet-backed parts in this design. Serve with --datasheets to enable."}
           </div>
         }
       >
@@ -91,7 +106,11 @@ function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string)
                 <button type="button" class="parts-ref" onClick={() => props.onLocate(part.refDes)} title={`locate ${part.refDes}`}>
                   {part.refDes}
                 </button>
-                <span class="parts-mpn">{part.mpn}</span>
+                <Show when={props.datasheetsUrl} fallback={<span class="parts-mpn">{part.mpn}</span>}>
+                  <a class="parts-mpn" href={partUrl(props.datasheetsUrl, part)} target="_blank" rel="noopener noreferrer" title="open the part's datasheet in the workbench">
+                    {part.mpn}
+                  </a>
+                </Show>
                 <span class="parts-count">{part.spec?.parameters.length ?? 0} params</span>
                 <Show when={part.spec?.pins.length}>
                   <span class="parts-count">{part.spec?.pins.length} pins</span>
@@ -117,7 +136,11 @@ function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string)
                           <span class="parts-cond">@ {fmtConditions(p)}</span>
                         </Show>
                         <Show when={fmtCitation(p)}>
-                          <span class="parts-cite">{fmtCitation(p)}</span>
+                          <Show when={props.datasheetsUrl} fallback={<span class="parts-cite">{fmtCitation(p)}</span>}>
+                            <a class="parts-cite" href={citationUrl(props.datasheetsUrl, part, p)} target="_blank" rel="noopener noreferrer" title="open the cited page in the workbench">
+                              {fmtCitation(p)}
+                            </a>
+                          </Show>
                         </Show>
                       </li>
                     )}
@@ -134,18 +157,19 @@ function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string)
 
 // partsPanelIsland mounts the panel and returns its command-down view (setState). onLocate is the
 // intent up: the user clicked a component, so the presenter highlights it on the canvas. Same island
-// shape as coveragePanelIsland / findingsPanelIsland.
+// shape as coveragePanelIsland / findingsPanelIsland. opts.datasheetsUrl is the workbench's base URL,
+// from the page's data-datasheets-url, and "" when the server names none.
 export function partsPanelIsland(
   el: HTMLElement,
   eventBus: EventBus | null,
   handlers: { onLocate: (refDes: string) => void },
-  opts: { staticHost?: boolean } = {},
+  opts: { staticHost?: boolean; datasheetsUrl?: string } = {},
 ): { island: SolidIsland; view: PartsView } {
   const [state, setState] = signalView<PartsState>(emptyParts());
   const island = new SolidIsland(
     "parts",
     el,
-    () => <PartsPanel state={state} onLocate={handlers.onLocate} staticHost={opts.staticHost ?? false} />,
+    () => <PartsPanel state={state} onLocate={handlers.onLocate} staticHost={opts.staticHost ?? false} datasheetsUrl={opts.datasheetsUrl ?? ""} />,
     eventBus,
   );
   return { island, view: { setState } };

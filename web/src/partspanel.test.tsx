@@ -3,11 +3,11 @@ import { describe, it, expect, vi } from "vitest";
 import { partsPanelIsland } from "./partspanel.jsx";
 import type { PartsState } from "./parts.js";
 
-function mount(state: PartsState, staticHost = false) {
+function mount(state: PartsState, staticHost = false, datasheetsUrl = "") {
   const onLocate = vi.fn();
   const el = document.createElement("div");
   document.body.appendChild(el);
-  const panel = partsPanelIsland(el, null, { onLocate }, { staticHost });
+  const panel = partsPanelIsland(el, null, { onLocate }, { staticHost, datasheetsUrl });
   panel.island.activate();
   panel.view.setState(state);
   return { el, onLocate };
@@ -92,6 +92,43 @@ describe("partsPanel", () => {
     expect(row?.textContent).toContain("SNOS412Q p4"); // citation
   });
 
+  // agni issue 1212: a reviewer doubting a value opens the page it was read from.
+  it("links the part to its document and each citation to its page, with a workbench named", () => {
+    const cited = {
+      parts: [
+        {
+          refDes: "U1",
+          mpn: "LM1117MP-3.3/NOPB",
+          spec: {
+            manufacturer: "Texas Instruments",
+            parameters: [
+              { name: "Input voltage", symbol: "VIN", unit: "V", limitKind: 1, value: { max: 20 }, conditions: [], pinRefs: [], prov: { docRef: "ds", page: 5, tableOrFigure: "7.1" } },
+              { name: "Junction temperature", symbol: "TJ", unit: "C", limitKind: 1, value: { max: 150 }, conditions: [], pinRefs: [], prov: { docRef: "ds" } },
+            ],
+            pins: [],
+          },
+        },
+      ],
+    } as unknown as PartsState;
+    const { el } = mount(cited, false, "http://wb.test:8090");
+    const mpn = el.querySelector("a.parts-mpn") as HTMLAnchorElement;
+    expect(mpn.textContent).toBe("LM1117MP-3.3/NOPB");
+    expect(mpn.getAttribute("href")).toBe("http://wb.test:8090/datasheets/resolve/LM1117MP-3.3%2FNOPB?maker=Texas+Instruments");
+    (el.querySelector(".parts-toggle") as HTMLButtonElement).click();
+    const cites = [...el.querySelectorAll("a.parts-cite")] as HTMLAnchorElement[];
+    expect(cites.map((a) => a.textContent)).toEqual(["ds p5 7.1", "ds"]);
+    expect(cites[0].getAttribute("href")).toBe("http://wb.test:8090/datasheets/resolve/LM1117MP-3.3%2FNOPB/VIN?maker=Texas+Instruments&page=5");
+    expect(cites[1].getAttribute("href")).toBe("http://wb.test:8090/datasheets/resolve/LM1117MP-3.3%2FNOPB/TJ?maker=Texas+Instruments");
+  });
+
+  it("names the part and the citation as plain text with no workbench", () => {
+    const { el } = mount(state);
+    expect(el.querySelector(".parts-mpn")?.tagName).toBe("SPAN");
+    (el.querySelector(".parts-toggle") as HTMLButtonElement).click();
+    expect(el.querySelector(".parts-cite")?.tagName).toBe("SPAN");
+    expect(el.querySelectorAll("a")).toHaveLength(0);
+  });
+
   it("locates the component on ref-des click", () => {
     const { el, onLocate } = mount(state);
     (el.querySelector(".parts-ref") as HTMLButtonElement).click();
@@ -157,7 +194,7 @@ describe("partsPanel", () => {
   it("shows an empty hint when no parts are datasheet-backed", () => {
     const { el } = mount({ parts: [], corpusConnected: false });
     expect(el.querySelector(".parts-empty")).toBeTruthy();
-    expect(el.querySelector(".parts-empty")!.textContent).toContain("--params");
+    expect(el.querySelector(".parts-empty")!.textContent).toContain("--datasheets");
   });
 
   it("leaves the flag out of the empty hint on a static page", () => {

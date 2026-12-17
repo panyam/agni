@@ -318,6 +318,10 @@ func newWorkbenchMuxFor(ms *mountset.Table, access workbenchAccess, webDir strin
 		sources = append(sources, src)
 	}
 	svc.WithCandidates(append(sources, candidate.RetrievalSource{})...)
+	// The same corpus runs its recipes for the workbench's gap list (agni issue 1212).
+	if dv, ok := corpusStore.(dsservice.Deriver); ok {
+		svc.WithDeriver(dv)
+	}
 	path, handler := dsapiconnect.NewDatasheetServiceHandler(svc, dsserver.CodedErrors())
 	api.Handle(path, handler)
 	// The workbench lists its folders through the engine's own WorkspaceService, over these mounts.

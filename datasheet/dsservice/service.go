@@ -17,6 +17,7 @@ import (
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/datasheet/candidate"
 	candpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/candidate"
+	derivepb "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
 	docpb "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	dsapi "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi"
 	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
@@ -200,6 +201,7 @@ type DatasheetService struct {
 	extractor   DocExtractor
 	annotations AnnotationStore
 	sources     []candidate.Source
+	deriver     Deriver
 	// clock stamps a saved draft's update_time. Nil reads time.Now, and a test sets it.
 	clock func() time.Time
 }
@@ -223,6 +225,56 @@ func NewDatasheetService(loader DocLoader, drafts DraftStore, extractor DocExtra
 func (s *DatasheetService) WithCandidates(sources ...candidate.Source) *DatasheetService {
 	s.sources = sources
 	return s
+}
+
+// Deriver runs a corpus's recipes over a document's doc-IR for one part and returns the run's
+// manifest. The error return is for a structural failure, such as a recipe that does not compile or a
+// listing that cannot be read. What the run did not extract is a gap in the manifest, never an error.
+type Deriver interface {
+	Derivation(ctx context.Context, d *docpb.Document, mpn string) (*derivepb.RunManifest, error)
+}
+
+// WithDeriver sets the corpus GetDerivation runs, the one that derives values for a check. With none,
+// GetDerivation answers derives=false (agni issue 1212).
+func (s *DatasheetService) WithDeriver(d Deriver) *DatasheetService {
+	s.deriver = d
+	return s
+}
+
+// unnamedPart is the part a derivation runs for when neither the request nor the doc-IR names one.
+// derive.Run keys what it emits on a part number, and the manifest is all GetDerivation returns.
+const unnamedPart = "UNNAMED"
+
+// GetDerivation runs the deriver over the datasheet's doc-IR for the request's part, else the part
+// the doc-IR's title names. A datasheet with no doc-IR answers extracted=false, and a service with no
+// deriver answers derives=false. A deriver that fails is an internal error.
+func (s *DatasheetService) GetDerivation(ctx context.Context, req *dsapi.GetDerivationRequest) (*dsapi.GetDerivationResponse, error) {
+	t, err := targetOf(req.GetUri(), req.GetDatasheet())
+	if err != nil {
+		return nil, err
+	}
+	d, err := s.document(ctx, t)
+	if err != nil {
+		return nil, classifyLoad(err)
+	}
+	if d == nil {
+		return &dsapi.GetDerivationResponse{Derives: s.deriver != nil}, nil
+	}
+	if s.deriver == nil {
+		return &dsapi.GetDerivationResponse{Extracted: true}, nil
+	}
+	mpn := strings.TrimSpace(req.GetMpn())
+	if mpn == "" {
+		mpn = strings.TrimSpace(d.GetTitle())
+	}
+	if mpn == "" {
+		mpn = unnamedPart
+	}
+	m, err := s.deriver.Derivation(ctx, d, mpn)
+	if err != nil {
+		return nil, fmt.Errorf("%w: deriving the datasheet failed: %s", service.ErrInternal, err)
+	}
+	return &dsapi.GetDerivationResponse{Extracted: true, Derives: true, Manifest: m}, nil
 }
 
 // ProposeCandidates asks each source for the part's symbol in the datasheet's doc-IR, and returns

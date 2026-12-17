@@ -233,6 +233,10 @@ workbench and publish it, and the next check judges the part. A server with no P
 `agnids params serve`, derives nothing and names each part's `source_url`.
 `examples/datasheet-resolve` walks this case end to end.
 
+The workbench's Not extracted section lists what the recipes left out of the open datasheet, such
+as a table no recipe classifies, grouped by kind. A gap on a table opens that table's page. A
+server without `--recipes` says it runs none.
+
 ### Approved alternates
 
 Say Jetson's 100 nF cap is Murata's GRM155R61H104KE14D, and the team also approves Samsung's
@@ -305,6 +309,9 @@ The workbench at `/datasheets/` opens on "Which part?" (agni issue 2578).
   Each result shows whether the part has a spec, a draft, only a datasheet, or nothing.
 - **Parts your boards need data for** shows `ListDatasheetWork`. A row opens
   `/datasheets/resolve/<mpn>/<symbol>`.
+- In the viewer's Parts panel, with `agni serve --workbench-url` set, a part's MPN opens its
+  document, and a parameter's citation opens `/datasheets/resolve/<mpn>/<symbol>?page=<n>` at the
+  cited page.
 - Below are the drafts and pushed datasheets, each with "Pages X of N extracted".
 - **Add a datasheet** hashes the PDF in the browser, creates the record without sending the PDF,
   and prints the push command. The browser hashes only on https or localhost.

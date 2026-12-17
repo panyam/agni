@@ -133,7 +133,7 @@
     <div data-dock-panel="tables" class="dock-body"><div id="tables-panel" data-component="tables"></div></div>
     <div data-dock-panel="review" class="dock-body"><div id="review-panel" data-component="review" data-datasheets-url="{{ .DatasheetsURL }}"></div></div>
     <!-- WS9-035: the datasheet-params panel (per-component parameter tree) mounts here -->
-    <div data-dock-panel="parts" class="dock-body"><div id="parts-panel" data-component="parts"></div></div>
+    <div data-dock-panel="parts" class="dock-body"><div id="parts-panel" data-component="parts" data-datasheets-url="{{ .DatasheetsURL }}"></div></div>
     <!-- WS9-005: the visual diff — the chrome bar island plus two synced canvases (plain DOM), each an SVG host over a WebGL canvas (agni issue 1335) -->
     <div data-dock-panel="diff" class="diff-wrap">
       <div id="diff-bar" data-component="diff-bar"></div>
