@@ -243,9 +243,10 @@ assemble it by hand.
 
 Each link carries:
 
-- **the design's declared entry and its content hash.** Pointing `check` at the folder, at a
-  companion or at the entry file gives the same link. On open, the viewer compares the hash before it
-  draws. A match is silent. A verdict id still resolves on an edited design, so different bytes get a
+- **the design's declared entry and its identity.** The identity is a hash over every file in the
+  folder that holds the entry, so editing a sub-sheet or the board changes it. Pointing `check` at
+  the folder, at a companion or at the entry file gives the same link. On open, the viewer compares
+  the identity before it draws. A match is silent. A verdict id still resolves on an edited design, so different bytes get a
   banner that the highlight may be about a different net. A file the server could not hash gets a weaker banner of its own.
 - **the rule and the verdict's subjects**, as `rule=` and `subject=` in `--subject`'s spelling. The
   viewer then runs that one rule on those subjects. `part:MPN` lights every instance of the part, and

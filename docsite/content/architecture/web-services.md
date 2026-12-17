@@ -452,8 +452,9 @@ request waiting on a cancelled read builds it again.
 
 ### Both hosts answer alike
 
-The browser reads through `fshost` and the server through `osLoader`, and two adapters behind one
-port can disagree with nothing erroring (C32). `TestWasmEngineAnswersAsTheServerDoes` asks both hosts
+The browser and the server both read through `fshost.Host` (agni issue 864). The server's mounts
+come from its mount table, and the browser's from the files the page sent it. The two trees can
+still differ, as a lazy mount or an archive can, with nothing erroring (C32). `TestWasmEngineAnswersAsTheServerDoes` asks both hosts
 the viewer's opening questions and requires identical answers. `make wasm-test` runs the exports
 under Node. The browser suite requires the same findings under both engines, and on `wasm` only
 listings and file reads on the network.
