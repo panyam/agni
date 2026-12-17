@@ -720,7 +720,7 @@ func (c *DesignCache) peek(ctx context.Context, key string) (any, bool) {
 	default:
 		return nil, false
 	}
-	if e.err != nil || !(e.byContent || e.touched.Unchanged()) {
+	if e.err != nil || !(e.byContent || e.touched.UnchangedIn(ctx)) {
 		return nil, false
 	}
 	c.hits.Add(1)
@@ -769,7 +769,7 @@ func (c *DesignCache) getEntry(ctx context.Context, key string, codec *protoCode
 			case <-ctx.Done():
 				return nil, ctx.Err()
 			}
-			if e.err == nil && (e.byContent || e.touched.Unchanged()) {
+			if e.err == nil && (e.byContent || e.touched.UnchangedIn(ctx)) {
 				c.hits.Add(1)
 				outer.Merge(e.touched)
 				cached(ctx, key, "memory")

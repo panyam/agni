@@ -237,7 +237,7 @@ func (r *ProjectResolver) Snapshot(ctx context.Context, name string) (context.Co
 	if err := r.entryAllowed(ctx, e); err != nil {
 		return ctx, Snap{}, err
 	}
-	if e.touched.Len() > 0 && !e.touched.Unchanged() {
+	if e.touched.Len() > 0 && !e.touched.UnchangedIn(ctx) {
 		changed := e.changedTiers(ctx)
 		e.mu.Lock()
 		def := definitionOf(e.def)
@@ -473,6 +473,9 @@ func (s *SnapshotService) keep(ctx context.Context, name string, e *snapshotEntr
 // ingest again without first asking, to a host that may or may not hold it. The same id with a
 // different definition is ErrAlreadyExists.
 func (s *SnapshotService) Ingest(ctx context.Context, req *webapi.IngestRequest) (*webapi.Snapshot, error) {
+	// A warm ingest checks every kept part of the design, and the parts read the same files, so the
+	// ingest stamps each file once (agni issue 2724).
+	ctx = formats.WithStampMemo(ctx)
 	def := s.projects.nameStoredEntry(ctx, definitionOf(req.GetSnapshot()))
 	if err := s.projects.allowed(ctx, def); err != nil {
 		return nil, err
@@ -885,7 +888,7 @@ func (s *SnapshotService) designMoved(ctx context.Context, e *snapshotEntry, def
 	if def.GetDesign() == "" {
 		return false
 	}
-	if e.touched.Len() > 0 && !e.touched.Unchanged() {
+	if e.touched.Len() > 0 && !e.touched.UnchangedIn(ctx) {
 		return true
 	}
 	uri, err := s.designURI(ctx, def)

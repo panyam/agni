@@ -10,6 +10,7 @@ import (
 	"connectrpc.com/connect"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/version"
+	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
 	"github.com/panyam/goapplib/immutable"
 )
@@ -84,7 +85,7 @@ func (a API) Register(mux *http.ServeMux, queryOpts ...connect.HandlerOption) []
 	}
 	// Timing wraps every handler, outermost, so a request's total includes the budget's own work.
 	timed := connect.WithHandlerOptions(
-		connect.WithInterceptors(append([]connect.Interceptor{a.Timing.Interceptor(), refreshedHeader()}, a.Hooks...)...),
+		connect.WithInterceptors(append([]connect.Interceptor{a.Timing.Interceptor(), refreshedHeader(), stampMemo()}, a.Hooks...)...),
 		fastGzip(),
 	)
 	// CodedErrors goes last, so it runs inside every other interceptor (agni issue 2448).
@@ -235,6 +236,16 @@ func refreshedHeader() connect.UnaryInterceptorFunc {
 				resp.Header().Set(SnapshotRefreshedHeader, strings.Join(changed, ", "))
 			}
 			return resp, err
+		}
+	}
+}
+
+// stampMemo puts a stamp memo on each request, so every kept read the request checks stamps a file
+// once (formats.WithStampMemo, agni issue 2724).
+func stampMemo() connect.UnaryInterceptorFunc {
+	return func(next connect.UnaryFunc) connect.UnaryFunc {
+		return func(ctx context.Context, req connect.AnyRequest) (connect.AnyResponse, error) {
+			return next(formats.WithStampMemo(ctx), req)
 		}
 	}
 }
