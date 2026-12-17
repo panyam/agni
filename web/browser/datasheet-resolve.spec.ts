@@ -7,6 +7,9 @@
 // The fixture is the datasheet module's LM1117 doc-IR, with its page renumbered to 1, beside a
 // one-page PDF the repo already carries. TI's PDF is not in the repo, and the walk checks the
 // workbench's wiring, never what pdf.js draws.
+//
+// A second document, listed for TL431, has three blank pages with the same tables on page 3. A link
+// that cites page 3, as the viewer's parts panel writes one, opens it there (agni issue 1212).
 
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import type { Browser } from "playwright-core";
@@ -25,6 +28,25 @@ let browser: Browser;
 let server: Server;
 let corpus: string;
 
+// blankPdf writes a PDF of n empty pages, with the byte offsets its cross-reference table needs.
+function blankPdf(n: number): string {
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    `<< /Type /Pages /Kids [${Array.from({ length: n }, (_, i) => `${i + 3} 0 R`).join(" ")}] /Count ${n} >>`,
+    ...Array.from({ length: n }, () => "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >>"),
+  ];
+  let out = "%PDF-1.4\n";
+  const offsets: number[] = [];
+  objs.forEach((o, i) => {
+    offsets.push(out.length);
+    out += `${i + 1} 0 obj\n${o}\nendobj\n`;
+  });
+  const xref = out.length;
+  out += `xref\n0 ${objs.length + 1}\n0000000000 65535 f \n`;
+  for (const o of offsets) out += `${String(o).padStart(10, "0")} 00000 n \n`;
+  return out + `trailer\n<< /Size ${objs.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+}
+
 beforeAll(async () => {
   const lab = mkdtempSync(join(tmpdir(), "agni-resolve-"));
   const docs = join(lab, "docs", "ti");
@@ -34,9 +56,20 @@ beforeAll(async () => {
   copyFileSync(join(repoRoot, "datasheet", "tools", "pdf2doc", "testdata", "warmup.pdf"), join(docs, "LM1117.pdf"));
   const docIR = readFileSync(join(testdata, "lm1117-docir.textproto"), "utf8").replace(/^  number: 4$/m, "  number: 1");
   writeFileSync(join(docs, "LM1117.doc.textproto"), docIR);
+  writeFileSync(join(docs, "TL431.pdf"), blankPdf(3));
+  const threePages = readFileSync(join(testdata, "lm1117-docir.textproto"), "utf8")
+    .replace(/^  number: 4$/m, "  number: 3")
+    .replace(/^page_count: 1$/m, "page_count: 3")
+    .replace(/^content_hash: .*$/m, 'content_hash: "sha256:tl431-three-pages"');
+  writeFileSync(join(docs, "TL431.doc.textproto"), threePages);
   writeFileSync(
     join(corpus, "index.yaml"),
-    ["documents:", "  - pdf: ti/LM1117.pdf", "    kind: datasheet", "    title: LM1117 LDO", "    covers: [LM1117]", "    variants: [LM1117]", ""].join("\n"),
+    [
+      "documents:",
+      "  - pdf: ti/LM1117.pdf", "    kind: datasheet", "    title: LM1117 LDO", "    covers: [LM1117]", "    variants: [LM1117]",
+      "  - pdf: ti/TL431.pdf", "    kind: datasheet", "    title: TL431 reference", "    covers: [TL431]", "    variants: [TL431]",
+      "",
+    ].join("\n"),
   );
 
   // agnids is the datasheet module's binary, which the suite's setup does not build.
@@ -117,4 +150,19 @@ describe("resolving a part's value in the workbench", () => {
     expect(spec).toMatch(/method: "derive\//);
     expect(spec).toMatch(/verification: \{\s+by: "[^"]+"\s+doc_content_hash: "sha256:lm1117-snos412q-fixture"/);
   }, 600_000);
+
+  // agni issue 1212: the parts panel's citation link names the page, and the document opens there.
+  it("opens the document at the page a link cites, and at its first page with none", async () => {
+    await withPage(browser, async (page) => {
+      await page.goto(`${server.base}/datasheets/resolve/TL431/VIN?page=3`);
+      await expect.poll(() => page.locator(".rs-note").textContent(), { timeout: 30_000 }).toBe("Opened TL431 reference.");
+      await expect.poll(() => page.locator(".ds-pageinput").inputValue(), { timeout: 30_000 }).toBe("3");
+      await expect.poll(() => page.locator(".ds-region").count(), { timeout: 30_000 }).toBeGreaterThan(0);
+
+      await page.goto(`${server.base}/datasheets/resolve/TL431/VIN`);
+      await expect.poll(() => page.locator(".rs-note").textContent(), { timeout: 30_000 }).toBe("Opened TL431 reference.");
+      await expect.poll(() => page.locator(".ds-pageinput").inputValue(), { timeout: 30_000 }).toBe("1");
+      expect(await page.locator(".ds-region").count()).toBe(0);
+    });
+  }, 300_000);
 });

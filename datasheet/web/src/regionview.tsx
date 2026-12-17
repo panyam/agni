@@ -300,8 +300,10 @@ function Workbench(props: {
       otherRegions = otherUserRegions(ann.sets, author);
       saveUiState(...uiKey(s), ui);
       setPdfDoc(doc);
-      setNumPages(doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1);
-      setPageNum(1);
+      const total = doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1;
+      setNumPages(total);
+      // A link that cites a page opens the document there (agni issue 1212).
+      setPageNum(clampPage(s.want?.page ?? 1, total));
       setShown(null);
       setRenderScale(BASE_SCALE);
       setView({ tx: 0, ty: 0, scale: BASE_SCALE });
