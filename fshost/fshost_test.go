@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"strconv"
@@ -140,5 +141,31 @@ func TestAGuardedHostRefusesAMountTheCallerMayNotRead(t *testing.T) {
 	}
 	if hash, err := h.DesignHash(ctx, mounts.URI{Mount: "open", Path: "board.kicad_sch"}); err != nil || hash == "" {
 		t.Errorf("DesignHash in the open mount = %q, %v; want a hash", hash, err)
+	}
+}
+
+func TestAHostReadsItsHostFoldersAndNoURINamesThem(t *testing.T) {
+	syms, models := t.TempDir(), t.TempDir()
+	if err := os.WriteFile(filepath.Join(syms, "r.sym"), []byte("v {xschem}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(models, "R.3dshapes"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(models, "R.3dshapes", "r.step"), []byte("ISO-10303-21;"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h := New(Mount{Name: "m", FS: fstest.MapFS{"top.sch": {Data: []byte("v {xschem}")}}}).WithHostFolders([]string{syms}, []string{models}, map[string]string{"ANT3DMDL": models})
+	v := h.view()
+	for _, name := range []string{v.loader.SymbolPaths[0] + "/r.sym", v.loader.ModelPaths[0] + "/R.3dshapes/r.step", v.loader.ModelVars["ANT3DMDL"] + "/R.3dshapes/r.step"} {
+		if _, err := fs.ReadFile(v.root, name); err != nil {
+			t.Errorf("the loader can't read %s: %v", name, err)
+		}
+	}
+	if got := h.Mounts(); len(got) != 1 || got[0].Name != "m" {
+		t.Errorf("Mounts = %v, want only m", got)
+	}
+	if _, err := h.Workspace().ReadFile(context.Background(), mounts.URI{Mount: v.loader.SymbolPaths[0], Path: "r.sym"}); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a URI naming a host folder read it: %v", err)
 	}
 }

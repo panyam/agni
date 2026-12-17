@@ -8,7 +8,10 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
+	"os"
 	"path"
+	"slices"
 	"strings"
 
 	"github.com/panyam/agni/core/check/naming"
@@ -37,6 +40,10 @@ type Host struct {
 	hashRoot fs.FS
 	// guard refuses a read the caller may not make. WithGuard sets it.
 	guard *service.AccessGuard
+	// folders are host folders a read may open beside the mounts, such as --symbol-path's, and base
+	// is the loader that names them. WithHostFolders sets both.
+	folders []Mount
+	base    formats.Loader
 }
 
 // Source lists the mounts a Host serves. A Host asks it on every read, so a server's mount table,
@@ -75,8 +82,44 @@ func NewFrom(src Source) *Host {
 }
 
 func (h *Host) compose(ms []Mount) view {
-	root := Root(ms)
-	return view{mounts: ms, root: root, loader: &formats.Loader{FS: root, SourceName: withinMount}}
+	root := Root(append(slices.Clone(ms), h.folders...))
+	l := h.base
+	l.FS, l.SourceName = root, withinMount
+	return view{mounts: ms, root: root, loader: &l}
+}
+
+// WithHostFolders lets every read open the host folders a server is configured with, as a read off
+// the host filesystem can (agni issue 864). symbols are searched for symbol libraries, as
+// formats.Loader.SymbolPaths. models stand for a KiCad board's 3D model libraries, as ModelPaths.
+// vars map a model path variable to its folder, as ModelVars.
+//
+// Each folder is served under a mount name that no URI can name, since a mount name is lowercase, so
+// a caller reads it only through a read that searches it.
+func (h *Host) WithHostFolders(symbols, models []string, vars map[string]string) *Host {
+	h.folders, h.base = nil, formats.Loader{}
+	add := func(kind string, i int, dir string) string {
+		name := fmt.Sprintf("%s-%d", kind, i)
+		h.folders = append(h.folders, Mount{Name: name, FS: os.DirFS(dir)})
+		return name
+	}
+	for i, d := range symbols {
+		h.base.SymbolPaths = append(h.base.SymbolPaths, add("Symbols", i, d))
+	}
+	for i, d := range models {
+		h.base.ModelPaths = append(h.base.ModelPaths, add("Models", i, d))
+	}
+	names := slices.Sorted(maps.Keys(vars))
+	for i, v := range names {
+		if h.base.ModelVars == nil {
+			h.base.ModelVars = map[string]string{}
+		}
+		h.base.ModelVars[v] = add("Vars", i, vars[v])
+	}
+	if h.fixed != nil {
+		v := h.compose(h.fixed.mounts)
+		h.fixed = &v
+	}
+	return h
 }
 
 // WithGuard has every read check g first, so a caller who may not read a mount gets g's refusal
