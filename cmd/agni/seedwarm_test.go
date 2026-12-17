@@ -97,6 +97,19 @@ func TestAWarmUnderWayForADesignStartsNoOther(t *testing.T) {
 	}
 	close(lister.release)
 	waitKept(t, s)
+	// The warm keeps its seed before it clears its mark, so the test waits for both. A warm made in
+	// between finds the first still under way, and rightly lists nothing.
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(5 * time.Millisecond) {
+		s.mu.Lock()
+		under := len(s.warming)
+		s.mu.Unlock()
+		if under == 0 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatal("the first warm never finished")
+		}
+	}
 
 	// Once the first is done, a later warm lists again, since the files may have moved.
 	s.warm("tut", "boards/gateway")

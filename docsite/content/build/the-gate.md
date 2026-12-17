@@ -332,7 +332,8 @@ or when the viewer reports no event for its action.
 - `HEADED=0` runs it headless and straight through, for a script or an agent logging the mission.
 
 **`make try JOURNEY=<name>`** plays one journey from `web/browser/journeys.ts` in a visible Chrome,
-with a recording's pace and captions. Then it hands you the browser until you close the window.
+with a recording's pace and captions, through goapplib's `tsappkit-walk`. Then it hands you the
+browser until you close the window.
 `make try` alone lists the journeys. It rebuilds the bundle and the wasm only when their sources
 changed, and opens in SVG as the gate's headless pages do.
 
@@ -343,7 +344,7 @@ changed, and opens in SVG as the gate's headless pages do.
 | `DEMO_DESIGN=cut` | plays on the committed cut rather than Jetson's whole board |
 | `RECORD=1` | records the window, your clicks included, to `/tmp/agni-demo/<name>-try.mp4`; close the window, not Chrome |
 | `HANDOVER=0` | closes the browser when the journey ends |
-| `HEADED=0` | records headless at 1920 by 1080 as `/tmp/agni-demo/<name>.mp4` for the docsite and README videos, and fails on a page error |
+| `HEADED=0` | records headless at 1920 by 1080 as `/tmp/agni-demo/<name>.mp4` for the docsite and README videos, with a screenshot per step and `guide.md` in `/tmp/agni-demo/<name>-walk`, and fails on a page error |
 
 **A Chromium that is present can still be the wrong one.** Playwright pins a browser BUILD per
 release. A cache holding only chromium 1243 fails `playwright-core` 1.62.1, which wants 1234, with

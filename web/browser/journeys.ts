@@ -9,6 +9,7 @@
 // Add a journey here when the viewer gives a reader something new to see. The mission issue lists
 // the backlog.
 
+import type { Browse, Pace, Step as WalkStep } from "@panyam/tsappkit-walk";
 import type { Page } from "playwright-core";
 import { BOARD_ON_CANVAS, PANE, TITLE, centreOf, centredIn } from "./picks.js";
 import { zoomStep } from "./zoomstep.js";
@@ -168,23 +169,10 @@ export const designs: Record<string, Design> = {
   },
 };
 
-// Pace is how a journey moves. The gate plays at test pace, all zeros. A recording waits so a viewer
-// can follow, and moves the cursor to a target before it clicks.
-export interface Pace {
-  caption: number; // how long a caption shows before its step, in ms
-  settle: number; // how long a step's result stays on screen afterwards, in ms
-  typeDelay: number; // ms between typed keys
-  moveSteps: number; // mouse moves on the way to a click
-  perWord: number; // ms a caption stays up for each of its words, beyond the caption time
-}
-
-export const testPace: Pace = { caption: 0, settle: 0, typeDelay: 0, moveSteps: 1, perWord: 0 };
-export const viewerPace: Pace = { caption: 1800, settle: 1600, typeDelay: 140, moveSteps: 40, perWord: 260 };
-
-// readingTime is how long a caption stays up before its step, at least the pace's caption time and
-// longer for a caption with more to read.
-export const readingTime = (pace: Pace, text: string): number =>
-  pace.caption > 0 ? Math.max(pace.caption, text.split(/\s+/).length * pace.perWord) : 0;
+// Pace is how a journey moves, and tsappkit-walk keeps it (agni issue 2713). The gate plays at test
+// pace, all zeros. A recording waits so a viewer can follow, and moves the cursor to a target before
+// it clicks.
+export { type Pace, readingTime, testPace, viewerPace } from "@panyam/tsappkit-walk";
 
 // Reader is what a step acts through, at the journey's pace.
 export interface Reader {
@@ -207,6 +195,45 @@ export interface Step {
 
 // captionOf is the text a step shows on a design.
 export const captionOf = (s: Step, d: Design): string => (typeof s.caption === "string" ? s.caption : s.caption(d));
+
+// readerOf is the Reader a step acts through when tsappkit-walk plays it (agni issue 2713). A click
+// lands on a point of the canvas, where no element stands for what it hits, so it goes through
+// clickAt. Typing and keys go to whatever has the focus, as a reader's do.
+export function readerOf(b: Browse, base: string): Reader {
+  const wait = (ms: number) => (ms > 0 ? b.page.waitForTimeout(ms) : Promise.resolve());
+  return {
+    page: b.page,
+    base,
+    pace: b.pace,
+    async click(x, y) {
+      await b.clickAt(x, y);
+    },
+    async type(text) {
+      await b.page.keyboard.type(text, { delay: b.pace.typeDelay });
+    },
+    async press(key) {
+      await wait(b.pace.typeDelay * 2);
+      await b.press(key);
+    },
+  };
+}
+
+// stepsFor is a journey on one design as tsappkit-walk's steps: the steps the design plays, each with
+// its caption on that design. An id is the caption's first words, so a failure and a screenshot name
+// the step a reader would recognise.
+export function stepsFor(j: Journey, d: Design, base: string): WalkStep[] {
+  const used = new Set<string>();
+  return j.steps
+    .filter((s) => !s.skip?.(d))
+    .map((s) => {
+      const text = captionOf(s, d);
+      const stem = text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").split("-").slice(0, 6).join("-") || "step";
+      let id = stem;
+      for (let n = 2; used.has(id); n++) id = `${stem}-${n}`;
+      used.add(id);
+      return { id, text, run: (b: Browse) => s.run(readerOf(b, base), d) };
+    });
+}
 
 export interface Journey {
   name: string;
