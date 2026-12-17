@@ -123,6 +123,28 @@ func (t *Touched) Unchanged() bool {
 	return true
 }
 
+// Changed returns every recorded name that no longer stamps as it did, sorted. A stale snapshot names
+// the tiers among them (agni issue 1498).
+func (t *Touched) Changed() []string {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	seen := make(map[string]touch, len(t.seen))
+	for n, v := range t.seen {
+		seen[n] = v
+	}
+	t.mu.Unlock()
+	var out []string
+	for n, v := range seen {
+		if takeStamp(v.fsys, n) != v.s {
+			out = append(out, n)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 // note records name as it stamps now. A name keeps the first stamp it got. Say a file is edited
 // between two opens within one read. The next check then reads it as changed, rather than as
 // whatever it was last.

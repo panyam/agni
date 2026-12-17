@@ -33,6 +33,9 @@ type Host struct {
 	mounts []Mount
 	root   fs.FS
 	loader *formats.Loader
+	sums   SumCache
+	// hashRoot is what DesignHash walks, when it differs from root. WithHashMounts says why.
+	hashRoot fs.FS
 }
 
 // New serves ms. Every read goes through one formats.Loader over the composed Root, and provenance
@@ -40,6 +43,14 @@ type Host struct {
 func New(ms ...Mount) *Host {
 	h := &Host{mounts: ms, root: Root(ms)}
 	h.loader = &formats.Loader{FS: h.root, SourceName: withinMount}
+	return h
+}
+
+// WithHashMounts has DesignHash walk ms in place of the mounts New was given. ms names the same
+// files. A browser engine holds a board back until a question reads it, and opening the placeholder
+// marks the question as needing the board, so it hashes the mounts beneath that layer.
+func (h *Host) WithHashMounts(ms ...Mount) *Host {
+	h.hashRoot = Root(ms)
 	return h
 }
 
@@ -194,14 +205,18 @@ func (h *Host) Convention(_ context.Context, uri mounts.URI) (*configpb.NamingCo
 	return naming.Parse(b)
 }
 
-// DesignHash is "sha256:<hex>" over the design's entry file, or "" for an unreadable one inside the
-// mount. The caller passes a resolved tier (see service.Loader).
+// DesignHash is FileSetHash over the folder that holds the design's entry, or "" for an unreadable
+// entry inside the mount. The caller passes a resolved tier (see service.Loader).
 func (h *Host) DesignHash(_ context.Context, uri mounts.URI) (string, error) {
 	n, err := h.name(uri)
 	if err != nil {
 		return "", err
 	}
-	return ContentHash(h.root, n), nil
+	root := h.root
+	if h.hashRoot != nil {
+		root = h.hashRoot
+	}
+	return FileSetHash(root, n, &h.sums), nil
 }
 
 // ContentHash is "sha256:<hex>" over one file, or "" when it cannot be read. A verdict link is

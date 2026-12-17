@@ -12,15 +12,15 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/num"
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/timing"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
-	"github.com/panyam/agni/gen/go/agni/v1/store"
+	storepb "github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/readers/formats"
+	"github.com/panyam/goapplib/storage/mounts"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/emptypb"
 )
@@ -140,8 +140,9 @@ type snapshotEntry struct {
 	// upload is the host of the files a client sent, nil for a snapshot of the host's own files. A
 	// snapshot holds its upload, so it is still readable however many uploads come after it.
 	upload *uploadHost
-	// changedTiers names the tiers whose entry file no longer hashes as it did, for a stale error. It
-	// names tiers rather than the files in touched, since on a server those are host paths (C28).
+	// changedTiers names the tiers a stale snapshot may have read a moved file through, for a stale
+	// error. It names tiers rather than the files in touched, since on a server those are host paths
+	// (C28).
 	changedTiers func(ctx context.Context) []string
 	used         uint64
 	// packHashes are the hashes of the packs the definition named, as read, in its order (agni issue
@@ -742,18 +743,28 @@ func (s *SnapshotService) load(ctx context.Context, name string, def *webapi.Sna
 			out.Consistency = consistency(b.model.Components(), bg)
 		}
 	}
-	// Only the netlist's entry is hashed. An open hashes that file anyway for its verdict links.
-	// Hashing every tier hashed Jetson's 81 MB board on every ingest, about a second in wasm on each
-	// worker.
+	// The netlist tier's hash covers every file in the design's folder, board and sub-sheets included
+	// (agni issue 1498). A host that knows a file's hash, from its stamp or from the server's listing,
+	// doesn't read the file for it.
 	tiers := []mounts.URI{nu, bu, gu}
-	hash := tierHash(rctx, ld, nu)
-	e.snap.Revision = revisionOf(def, tiers, hash)
-	e.changedTiers = func(ctx context.Context) []string {
-		if tierHash(ctx, ld, nu) != hash {
-			return []string{nu.String()}
+	e.snap.Revision = revisionOf(def, tiers, tierHash(rctx, ld, nu))
+	e.changedTiers = func(context.Context) []string {
+		// A tier whose own file moved is named alone. A touched name is the file's path in a host's
+		// tree or on its disk, and either ends with the tier's path in its mount.
+		var moved []string
+		for _, n := range e.touched.Changed() {
+			n = strings.ReplaceAll(n, `\`, "/")
+			for _, t := range tiers {
+				if !t.IsZero() && strings.HasSuffix(n, "/"+t.Path) && !slices.Contains(moved, t.String()) {
+					moved = append(moved, t.String())
+				}
+			}
 		}
-		// The file that moved was another tier's, or one a tier read beneath its entry (a sub-sheet,
-		// a symbol library), so every tier is named, since any of them may have read it.
+		if len(moved) > 0 {
+			return moved
+		}
+		// The file that moved was one a tier read beneath its entry (a sub-sheet, a symbol library),
+		// so every tier is named, since any of them may have read it.
 		var all []string
 		for _, t := range tiers {
 			if !t.IsZero() && !slices.Contains(all, t.String()) {
@@ -958,7 +969,7 @@ func definitionOf(s *webapi.Snapshot) *webapi.Snapshot {
 	}
 }
 
-// tierHash is the content hash of a tier's entry file, for a loader that hashes, or "".
+// tierHash is a tier's DesignHash, for a loader that hashes, or "".
 func tierHash(ctx context.Context, loader SnapshotLoader, t mounts.URI) string {
 	hasher, _ := loader.(interface {
 		DesignHash(ctx context.Context, uri mounts.URI) (string, error)

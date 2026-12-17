@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"context"
+	"os"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -347,11 +348,14 @@ func TestVerdictLinkPathAndHashNameOneArtifact(t *testing.T) {
 	ll := &localLoader{loader: newLoader()}
 	ctx := context.Background()
 
-	// The companion hashes differently from the entry, or the assertion below proves nothing.
-	if hashSource(filepath.Join(dir, "gateway.kicad_sch")) == hashSource(filepath.Join(dir, "gateway.edn")) {
-		t.Fatal("the fixture's entry and companion hash alike, so a link naming the wrong one would pass")
+	// The entry and the companion are one design, so they carry one identity (agni issue 1498), and
+	// that identity moves when the companion does.
+	entry := hashSource(filepath.Join(dir, "gateway.edn"))
+	if entry == "" || hashSource(filepath.Join(dir, "gateway.kicad_sch")) != entry {
+		t.Fatalf("the entry and the companion hash %q and %q, want one identity", entry, hashSource(filepath.Join(dir, "gateway.kicad_sch")))
 	}
 
+	var hashes []string
 	for _, arg := range []string{"mount://demo", "mount://demo/gateway.kicad_sch", "mount://demo/gateway.edn"} {
 		path, hash, why := verdictLinkTarget(ctx, ws, ll, arg, false)
 		if path == "" {
@@ -362,5 +366,23 @@ func TestVerdictLinkPathAndHashNameOneArtifact(t *testing.T) {
 		if want := hashSource(filepath.Join(dir, rel)); hash != want {
 			t.Errorf("%s: link points at %q but carries the hash of a different file (%q != %q)", arg, rel, hash, want)
 		}
+		hashes = append(hashes, hash)
+	}
+	for i, h := range hashes {
+		if h != entry {
+			t.Errorf("spelling %d carries %q, want the design's identity %q", i, h, entry)
+		}
+	}
+
+	companion := filepath.Join(dir, "gateway.kicad_sch")
+	b, err := os.ReadFile(companion)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(companion, append(b, '\n'), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, hash, _ := verdictLinkTarget(ctx, ws, ll, "mount://demo", false); hash == entry {
+		t.Errorf("editing the companion left the link's hash at %q", hash)
 	}
 }

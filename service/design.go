@@ -105,7 +105,8 @@ type Loader interface {
 	// (.kicad_pcb, IPC-2581 .xml/.cvg). nil with a nil error means the format has none. That is
 	// normal, as with Expectations, and the design then lists no board sheet.
 	Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error)
-	// DesignHash returns "sha256:<hex>" over the design's entry file. A verdict link is checked
+	// DesignHash returns the design's identity, "sha256:<hex>" over every file in the folder that holds
+	// its entry (fshost.FileSetHash, agni issue 1498). A verdict link is checked
 	// against this revision identity (agni issue 392). The review service's port and `agni check
 	// --url-base` use this same method, so both sides of the link compare values from one
 	// implementation.
