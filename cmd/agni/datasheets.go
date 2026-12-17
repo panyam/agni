@@ -88,7 +88,7 @@ func noteDatasheets(line string) {
 }
 
 // datasheetsFlagHelp is the --datasheets help every command shares.
-const datasheetsFlagHelp = "a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first"
+const datasheetsFlagHelp = "a datasheet service to read part facts from (repeatable): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. Services named here merge by parameter, so a later one fills a value an earlier one lacks for a part, and the earlier one's value wins where both have it. A design's project lists its own under datasheets:, and those merge the same way. A part the project's services have is read from them alone, ahead of these"
 
 // flagDatasheets opens the services --datasheets names, as the shared corpus a run layers its
 // project's under (agni issue 2523). A value with no scheme is a folder on this machine. Two or more
