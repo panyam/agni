@@ -54,6 +54,7 @@ Each server-rendered shell has its own bundle, so a page downloads only what it 
 | `/mounts/<mount>/<path>/load`, `/mounts/local/load/` | `LoadPage` | `load.js` | Reads a design into the engine's store step by step, then opens the viewer (agni issue 1072). The browser mount's page takes dropped files |
 | `/designs/`, `/designs/<id>` | `LibraryPage` | `library.js` | Every stored and mounted design by series (agni issue 1719), and one design's page (agni issues 1697, 2568) |
 | `/projects/`, `/series/`, `/libraries/`, `/rulesets/`, each with `<id>` | `LibraryPage` | `library.js` | Projects, one series and its revisions (agni issue 2442), and the kept libraries and rule sets (agni issues 1697, 2451) |
+| `/lexicons/`, `/bomMappings/`, `/partLists/`, `/symbolPacks/`, `/modules/`, each with `<id>` | `LibraryPage` | `library.js` | The kinds a read config and a check config name, each edited through its draft (agni issues 2677, 2683) |
 
 `/designs/<id>/view` redirects to the viewer on the design's current entry. It adds `design=` and
 keeps `ruleset=`, and the viewer reads the design by name under its libraries and rule sets (agni
@@ -79,6 +80,11 @@ both redirect to `/mounts/...`.
   mount. One entry's page shows what it holds, and syncs, unlinks, replaces or deletes it. The server
   reads the folder's `project.yaml` and asks only for the files that kind names
   (`ImportLibraryFiles`, `ImportRuleSetFiles`). One set of panels shows both kinds.
+- Each kind a read config or a check config names has a page per record on `packpage.tsx`'s frame:
+  a menu of sections, a draft bar that tries, commits or discards, and a Draft section with Undo.
+  Every New and Edit opens a modal that writes into the draft. The symbol pack and module list
+  pages make one through a New modal, with the id under More (agni issue 2683).
+
 
 </details>
 

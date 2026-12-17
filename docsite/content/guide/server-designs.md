@@ -160,6 +160,15 @@ through a draft. `projects config` and `designs config` change only the flags gi
 flag such as `--part-list=` clears that field. `agni libraries export b200 ./b200-lib` still writes
 a library's `project.yaml`.
 
+Each of these has a page, `/lexicons/<id>`, `/bomMappings/<id>`, `/partLists/<id>`,
+`/symbolPacks/<id>` and `/modules/<id>`. An edit there goes into the record's draft, and the draft
+bar tries it on every design that reads under the record, then commits it. A symbol pack's page
+adds, replaces and removes symbols by key, such as `devices/res.sym`, and moves the pack onto a
+mount folder. A mount pack's symbols change at the mount, so its page lists them read-only. A
+module's page edits its path and text. The server refuses text that does not load, and the modal
+shows the clause it refused. The list pages of symbol packs and modules make a new one, so a team
+can start either one without a `project.yaml` (agni issue 2683).
+
 A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
 (agni issue 2647). The assert form shows only the arguments its template reads, and offers the
 draft's own group kinds, roles and edge classes. A change the rule set would not load with, such as
