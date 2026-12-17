@@ -92,3 +92,25 @@ func TestAnAnchorTheDesignDoesNotHoldIsNotFound(t *testing.T) {
 		t.Error("NOPE found")
 	}
 }
+
+// A pin its part type declares is a pin, on a net or not, so a bring-up list can name an unconnected
+// pin to probe (agni issue 2720). A designator no part type declares stays not found.
+func TestAnUnconnectedPinThePartTypeDeclaresIsFound(t *testing.T) {
+	u := &ir.Component{RefDes: "U1", Attributes: map[string]string{"Value": "LDO"}, Sections: []*ir.ComponentSection{{PartRef: "LDO", LibraryRef: "lib"}}}
+	d := &ir.Design{
+		Components: []*ir.Component{u},
+		Libraries:  []*ir.PartLibrary{{Name: "lib", Parts: []*ir.PartType{{Name: "LDO", Pins: []*ir.Pin{{Designator: "1"}, {Designator: "2"}, {Designator: "3", Name: "NC"}}}}}},
+		Nets:       []*ir.Net{net("VIN", "U1.1"), net("GND", "U1.2")},
+	}
+	m := check.NewModel(d)
+	f, ok := marks.Pin(m, "U1", "3")
+	if !ok {
+		t.Fatal("U1.3, declared and unconnected, not found")
+	}
+	if f["net"] != "" || f["part value"] != "LDO" {
+		t.Errorf("U1.3 recorded %v, want no net and part value LDO", f)
+	}
+	if _, ok := marks.Pin(m, "U1", "4"); ok {
+		t.Error("U1.4, which no part type declares, found")
+	}
+}
