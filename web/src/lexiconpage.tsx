@@ -11,7 +11,7 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Assignment, AssignmentSchema, KeySpec, KeySpecSchema } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import type { Lexicon } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { lexiconClient, libraryClient } from "./api.js";
+import { lexiconClient, packDraftClient } from "./api.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { changesBySection, commaList, keySummary, lines, marked, opRow, parseSets, parseTolerance, setBy, setsText } from "./libraryedit.js";
 import { summaryOf } from "./pack.js";
@@ -40,7 +40,7 @@ function LexiconPage(props: { id: string; section: string }) {
       sections={SECTIONS}
       changes={changesBySection}
       current={props.section}
-      render={() => libraryClient().renderLibrary({ config: { lexicon: page.pack()?.lexicon }, title: page.pack()?.title || page.id })}
+      render={() => packDraftClient().renderPack({ name: page.name })}
     >
       {sectionView(props.section, page)}
     </PackFrame>

@@ -498,6 +498,20 @@ func (s *PackDraftService) render(ctx context.Context, p packConfig) (*webapi.Re
 	return draftKindOf(p.name).render(ctx, s, p)
 }
 
+// RenderPack writes a pack as the project.yaml that holds it, as its draft leaves it when one is
+// named.
+func (s *PackDraftService) RenderPack(ctx context.Context, req *webapi.RenderPackRequest) (*webapi.RenderedPack, error) {
+	name := req.GetName()
+	if !validDraftParent(name) {
+		return nil, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, name, draftShapes(""))
+	}
+	p, err := newSections(s).readPack(ctx, name, req.GetDraft())
+	if err != nil {
+		return nil, err
+	}
+	return s.render(ctx, p)
+}
+
 // TryPackDraft starts reading every stored design that attaches the draft's pack, as it is and with
 // the draft applied, and keeps what changes on the draft.
 func (s *PackDraftService) TryPackDraft(ctx context.Context, req *webapi.TryPackDraftRequest) (*webapi.Operation, error) {

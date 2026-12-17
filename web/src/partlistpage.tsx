@@ -9,7 +9,7 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { ApprovedPart, ApprovedPartSchema } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { PartList } from "@panyam/agni-client/gen/agni/v1/webapi/part_lists_pb";
 import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { libraryClient, partListClient } from "./api.js";
+import { packDraftClient, partListClient } from "./api.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { changesBySection, marked, opRow, partOfID, sourcesSummary } from "./libraryedit.js";
 import { DraftSection, Mark, PackFrame, packPage, PackSource, SectionHead, type PackPage } from "./packpage.jsx";
@@ -29,10 +29,7 @@ function changes(ops: Parameters<typeof changesBySection>[0]): Map<string, numbe
 
 function PartListPage(props: { id: string; section: string }) {
   const page = packPage(PART_LISTS, props.id, (name) => partListClient().getPartList({ name }));
-  const render = async () => {
-    const r = await partListClient().listApprovedParts({ parent: page.name, pageSize: 10000 });
-    return libraryClient().renderLibrary({ config: { approvedParts: r.approvedParts.flatMap((x) => (x.part ? [x.part] : [])) }, title: page.pack()?.title || page.id });
-  };
+  const render = () => packDraftClient().renderPack({ name: page.name });
   return (
     <PackFrame page={page} sections={SECTIONS} changes={changes} current={props.section} render={render}>
       {sectionView(props.section, page)}

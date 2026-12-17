@@ -72,6 +72,13 @@ func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLi
 	} else if cfg == nil {
 		return nil, fmt.Errorf("%w: RenderLibrary needs a name or a config", ErrInvalidArgument)
 	}
+	return renderSections(id, title, cfg)
+}
+
+// renderSections writes cfg's sections as the project.yaml that holds them, named id and titled
+// title: its symbol and library folders, BOM mapping, lexicon and approved parts. agni config push
+// reads the file back into the same resources.
+func renderSections(id, title string, cfg *webapi.LibraryConfig) (*webapi.RenderedPack, error) {
 	var conv proto.Message
 	if cfg.GetLexicon() != nil {
 		conv = &configpb.NamingConvention{Lexicon: cfg.GetLexicon()}

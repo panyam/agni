@@ -122,8 +122,9 @@ func (k *sectionKind) draftKind() *draftKind {
 			rec, err := k.keeper(s).update(ctx, k.record(name, "", next.library), []string{"config"})
 			return rec.GetHash(), err
 		},
-		render: func(context.Context, *PackDraftService, packConfig) (*webapi.RenderedPack, error) {
-			return nil, fmt.Errorf("%w: a %s is kept on the server and links to no repo", ErrFailedPrecondition, k.noun)
+		render: func(_ context.Context, _ *PackDraftService, p packConfig) (*webapi.RenderedPack, error) {
+			id, _ := k.id(p.name)
+			return renderSections(id, p.title, k.keep(p.library))
 		},
 		tries: true,
 	}

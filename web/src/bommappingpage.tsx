@@ -9,7 +9,7 @@ import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { BomMapping as BomColumns, BomMappingSchema } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
 import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { bomMappingClient, libraryClient } from "./api.js";
+import { bomMappingClient, packDraftClient } from "./api.js";
 import { EntityModal } from "./entity.jsx";
 import { BOM_FIELDS, bomSummary, changesBySection, opRow } from "./libraryedit.js";
 import { DraftSection, Mark, PackFrame, packPage, PackSource, SectionHead, type PackPage } from "./packpage.jsx";
@@ -35,7 +35,7 @@ function BomMappingPage(props: { id: string; section: string }) {
       sections={SECTIONS}
       changes={changes}
       current={props.section}
-      render={() => libraryClient().renderLibrary({ config: { bom: page.pack()?.mapping }, title: page.pack()?.title || page.id })}
+      render={() => packDraftClient().renderPack({ name: page.name })}
     >
       {sectionView(props.section, page)}
     </PackFrame>
