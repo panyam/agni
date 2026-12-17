@@ -9,7 +9,6 @@ import (
 	"io"
 	"io/fs"
 	"maps"
-	"os"
 	"path"
 	"slices"
 	"strings"
@@ -91,15 +90,16 @@ func (h *Host) compose(ms []Mount) view {
 // WithHostFolders lets every read open the host folders a server is configured with, as a read off
 // the host filesystem can (agni issue 864). symbols are searched for symbol libraries, as
 // formats.Loader.SymbolPaths. models stand for a KiCad board's 3D model libraries, as ModelPaths.
-// vars map a model path variable to its folder, as ModelVars.
+// vars map a model path variable to its folder, as ModelVars. The caller opens each folder, since
+// this package reads no host filesystem.
 //
 // Each folder is served under a mount name that no URI can name, since a mount name is lowercase, so
 // a caller reads it only through a read that searches it.
-func (h *Host) WithHostFolders(symbols, models []string, vars map[string]string) *Host {
+func (h *Host) WithHostFolders(symbols, models []fs.FS, vars map[string]fs.FS) *Host {
 	h.folders, h.base = nil, formats.Loader{}
-	add := func(kind string, i int, dir string) string {
+	add := func(kind string, i int, dir fs.FS) string {
 		name := fmt.Sprintf("%s-%d", kind, i)
-		h.folders = append(h.folders, Mount{Name: name, FS: os.DirFS(dir)})
+		h.folders = append(h.folders, Mount{Name: name, FS: dir})
 		return name
 	}
 	for i, d := range symbols {

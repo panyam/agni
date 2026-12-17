@@ -155,7 +155,7 @@ func TestAHostReadsItsHostFoldersAndNoURINamesThem(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(models, "R.3dshapes", "r.step"), []byte("ISO-10303-21;"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	h := New(Mount{Name: "m", FS: fstest.MapFS{"top.sch": {Data: []byte("v {xschem}")}}}).WithHostFolders([]string{syms}, []string{models}, map[string]string{"ANT3DMDL": models})
+	h := New(Mount{Name: "m", FS: fstest.MapFS{"top.sch": {Data: []byte("v {xschem}")}}}).WithHostFolders([]fs.FS{os.DirFS(syms)}, []fs.FS{os.DirFS(models)}, map[string]fs.FS{"ANT3DMDL": os.DirFS(models)})
 	v := h.view()
 	for _, name := range []string{v.loader.SymbolPaths[0] + "/r.sym", v.loader.ModelPaths[0] + "/R.3dshapes/r.step", v.loader.ModelVars["ANT3DMDL"] + "/R.3dshapes/r.step"} {
 		if _, err := fs.ReadFile(v.root, name); err != nil {
