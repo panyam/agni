@@ -1426,7 +1426,7 @@ class AppRoot extends BaseComponent {
     // the same component-highlight path a finding uses.
     const parts = partsPanelIsland(partsEl, this._eventBus, {
       onLocate: (refDes) => void presenter.locateEntity("component", refDes),
-    }, { staticHost: onStaticHost });
+    }, { staticHost: onStaticHost, datasheetsUrl: partsEl.dataset.datasheetsUrl ?? "" });
     // In the naming-vocabulary bar (WS9-128), choosing a convention re-runs everything under it, since
     // a request convention replaces the server's rather than adding to it.
     const conventionBar = conventionBarIsland(conventionEl, this._eventBus, {
