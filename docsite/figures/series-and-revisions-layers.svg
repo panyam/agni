@@ -1,12 +1,12 @@
 <svg viewBox="0 0 640 270" role="img" aria-labelledby="series-and-revisions-layers-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="series-and-revisions-layers-title">A read layers four sources in order, drawn top to bottom with a highlighted arrow down the side. First the design's own intent. Second the design's libraries, which a new revision copies forward from its predecessor. Third the default rule sets of the project the design's series names, which a snapshot or report leaves out with ignore_default_rule_sets. Fourth the rule sets the request names. Each later layer replaces the lexicon, the naming rules and params, and adds profiles, symbols and derived relations. A rule set named in two layers applies once, at its first place.</title>
+  <title id="series-and-revisions-layers-title">Where a read takes its read config and rule sets, drawn top to bottom with a highlighted arrow down the side of the first three. First the design's read config, which a new revision copies forward from its predecessor. Second the read config of the project the design's series names. Third the server's default read config, whose lexicon is lexicons/default. Each field comes from the first of the three that sets it. Fourth, the rule sets, the project's default rule sets and then the ones the request names. A snapshot or report leaves the project's out with ignore_default_rule_sets. A read config names a lexicon, a BOM mapping, a part list and symbol packs. A rule set named in two places applies once, at its first place.</title>
   <defs>
     <marker id="series-and-revisions-layers-accent" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
     </marker>
   </defs>
-  <line x1="24" y1="26" x2="24" y2="196" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#series-and-revisions-layers-accent)"/>
-  <text x="34" y="18" fill="var(--accent-color)" font-size="10">read order, later layer wins</text>
+  <line x1="24" y1="26" x2="24" y2="152" stroke="var(--accent-color)" stroke-width="1.6" marker-end="url(#series-and-revisions-layers-accent)"/>
+  <text x="34" y="18" fill="var(--accent-color)" font-size="10">read config, the first that sets a field wins</text>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.4">
     <rect x="40" y="28" width="330" height="34" rx="4"/>
     <rect x="40" y="72" width="330" height="34" rx="4"/>
@@ -14,20 +14,19 @@
     <rect x="40" y="160" width="330" height="34" rx="4"/>
   </g>
   <g fill="currentColor" font-size="11" opacity="0.85">
-    <text x="52" y="49">1  the design's own intent</text>
-    <text x="52" y="93">2  the design's libraries</text>
-    <text x="52" y="137">3  the project's default rule sets</text>
-    <text x="52" y="181">4  the rule sets the request names</text>
+    <text x="52" y="49">1  the design's read config</text>
+    <text x="52" y="93">2  its project's read config</text>
+    <text x="52" y="137">3  the server's default read config</text>
+    <text x="52" y="181">4  the project's rule sets, then the request's</text>
   </g>
   <g fill="currentColor" font-size="10" opacity="0.6">
-    <text x="384" y="93">copied forward to each new revision</text>
-    <text x="384" y="131">from the project the series names</text>
-    <text x="384" y="145">left out by ignore_default_rule_sets</text>
+    <text x="384" y="49">copied forward to each new revision</text>
+    <text x="384" y="93">from the project the series names</text>
+    <text x="384" y="137">its lexicon is lexicons/default</text>
+    <text x="384" y="175">the project's left out by</text>
+    <text x="384" y="189">ignore_default_rule_sets</text>
   </g>
-  <g fill="currentColor" font-size="10.5" opacity="0.75">
-    <text x="40" y="218">a later layer replaces lexicon, naming rules, params</text>
-    <text x="360" y="218">and adds profiles, symbols, relations</text>
-  </g>
-  <text x="320" y="246" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a rule set named in two layers applies once, at its first place</text>
-  <text x="320" y="262" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a series has no libraries or rule sets of its own</text>
+  <text x="40" y="218" fill="currentColor" font-size="10.5" opacity="0.75">a read config names a lexicon, a BOM mapping, a part list and symbol packs</text>
+  <text x="320" y="246" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a rule set named in two places applies once, at its first place</text>
+  <text x="320" y="262" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a series has no read config or rule sets of its own</text>
 </svg>

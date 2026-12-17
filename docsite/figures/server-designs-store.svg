@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 270" role="img" aria-labelledby="server-designs-store-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="server-designs-store-title">How a stored design is kept. In the store, a project names its default libraries and rule sets and holds a series. The series B200 holds revision 1 and revision 2 of memory_unit, and each revision holds a schematic artifact and a board artifact, recorded as paths and hashes. In the uploads, each file is kept once under its SHA-256. Revision 2 replaced the schematic, so it points at a new schematic file and shares the board file with revision 1.</title>
+  <title id="server-designs-store-title">How a stored design is kept. In the store, a project names its read config and default rule sets and holds a series. The series B200 holds revision 1 and revision 2 of memory_unit, and each revision holds a schematic artifact and a board artifact, recorded as paths and hashes. In the uploads, each file is kept once under its SHA-256. Revision 2 replaced the schematic, so it points at a new schematic file and shares the board file with revision 1.</title>
   <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
     <text x="14" y="20">THE STORE KEEPS RECORDS</text>
     <text x="462" y="20">THE UPLOADS KEEP FILES</text>
@@ -22,7 +22,7 @@
     <text x="236" y="124">revision 2</text>
   </g>
   <g fill="currentColor" font-size="10" opacity="0.6">
-    <text x="130" y="60">default libraries and rule sets</text>
+    <text x="130" y="60">read config and default rule sets</text>
     <text x="126" y="92">a design's revisions, oldest first</text>
   </g>
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">

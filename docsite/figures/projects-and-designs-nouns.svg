@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 330" role="img" aria-labelledby="projects-and-designs-nouns-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="projects-and-designs-nouns-title">The five resources a server that stores designs names. A project at the top names default libraries and default rule sets, and its designs are the designs in its series. A design in the middle names its own libraries, which say how to read it. A rule set says what to check a design for. A report is nested under a design and keeps one check of it against rule sets. A mounted folder offers projects and designs too, read-only.</title>
+  <title id="projects-and-designs-nouns-title">The resources a server that stores designs names. A project at the top names a read config and default rule sets, and its designs are the designs in its series. A design in the middle names its own read config, which says how to read it. A read config names a lexicon, a BOM mapping, a part list and symbol packs, each a resource of its own. A rule set says what to check a design for. A report is nested under a design and keeps one check of it against rule sets. A mounted folder offers projects and designs too, read-only.</title>
   <defs>
     <marker id="pad-nouns-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
@@ -14,14 +14,14 @@
   <rect x="240" y="146" width="160" height="48" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.6"/>
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" text-anchor="middle">
     <text x="320" y="50">projects/{project}</text>
-    <text x="100" y="166">libraries/{library}</text>
+    <text x="100" y="166">lexicons/{lexicon} …</text>
     <text x="540" y="166">rulesets/{rule_set}</text>
     <text x="320" y="264">…/reports/{report}</text>
   </g>
   <text x="320" y="166" text-anchor="middle" font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">designs/{design}</text>
   <g font-size="10" fill="currentColor" opacity="0.65" text-anchor="middle">
     <text x="320" y="68">a title and default sets</text>
-    <text x="100" y="184">how to read a design</text>
+    <text x="100" y="184">and BOM, parts, symbols</text>
     <text x="320" y="184">artifacts and intent</text>
     <text x="540" y="184">what to check it for</text>
     <text x="320" y="282">one check, kept as it ran</text>
@@ -35,15 +35,15 @@
     <path d="M 400 268 L 530 196"/>
   </g>
   <g font-size="9.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.7">
-    <text x="182" y="104" text-anchor="end">default_libraries</text>
+    <text x="182" y="104" text-anchor="end">read_config</text>
     <text x="458" y="104">default_rule_sets</text>
-    <text x="186" y="160">libraries</text>
+    <text x="186" y="160">read_config</text>
   </g>
   <g font-size="9.5" fill="currentColor" opacity="0.7">
     <text x="328" y="114">designs in its series</text>
     <text x="328" y="222">nested under</text>
     <text x="478" y="244">checked under</text>
   </g>
-  <text x="320" y="312" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a design reads under libraries, and a check applies rule sets to it</text>
+  <text x="320" y="312" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a design reads under its read config, and a check applies rule sets to it</text>
   <text x="320" y="326" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a mounted folder offers projects and designs too, read-only</text>
 </svg>

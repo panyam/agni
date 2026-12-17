@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 306" role="img" aria-labelledby="web-services-map-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="web-services-map-title">How the services behind agni serve divide. On the left, stored resources with names and standard methods, kept under --store: projects, series, designs and their reports, libraries, rule sets, pack drafts, review runs, connections and mounts. In the middle, SnapshotService's Ingest turns a design named by URI or by designs/{d} into snapshots/{id}, resolving its tiers and composing its config once. On the right, the services that ask questions of a snapshot: DesignView, Check, Query, Diff with two snapshots, Lexicon, Property and CreateReview. Each of their requests carries only the snapshot. Below, WorkspaceService lists mounts, folders and a design's files, and agnids serves DatasheetService as a separate process.</title>
+  <title id="web-services-map-title">How the services behind agni serve divide. On the left, stored resources with names and standard methods, kept under --store: projects, series, designs and their reports, lexicons and the other read config records, rule sets, pack drafts, review runs, connections and mounts. In the middle, SnapshotService's Ingest turns a design named by URI or by designs/{d} into snapshots/{id}, resolving its tiers and composing its config once. On the right, the services that ask questions of a snapshot: DesignView, Check, Query, Diff with two snapshots, Lexicon, Property and CreateReview. Each of their requests carries only the snapshot. Below, WorkspaceService lists mounts, folders and a design's files, and agnids serves DatasheetService as a separate process.</title>
   <defs>
     <marker id="web-services-map-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
@@ -20,7 +20,7 @@
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
     <text x="24" y="52">projects/{p}, series/{s}</text>
     <text x="24" y="72">designs/{d}, reports</text>
-    <text x="24" y="92">libraries/{l}, rulesets/{r}</text>
+    <text x="24" y="92">lexicons/{l}, rulesets/{r}</text>
     <text x="24" y="112">drafts, reviews/{r}</text>
     <text x="24" y="132">connections/{c}, mounts</text>
     <text x="246" y="112">snapshots/{id}</text>

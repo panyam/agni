@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 320" role="img" aria-labelledby="projects-and-designs-add-from-mount-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="projects-and-designs-add-from-mount-title">What agni designs add keeps from a mounted folder's design.yaml. The entry and companions become artifacts whose files are copied by hash, each recording the mount and folder as its source. The intent becomes the design's own intent. A symbols folder becomes an artifact of type symbols. A bom file becomes an artifact of type BOM named bom. A bom_mapping is kept in the design's record. The project named by extends is kept as a library and a rule set, and the design's libraries name the library. A datasheets folder is not copied, because the server reads datasheet facts from its own datasheet service. The server writes nothing into the mount.</title>
+  <title id="projects-and-designs-add-from-mount-title">What agni designs add keeps from a mounted folder's design.yaml. The entry and companions become artifacts whose files are copied by hash, each recording the mount and folder as its source. The intent becomes the design's own intent. A symbols folder becomes an artifact of type symbols. A bom file becomes an artifact of type BOM named bom. A bom_mapping is kept in the design's record. The project named by extends has its reading sections kept as resources under its id, and a rule set, and the design's read config names each resource. A datasheets folder is not copied, because the server reads datasheet facts from its own datasheet service. The server writes nothing into the mount.</title>
   <defs>
     <marker id="pad-add-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
@@ -30,7 +30,7 @@
     <text x="324" y="136">an artifact of type symbols</text>
     <text x="324" y="164">an artifact of type BOM, named bom</text>
     <text x="324" y="192">kept in the design's record</text>
-    <text x="324" y="220">kept as a library and a rule set</text>
+    <text x="324" y="220">sections kept as resources and a rule set</text>
   </g>
   <text x="324" y="248" font-size="10.5" fill="currentColor" opacity="0.5">not copied, read from the datasheet service</text>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" marker-end="url(#pad-add-arrow)">
