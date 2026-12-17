@@ -116,7 +116,7 @@ Make a design with no artifacts
 
 ## agni designs freeze
 
-freeze marks a stored revision as shipped (agni issue 2434). It runs a report under the project's rule sets and each `--rule-set`, or keeps the `--report` already run on the design, and pins each library the report read the design under. The design then reads as it shipped and takes no artifact write. It keeps following its rule sets, so a rule added later reaches it: agni designs since-shipped says what changed. `--pin-rule-sets` keeps the rule sets' versions too, so a check can name them again as `rulesets/<id>@<version>`. Save a change as the next revision.
+freeze marks a stored revision as shipped (agni issue 2434). It runs a report under the project's rule sets and each `--rule-set`, or keeps the `--report` already run on the design, and pins each record of the read config the report read the design under. The design then reads as it shipped and takes no artifact write. It keeps following its rule sets, so a rule added later reaches it: agni designs since-shipped says what changed. `--pin-rule-sets` keeps the rule sets' versions too, so a check can name them again as `rulesets/<id>@<version>`. Save a change as the next revision.
 
 `agni designs freeze <design> [flags]`
 
@@ -207,7 +207,7 @@ push prints the revision it appends, such as "append revision 4 to DV0 (series/s
 
 The revision's id is `--id`, else design.yaml's name while no design holds it, else one the server assigns. Its predecessor is `--predecessor` or design.yaml's predecessor, else the series' latest.
 
-When the design.yaml extends a project.yaml, push keeps that project as a library and a rule set, the way agni libraries push and agni rulesets push do, under the project's name (agni issue 2451). One the server already holds with the same hash is left alone. The design then reads under the library, so its symbols, bom\_mapping and lexicon apply. A check of the design applies the rule set when the project its series sits in lists it among its default rule sets. A project a mounted folder's project.yaml declares lists the rule sets linked from that folder (agni issue 2599).
+When the design.yaml extends a project.yaml, push keeps that project's sections the way agni config push does, and its checking sections as a rule set the way agni rulesets push does, under the project's name (agni issues 2451, 2692). One the server already holds unchanged is left alone. The design's read config then names the lexicon, BOM mapping, part list and symbol packs push kept, where the design names none of its own, and its check config names the modules. A check of the design applies the rule set when the project its series sits in lists it among its default rule sets. A project a mounted folder's project.yaml declares lists the rule sets linked from that folder (agni issue 2599).
 
 Without `--project`, a new series goes in the project whose id the project.yaml declares when that project applies the rule set, else in the first project that applies it. push makes a project only when none applies it. A new series with a `--project` that doesn't apply the rule set is refused before push writes anything. A push appending to a series whose project doesn't apply it goes through and warns, naming agni projects rulesets and agni projects add as the fixes. push ends with a note naming the project the series sits in. `--no-project` skips all of it.
 
@@ -220,7 +220,7 @@ The server's write waits up to its `--prepare-wait` for the design's parts. When
 | `--append` |  | append a folder that looks like another board without asking |
 | `--id` string |  | the new revision's id; design.yaml's name while no design holds it, else one the server assigns |
 | `--new-series` |  | start a new series after the latest revision rather than append |
-| `--no-project` |  | do not keep the project.yaml the design.yaml extends as a library and a rule set |
+| `--no-project` |  | do not keep the sections and the rule set of the project.yaml the design.yaml extends |
 | `--predecessor` string |  | the design this revision was made from, by name or `series/<id>@<n>`; the series' latest when empty |
 | `--project` string |  | the project a series push makes belongs to, by name, id or title; the project global when empty |
 | `--remote` string |  | the agni serve that keeps the designs, such as http://localhost:8080 (required) |

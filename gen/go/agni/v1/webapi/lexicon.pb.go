@@ -33,7 +33,7 @@ const (
 	LexiconSource_LEXICON_SOURCE_UNSPECIFIED LexiconSource = 0
 	// Built into the engine (classify's defaultLexicon and class tables).
 	LexiconSource_LEXICON_SOURCE_BUILTIN LexiconSource = 1
-	// The server's startup convention, `agni serve --conventions`.
+	// The server's startup convention. A server has none since agni issue 456, so nothing sets it.
 	LexiconSource_LEXICON_SOURCE_SERVER LexiconSource = 2
 	// The design's project, or a project it extends.
 	LexiconSource_LEXICON_SOURCE_PROJECT LexiconSource = 3
@@ -41,8 +41,8 @@ const (
 	LexiconSource_LEXICON_SOURCE_DESIGN LexiconSource = 4
 	// The request. The CLI sends its --conventions file this way.
 	LexiconSource_LEXICON_SOURCE_REQUEST LexiconSource = 5
-	// A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
-	// library's lexicon replaces an earlier one's, and the request's replaces a library's.
+	// The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
+	// request's replaces it. The value's name is from when a library held the lexicon.
 	LexiconSource_LEXICON_SOURCE_LIBRARY LexiconSource = 6
 )
 

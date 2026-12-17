@@ -1,12 +1,12 @@
-// KeptOrder edits an ordered list of libraries or rule sets in place: each row with Up and Remove,
-// and a picker that adds one the list does not hold. A project's and a design's Edit modals use it
+// KeptOrder edits an ordered list of rule sets in place: each row with Up and Remove,
+// and a picker that adds one the list does not hold. A project's Edit modal uses it
 // (agni issue 2660).
 
 import { createSignal, For, Show } from "solid-js";
 import type { Kept } from "./keptkinds.js";
 import { keptPageOf, lastSegment } from "./storepages.js";
 
-// KeptOrder is an ordered list of library or rule set names, each with Up and Remove, and a picker
+// KeptOrder is an ordered list of rule set names, each with Up and Remove, and a picker
 // that adds one the list does not hold yet. attr names the data attribute each row carries its name
 // in. onChange gets the whole new list.
 export function KeptOrder(props: { names: string[]; kept: Kept[]; testid: string; attr: string; add: string; addTestid: string; empty?: string; onChange: (names: string[]) => void }) {

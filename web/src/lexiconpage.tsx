@@ -1,8 +1,7 @@
 // A lexicon's page (agni issue 2677). A team keeps a lexicon on the server, lexicons/{id}, and edits
 // it here. Every edit goes into one draft of it: the bar under the section menu says what the draft
 // holds, tries it on every design that reads under the lexicon, and commits it as its next version.
-// Each section is a read-only table, and New and Edit open a modal that saves into the draft. The
-// sections came from a library's page, which held a lexicon until agni issue 2677.
+// Each section is a read-only table, and New and Edit open a modal that saves into the draft.
 
 import { createResource, createSignal, For, Show, type JSX } from "solid-js";
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
@@ -10,7 +9,7 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Assignment, AssignmentSchema, KeySpec, KeySpecSchema } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import type { Lexicon } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
-import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import { SectionConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/sections_pb";
 import { lexiconClient, packDraftClient } from "./api.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { changesBySection, commaList, keySummary, lines, marked, opRow, parseSets, parseTolerance, setBy, setsText } from "./libraryedit.js";
@@ -393,7 +392,7 @@ function LexiconDraft(props: { page: Page }) {
   return (
     <DraftSection
       page={props.page}
-      rowOf={(op) => opRow(op, create(LibraryConfigSchema, { lexicon: props.page.pack()?.lexicon }))}
+      rowOf={(op) => opRow(op, create(SectionConfigSchema, { lexicon: props.page.pack()?.lexicon }))}
       labelOf={(id) => SECTIONS.find((s) => s.id === id)?.label ?? id}
       tryNote="It compares what the lexicon stamps on each design's nets."
     />

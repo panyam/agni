@@ -19,7 +19,7 @@ const teamDraft = "rulesets/team/drafts/d"
 // and group kind usb with an assert over it.
 func partsOver(t *testing.T) (*service.RuleSetEdgeClassService, *service.RuleSetGroupKindService, *service.RuleSetAssertService, *service.PackDraftService, *service.RuleSetService) {
 	t.Helper()
-	libs, sets := libraryAndRuleSets(t, blobs{})
+	sets := ruleSets(t, blobs{})
 	cfg := &webapi.RuleSetConfig{
 		EdgeClasses: map[string]*configpb.EdgeClass{"tvs-path": {Part: &configpb.PartFilter{Class: []string{"tvs"}}, ThroughRails: true}},
 		GroupKinds:  map[string]*configpb.GroupKind{"usb": {Key: "usb", Role: "signal", Roles: []string{"dp", "dn"}}},
@@ -28,7 +28,7 @@ func partsOver(t *testing.T) (*service.RuleSetEdgeClassService, *service.RuleSet
 	if _, err := sets.CreateRuleSet(context.Background(), &webapi.CreateRuleSetRequest{RuleSetId: "team", RuleSet: &webapi.RuleSet{Config: cfg}}); err != nil {
 		t.Fatal(err)
 	}
-	drafts := service.NewPackDraftService(nil, libs, sets)
+	drafts := service.NewPackDraftService(nil, sets)
 	e, g, a := service.NewRuleSetPartServices(drafts)
 	return e, g, a, drafts, sets
 }

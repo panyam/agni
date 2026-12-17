@@ -16,10 +16,9 @@ import (
 )
 
 // A lexicon's assignments and keys read one by one, by name, and a missing one is NOT_FOUND (agni
-// 2421, 2677). A library holding the lexicon renders as a project.yaml that reads back to it.
+// 2421, 2677). The lexicon renders as a project.yaml that reads back to it (agni issue 2692).
 func TestALexiconReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
-	libs, _ := libraryAndRuleSets(t, blobs{})
 	s := sectionsOver(t)
 	assigns, keyService := s.lex, s.lex
 	lex := &configpb.NamingLexicon{
@@ -30,10 +29,7 @@ func TestALexiconReadsPartByPart(t *testing.T) {
 			{Name: "battery", NameIs: "VBAT", Sets: map[string]string{"volts": "3.7"}},
 		},
 	}
-	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "house", Library: &webapi.Library{Title: "House", Config: &webapi.LibraryConfig{Lexicon: lex}}}); err != nil {
-		t.Fatal(err)
-	}
-	if _, err := s.lex.CreateLexicon(ctx, &webapi.CreateLexiconRequest{LexiconId: "zones", Lexicon: &webapi.Lexicon{Lexicon: lex}}); err != nil {
+	if _, err := s.lex.CreateLexicon(ctx, &webapi.CreateLexiconRequest{LexiconId: "zones", Lexicon: &webapi.Lexicon{Title: "Zones", Lexicon: lex}}); err != nil {
 		t.Fatal(err)
 	}
 	page, err := assigns.ListLexiconAssignments(ctx, &webapi.ListLexiconAssignmentsRequest{Parent: "lexicons/zones", PageSize: 2})
@@ -66,46 +62,55 @@ func TestALexiconReadsPartByPart(t *testing.T) {
 		t.Errorf("GetLexiconKey(zone) = %v, %v", zone, err)
 	}
 
-	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/house"})
+	r, err := s.drafts.RenderPack(ctx, &webapi.RenderPackRequest{Name: "lexicons/zones"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	id, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
 	if err != nil {
-		t.Fatalf("the rendered library does not read back: %v\n%s", err, r.GetContent())
+		t.Fatalf("the rendered lexicon does not read back: %v\n%s", err, r.GetContent())
 	}
-	if id != "house" || p.GetTitle() != "House" || !proto.Equal(p.GetConfig().GetConventions().GetLexicon(), lex) {
-		t.Errorf("read back %s %q with lexicon %v, want house's\n%s", id, p.GetTitle(), p.GetConfig().GetConventions().GetLexicon(), r.GetContent())
+	if id != "zones" || p.GetTitle() != "Zones" || !proto.Equal(p.GetConfig().GetConventions().GetLexicon(), lex) {
+		t.Errorf("read back %s %q with lexicon %v, want zones's\n%s", id, p.GetTitle(), p.GetConfig().GetConventions().GetLexicon(), r.GetContent())
 	}
 }
 
-// A library's BOM mapping and approved parts render into its project.yaml and read back the same, so
-// an export carries them (agni issue 2638).
-func TestALibraryRendersItsBomMappingAndApprovedParts(t *testing.T) {
+// A BOM mapping and a part list each render as a project.yaml and read back the same, so an export
+// carries them (agni issues 2638, 2692).
+func TestABomMappingAndAPartListRender(t *testing.T) {
 	ctx := context.Background()
-	libs, _ := libraryAndRuleSets(t, blobs{})
-	cfg := &webapi.LibraryConfig{
-		Bom: &configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty", PartNumberColumn: "PN"},
-		ApprovedParts: []*ir.ApprovedPart{{PartNumber: "CAP-100N", Sources: []*ir.PartSource{
-			{Mpn: "GRM155R61H104KE14D", Manufacturer: "Murata"}, {Mpn: "CL05B104KB5NNNC", Manufacturer: "Samsung"},
-		}}},
-	}
-	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "lab", Library: &webapi.Library{Config: cfg}}); err != nil {
+	s := sectionsOver(t)
+	bom := &configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty", PartNumberColumn: "PN"}
+	parts := []*ir.ApprovedPart{{PartNumber: "CAP-100N", Sources: []*ir.PartSource{
+		{Mpn: "GRM155R61H104KE14D", Manufacturer: "Murata"}, {Mpn: "CL05B104KB5NNNC", Manufacturer: "Samsung"},
+	}}}
+	if _, err := s.bom.CreateBomMapping(ctx, &webapi.CreateBomMappingRequest{BomMappingId: "lab", BomMapping: &webapi.BomMapping{Mapping: bom}}); err != nil {
 		t.Fatal(err)
 	}
-	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/lab"})
+	if _, err := s.parts.CreatePartList(ctx, &webapi.CreatePartListRequest{PartListId: "lab", Parts: parts}); err != nil {
+		t.Fatal(err)
+	}
+	r, err := s.drafts.RenderPack(ctx, &webapi.RenderPackRequest{Name: "bomMappings/lab"})
 	if err != nil {
 		t.Fatal(err)
 	}
 	_, p, _, err := projects.ParseProject(bytes.NewReader(r.GetContent()))
 	if err != nil {
-		t.Fatalf("the rendered library does not read back: %v\n%s", err, r.GetContent())
+		t.Fatalf("the rendered BOM mapping does not read back: %v\n%s", err, r.GetContent())
 	}
-	if !proto.Equal(p.GetConfig().GetBom(), cfg.GetBom()) {
-		t.Errorf("bom_mapping read back as %v, want %v\n%s", p.GetConfig().GetBom(), cfg.GetBom(), r.GetContent())
+	if !proto.Equal(p.GetConfig().GetBom(), bom) {
+		t.Errorf("bom_mapping read back as %v, want %v\n%s", p.GetConfig().GetBom(), bom, r.GetContent())
+	}
+	r, err = s.drafts.RenderPack(ctx, &webapi.RenderPackRequest{Name: "partLists/lab"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, p, _, err = projects.ParseProject(bytes.NewReader(r.GetContent()))
+	if err != nil {
+		t.Fatalf("the rendered part list does not read back: %v\n%s", err, r.GetContent())
 	}
 	got := p.GetConfig().GetApprovedParts()
-	if len(got) != 1 || !proto.Equal(got[0], cfg.GetApprovedParts()[0]) {
+	if len(got) != 1 || !proto.Equal(got[0], parts[0]) {
 		t.Errorf("approved_parts read back as %v, want CAP-100N with Murata and Samsung\n%s", got, r.GetContent())
 	}
 }
@@ -114,15 +119,15 @@ func TestALibraryRendersItsBomMappingAndApprovedParts(t *testing.T) {
 // an export of a part created over the RPC reads as one written by hand (agni issue 2645).
 func TestARenderedApprovedPartNamesOnlyAnIDOfItsOwn(t *testing.T) {
 	ctx := context.Background()
-	libs, _ := libraryAndRuleSets(t, blobs{})
-	cfg := &webapi.LibraryConfig{ApprovedParts: []*ir.ApprovedPart{
+	s := sectionsOver(t)
+	parts := []*ir.ApprovedPart{
 		{Id: "SST26VF064B-104I%2FSM", PartNumber: "SST26VF064B-104I/SM", Sources: []*ir.PartSource{{Mpn: "SST26VF064B-104I/SM"}}},
 		{Id: "cap-100n", PartNumber: "CAP-100N", Sources: []*ir.PartSource{{Mpn: "GRM155R61H104KE14D"}}},
-	}}
-	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "lab", Library: &webapi.Library{Config: cfg}}); err != nil {
+	}
+	if _, err := s.parts.CreatePartList(ctx, &webapi.CreatePartListRequest{PartListId: "lab", Parts: parts}); err != nil {
 		t.Fatal(err)
 	}
-	r, err := libs.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Name: "libraries/lab"})
+	r, err := s.drafts.RenderPack(ctx, &webapi.RenderPackRequest{Name: "partLists/lab"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,8 +147,8 @@ func TestARenderedApprovedPartNamesOnlyAnIDOfItsOwn(t *testing.T) {
 // project.yaml that reads back to the same parts.
 func TestARuleSetReadsPartByPart(t *testing.T) {
 	ctx := context.Background()
-	libs, sets := libraryAndRuleSets(t, blobs{})
-	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(service.NewPackDraftService(nil, libs, sets))
+	sets := ruleSets(t, blobs{})
+	edgeClasses, groupKinds, asserts := service.NewRuleSetPartServices(service.NewPackDraftService(nil, sets))
 	cfg := &webapi.RuleSetConfig{
 		EdgeClasses: map[string]*configpb.EdgeClass{"tvs": {Part: &configpb.PartFilter{Class: []string{"tvs"}}}},
 		GroupKinds:  map[string]*configpb.GroupKind{"can-line": {Key: "bus", Role: "signal", Roles: []string{"CANH", "CANL"}}},

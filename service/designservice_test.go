@@ -118,11 +118,11 @@ func TestADesignIsCreatedReadListedChangedAndDeleted(t *testing.T) {
 		t.Fatalf("ListDesigns = %v, %v; want the mounted g, then memory_unit", list.GetDesigns(), err)
 	}
 	up, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{
-		Design:     &webapi.Design{Name: "designs/memory_unit", Title: "ignored", Libraries: []string{"libraries/house"}},
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}},
+		Design:     &webapi.Design{Name: "designs/memory_unit", Title: "ignored", ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/house"}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"read_config"}},
 	})
-	if err != nil || len(up.GetLibraries()) != 1 || up.GetSeries() != d.GetSeries() || up.GetTitle() != "Memory unit" || up.GetEntryUri() != got.GetEntryUri() {
-		t.Errorf("UpdateDesign of libraries = %v, %v; want them changed, and the series, title and entry kept", up, err)
+	if err != nil || up.GetReadConfig().GetLexicon() != "lexicons/house" || up.GetSeries() != d.GetSeries() || up.GetTitle() != "Memory unit" || up.GetEntryUri() != got.GetEntryUri() {
+		t.Errorf("UpdateDesign of read_config = %v, %v; want it changed, and the series, title and entry kept", up, err)
 	}
 	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/memory_unit", Series: d.GetSeries()}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"series"}}}); !errors.Is(err, service.ErrInvalidArgument) {
 		t.Errorf("UpdateDesign of the series = %v, want ErrInvalidArgument, since a design's series never changes", err)

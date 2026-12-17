@@ -120,8 +120,8 @@ message Design {
   map<string, string> attributes = 14;     // un-promoted named properties (escape hatch)
   repeated FidelityFragment fidelity = 15;  // format-fidelity layer
   Provenance prov = 16;
-  // approved_parts are the parts the design's libraries approve, each with every maker part it may
-  // be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+  // approved_parts are the parts the design's part list approves, each with every maker part it may
+  // be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
   // a placement against each approved source.
   repeated ApprovedPart approved_parts = 19;
 }
@@ -997,7 +997,7 @@ message Constraint {
 message ApprovedPart {
   string part_number = 1;
   repeated PartSource sources = 2;
-  // id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+  // id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
   // 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
   string id = 3;
 }

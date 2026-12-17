@@ -54,9 +54,9 @@ enum ClaimLayer {
   CLAIM_LAYER_UNSPECIFIED = 0;
   // The engine's own pack and vocabularies.
   CLAIM_LAYER_BUILTIN = 1;
-  // The server's startup convention, `agni serve --conventions`.
+  // The server's startup convention. A server has none since agni issue 456, so nothing sets it.
   CLAIM_LAYER_SERVER = 2;
-  // A library the design reads under.
+  // The lexicon the design's read config names. The value's name is from when a library held it.
   CLAIM_LAYER_LIBRARY = 3;
   // The design's project, or a project it extends.
   CLAIM_LAYER_PROJECT = 4;
@@ -220,8 +220,8 @@ message EffectiveAssignment {
   ClaimLayer layer = 2;
   // layer_name names the convention for a convention layer, as on Claim.
   string layer_name = 3;
-  // library is the stored library the convention came from, "libraries/{library}", when it came
-  // from one, so a client opens it in the Pack panel. It is "" otherwise.
+  // library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+  // one, so a client opens its page. It is "" otherwise.
   string library = 4;
   // patterns gives each of assignment.match's patterns the layer it came from.
   repeated AssignmentPattern patterns = 5;

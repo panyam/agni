@@ -120,7 +120,7 @@ func rootCmd() *cobra.Command {
 		"NAME=dir: a path variable a footprint's 3D model names, such as Antmicro's ANT3DMDL, and the "+
 			"folder it stands for. A KiCad board takes a part's height from the model it finds there "+
 			"(repeatable). Defaults to "+envModelVars+" when unset.")
-	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), librariesCmd(), ruleSetsCmd(), configCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
+	root.AddCommand(operationsCmd(), statsCmd(), withTiming(checkCmd(), false), diffCmd(), renderCmd(), emitCmd(), validateCmd(), censusCmd(), serveCmd(), mcpCmd(), openCmd(), nativeCmd(), withTiming(queryCmd(), true), withTiming(traceCmd(), false), withTiming(walkCmd(), false), withTiming(lengthsCmd(), false), pinmapCmd(), lexiconCmd(), explainCmd(), withTiming(reviewCmd(), false), designsCmd(), mountsCmd(), connectionsCmd(), tokenCmd(), usersCmd(), loginCmd(), ruleSetsCmd(), configCmd(), reportsCmd(), projectsCmd(), seriesCmd(), startCmd(), intakeCmd(), resultsCmd(), importResultsCmd(), opscmd.Healthcheck("agni", "localhost:8080"), opscmd.Version("agni"), paramsCmd(), tabulateCmd(), checklistsCmd(), proposeCmd(), siteCmd(), trialCmd(), stackupCmd(), boardCmd(), telemetrycli.Command("agni"))
 	groupCommands(root)
 	return root
 }
@@ -137,7 +137,7 @@ var commandGroups = []struct {
 	{"project", "Start a project:", []string{"start", "propose"}},
 	{"view", "Look at a design:", []string{"open", "serve", "site", "native", "mcp"}},
 	{"keep", "Keep a run:", []string{"results", "import-results"}},
-	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "config", "libraries", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
+	{"server", "Work with an agni server:", []string{"designs", "series", "projects", "config", "rulesets", "reports", "operations", "mounts", "connections", "login", "token", "users", "healthcheck"}},
 	{"dev", "Develop and operate agni:", []string{"validate", "census", "telemetry", "version"}},
 }
 
@@ -773,7 +773,7 @@ func checkCmd() *cobra.Command {
 				}
 			}
 			// A design the server keeps composes its catalog on the server, from its own intent, its
-			// libraries and its rule sets, and this process never sees it. So --rule names go as written and the server
+			// read config and its rule sets, and this process never sees it. So --rule names go as written and the server
 			// refuses one it lacks, and no --rule runs the whole catalog (agni issues 1704, 1854).
 			serverCatalog := len(ruleSets) > 0 || (remoteURL != "" && storedDesignArg(args[0]))
 			if serverCatalog {
@@ -1029,7 +1029,7 @@ func checkCmd() *cobra.Command {
 	cmd.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations; their rules join the catalog alongside the built-in profiles")
 	cmd.Flags().StringVar(&conventions, "conventions", "", "compose an operator naming-convention config (YAML) into the catalog; its rules appear namespaced as <config name>/<rule name>")
 	cmd.Flags().StringVar(&intentPath, "intent-path", "", "a YAML design-intent declaration (expected modules, voltage domains); its rules join the catalog. It replaces the design's own intent: for this run rather than adding to it")
-	cmd.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "check a design an agni server keeps, designs/<id>, against this rule set the server keeps, as <k> or rulesets/<k> (agni issue 2451). Repeatable: each layers over the one before, after the design's libraries and its project's rule sets. Needs --remote")
+	cmd.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "check a design an agni server keeps, designs/<id>, against this rule set the server keeps, as <k> or rulesets/<k> (agni issue 2451). Repeatable: each layers over the one before, after its project's rule sets. Needs --remote")
 	cmd.Flags().StringVar(&boardPath, "board-path", "", "a board-geometry file (.kicad_pcb / IPC-2581 .xml|.cvg) attached to the netlist design so board-tier rules resolve instead of reading not-applicable. Only needed for a board that is NOT a declared companion of the design: a fab's returned file, or a layout not yet landed")
 	cmd.Flags().StringVar(&resultsOut, "results-out", "", "also write the run as a self-contained check-result document (JSON) at this `path`; render it later with `agni results`")
 	return cmd

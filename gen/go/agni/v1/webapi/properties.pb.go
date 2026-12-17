@@ -31,9 +31,9 @@ const (
 	ClaimLayer_CLAIM_LAYER_UNSPECIFIED ClaimLayer = 0
 	// The engine's own pack and vocabularies.
 	ClaimLayer_CLAIM_LAYER_BUILTIN ClaimLayer = 1
-	// The server's startup convention, `agni serve --conventions`.
+	// The server's startup convention. A server has none since agni issue 456, so nothing sets it.
 	ClaimLayer_CLAIM_LAYER_SERVER ClaimLayer = 2
-	// A library the design reads under.
+	// The lexicon the design's read config names. The value's name is from when a library held it.
 	ClaimLayer_CLAIM_LAYER_LIBRARY ClaimLayer = 3
 	// The design's project, or a project it extends.
 	ClaimLayer_CLAIM_LAYER_PROJECT ClaimLayer = 4
@@ -917,8 +917,8 @@ type EffectiveAssignment struct {
 	Layer ClaimLayer `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
 	// layer_name names the convention for a convention layer, as on Claim.
 	LayerName string `protobuf:"bytes,3,opt,name=layer_name,json=layerName,proto3" json:"layer_name,omitempty"`
-	// library is the stored library the convention came from, "libraries/{library}", when it came
-	// from one, so a client opens it in the Pack panel. It is "" otherwise.
+	// library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+	// one, so a client opens its page. It is "" otherwise.
 	Library string `protobuf:"bytes,4,opt,name=library,proto3" json:"library,omitempty"`
 	// patterns gives each of assignment.match's patterns the layer it came from.
 	Patterns      []*AssignmentPattern `protobuf:"bytes,5,rep,name=patterns,proto3" json:"patterns,omitempty"`

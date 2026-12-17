@@ -36,12 +36,14 @@ exercise-design-store: agni samples-revisions
 exercise-series: agni
 	AGNI=$(CURDIR)/bin/agni EXERCISE_OUT=$(EXERCISE_OUT) EXERCISE_STORE=$(STORE) EXERCISE_STORE_URL=$(STORE_URL) ./exercises/series.sh
 
-# The libraries mission's exercise (agni issues 2637, 2638): library lab kept on a server and edited
-# there. It sets a BOM quantity column, declares a key, adds an assignment and approves an alternate
-# part, each over its own service into one draft. It tries the draft against a board under lab,
-# commits, checks the board again, then exports lab as yaml and imports it as lab-copy. Step 6 edits
-# rule set team's group kinds and asserts the same way (agni issue 2647). All of it goes
-# through the API with curl as Connect JSON, except the export and import, which run the CLI. It runs
+# The libraries mission's exercise (agni issues 2637, 2638, 2677, 2678): agni config push keeps lab's
+# lexicon, BOM mapping and rule set, and a board reads under them. It sets a BOM quantity column,
+# declares a key, adds an assignment and approves an alternate part, each over its resource's service
+# into that resource's draft. It tries the drafts against the board, commits them and checks the board
+# again. Step 6 edits rule set team's group kinds and asserts the same way (agni issue 2647), step 7
+# keeps a symbol pack and a module, and step 8 checks the server serves no libraries/ (agni issue
+# 2692). It goes through the API with curl as Connect JSON, except the push and the config, which run
+# the CLI. It runs
 # the checkout's binary on its own port and writes under EXERCISE_OUT. A check a mission ticket still
 # has to make pass prints WAIT #N; EXERCISE_CLOSED=N,M treats those tickets as closed.
 exercise-libraries: agni

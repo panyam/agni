@@ -8,7 +8,7 @@ import static io.grpc.MethodDescriptor.generateFullMethodName;
  * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
  * review checklists and naming rules. A design needs none of it to read, so a design names no rule
  * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
- * the design is in a library instead (libraries.proto).
+ * the design is in the records its read config names instead (read_config.proto).
  * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
  * can say the rules changed since.
  * </pre>
@@ -396,7 +396,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -461,8 +461,8 @@ public final class RuleSetServiceGrpc {
      * <pre>
      * ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
      * whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-     * checklist and naming rule sections, and keeps the files those name. Errors are as for
-     * ImportLibraryFiles.
+     * checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+     * intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
      * </pre>
      */
     default void importRuleSetFiles(io.github.panyam.agni.v1.webapi.ImportRuleSetFilesRequest request,
@@ -472,8 +472,8 @@ public final class RuleSetServiceGrpc {
 
     /**
      * <pre>
-     * LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-     * library, with the same errors.
+     * LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+     * is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
      * </pre>
      */
     default void linkRuleSet(io.github.panyam.agni.v1.webapi.LinkRuleSetRequest request,
@@ -521,7 +521,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -541,7 +541,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -622,8 +622,8 @@ public final class RuleSetServiceGrpc {
      * <pre>
      * ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
      * whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-     * checklist and naming rule sections, and keeps the files those name. Errors are as for
-     * ImportLibraryFiles.
+     * checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+     * intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
      * </pre>
      */
     public void importRuleSetFiles(io.github.panyam.agni.v1.webapi.ImportRuleSetFilesRequest request,
@@ -634,8 +634,8 @@ public final class RuleSetServiceGrpc {
 
     /**
      * <pre>
-     * LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-     * library, with the same errors.
+     * LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+     * is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
      * </pre>
      */
     public void linkRuleSet(io.github.panyam.agni.v1.webapi.LinkRuleSetRequest request,
@@ -687,7 +687,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -763,8 +763,8 @@ public final class RuleSetServiceGrpc {
      * <pre>
      * ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
      * whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-     * checklist and naming rule sections, and keeps the files those name. Errors are as for
-     * ImportLibraryFiles.
+     * checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+     * intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RuleSet importRuleSetFiles(io.github.panyam.agni.v1.webapi.ImportRuleSetFilesRequest request) throws io.grpc.StatusException {
@@ -774,8 +774,8 @@ public final class RuleSetServiceGrpc {
 
     /**
      * <pre>
-     * LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-     * library, with the same errors.
+     * LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+     * is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RuleSet linkRuleSet(io.github.panyam.agni.v1.webapi.LinkRuleSetRequest request) throws io.grpc.StatusException {
@@ -823,7 +823,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -899,8 +899,8 @@ public final class RuleSetServiceGrpc {
      * <pre>
      * ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
      * whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-     * checklist and naming rule sections, and keeps the files those name. Errors are as for
-     * ImportLibraryFiles.
+     * checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+     * intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RuleSet importRuleSetFiles(io.github.panyam.agni.v1.webapi.ImportRuleSetFilesRequest request) {
@@ -910,8 +910,8 @@ public final class RuleSetServiceGrpc {
 
     /**
      * <pre>
-     * LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-     * library, with the same errors.
+     * LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+     * is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.RuleSet linkRuleSet(io.github.panyam.agni.v1.webapi.LinkRuleSetRequest request) {
@@ -959,7 +959,7 @@ public final class RuleSetServiceGrpc {
    * set says what to check a design for: rules, query sets, interface profiles, datasheet parameters,
    * review checklists and naming rules. A design needs none of it to read, so a design names no rule
    * set. A project names default rule sets, and a check, a snapshot or a report names more. How to read
-   * the design is in a library instead (libraries.proto).
+   * the design is in the records its read config names instead (read_config.proto).
    * A rule set is a resource (CONSTRAINTS C23). A report records each rule set's hash, so a later read
    * can say the rules changed since.
    * </pre>
@@ -1040,8 +1040,8 @@ public final class RuleSetServiceGrpc {
      * <pre>
      * ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
      * whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-     * checklist and naming rule sections, and keeps the files those name. Errors are as for
-     * ImportLibraryFiles.
+     * checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+     * intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RuleSet> importRuleSetFiles(
@@ -1052,8 +1052,8 @@ public final class RuleSetServiceGrpc {
 
     /**
      * <pre>
-     * LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-     * library, with the same errors.
+     * LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+     * is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RuleSet> linkRuleSet(

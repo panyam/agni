@@ -76,22 +76,22 @@ func TestThePartsSweepKeepsWhatAManifestNames(t *testing.T) {
 	}
 }
 
-// A manifest's inputs follow what each library holds, not only its name (agni issues 2259, 2451). A
-// library whose files change keeps its name, so inputs that hashed the name alone called the old
-// parts done.
-func TestAManifestsInputsFollowEachLibrarysContent(t *testing.T) {
+// A manifest's inputs follow what each record a read config names holds, not only its name (agni
+// issues 2259, 2451, 2692). A lexicon whose content changes keeps its name, so inputs that hashed the
+// name alone called the old parts done.
+func TestAManifestsInputsFollowEachPacksContent(t *testing.T) {
 	svc := NewDesignViewService(fakeLoader{}, noNative{}, render.DefaultStyle, nil)
-	rec := &webapi.Design{Libraries: []string{"libraries/house"}}
+	rec := &webapi.Design{ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/house"}}
 	inputs := func(hash string) string {
-		snap := Snap{Packs: []*storepb.KeptRecord{{Name: "libraries/house", Hash: hash}}}
+		snap := Snap{Packs: []*storepb.KeptRecord{{Name: "lexicons/house", Hash: hash}}}
 		return partInputs(svc, snap, boardParts{}, "", rec, nil)
 	}
 	before, same, after := inputs("sha256:aaa"), inputs("sha256:aaa"), inputs("sha256:bbb")
 	if before != same {
-		t.Fatalf("one library read twice gives inputs %s and %s; want the same", before, same)
+		t.Fatalf("one lexicon read twice gives inputs %s and %s; want the same", before, same)
 	}
 	if before == after {
-		t.Errorf("a library whose content changed under the same name gives the same inputs %s; want new ones", before)
+		t.Errorf("a lexicon whose content changed under the same name gives the same inputs %s; want new ones", before)
 	}
 }
 

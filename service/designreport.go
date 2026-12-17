@@ -126,24 +126,25 @@ func (s *DesignService) CreateReport(ctx context.Context, req *webapi.CreateRepo
 		return nil, err
 	}
 	r.SourceVersions = sourceVersions(arts)
-	// It names each library and rule set it read with its hash, and the commit each linked one was
-	// read at, so a report after a push says which rules it ran (agni issues 1801, 2451).
-	var libs, sets []*storepb.KeptRecord
-	// A lexicon, BOM mapping, part list or symbol pack goes in its read_config (agni issue 2678).
+	// It names each rule set it read with its hash, and the commit each linked one was read at, so a
+	// report after a push says which rules it ran (agni issues 1801, 2451). A lexicon, BOM mapping,
+	// part list or symbol pack goes in its read_config, at its version (agni issue 2678).
+	var sets []*storepb.KeptRecord
 	r.ReadConfig = resolvedReadConfig(read)
 	for _, p := range read {
 		if isReadConfigKind(p.GetName()) {
 			continue
 		}
-		if _, ok := librariesKind.id(p.GetName()); ok {
-			libs = append(libs, p)
-			r.Libraries, r.LibraryHashes = append(r.Libraries, p.GetName()), append(r.LibraryHashes, p.GetHash())
-		} else {
-			sets = append(sets, p)
-			r.RuleSets, r.RuleSetHashes = append(r.RuleSets, p.GetName()), append(r.RuleSetHashes, p.GetHash())
+		// A module the check config named loads beside the rule sets, and keeps its version apart
+		// from them (agni issue 2692).
+		if base, _ := SplitVersion(p.GetName()); hasKind(modulesKind, base) {
+			r.Modules = append(r.Modules, fmt.Sprintf("%s@%s", base, PackVersion(p.GetHash())))
+			continue
 		}
+		sets = append(sets, p)
+		r.RuleSets, r.RuleSetHashes = append(r.RuleSets, p.GetName()), append(r.RuleSetHashes, p.GetHash())
 	}
-	r.LibraryVersions, r.RuleSetVersions = KeptVersions(libs), KeptVersions(sets)
+	r.RuleSetVersions = KeptVersions(sets)
 	kept, err := s.reports.CreateReport(ctx, design, req.GetReportId(), r)
 	if err != nil {
 		return nil, err
@@ -397,7 +398,10 @@ func (s *DesignService) withChanges(ctx context.Context, r *webapi.Report, hashe
 		return nil, err
 	}
 	out.DesignChanged = now != r.GetDesignHash()
-	if out.LibrariesChanged, err = changedSince(ctx, hashes, r.GetLibraries(), r.GetLibraryHashes()); err != nil {
+	if out.ReadConfigChanged, err = versionsChangedSince(ctx, hashes, readConfigRefs(r.GetReadConfig())); err != nil {
+		return nil, err
+	}
+	if out.ModulesChanged, err = versionsChangedSince(ctx, hashes, r.GetModules()); err != nil {
 		return nil, err
 	}
 	if out.RuleSetsChanged, err = changedSince(ctx, hashes, r.GetRuleSets(), r.GetRuleSetHashes()); err != nil {
@@ -417,6 +421,23 @@ func changedSince(ctx context.Context, hashes *currentHashes, names, was []strin
 		}
 		if i >= len(was) || h != was[i] {
 			out = append(out, p)
+		}
+	}
+	return out, nil
+}
+
+// versionsChangedSince names each of refs, records a report read, each "{name}@{version}", whose
+// version differs now, or which is gone, without its version (agni issue 2692).
+func versionsChangedSince(ctx context.Context, hashes *currentHashes, refs []string) ([]string, error) {
+	var out []string
+	for _, ref := range refs {
+		name, version := SplitVersion(ref)
+		h, err := hashes.packNow(ctx, name)
+		if err != nil {
+			return nil, err
+		}
+		if h == "" || PackVersion(h) != version {
+			out = append(out, name)
 		}
 	}
 	return out, nil

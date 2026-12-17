@@ -1224,7 +1224,7 @@ export enum LexiconSource {
   BUILTIN = 1,
 
   /**
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    *
    * @generated from enum value: LEXICON_SOURCE_SERVER = 2;
    */
@@ -1252,8 +1252,8 @@ export enum LexiconSource {
   REQUEST = 5,
 
   /**
-   * A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
-   * library's lexicon replaces an earlier one's, and the request's replaces a library's.
+   * The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
+   * request's replaces it. The value's name is from when a library held the lexicon.
    *
    * @generated from enum value: LEXICON_SOURCE_LIBRARY = 6;
    */

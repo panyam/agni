@@ -35,7 +35,7 @@ const githubHookPath = "/hooks/github"
 // one design at once.
 type follower struct {
 	designs *service.DesignService
-	// packs, when set, moves the linked libraries and rule sets a push or a poll names too (agni
+	// packs, when set, moves the linked rule sets and packs a push or a poll names too (agni
 	// issues 1801, 2451).
 	packs *keepers
 	// life ends with the server. A move runs on it rather than on the request, since GitHub hangs up

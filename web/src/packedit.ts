@@ -1,4 +1,4 @@
-// What a library's page and a rule set's page share, with no DOM (agni issues 2646, 2647): how a
+// What a read config kind's page and a rule set's page share, with no DOM (agni issues 2646, 2647): how a
 // draft's operation reads, how a table marks what the draft changes, and the forms' list fields.
 // libraryedit.ts and rulesetedit.ts build on it, and packpage.tsx renders it.
 

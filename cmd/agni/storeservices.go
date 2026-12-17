@@ -12,7 +12,6 @@ import (
 	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 
-	"github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/internal/storeurl"
@@ -63,11 +62,11 @@ func moveIntoSeries(ctx context.Context, st *storeurl.Store, store service.Desig
 }
 
 // storeServices builds the project and design services `agni serve` answers with, and the keepers of
-// its libraries and rule sets (agni issues 1694, 1704, 1732, 1736, 1739, 2451). Its designs are the records it keeps: with --store, the designs and
+// its rule sets and packs (agni issues 1694, 1704, 1732, 1736, 1739, 2451). Its designs are the records it keeps: with --store, the designs and
 // projects its callers create or add from a mounted folder, as records in st. With --uploads it keeps their
 // files too, by hash under uploadsDir, and serves each design's view as the mount "uploads". Uploaded
 // blobs go to the same folder, so they outlive a restart, and a sweep at startup and every hour
-// after removes what nothing names. The sweep stops when ctx ends. With --store it keeps libraries and rule sets too, and their files go to --uploads beside the designs'.
+// after removes what nothing names. The sweep stops when ctx ends. With --store it keeps rule sets and packs too, and their files go to --uploads beside the designs'. It converts the libraries an older server kept at start (agni issue 2692).
 // With --store and checks, it keeps each design's reports, each run by checks. spawn starts each
 // goroutine it leaves running, so the caller can wait for them once ctx ends (agni issue 1869).
 func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, st *storeurl.Store, uploadsDir string, upBlobs blobs.Linker, projectStore service.ProjectStore, resolver *service.ProjectResolver, checks *service.CheckService, guard *service.AccessGuard, log *serveLog) (*service.ProjectService, *service.DesignService, *keepers, error) {
@@ -86,7 +85,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 				return nil, nil, nil, err
 			}
 			// A write to these changes what a design reads under (agni issue 2476).
-			if name == storeProjectsDir || name == storeSeriesDir || name == storeLibrariesDir || name == storeRuleSetsDir {
+			if name == storeProjectsDir || name == storeSeriesDir || name == storeRuleSetsDir {
 				r = writes.hearing(r)
 			}
 			recs[name] = r
@@ -197,7 +196,7 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		// A snapshot may name its design, designs/{d}, and Ingest looks it up here (agni issue 1695).
 		resolver.Designs = catalog
 	}
-	// A linked library or rule set read from a private source opens only for who can read it (agni
+	// A linked rule set or pack read from a private source opens only for who can read it (agni
 	// issue 1801).
 	kept := &keepers{
 		libraries: service.NewLibraryKeeper(libStore, resolver.Blob).WithImporter(notingImporter(log)).WithGuard(guard),
@@ -212,10 +211,36 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		writes:      writes,
 	}
 	if resolver != nil {
-		// A snapshot reads under its design's libraries and the rule sets it names (agni issue 2451).
+		// A snapshot reads under its design's read config and the rule sets it names (agni issue 2451).
 		resolver.Packs = kept.lookup()
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
+	projectSvc.WithDesigns(designSvc)
+	if resolver != nil {
+		// A snapshot naming a design reads under its read config and its project's rule sets first
+		// (agni issues 2433, 2451).
+		resolver.AttachedPacks = designSvc.AttachedPacks
+	}
+	if seriesRecs != nil {
+		designSvc.WithSeries(seriesRecs)
+	}
+	if libStore != nil {
+		// A library kept every kind a read changes the model with in one record. Each kind is a
+		// resource of its own now, so the server converts what it still keeps as libraries and points
+		// each design and project at the new records (agni issue 2692).
+		n, err := service.ConvertLibraries(ctx, service.LibraryConversion{
+			Libraries: libStore, Blobs: resolver.Blob,
+			Lexicons: kept.lexicons, BomMappings: kept.bomMappings, PartLists: kept.partLists, SymbolPacks: kept.symbolPacks, Modules: kept.modules,
+			Designs: designSvc, Projects: projectSvc,
+			Log: log.Printf, ReadLib: readLib,
+		})
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("converting the stored libraries: %w", err)
+		}
+		if n > 0 {
+			log.Printf("note: converted %d stored libraries into lexicons, BOM mappings, part lists, symbol packs and modules", n)
+		}
+	}
 	if lexiconStore != nil {
 		// The built-in vocabulary is lexicons/default (agni issue 2679).
 		made, err := service.EnsureDefaultLexicon(ctx, kept.lexicons)
@@ -225,29 +250,24 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		if made {
 			log.Printf("note: made %s from the built-in vocabulary", service.DefaultLexicon)
 		}
-	}
-	projectSvc.WithDesigns(designSvc)
-	if resolver != nil {
-		// A snapshot naming a design reads under its libraries and its project's rule sets first (agni
-		// issues 2433, 2451).
-		resolver.AttachedPacks = designSvc.AttachedPacks
-	}
-	if seriesRecs != nil {
-		designSvc.WithSeries(seriesRecs)
+		// Every read layers lexicons/default last, after the conversion has pointed each design and
+		// project at what its libraries became (agni issue 2679).
+		designSvc.WithDefaultReadConfig(service.DefaultReadConfig())
 	}
 	if reportStore != nil && checks != nil {
 		// A report runs a check under rule sets and keeps it under its design (agni issue 1704).
 		designSvc.WithReports(reportStore, checks, kept.lookup())
-		// A frozen revision pins the libraries its ship report read, and its rule sets when asked
-		// (agni issue 2434).
+		// A frozen revision pins the records its ship report read, and its rule sets when asked (agni
+		// issue 2434).
 		designSvc.WithShipping(kept.lookup(), kept.ruleSets)
 	}
 	// AddDesigns proposes a mounted folder's designs and reads their files (agni issue 1736).
 	designSvc.WithMountFiles(service.NewWorkspaceService(osWorkspace(ms)).WithDesignFiles(resolver, osFiles(ms)), osFiles(ms))
-	if libStore != nil && resolver != nil && resolver.Blobs != nil {
-		// An added design's project becomes a library it reads under and a rule set its project
-		// checks under, as `agni designs push` keeps them (agni issues 1756, 2451).
-		designSvc.WithProjectPacks(projectPacker(ms, kept, resolver.Blobs))
+	if st != nil && resolver != nil && resolver.Blobs != nil {
+		// An added design's project keeps its sections as the records the design reads under, and a
+		// rule set its project checks under, as `agni designs push` keeps them (agni issues 1756,
+		// 2451, 2692).
+		designSvc.WithProjectPacks(projectPacker(ms, kept, kept.sections(resolver.Blob, log.Printf), resolver.Blobs))
 	}
 	return projectSvc, designSvc, kept, nil
 }
@@ -369,7 +389,7 @@ func sweepUploads(ms *mountset.Table, dirStore *projects.DirStore, kept []*proje
 		return fmt.Errorf("sweeping --uploads: %w", err)
 	}
 	if views+packViews+removed > 0 {
-		log.Printf("note: swept %d old design views, %d old library and rule set views and %d files nothing names from --uploads", views, packViews, removed)
+		log.Printf("note: swept %d old design views, %d old pack and rule set views and %d files nothing names from --uploads", views, packViews, removed)
 	}
 	return nil
 }
@@ -458,11 +478,12 @@ func trimUploads(ctx context.Context, dirStore *projects.DirStore, max int64, lo
 	return nil
 }
 
-// projectPacker keeps a mounted project.yaml as a library and a rule set, as `agni designs push`
-// keeps the project a folder's design.yaml extends (agni issues 1756, 2451). It reads the project
-// through its host path, or through live, puts the files' contents in the uploads, and imports each
-// part the server lacks with the same hash.
-func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore) service.ProjectPacker {
+// projectPacker keeps a mounted project.yaml's sections as the records a read config names, and its
+// checking sections as a rule set, as `agni designs push` keeps the project a folder's design.yaml
+// extends (agni issues 1756, 2451, 2692). It reads the project through its host path, or through
+// live, puts the files' contents in the uploads, keeps the sections through conv, and imports the
+// rule set when the server lacks it with the same hash.
+func projectPacker(ms *mountset.Table, kept *keepers, conv service.LibraryConversion, blobs service.UploadStore) service.ProjectPacker {
 	return func(ctx context.Context, project mounts.URI, live service.ProjectFiles) (service.ProjectPack, error) {
 		var p localProject
 		var err error
@@ -484,27 +505,25 @@ func projectPacker(ms *mountset.Table, kept *keepers, blobs service.UploadStore)
 		if err != nil {
 			return service.ProjectPack{}, err
 		}
-		put := false
-		for _, part := range []struct {
-			keeper *service.KeptService
-			want   *storepb.KeptRecord
-		}{{kept.libraries, lib}, {kept.ruleSets, set}} {
-			if have, err := part.keeper.Kept(ctx, part.want.GetName()); err == nil && have.GetHash() == service.KeptHash(part.want) {
-				continue
-			}
-			if !put {
-				for _, b := range p.files.byHash {
-					if _, err := blobs.Put(b); err != nil {
-						return service.ProjectPack{}, err
-					}
+		have, herr := kept.ruleSets.Kept(ctx, set.GetName())
+		setKept := herr == nil && have.GetHash() == service.KeptHash(set)
+		if len(lib.GetFiles()) > 0 || !setKept {
+			for _, b := range p.files.byHash {
+				if _, err := blobs.Put(b); err != nil {
+					return service.ProjectPack{}, err
 				}
-				put = true
 			}
-			if _, err := part.keeper.ImportFiles(ctx, p.id, p.title, p.files.files); err != nil {
+		}
+		read, mods, err := service.KeepProjectSections(ctx, conv, lib)
+		if err != nil {
+			return service.ProjectPack{}, err
+		}
+		if !setKept {
+			if _, err := kept.ruleSets.ImportFiles(ctx, p.id, p.title, p.files.files); err != nil {
 				return service.ProjectPack{}, err
 			}
 		}
-		return service.ProjectPack{Library: lib.GetName(), RuleSet: set.GetName(), ID: p.id, Title: orDefault(p.title, p.id)}, nil
+		return service.ProjectPack{ReadConfig: read, Modules: mods, RuleSet: set.GetName(), ID: p.id, Title: orDefault(p.title, p.id)}, nil
 	}
 }
 

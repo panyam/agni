@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# The libraries mission's exercise (agni issues 2637, 2638, 2677, 2678). It drives agni serve's API
+# The libraries mission's exercise (agni issues 2637, 2638, 2677, 2678, 2692). It drives agni serve's API
 # with curl, as Connect JSON, the way a web or API customer would. A team pushes its project.yaml with
 # agni config push, which keeps lexicon, BOM mapping and rule set "lab", and points its board at them
 # with agni designs config. It quantity-checks the BOM, declares a bus key, adds an i2c assignment
@@ -7,7 +7,7 @@
 # tries the lexicon's draft against the board, commits each draft, and checks the board again. The
 # report then names each resource at the version it read. Step 6 edits rule set team the same way: a
 # group kind and an assert over it go into one draft, one the draft can't load is refused, and the
-# commit reads back (agni issue 2647).
+# commit reads back (agni issue 2647). Step 8 checks the server serves no libraries/ (agni issue 2692).
 # The board, BOM and project.yaml are written here, and every name and part number is invented.
 #
 # A check a mission ticket still has to make pass prints WAIT #N and doesn't fail the run. Once
@@ -34,7 +34,7 @@ want_closed=${EXERCISE_CLOSED:-}
 closed=" ${want_closed//,/ } "
 if [ -z "$want_closed" ]; then
   if command -v gh >/dev/null 2>&1; then
-    for n in 2638 2645 2647 2644 2677 2678; do
+    for n in 2638 2645 2647 2644 2677 2678 2692; do
       [ "$(gh issue view "$n" --repo panyam/agni --json state -q .state 2>/dev/null)" = CLOSED ] && closed+="$n "
     done
   else
@@ -57,14 +57,16 @@ serve() {
 stop() { [ -n "$pid" ] && kill "$pid" 2>/dev/null && wait "$pid" 2>/dev/null; pid=; }
 trap stop EXIT
 
-# rpc Service/Method JSON calls the API and keeps the answer in $out/last.json. It succeeds when the
-# server answers 200. Each call and its answer go to $out/calls.log.
+# rpc Service/Method JSON calls the API and keeps the answer in $out/last.json and its HTTP status in
+# $rpc_code. It succeeds when the server answers 200. Each call and its answer go to $out/calls.log.
 calls=0
+rpc_code=
 rpc() {
   calls=$((calls + 1))
   local code
   code=$(curl -s -o "$out/last.json" -w '%{http_code}' -H 'Content-Type: application/json' \
     -d "$2" "$url/agni.v1.webapi.$1") || code=000
+  rpc_code=$code
   printf '%d %s %s\n  -> %s %s\n' "$calls" "$1" "$2" "$code" "$(head -c 400 "$out/last.json")" >>"$out/calls.log"
   [ "$code" = 200 ]
 }
@@ -130,7 +132,7 @@ files() {
   done
   echo "[$list]"
 }
-# report checks the board under its libraries and keeps the answer in $out/last.json.
+# report checks the board under its read config and keeps the answer in $out/last.json.
 report() { rpc DesignService/CreateReport '{"parent":"designs/lab-board","report":{}}'; }
 # claims reads the board again and lists its claims matching FILTER into $out/last.json.
 claims() {
@@ -320,6 +322,11 @@ check 2644 "UpdateModule edits it in a draft, and CommitPackDraft makes the edit
   eval 'rpc ModuleService/UpdateModule "{\"module\":{\"name\":\"$mod\",\"config\":{\"text\":\"pmic_rail(?n: net) :- net.rail(?n);\"}},\"updateMask\":\"config.text\",\"draft\":\"$mdraft\"}" &&
         rpc PackDraftService/CommitPackDraft "{\"name\":\"$mdraft\"}" &&
         rpc ModuleService/GetModule "{\"name\":\"$mod\"}" && is "$(get config.text)" "pmic_rail(?n: net) :- net.rail(?n);"'
+
+step "8. the server keeps no libraries"
+# Connect answers an rpc the server does not serve with HTTP 404, or with code unimplemented.
+check 2692 "LibraryService/ListLibraries is not served" \
+  eval '! rpc LibraryService/ListLibraries "{}" && { [ "$rpc_code" = 404 ] || is "$(get code)" unimplemented || is "$(get code)" not_found; }'
 stop
 
 step "result"

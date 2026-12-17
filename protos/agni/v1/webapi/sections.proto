@@ -1,0 +1,31 @@
+syntax = "proto3";
+
+package agni.v1.webapi;
+
+option go_package = "github.com/panyam/agni/gen/go/agni/v1/webapi";
+
+import "agni/v1/config/bom.proto";
+import "agni/v1/config/naming.proto";
+import "agni/v1/ir/ir.proto";
+import "agni/v1/webapi/config.proto";
+
+// SectionConfig is the sections of a project.yaml that say how to read a design (agni issue 2692). A
+// lexicon, a BOM mapping and a part list each keep one of them, and a draft edits it. Each file tier
+// is a `mount://` URI or a path relative to the record's own files.
+message SectionConfig {
+  // symbol_path_uris are folders of schematic symbols, `symbols:` in project.yaml.
+  repeated string symbol_path_uris = 1;
+  // library_uris are folders of derived relations in Datalog, `lib:` in project.yaml.
+  repeated string library_uris = 2;
+  // library_modules and library_docs are modules of derived relations sent as values.
+  repeated LibraryModule library_modules = 3;
+  map<string, string> library_docs = 4;
+  // bom maps a BOM's columns to part attributes, `bom_mapping:` in project.yaml.
+  agni.v1.config.BomMapping bom = 5;
+  // lexicon is the naming lexicon: which names mean a rail, a ground or a class, which attributes hold
+  // a part number, and the assignments that stamp properties on nets (agni issue 2412).
+  agni.v1.config.NamingLexicon lexicon = 6;
+  // approved_parts are the parts the team approves, each with every maker part it may be built with,
+  // `approved_parts:` in project.yaml (agni issue 2503).
+  repeated agni.v1.ir.ApprovedPart approved_parts = 7;
+}

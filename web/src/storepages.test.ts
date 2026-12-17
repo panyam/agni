@@ -5,8 +5,8 @@ import { BlobsMissingSchema, type SnapshotFile } from "@panyam/agni-client/gen/a
 import { DesignSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { ReportSchema } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
-import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptSectionUrl, keptUrl, librarySectionUrl, projectUrl, reportState, resolvedConfig, seriesUrl, storeRoute, whereOf } from "./storepages.js";
-import { LIBRARIES, RULE_SETS } from "./keptkinds.js";
+import { designViewUrl, diffUrl, findingUrl, importKept, keptPageOf, keptSectionUrl, keptUrl, projectUrl, reportState, resolvedConfig, seriesUrl, storeRoute, whereOf } from "./storepages.js";
+import { LEXICONS, RULE_SETS } from "./keptkinds.js";
 import { moveUp } from "./storepanels.jsx";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
@@ -24,10 +24,12 @@ describe("storeRoute", () => {
     expect(storeRoute("/rulesets/")).toEqual({ kind: "rulesets" });
     expect(storeRoute(keptUrl(RULE_SETS, "jetson"))).toEqual({ kind: "ruleset", id: "jetson", section: "" });
     expect(storeRoute(keptSectionUrl(RULE_SETS, "jetson", "group-kinds"))).toEqual({ kind: "ruleset", id: "jetson", section: "group-kinds" });
-    expect(storeRoute(keptUrl(LIBRARIES, "jetson"))).toEqual({ kind: "library", id: "jetson", section: "" });
-    expect(storeRoute(librarySectionUrl("jetson", "keys"))).toEqual({ kind: "library", id: "jetson", section: "keys" });
-    expect(librarySectionUrl("jetson", "overview")).toBe("/libraries/jetson");
-    expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
+    expect(storeRoute(keptUrl(LEXICONS, "jetson"))).toEqual({ kind: "lexicon", id: "jetson", section: "" });
+    expect(storeRoute(keptSectionUrl(LEXICONS, "jetson", "keys"))).toEqual({ kind: "lexicon", id: "jetson", section: "keys" });
+    expect(keptSectionUrl(LEXICONS, "jetson", "overview")).toBe("/lexicons/jetson");
+    expect(storeRoute("/libraries/")).toEqual({ kind: "designs" });
+    expect(storeRoute("/libraries/jetson")).toEqual({ kind: "designs" });
+    expect(keptPageOf("lexicons/mb")).toBe("/lexicons/mb");
     expect(keptPageOf("rulesets/team")).toBe("/rulesets/team");
   });
 });
@@ -42,7 +44,7 @@ describe("whereOf", () => {
 describe("reportState", () => {
   it("says current, or what changed since the report ran", () => {
     expect(reportState(create(ReportSchema, {}))).toBe("current");
-    expect(reportState(create(ReportSchema, { designChanged: true, librariesChanged: ["libraries/b"], ruleSetsChanged: ["rulesets/a"] }))).toBe("run on earlier design files; libraries/b changed since; rulesets/a changed since");
+    expect(reportState(create(ReportSchema, { designChanged: true, readConfigChanged: ["lexicons/b"], ruleSetsChanged: ["rulesets/a"] }))).toBe("run on earlier design files; lexicons/b changed since; rulesets/a changed since");
   });
 });
 
@@ -138,7 +140,7 @@ describe("the read config's kinds' pages", () => {
   it("links each reference to its kind's page, without its version", () => {
     expect(keptPageOf("lexicons/house@3f2a9c1b7d0e")).toBe("/lexicons/house");
     expect(keptPageOf("bomMappings/team")).toBe("/bomMappings/team");
-    expect(keptPageOf("libraries/mb")).toBe("/libraries/mb");
+    expect(keptPageOf("partLists/approved")).toBe("/partLists/approved");
     expect(keptPageOf("rulesets/jetson")).toBe("/rulesets/jetson");
   });
 });

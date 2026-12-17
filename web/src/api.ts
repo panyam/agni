@@ -16,7 +16,6 @@ import { DesignViewService } from "@panyam/agni-client/gen/agni/v1/webapi/design
 import { CheckService } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
 import { DiffService } from "@panyam/agni-client/gen/agni/v1/webapi/diff_pb";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
-import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { BomMappingService } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
 import { PartListService } from "@panyam/agni-client/gen/agni/v1/webapi/part_lists_pb";
 import { SymbolPackService } from "@panyam/agni-client/gen/agni/v1/webapi/symbol_packs_pb";
@@ -222,12 +221,6 @@ export function designClient(baseUrl?: string): Client<typeof DesignService> {
   return createClient(DesignService, newTransport(baseUrl));
 }
 
-// libraryClient returns a typed client for LibraryService, the libraries a server keeps, how to read
-// a design, "libraries/{library}" (agni issue 2451).
-export function libraryClient(baseUrl?: string): Client<typeof LibraryService> {
-  return createClient(LibraryService, newTransport(baseUrl));
-}
-
 // bomMappingClient returns a typed client for BomMappingService, "bomMappings/{mapping}" (agni issue
 // 2677).
 export function bomMappingClient(baseUrl?: string): Client<typeof BomMappingService> {
@@ -258,8 +251,8 @@ export function propertyClient(baseUrl?: string): Client<typeof PropertyService>
   return createClient(PropertyService, newTransport(baseUrl));
 }
 
-// packDraftClient returns a typed client for PackDraftService, a library's or rule set's change
-// before it is committed (agni issue 2422).
+// packDraftClient returns a typed client for PackDraftService, a pack's change before it is committed
+// (agni issue 2422), and RenderPack, any pack as YAML (agni issue 2692).
 export function packDraftClient(baseUrl?: string): Client<typeof PackDraftService> {
   return createClient(PackDraftService, newTransport(baseUrl));
 }
@@ -290,7 +283,7 @@ export function operationsClient(baseUrl?: string): Client<typeof OperationServi
   return createClient(OperationService, newTransport(baseUrl));
 }
 
-// uploadsClient is the SnapshotService the library page sends file contents through (UploadBlobs,
+// uploadsClient is the SnapshotService the store's pages send file contents through (UploadBlobs,
 // agni issue 1719). It skips snapshot recovery, since an upload names no snapshot.
 export function uploadsClient(baseUrl = "/"): Client<typeof SnapshotService> {
   return createClient(SnapshotService, newTransport(baseUrl, false));

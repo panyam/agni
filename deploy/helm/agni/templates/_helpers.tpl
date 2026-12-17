@@ -39,13 +39,6 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.DesignService/UnlinkArtifact
 - /agni.v1.webapi.DesignService/SyncDesign
 - /agni.v1.webapi.DesignService/ImportDesign
-- /agni.v1.webapi.LibraryService/CreateLibrary
-- /agni.v1.webapi.LibraryService/UpdateLibrary
-- /agni.v1.webapi.LibraryService/DeleteLibrary
-- /agni.v1.webapi.LibraryService/ImportLibraryFiles
-- /agni.v1.webapi.LibraryService/LinkLibrary
-- /agni.v1.webapi.LibraryService/UnlinkLibrary
-- /agni.v1.webapi.LibraryService/SyncLibrary
 - /agni.v1.webapi.RuleSetService/CreateRuleSet
 - /agni.v1.webapi.RuleSetService/UpdateRuleSet
 - /agni.v1.webapi.RuleSetService/DeleteRuleSet
@@ -61,6 +54,7 @@ server.WriteProcedures and server.HookPaths, which deploy/helm_test.go holds the
 - /agni.v1.webapi.LexiconService/CreateLexicon
 - /agni.v1.webapi.LexiconService/UpdateLexicon
 - /agni.v1.webapi.LexiconService/DeleteLexicon
+- /agni.v1.webapi.LexiconService/ResetDefaultLexicon
 - /agni.v1.webapi.LexiconService/CreateLexiconAssignment
 - /agni.v1.webapi.LexiconService/UpdateLexiconAssignment
 - /agni.v1.webapi.LexiconService/DeleteLexiconAssignment

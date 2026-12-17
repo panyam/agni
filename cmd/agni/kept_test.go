@@ -28,24 +28,24 @@ func runRuleSets(t *testing.T, url string, args ...string) (string, error) {
 	return runKept(t, ruleSetsCmd(), url, args...)
 }
 
-func runLibraries(t *testing.T, url string, args ...string) (string, error) {
-	t.Helper()
-	return runKept(t, librariesCmd(), url, args...)
-}
-
-// pushProject keeps the project folder as a library and a rule set, as push from a team's folder
-// does, and returns what both pushes printed.
+// pushProject keeps the project folder's sections and its rule set, as agni config push from a
+// team's folder does, and returns what config push printed and the rule set as rulesets get prints
+// it.
 func pushProject(t *testing.T, url, project string) string {
 	t.Helper()
-	lib, err := runLibraries(t, url, "push", project)
+	sections, err := runConfig(t, url, "push", project)
 	if err != nil {
-		t.Fatalf("libraries push: %v\n%s", err, lib)
+		t.Fatalf("config push: %v\n%s", err, sections)
 	}
-	set, err := runRuleSets(t, url, "push", project)
+	p, err := readLocalProject(project)
 	if err != nil {
-		t.Fatalf("rulesets push: %v\n%s", err, set)
+		t.Fatal(err)
 	}
-	return lib + set
+	set, err := runRuleSets(t, url, "get", p.id)
+	if err != nil {
+		t.Fatalf("rulesets get: %v\n%s", err, set)
+	}
+	return sections + set
 }
 
 func runKept(t *testing.T, cmd *cobra.Command, url string, args ...string) (string, error) {
@@ -135,12 +135,12 @@ func hasRulePrefix(keys []string, prefix string) bool {
 	return slices.ContainsFunc(keys, func(k string) bool { return strings.HasPrefix(k, prefix) })
 }
 
-// A stored design pushed from a folder that extends a project.yaml reads under the project's library
+// A stored design pushed from a folder that extends a project.yaml reads under the project's sections
 // and is checked under its rule set, so it gives the findings agni check gives on its folder (agni
-// issues 1704, 2451). A design pushed with --no-project reads under neither, and --rule-set brings
+// issues 1704, 2451, 2692). A design pushed with --no-project reads under neither, and --rule-set brings
 // the rule set's naming rules to it. The rule set takes the project's name, so its profile rules are
 // named as the folder's are.
-func TestACheckUnderAProjectsLibraryAndRuleSetMatchesTheFolder(t *testing.T) {
+func TestACheckUnderAProjectsSectionsAndRuleSetMatchesTheFolder(t *testing.T) {
 	project := tutorialProject(t)
 	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
 	// The project's datasheets folder stays on this machine, so the rule set names no datasheets and
@@ -152,7 +152,7 @@ func TestACheckUnderAProjectsLibraryAndRuleSetMatchesTheFolder(t *testing.T) {
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--yes"); err != nil {
 		t.Fatalf("designs push: %v\n%s", err, out)
 	}
-	// --no-project leaves the design reading under no library and checked under no rule set, so its
+	// --no-project leaves the design reading under no project section and checked under no rule set, so its
 	// bare check below is the control.
 	if out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw-bare", "--no-project", "--new-series", "--yes"); err != nil {
 		t.Fatalf("designs push --no-project: %v\n%s", err, out)
@@ -171,7 +171,7 @@ func TestACheckUnderAProjectsLibraryAndRuleSetMatchesTheFolder(t *testing.T) {
 			len(stored), len(local), minus(stored, local), minus(local, stored))
 	}
 	if slices.Equal(bare, local) || hasRulePrefix(bare, "gateway/") {
-		t.Errorf("check designs/gw-bare = the folder's findings; want the project's convention missing, so the comparison above shows the library and rule set applied")
+		t.Errorf("check designs/gw-bare = the folder's findings; want the project's convention missing, so the comparison above shows the sections and rule set applied")
 	}
 	if !hasRulePrefix(named, "gateway/") {
 		t.Errorf("check designs/gw-bare --rule-set gateway reports no gateway/ finding; want the rule set's naming rules run")
@@ -493,21 +493,22 @@ func reviewOutcomes(t *testing.T, args ...string) []string {
 	return keys
 }
 
-// designs push keeps the project.yaml a design extends as a library and a rule set, writes each
-// again only when its hash moves, and leaves both alone under --no-project (agni issues 1746, 2451).
-// A changed profile moves the rule set and leaves the library as it was.
+// designs push keeps the project.yaml a design extends as its sections and a rule set, points the
+// design's read config at the sections, writes each again only when it moves, and leaves both alone
+// under --no-project (agni issues 1746, 2451, 2692). A changed profile moves the rule set and leaves
+// the lexicon as it was.
 func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	ctx := context.Background()
 	project := tutorialProject(t)
 	srv := designServerReading(t, t.TempDir(), t.TempDir(), filepath.Join(project, "params"))
 	design := filepath.Join(project, "boards", "gw")
-	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
+	lexicons := webapiconnect.NewLexiconServiceClient(http.DefaultClient, srv.URL)
 	sets := webapiconnect.NewRuleSetServiceClient(http.DefaultClient, srv.URL)
 	hashes := func() (string, string) {
 		t.Helper()
-		l, err := libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: "libraries/gateway"})
+		l, err := lexicons.GetLexicon(ctx, &webapi.GetLexiconRequest{Name: "lexicons/gateway"})
 		if err != nil {
-			t.Fatalf("GetLibrary(libraries/gateway): %v", err)
+			t.Fatalf("GetLexicon(lexicons/gateway): %v", err)
 		}
 		s, err := sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "rulesets/gateway"})
 		if err != nil {
@@ -521,13 +522,20 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	if _, err := sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "rulesets/gateway"}); connect.CodeOf(err) != connect.CodeNotFound {
 		t.Fatalf("after push --no-project, GetRuleSet(rulesets/gateway) = %v; want NOT_FOUND", err)
 	}
-	// A new series after plain gives designs/gw a revision of its own to read under the library.
-	out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--new-series", "--yes")
-	if err != nil || !strings.Contains(out, "libraries/gateway\t") || !strings.Contains(out, "rulesets/gateway\t") || !strings.Contains(out, "reads under libraries/gateway") {
-		t.Fatalf("designs push = %q, %v; want libraries/gateway and rulesets/gateway kept, and the library named as what the design reads under", out, err)
+	if _, err := lexicons.GetLexicon(ctx, &webapi.GetLexiconRequest{Name: "lexicons/gateway"}); connect.CodeOf(err) != connect.CodeNotFound {
+		t.Fatalf("after push --no-project, GetLexicon(lexicons/gateway) = %v; want NOT_FOUND", err)
 	}
-	firstLib, firstSet := hashes()
-	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || !strings.Contains(out, "libraries/gateway\tunchanged") || !strings.Contains(out, "rulesets/gateway\tunchanged") {
+	// A new series after plain gives designs/gw a revision of its own to read under the sections.
+	out, err := runDesigns(t, srv.URL, "push", design, "--id", "gw", "--new-series", "--yes")
+	if err != nil || !strings.Contains(out, "lexicons/gateway\tcreated") || !strings.Contains(out, "rulesets/gateway\t") || !strings.Contains(out, "reads under lexicons/gateway") {
+		t.Fatalf("designs push = %q, %v; want lexicons/gateway and rulesets/gateway kept, and the lexicon named as what the design reads under", out, err)
+	}
+	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL).GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gw"})
+	if err != nil || d.GetReadConfig().GetLexicon() != "lexicons/gateway" || !slices.Contains(d.GetCheckConfig().GetModules(), "modules/house") {
+		t.Fatalf("designs/gw after the push = %v, %v; want it reading under lexicons/gateway and checked under modules/house", d, err)
+	}
+	firstLex, firstSet := hashes()
+	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || !strings.Contains(out, "lexicons/gateway\tunchanged") || !strings.Contains(out, "rulesets/gateway\tunchanged") {
 		t.Errorf("a second push = %q, %v; want both unchanged", out, err)
 	}
 	profiles, err := filepath.Glob(filepath.Join(project, "profiles", "*.yaml"))
@@ -544,11 +552,11 @@ func TestDesignsPushKeepsTheProjectItExtends(t *testing.T) {
 	if err := f.Close(); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || !strings.Contains(out, "libraries/gateway\tunchanged") || strings.Contains(out, "rulesets/gateway\tunchanged") {
-		t.Fatalf("a push after a profile changed = %q, %v; want the rule set written again and the library unchanged", out, err)
+	if out, err := runDesigns(t, srv.URL, "push", design); err != nil || !strings.Contains(out, "lexicons/gateway\tunchanged") || strings.Contains(out, "rulesets/gateway\tunchanged") {
+		t.Fatalf("a push after a profile changed = %q, %v; want the rule set written again and the lexicon unchanged", out, err)
 	}
-	if lib, set := hashes(); set == firstSet || lib != firstLib {
-		t.Error("after a profile changed and the design was pushed, the rule set's hash did not move, or the library's did")
+	if lex, set := hashes(); set == firstSet || lex != firstLex {
+		t.Error("after a profile changed and the design was pushed, the rule set's hash did not move, or the lexicon's did")
 	}
 	if under, local := findingKeys(t, "check", "designs/gw", "--remote", srv.URL), findingKeys(t, "check", design); !slices.Equal(under, local) {
 		t.Errorf("check of the pushed design = %d findings, on the folder = %d; want the same set", len(under), len(local))

@@ -33,7 +33,7 @@ func rulesFolder(t *testing.T, rules ...string) map[string]string {
 }
 
 // keepersOver are a library keeper and a rule set keeper over one fresh folder store, linking to the
-// mounts in readers. mountsOf says "rules" reads github://acme/rules.
+// mounts in readers. The library keeper reads a bootstrap plan's libraries' folders (agni issue 2692). mountsOf says "rules" reads github://acme/rules.
 func keepersOver(t *testing.T, b blobs, readers map[string]*fakeMount, access service.SourceAccess) (libs, sets *service.KeptService) {
 	t.Helper()
 	root := t.TempDir()

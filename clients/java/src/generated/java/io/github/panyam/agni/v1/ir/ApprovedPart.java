@@ -144,7 +144,7 @@ private static final long serialVersionUID = 0L;
   private volatile java.lang.Object id_ = "";
   /**
    * <pre>
-   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
    * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
    * </pre>
    *
@@ -166,7 +166,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
    * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
    * </pre>
    *
@@ -902,7 +902,7 @@ private static final long serialVersionUID = 0L;
     private java.lang.Object id_ = "";
     /**
      * <pre>
-     * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+     * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
      * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
      * </pre>
      *
@@ -923,7 +923,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+     * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
      * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
      * </pre>
      *
@@ -945,7 +945,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+     * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
      * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
      * </pre>
      *
@@ -963,7 +963,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+     * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
      * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
      * </pre>
      *
@@ -978,7 +978,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+     * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
      * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
      * </pre>
      *

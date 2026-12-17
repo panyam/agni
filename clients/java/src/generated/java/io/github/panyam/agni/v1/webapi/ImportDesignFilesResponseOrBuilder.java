@@ -146,7 +146,7 @@ public interface ImportDesignFilesResponseOrBuilder extends
    * <pre>
    * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
    * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
-   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * project's config. Its project's read config, or the design's own, supplies it
    * instead. Empty when the design.yaml names no extends, or the upload holds it.
    * </pre>
    *
@@ -158,7 +158,7 @@ public interface ImportDesignFilesResponseOrBuilder extends
    * <pre>
    * extends_left_out is the path the upload's design.yaml names under `extends:` when the upload does
    * not hold that file, such as "../../project.yaml" (agni issue 2607). The design reads without that
-   * project's config. Its project's default libraries, or a library named on the design, supply it
+   * project's config. Its project's read config, or the design's own, supplies it
    * instead. Empty when the design.yaml names no extends, or the upload holds it.
    * </pre>
    *

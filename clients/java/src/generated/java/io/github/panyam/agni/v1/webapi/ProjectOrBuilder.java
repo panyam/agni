@@ -138,8 +138,8 @@ public interface ProjectOrBuilder extends
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -151,8 +151,8 @@ public interface ProjectOrBuilder extends
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -163,8 +163,8 @@ public interface ProjectOrBuilder extends
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -176,8 +176,8 @@ public interface ProjectOrBuilder extends
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -187,67 +187,6 @@ public interface ProjectOrBuilder extends
    */
   com.google.protobuf.ByteString
       getDefaultRuleSetsBytes(int index);
-
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @return A list containing the defaultLibraries.
-   */
-  java.util.List<java.lang.String>
-      getDefaultLibrariesList();
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @return The count of defaultLibraries.
-   */
-  int getDefaultLibrariesCount();
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @param index The index of the element to return.
-   * @return The defaultLibraries at the given index.
-   */
-  java.lang.String getDefaultLibraries(int index);
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the defaultLibraries at the given index.
-   */
-  com.google.protobuf.ByteString
-      getDefaultLibrariesBytes(int index);
 
   /**
    * <pre>

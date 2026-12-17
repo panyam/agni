@@ -9,13 +9,14 @@ import "agni/v1/webapi/designs.proto";
 import "agni/v1/webapi/snapshot.proto";
 import "google/protobuf/timestamp.proto";
 
-// KeptRecord is how a server keeps a library or a rule set (agni issue 2451): its config in the shape
+// KeptRecord is how a server keeps a rule set or a record a read config names (agni issues 2451, 2692): its config in the shape
 // a `project.yaml` binds to, holding only that kind's sections, and the files they name. The overlay
 // layers it as it layers a project's config. It sits in its own package because no RPC carries it:
-// LibraryService and RuleSetService answer with Library and RuleSet, a folder store keeps one as
+// each kind's service answers with its own message, a folder store keeps one as
 // `<id>.json`, and the client generators skip this package.
 message KeptRecord {
-  // name is "libraries/{library}" or "rulesets/{rule_set}".
+  // name is "rulesets/{rule_set}", "lexicons/{lexicon}" or another kind's name. The libraries/ store
+  // holds records only until the server converts them at start (agni issue 2692).
   string name = 1;
   string title = 2;
   // config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.

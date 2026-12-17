@@ -110,24 +110,26 @@ func TestImportDesignFilesKeepsNoDatasheetsFolder(t *testing.T) {
 	}
 }
 
-func TestADesignsLibrariesAreKeptAndChecked(t *testing.T) {
+// A design keeps the read config it is created with and a masked update's, and an update refuses a
+// bare id or a reference to another kind (agni issues 2678, 2692).
+func TestADesignsReadConfigIsKeptAndChecked(t *testing.T) {
 	ctx := context.Background()
 	svc, _, _ := designService(t)
-	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "bb", Design: &webapi.Design{Libraries: []string{"libraries/house"}}})
-	if err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house"}) {
-		t.Fatalf("CreateDesign with libraries = %v, %v", d.GetLibraries(), err)
+	d, err := svc.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: "bb", Design: &webapi.Design{ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/house"}}})
+	if err != nil || d.GetReadConfig().GetLexicon() != "lexicons/house" {
+		t.Fatalf("CreateDesign with a read config = %v, %v", d.GetReadConfig(), err)
 	}
-	up := &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/bb", Libraries: []string{"libraries/house", "libraries/extra"}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}
-	if d, err = svc.UpdateDesign(ctx, up); err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house", "libraries/extra"}) {
-		t.Errorf("UpdateDesign libraries = %v, %v", d.GetLibraries(), err)
+	up := &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/bb", ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/house", SymbolPacks: []string{"symbolPacks/house", "symbolPacks/extra"}}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"read_config"}}}
+	if d, err = svc.UpdateDesign(ctx, up); err != nil || !slices.Equal(d.GetReadConfig().GetSymbolPacks(), []string{"symbolPacks/house", "symbolPacks/extra"}) {
+		t.Errorf("UpdateDesign read config = %v, %v", d.GetReadConfig(), err)
 	}
-	up.Design.Libraries = []string{"house"}
+	up.Design.ReadConfig = &webapi.ReadConfig{Lexicon: "house"}
 	if _, err := svc.UpdateDesign(ctx, up); !errors.Is(err, service.ErrInvalidArgument) {
-		t.Errorf("UpdateDesign with a bare library id = %v, want ErrInvalidArgument", err)
+		t.Errorf("UpdateDesign with a bare lexicon id = %v, want ErrInvalidArgument", err)
 	}
-	up.Design.Libraries = []string{"rulesets/house"}
+	up.Design.ReadConfig = &webapi.ReadConfig{Lexicon: "rulesets/house"}
 	if _, err := svc.UpdateDesign(ctx, up); !errors.Is(err, service.ErrInvalidArgument) {
-		t.Errorf("UpdateDesign naming a rule set as a library = %v, want ErrInvalidArgument, since a design names no rule set", err)
+		t.Errorf("UpdateDesign naming a rule set as the lexicon = %v, want ErrInvalidArgument", err)
 	}
 }
 

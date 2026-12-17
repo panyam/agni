@@ -66,7 +66,7 @@ func localDatasheets(descriptor string) string {
 }
 
 // notingImporter is projects.KeptFromFolder, writing to log the note for a project.yaml that leaves
-// out a tier folder beside it. A library or a rule set linked by --bootstrap or pushed by a client
+// out a tier folder beside it. A rule set linked by --bootstrap or pushed by a client
 // reads through it, so the server's log names the folder.
 func notingImporter(log io.Writer) service.KeptImporter {
 	return func(list func(string) ([]string, error), read func(string) ([]byte, error)) (string, *storepb.KeptRecord, []string, error) {

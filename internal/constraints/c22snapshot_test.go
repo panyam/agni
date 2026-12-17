@@ -21,8 +21,9 @@ import (
 // (GetBoardLayers, GetBoardKeys and GetBoardFeatures, agni issues 2044, 2048 and 2027). That key names the bytes, and a snapshot in the
 // request would make each reload a new URL a browser could not answer from its cache. LexiconService
 // also serves stored lexicons, "lexicons/{lexicon}" with their assignments and keys (agni issue
-// 2677), which are records rather than questions about a design.
-var storedLexicon = regexp.MustCompile(`^(Create|Get|List|BatchGet|Update|Delete|BatchUpdate)Lexicon(s|Assignments?|Keys?)?$`)
+// 2677), and resets lexicons/default (agni issue 2679). These are records rather than questions
+// about a design.
+var storedLexicon = regexp.MustCompile(`^(Create|Get|List|BatchGet|Update|Delete|BatchUpdate|ResetDefault)Lexicon(s|Assignments?|Keys?)?$`)
 
 func TestC22AnalysisRequestsNameASnapshot(t *testing.T) {
 	services := []protoreflect.ServiceDescriptor{

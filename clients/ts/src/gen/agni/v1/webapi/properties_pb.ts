@@ -465,8 +465,8 @@ export type EffectiveAssignment = Message<"agni.v1.webapi.EffectiveAssignment"> 
   layerName: string;
 
   /**
-   * library is the stored library the convention came from, "libraries/{library}", when it came
-   * from one, so a client opens it in the Pack panel. It is "" otherwise.
+   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * one, so a client opens its page. It is "" otherwise.
    *
    * @generated from field: string library = 4;
    */
@@ -673,14 +673,14 @@ export enum ClaimLayer {
   BUILTIN = 1,
 
   /**
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    *
    * @generated from enum value: CLAIM_LAYER_SERVER = 2;
    */
   SERVER = 2,
 
   /**
-   * A library the design reads under.
+   * The lexicon the design's read config names. The value's name is from when a library held it.
    *
    * @generated from enum value: CLAIM_LAYER_LIBRARY = 3;
    */

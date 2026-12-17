@@ -13,7 +13,6 @@ import { DiffService } from "./gen/agni/v1/webapi/diff_pb.js";
 import { PackDraftService } from "./gen/agni/v1/webapi/drafts_pb.js";
 import { LexiconService } from "./gen/agni/v1/webapi/lexicon_pb.js";
 import { PropertyService } from "./gen/agni/v1/webapi/properties_pb.js";
-import { LibraryService } from "./gen/agni/v1/webapi/libraries_pb.js";
 import { BomMappingService } from "./gen/agni/v1/webapi/bom_mappings_pb.js";
 import { PartListService } from "./gen/agni/v1/webapi/part_lists_pb.js";
 import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
@@ -73,7 +72,6 @@ export class AgniClient {
   readonly lexicon: Client<typeof LexiconService>;
   readonly property: Client<typeof PropertyService>;
   readonly connection: Client<typeof ConnectionService>;
-  readonly library: Client<typeof LibraryService>;
   readonly bomMapping: Client<typeof BomMappingService>;
   readonly partList: Client<typeof PartListService>;
   readonly ruleSet: Client<typeof RuleSetService>;
@@ -102,7 +100,6 @@ export class AgniClient {
     this.lexicon = createClient(LexiconService, transport);
     this.property = createClient(PropertyService, transport);
     this.connection = createClient(ConnectionService, transport);
-    this.library = createClient(LibraryService, transport);
     this.bomMapping = createClient(BomMappingService, transport);
     this.partList = createClient(PartListService, transport);
     this.ruleSet = createClient(RuleSetService, transport);

@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { create } from "@bufbuild/protobuf";
 import { DesignSchema, ProjectSchema, SeriesSchema } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
-import { LibrarySchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v1/webapi/workspace_pb";
 import { keptListIsland, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
 
@@ -12,10 +11,8 @@ const fake = vi.hoisted(() => ({
   designs: [] as unknown[],
   filters: [] as string[],
   packs: [] as unknown[],
-  libs: [] as unknown[],
   updates: [] as unknown[],
   pack: undefined as unknown,
-  library: undefined as unknown,
   links: [] as unknown[],
   syncs: [] as string[],
   mounts: [] as unknown[],
@@ -72,10 +69,6 @@ vi.mock("./api.js", () => ({
       return { ruleSet: fake.pack, changed: true, fromVersion: "c1", toVersion: "c2c2c2c2c2c2c2c2" };
     },
   }),
-  libraryClient: () => ({
-    listLibraries: async () => ({ libraries: fake.libs, nextPageToken: "" }),
-    getLibrary: async () => fake.library,
-  }),
   workspaceClient: () => ({
     listMounts: async () => ({ mounts: fake.mounts, canCreateMounts: false, signInUrl: "" }),
   }),
@@ -109,7 +102,6 @@ beforeEach(() => {
   fake.seriesFilters = [];
   fake.madeSeries = [];
   fake.inProject = null;
-  fake.libs = [];
 });
 
 describe("a project's page", () => {
@@ -157,51 +149,44 @@ describe("a project's page", () => {
     (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.updates.length).toBe(1));
     expect(fake.updates[0]).toEqual({
-      project: { name: "projects/bench", title: "Bench", defaultLibraries: [], defaultRuleSets: ["rulesets/b", "rulesets/a"] },
-      updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] },
+      project: { name: "projects/bench", title: "Bench", defaultRuleSets: ["rulesets/b", "rulesets/a"] },
+      updateMask: { paths: ["title", "default_rule_sets"] },
     });
     await vi.waitFor(() => expect(order(el)).toEqual(["rulesets/b", "rulesets/a"]));
   });
 });
 
-// agni issue 2607: a project names the libraries every one of its designs reads under, and says
-// that a project naming none reads under the server's.
-describe("a project's default libraries", () => {
-  it("says the server's apply while it names none, adds one, and removes it", async () => {
-    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench", defaultRuleSets: ["rulesets/a"] });
+// agni issue 2692: a project's page lists the read config its designs read under by kind, read-only,
+// and says the server's default lexicon applies while it names none.
+describe("a project's read config", () => {
+  it("lists each kind it names, links each to its page, and edits none of them", async () => {
+    fake.project = create(ProjectSchema, {
+      name: "projects/bench",
+      title: "Bench",
+      defaultRuleSets: ["rulesets/a"],
+      readConfig: { lexicon: "lexicons/team", symbolPacks: ["symbolPacks/house"] },
+      checkConfig: { modules: ["modules/esd"] },
+    });
     fake.designs = [];
     fake.packs = [create(RuleSetSchema, { name: "rulesets/a" })];
-    fake.libs = [create(LibrarySchema, { name: "libraries/team", title: "Team lexicon" }), create(LibrarySchema, { name: "libraries/esd" })];
     const el = mount((e) => projectIsland(e, null, "bench"));
-    const listed = () => [...el.querySelectorAll("[data-testid=project-libraries] li")].map((li) => (li as HTMLElement).dataset.library);
-    await vi.waitFor(() => expect(el.querySelector("[data-testid=project-libraries-empty]")?.textContent).toContain("server's default libraries"));
-    expect(listed()).toEqual([]);
-    expect(el.querySelector("[data-testid=project-rulesets-empty]"), "the rule sets list says the server's libraries apply").toBeNull();
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=project-read-config]")).not.toBeNull());
+    const rows = [...el.querySelectorAll("[data-testid=project-read-config] tr")].map((tr) => [...tr.children].map((td) => td.textContent).join("|"));
+    expect(rows).toEqual(["Lexicon|lexicons/team", "Symbol pack|symbolPacks/house", "Module|modules/esd"]);
+    expect([...el.querySelectorAll("[data-testid=project-read-config] a")].map((a) => a.getAttribute("href"))).toEqual(["/lexicons/team", "/symbolPacks/house", "/modules/esd"]);
+    expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset)).toEqual(["rulesets/a"]);
     click(el, "[data-action=edit-project]");
-    let modal = document.querySelector("[data-testid=edit-project]")!;
-    await vi.waitFor(() => expect([...modal.querySelectorAll("[data-testid=add-library] option")].map((o) => o.textContent)).toEqual(["add a library…", "Team lexicon", "esd"]));
-    const select = modal.querySelector("[data-testid=add-library] select") as HTMLSelectElement;
-    select.value = "libraries/team";
-    select.dispatchEvent(new Event("change"));
-    (modal.querySelector("[data-testid=add-library] button") as HTMLButtonElement).click();
-    (modal as HTMLFormElement).requestSubmit();
-    await vi.waitFor(() => expect(fake.updates.length).toBe(1));
-    expect(fake.updates[0]).toEqual({
-      project: { name: "projects/bench", title: "Bench", defaultLibraries: ["libraries/team"], defaultRuleSets: ["rulesets/a"] },
-      updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] },
-    });
-    await vi.waitFor(() => expect(document.querySelector("[data-testid=edit-project]")).toBeNull());
-    await vi.waitFor(() => expect(listed()).toEqual(["libraries/team"]));
-    expect(el.querySelector("[data-testid=project-libraries-empty]")).toBeNull();
-    expect([...el.querySelectorAll("[data-testid=project-rulesets] li")].map((li) => (li as HTMLElement).dataset.ruleset), "adding a library moved the rule sets").toEqual(["rulesets/a"]);
+    const modal = document.querySelector("[data-testid=edit-project]")!;
+    await vi.waitFor(() => expect(modal.querySelector("[data-testid=project-rulesets]")).not.toBeNull());
+    expect(modal.querySelector("[data-testid=add-library]")).toBeNull();
+  });
 
-    click(el, "[data-action=edit-project]");
-    modal = document.querySelector("[data-testid=edit-project]")!;
-    (modal.querySelector("[data-testid=project-libraries] li[data-library='libraries/team'] .lb-delete") as HTMLButtonElement).click();
-    (modal as HTMLFormElement).requestSubmit();
-    await vi.waitFor(() => expect(fake.updates.length).toBe(2));
-    expect((fake.updates[1] as { project: { defaultLibraries: string[] } }).project.defaultLibraries).toEqual([]);
-    await vi.waitFor(() => expect(listed()).toEqual([]));
+  it("says the server's default lexicon applies while it names none", async () => {
+    fake.project = create(ProjectSchema, { name: "projects/bench", title: "Bench" });
+    fake.designs = [];
+    const el = mount((e) => projectIsland(e, null, "bench"));
+    await vi.waitFor(() => expect(el.querySelector("[data-testid=project-read-config-empty]")?.textContent).toContain("server's default lexicon"));
+    expect(el.querySelector("[data-testid=project-read-config]")).toBeNull();
   });
 });
 
@@ -303,12 +288,12 @@ describe("the projects page", () => {
     type(form, "title", "MotherBoard");
     await vi.waitFor(() => expect(submit.disabled).toBe(false));
     (form as HTMLFormElement).requestSubmit();
-    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard", defaultLibraries: [], defaultRuleSets: [] } }]));
+    await vi.waitFor(() => expect(fake.madeProjects).toEqual([{ projectId: "", project: { title: "MotherBoard", defaultRuleSets: [] } }]));
     vi.unstubAllGlobals();
   });
 });
 
-// agni issue 2568: a new rule set or library asks for its folder alone, and takes project.yaml's name.
+// agni issue 2568: a new rule set asks for its folder alone, and takes project.yaml's name.
 describe("keeping a rule set from a project folder", () => {
   it("asks for the folder alone, with no id", async () => {
     fake.packs = [];

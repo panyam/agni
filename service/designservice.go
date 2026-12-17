@@ -29,9 +29,9 @@ type DesignService struct {
 	projects *ProjectService
 	// reports, checks and packs serve a design's reports (agni issue 1704). WithReports sets them.
 	reports ReportStore
-	// libraryPins and ruleSetPins keep the versions a freeze pins (agni issue 2434). WithShipping
-	// sets them.
-	libraryPins, ruleSetPins Pinner
+	// readPins and ruleSetPins keep the versions a freeze pins (agni issues 2434, 2692).
+	// WithShipping sets them.
+	readPins, ruleSetPins Pinner
 	// defaultRead is the server's default read config, the last place a read resolves a field from
 	// (agni issue 2679). WithDefaultReadConfig sets it.
 	defaultRead *webapi.ReadConfig
@@ -315,11 +315,7 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 		return nil, fmt.Errorf("%w: design id %q must be lowercase letters, digits, '.', '_' or '-', starting with a letter or digit", ErrInvalidArgument, given)
 	}
 	d := req.GetDesign()
-	packs, err := keptNames(librariesKind, d.GetLibraries())
-	if err != nil {
-		return nil, err
-	}
-	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Libraries: packs, Predecessor: d.GetPredecessor(),
+	rec := DesignRecord{Title: d.GetTitle(), Series: d.GetSeries(), FlattenHierarchy: d.GetFlattenHierarchy(), Intent: d.GetConfig().GetIntent(), Predecessor: d.GetPredecessor(),
 		ReadConfig: nilIfEmptyRead(d.GetReadConfig()), CheckConfig: nilIfEmptyCheck(d.GetCheckConfig())}
 	if err := checkDesignConfig(d.GetConfig()); err != nil {
 		return nil, err
@@ -330,9 +326,11 @@ func (s *DesignService) CreateDesign(ctx context.Context, req *webapi.CreateDesi
 	if err := checkCheckConfig(d.GetCheckConfig()); err != nil {
 		return nil, err
 	}
-	if rec.Related, err = s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated()); err != nil {
+	related, err := s.checkLinks(ctx, "", d.GetPredecessor(), d.GetRelated())
+	if err != nil {
 		return nil, err
 	}
+	rec.Related = related
 	out, _, err := s.createStored(ctx, given, rec, "")
 	if err != nil {
 		return nil, err
@@ -404,11 +402,6 @@ func (s *DesignService) checkUpdate(ctx context.Context, req *webapi.UpdateDesig
 				return nil, nil, err
 			}
 		}
-		if p == "libraries" {
-			if _, err := keptNames(librariesKind, in.GetLibraries()); err != nil {
-				return nil, nil, err
-			}
-		}
 	}
 	if slices.Contains(paths, "config.intent") {
 		if err := checkDesignConfig(&webapi.AnalysisConfig{Intent: in.GetConfig().GetIntent()}); err != nil {
@@ -465,11 +458,6 @@ func (s *DesignService) UpdateDesign(ctx context.Context, req *webapi.UpdateDesi
 				r.FlattenHierarchy = in.GetFlattenHierarchy()
 			case "config.intent":
 				r.Intent = in.GetConfig().GetIntent()
-			case "libraries":
-				if !slices.Equal(r.Libraries, in.GetLibraries()) {
-					r.LibrariesUpdateTime = time.Now().UTC().Truncate(time.Second)
-				}
-				r.Libraries = in.GetLibraries()
 			case "read_config":
 				r.ReadConfig = nilIfEmptyRead(in.GetReadConfig())
 			case "check_config":

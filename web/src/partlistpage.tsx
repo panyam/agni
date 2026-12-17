@@ -1,6 +1,5 @@
 // A part list's page (agni issue 2677). A team keeps the parts it approves on the server,
-// partLists/{id}, and edits them here through a draft, as a lexicon's page does. The table and form
-// came from a library's page, which held approved parts until agni issue 2677.
+// partLists/{id}, and edits them here through a draft, as a lexicon's page does.
 
 import { createResource, createSignal, For, Show, type JSX } from "solid-js";
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
@@ -8,7 +7,7 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { ApprovedPart, ApprovedPartSchema } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { PartList } from "@panyam/agni-client/gen/agni/v1/webapi/part_lists_pb";
-import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import { SectionConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/sections_pb";
 import { packDraftClient, partListClient } from "./api.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
 import { changesBySection, marked, opRow, partOfID, sourcesSummary } from "./libraryedit.js";
@@ -42,7 +41,7 @@ function sectionView(s: string, page: Page): JSX.Element {
     return (
       <DraftSection
         page={page}
-        rowOf={(op) => ({ ...opRow(op, create(LibraryConfigSchema, {})), section: "overview" })}
+        rowOf={(op) => ({ ...opRow(op, create(SectionConfigSchema, {})), section: "overview" })}
         labelOf={() => "Parts"}
         tryNote="A check judges each placement against every source of its part."
       />

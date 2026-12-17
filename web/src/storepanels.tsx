@@ -1,8 +1,7 @@
-// The store's project, library and rule set pages (agni issues 1697, 2451). /projects/ lists the
-// projects a server holds and makes one, and /projects/<id> shows a project's designs and its default
-// rule sets. /libraries/ and /rulesets/ list each kind and keep one from a dropped project folder, and
-// /libraries/<id> and /rulesets/<id> show what one holds and replace it. The designs pages are in
-// librarypanels.tsx.
+// The store's project and kept record pages (agni issues 1697, 2451). /projects/ lists the projects a
+// server holds and makes one, and /projects/<id> shows a project's designs, its read config and its
+// default rule sets. /rulesets/ and each read config kind's space list that kind, and /rulesets/ keeps
+// one from a dropped project folder. The designs pages are in librarypanels.tsx.
 
 import { createSignal, For, Show, type JSX } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
@@ -18,12 +17,11 @@ import { KeptOrder } from "./keptorder.jsx";
 import type { NewKeptProps } from "./newkept.jsx";
 
 export { moveUp } from "./keptorder.jsx";
-import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
-import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, PROJECTS_PREFIX, projectUrl, seriesUrl } from "./storepages.js";
+import { listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
+import { designViewUrl, importKept, keptPageOf, keptSourceWords, keptUrl, lastSegment, linkKept, PROJECTS_PREFIX, projectUrl, resolvedConfig, seriesUrl } from "./storepages.js";
 
 
-// Projects lists the projects a server holds, one row each with its series and default libraries
-// and rule sets. New project opens a modal: a title, the defaults, and the id under More, which the
+// Projects lists the projects a server holds, one row each with its series and default rule sets. New project opens a modal: a title, the defaults, and the id under More, which the
 // server makes from the title when it is left empty (agni issues 2568, 2660).
 function Projects() {
   const [projects, setProjects] = createSignal<Project[]>([]);
@@ -45,7 +43,7 @@ function Projects() {
       <StoreNav here="projects" />
       <SectionHead
         title="Projects"
-        about="A project groups a board's series, and names the libraries and rule sets its designs read under by default."
+        about="A project groups a board's series, and names the read config and rule sets its designs read and are checked under by default."
         action="New project"
         testid="new-project"
         off=""
@@ -61,7 +59,6 @@ function Projects() {
               <th>Project</th>
               <th>Title</th>
               <th>Series</th>
-              <th>Default libraries</th>
               <th>Default rule sets</th>
             </tr>
           </thead>
@@ -76,7 +73,6 @@ function Projects() {
                   </td>
                   <td>{p.title}</td>
                   <td>{seriesOf(p).map((x) => x.title || lastSegment(x.name)).join(", ") || <span class="lb-meta">none</span>}</td>
-                  <td>{p.defaultLibraries.map(lastSegment).join(", ") || <span class="lb-meta">none</span>}</td>
                   <td>{p.defaultRuleSets.map(lastSegment).join(", ") || <span class="lb-meta">none</span>}</td>
                 </tr>
               )}
@@ -97,20 +93,15 @@ function Projects() {
   );
 }
 
-// ProjectModal makes a project, or edits one when current is given: its title and its default
-// libraries and rule sets, each in read order. A new project's id sits under More, and an empty one
+// ProjectModal makes a project, or edits one when current is given: its title and its default rule
+// sets, in order. agni projects config sets its read config (agni issue 2692). A new project's id sits under More, and an empty one
 // lets the server make it from the title.
-function ProjectModal(props: { current?: Project; onClose: () => void; onSave: (id: string, fields: { title: string; defaultLibraries: string[]; defaultRuleSets: string[] }) => Promise<void> }) {
+function ProjectModal(props: { current?: Project; onClose: () => void; onSave: (id: string, fields: { title: string; defaultRuleSets: string[] }) => Promise<void> }) {
   const c = props.current;
   const [title, setTitle] = createSignal(c?.title ?? "");
-  const [libs, setLibs] = createSignal<string[]>(c?.defaultLibraries ?? []);
   const [sets, setSets] = createSignal<string[]>(c?.defaultRuleSets ?? []);
   const [id, setID] = createSignal("");
-  const [libraries, setLibraries] = createSignal<Kept[]>([]);
   const [ruleSets, setRuleSets] = createSignal<Kept[]>([]);
-  void listKept(LIBRARIES)
-    .then(setLibraries)
-    .catch(() => setLibraries([]));
   void listKept(RULE_SETS)
     .then(setRuleSets)
     .catch(() => setRuleSets([]));
@@ -123,7 +114,7 @@ function ProjectModal(props: { current?: Project; onClose: () => void; onSave: (
       onClose={props.onClose}
       onSave={async () => {
         if (id().includes("/")) return "An id has no /. Leave it empty to make one from the title.";
-        await props.onSave(id().trim(), { title: title().trim(), defaultLibraries: libs(), defaultRuleSets: sets() });
+        await props.onSave(id().trim(), { title: title().trim(), defaultRuleSets: sets() });
         return undefined;
       }}
     >
@@ -131,8 +122,6 @@ function ProjectModal(props: { current?: Project; onClose: () => void; onSave: (
         <label>
           Title <input name="title" placeholder="Bring-up bench" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </label>
-        <h3>Default libraries, read in this order</h3>
-        <KeptOrder names={libs()} kept={libraries()} testid="project-libraries" attr="data-library" add="Add a library" addTestid="add-library" empty="None. Its designs read under the server's default libraries, if it names any." onChange={setLibs} />
         <h3>Default rule sets, applied in this order</h3>
         <KeptOrder names={sets()} kept={ruleSets()} testid="project-rulesets" attr="data-ruleset" add="Add a rule set" addTestid="add-ruleset" onChange={setSets} />
         <Show when={!c}>
@@ -327,7 +316,31 @@ function SeriesRow(props: { series: Series; designs: Design[]; onRename: () => v
   );
 }
 
-// ProjectPage shows one project: its default libraries and rule sets, read-only with Edit project, and
+// ProjectReadConfig lists the lexicon, BOM mapping, part list, symbol packs and modules a project
+// names, each a link to its page (agni issue 2692).
+function ProjectReadConfig(props: { project: Project }) {
+  const rows = () => resolvedConfig(props.project).filter((r) => r.kind !== "Rule set");
+  return (
+    <Show when={rows().length} fallback={<p class="lb-note" data-testid="project-read-config-empty">None. Its designs read under the server's default lexicon.</p>}>
+      <table class="lb-artifacts" data-testid="project-read-config">
+        <tbody>
+          <For each={rows()}>
+            {(r) => (
+              <tr data-kind={r.kind}>
+                <td>{r.kind}</td>
+                <td>
+                  <a href={keptPageOf(r.ref)}>{r.ref}</a>
+                </td>
+              </tr>
+            )}
+          </For>
+        </tbody>
+      </table>
+    </Show>
+  );
+}
+
+// ProjectPage shows one project: its read config and default rule sets, read-only with Edit project, and
 // its series with New series (agni issue 2660).
 function ProjectPage(props: { id: string }) {
   const name = `projects/${props.id}`;
@@ -377,13 +390,11 @@ function ProjectPage(props: { id: string }) {
               </span>
             </div>
             <p class="lb-meta">{name}</p>
-            <h2>Default libraries</h2>
-            <p class="lb-note">
-              Every design in this project reads under these, in this order, before its own libraries. A library says how to read a design: its symbols, derived relations, BOM mapping and naming lexicon.
-            </p>
-            {ordered(p().defaultLibraries, "project-libraries", "data-library", "None. This project's designs read under the server's default libraries, if it names any.")}
+            <h2>Read config</h2>
+            <p class="lb-note">A design in this project reads under each of these unless it names its own. agni projects config sets them.</p>
+            <ProjectReadConfig project={p()} />
             <h2>Default rule sets</h2>
-            <p class="lb-note">A check of this project's designs applies these first, in this order, after each design's libraries.</p>
+            <p class="lb-note">A check of this project's designs applies these first, in this order.</p>
             {ordered(p().defaultRuleSets, "project-rulesets", "data-ruleset", "None.")}
             <ProjectSeries project={name} designs={designs()} making={making()} onMade={() => void load()} onClose={() => setMaking(false)} />
             <Show when={editing()}>
@@ -391,7 +402,7 @@ function ProjectPage(props: { id: string }) {
                 current={p()}
                 onClose={() => setEditing(false)}
                 onSave={async (_, fields) => {
-                  await projectClient().updateProject({ project: { name, ...fields }, updateMask: { paths: ["title", "default_libraries", "default_rule_sets"] } });
+                  await projectClient().updateProject({ project: { name, ...fields }, updateMask: { paths: ["title", "default_rule_sets"] } });
                   await load();
                 }}
               />
@@ -477,7 +488,7 @@ function KeptList(props: { kind: KeptKind; create?: NewKept }) {
   );
 }
 
-// KeptUpload keeps a library or a rule set from a dropped project folder. A new one asks for no id,
+// KeptUpload keeps a rule set from a dropped project folder. A new one asks for no id,
 // and the server takes project.yaml's name (agni issue 2568). A replace names the one it replaces.
 export function KeptUpload(props: { kind: KeptKind; label: string; id?: string; onDone: (k: Kept) => void }) {
   const [picked, setPicked] = createSignal<Picked | null>(null);
@@ -520,7 +531,7 @@ export function KeptUpload(props: { kind: KeptKind; label: string; id?: string; 
   );
 }
 
-// KeptLink reads a library or a rule set from a project folder in a mount, at a ref, and follows the
+// KeptLink reads a rule set from a project folder in a mount, at a ref, and follows the
 // ref when it names a branch or nothing (agni issue 1801). It names the mount, the folder holding
 // project.yaml, and the ref, as `agni rulesets link` takes them. It asks for no id, and the server
 // takes project.yaml's name (agni issue 2568).
@@ -587,8 +598,8 @@ function KeptLink(props: { kind: KeptKind; onDone: (k: Kept) => void }) {
   );
 }
 
-// projectsIsland, projectIsland and keptListIsland mount the store's pages beyond designs. A
-// library's and a rule set's own page is librarypage.tsx and rulesetpage.tsx.
+// projectsIsland, projectIsland and keptListIsland mount the store's pages beyond designs. A rule
+// set's own page is rulesetpage.tsx.
 export function projectsIsland(el: HTMLElement, eventBus: EventBus | null): SolidIsland {
   return new SolidIsland("projects", el, () => <Projects />, eventBus);
 }
@@ -602,4 +613,4 @@ export function keptListIsland(el: HTMLElement, eventBus: EventBus | null, kind:
   return new SolidIsland(kind.list, el, () => <KeptList kind={kind} create={create} />, eventBus);
 }
 
-export { LIBRARIES, RULE_SETS };
+export { RULE_SETS };

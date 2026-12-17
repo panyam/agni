@@ -225,12 +225,12 @@ cluster() {
     fi
   done
 
-  step "a design with a library opens from its file link on a serve pod"
-  # gateway's design.yaml extends the tutorial project, so push keeps that project as a library and
-  # a rule set, and the design reads under the library. A link to the design's file has to read the
-  # design by name, libraries and all, or a serve pod looks for its parts under a key ingest never
-  # wrote (agni issue 2385). A serve pod that started before the library was pushed also needs its
-  # view (agni issue 2390).
+  step "a design with a read config opens from its file link on a serve pod"
+  # gateway's design.yaml extends the tutorial project, so push keeps that project's sections as
+  # resources and a rule set, and the design reads under them (agni issue 2692). A link to the
+  # design's file has to read the design by name, read config and all, or a serve pod looks for its
+  # parts under a key ingest never wrote (agni issue 2385). A serve pod that started before the push
+  # also needs each resource's view (agni issue 2390).
   ip=${ip:-$(forward svc/agni-ingest 80)} || { no "no port-forward to agni-ingest"; return 1; }
   AGNI_TOKEN=$token "$agni" series create --id gateway --title gateway --remote "http://127.0.0.1:$ip" >/dev/null 2>&1 || true
   if ! AGNI_TOKEN=$token "$agni" designs push "$root/examples/tutorial-project/boards/gateway" --id gateway --series series/gateway --remote "http://127.0.0.1:$ip" >"$out/push-gateway.log" 2>&1; then

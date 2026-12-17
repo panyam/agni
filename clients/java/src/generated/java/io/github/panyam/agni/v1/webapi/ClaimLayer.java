@@ -29,7 +29,7 @@ public enum ClaimLayer
   CLAIM_LAYER_BUILTIN(1),
   /**
    * <pre>
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    * </pre>
    *
    * <code>CLAIM_LAYER_SERVER = 2;</code>
@@ -37,7 +37,7 @@ public enum ClaimLayer
   CLAIM_LAYER_SERVER(2),
   /**
    * <pre>
-   * A library the design reads under.
+   * The lexicon the design's read config names. The value's name is from when a library held it.
    * </pre>
    *
    * <code>CLAIM_LAYER_LIBRARY = 3;</code>
@@ -125,7 +125,7 @@ public enum ClaimLayer
   public static final int CLAIM_LAYER_BUILTIN_VALUE = 1;
   /**
    * <pre>
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    * </pre>
    *
    * <code>CLAIM_LAYER_SERVER = 2;</code>
@@ -133,7 +133,7 @@ public enum ClaimLayer
   public static final int CLAIM_LAYER_SERVER_VALUE = 2;
   /**
    * <pre>
-   * A library the design reads under.
+   * The lexicon the design's read config names. The value's name is from when a library held it.
    * </pre>
    *
    * <code>CLAIM_LAYER_LIBRARY = 3;</code>

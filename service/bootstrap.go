@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"google.golang.org/protobuf/proto"
 	"io"
 	"slices"
 	"strings"
@@ -60,8 +61,9 @@ type BootstrapMount struct {
 	Connection string `yaml:"connection"`
 }
 
-// BootstrapPack is a library or a rule set read from a project folder in a mount, as `agni libraries
-// link` and `agni rulesets link` read one (agni issue 2451). Link is <mount>[/<path>][@<ref>].
+// BootstrapPack is a project folder in a mount, read as `agni rulesets link` reads one (agni issue
+// 2451). Link is <mount>[/<path>][@<ref>]. A plan's libraries keep their folder's reading sections as
+// the records a read config names, each under ID, as agni config push does (agni issue 2692).
 type BootstrapPack struct {
 	ID    string `yaml:"id"`
 	Title string `yaml:"title"`
@@ -76,7 +78,8 @@ type BootstrapDesign struct {
 	// Series is the id of the series the design is a revision in, made in the global project when
 	// the server lacks it (agni issue 2429). Empty gives the design a series of its own.
 	Series string `yaml:"series"`
-	// Libraries are the ids of the libraries the design reads under (agni issue 2451).
+	// Libraries are the ids of the plan's libraries the design reads under, in order (agni issues
+	// 2451, 2692). Its read config names what they keep.
 	Libraries []string          `yaml:"libraries"`
 	Link      map[string]string `yaml:"link"`
 	// FlattenHierarchy reads the design's netlist whole, as flatten_hierarchy in a design.yaml does,
@@ -208,12 +211,15 @@ func (c BootstrapConnection) proto() (*webapi.Connection, error) {
 type Bootstrap struct {
 	Connections *ConnectionService
 	Workspace   *WorkspaceService
-	// Libraries and RuleSets keep the plan's libraries and rule sets, as NewLibraryKeeper and
-	// NewRuleSetKeeper make them.
+	// Libraries reads the plan's libraries' folders, as NewLibraryKeeper makes it, and Sections keeps
+	// what they hold. RuleSets keeps the plan's rule sets, as NewRuleSetKeeper makes it.
 	Libraries *KeptService
+	Sections  LibraryConversion
 	RuleSets  *KeptService
-	Designs   *DesignService
-	Projects  *ProjectService
+	// kept is what each of the plan's libraries kept, by "libraries/{id}", for its designs to name.
+	kept     map[string]converted
+	Designs  *DesignService
+	Projects *ProjectService
 }
 
 // BootstrapResult says what one Apply did. Every entry the plan names is in exactly one of
@@ -262,10 +268,13 @@ func (b *Bootstrap) Apply(ctx context.Context, plan *BootstrapPlan) *BootstrapRe
 		changed, err := b.mount(ctx, m)
 		record("mounts/"+m.ID, changed, err)
 	}
+	kept := map[string]converted{}
 	for _, k := range plan.Libraries {
-		changed, err := b.pack(ctx, b.Libraries, librariesKind, k)
-		record(librariesKind.name(k.ID), changed, err)
+		conv, err := b.sections(ctx, k)
+		kept[librariesKind.name(k.ID)] = conv
+		record(librariesKind.name(k.ID), conv.changed, err)
 	}
+	b.kept = kept
 	for _, k := range plan.RuleSets {
 		changed, err := b.pack(ctx, b.RuleSets, ruleSetsKind, k)
 		record(ruleSetsKind.name(k.ID), changed, err)
@@ -375,6 +384,27 @@ func (b *Bootstrap) mount(ctx context.Context, m BootstrapMount) (bool, error) {
 	return err == nil, err
 }
 
+// sections reads a plan library's project folder and keeps each section it holds as the record a
+// read config names, under the library's id, replacing one that differs (agni issue 2692).
+func (b *Bootstrap) sections(ctx context.Context, k BootstrapPack) (converted, error) {
+	if b.Libraries == nil {
+		return converted{}, librariesKind.noStore()
+	}
+	src, err := ParseLinkSource(k.Link)
+	if err != nil {
+		return converted{}, fmt.Errorf("%w: %v", ErrInvalidArgument, err)
+	}
+	lib, err := b.Libraries.readSource(ctx, k.ID, k.Title, src)
+	if err != nil {
+		return converted{}, err
+	}
+	c := b.Sections
+	if c.Log == nil {
+		c.Log = func(string, ...any) {}
+	}
+	return c.library(ctx, b.Libraries, lib, true)
+}
+
 // pack links k into keeper, of kind, or links it again when it reads from somewhere else.
 func (b *Bootstrap) pack(ctx context.Context, keeper *KeptService, kind keptKind, k BootstrapPack) (bool, error) {
 	if keeper == nil {
@@ -434,6 +464,13 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 	if err != nil {
 		return false, err
 	}
+	for _, p := range packs {
+		if _, ok := b.kept[p]; !ok {
+			return false, fmt.Errorf("%w: %s reads under %s, which the plan's libraries don't name", ErrInvalidArgument, name, p)
+		}
+	}
+	rc, mods := configsFor(packs, b.kept)
+	read, check := nilIfEmptyRead(rc), nilIfEmptyCheck(&webapi.CheckConfig{Modules: mods})
 	series, err := b.series(ctx, d.Series)
 	if err != nil {
 		return false, err
@@ -442,7 +479,7 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 	have, err := b.Designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: name})
 	switch {
 	case errors.Is(err, ErrNotFound):
-		if _, err := b.Designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: d.ID, Design: &webapi.Design{Title: d.Title, Series: series, Libraries: packs}}); err != nil {
+		if _, err := b.Designs.CreateDesign(ctx, &webapi.CreateDesignRequest{DesignId: d.ID, Design: &webapi.Design{Title: d.Title, Series: series, ReadConfig: read, CheckConfig: check}}); err != nil {
 			return false, err
 		}
 		changed = true
@@ -458,11 +495,14 @@ func (b *Bootstrap) design(ctx context.Context, d BootstrapDesign) (bool, error)
 		if series != "" && have.GetSeries() != series {
 			return false, fmt.Errorf("%w: %s is in %s, and a design's series never changes; the plan names %s", ErrFailedPrecondition, name, have.GetSeries(), series)
 		}
-		if !slices.Equal(have.GetLibraries(), packs) {
-			mask = append(mask, "libraries")
+		if !proto.Equal(nilIfEmptyRead(have.GetReadConfig()), read) {
+			mask = append(mask, "read_config")
+		}
+		if !proto.Equal(nilIfEmptyCheck(have.GetCheckConfig()), check) {
+			mask = append(mask, "check_config")
 		}
 		if len(mask) > 0 {
-			in := &webapi.Design{Name: name, Title: d.Title, Libraries: packs}
+			in := &webapi.Design{Name: name, Title: d.Title, ReadConfig: read, CheckConfig: check}
 			if _, err := b.Designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: mask}}); err != nil {
 				return false, err
 			}
@@ -589,9 +629,6 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 			named[ArtifactName(d.ID, id)] = true
 		}
 	}
-	for _, k := range plan.Libraries {
-		named[librariesKind.name(k.ID)] = true
-	}
 	for _, k := range plan.RuleSets {
 		named[ruleSetsKind.name(k.ID)] = true
 	}
@@ -637,7 +674,7 @@ func (b *Bootstrap) unnamed(ctx context.Context, plan *BootstrapPlan) ([]string,
 			}
 		}
 	}
-	for _, keeper := range []*KeptService{b.Libraries, b.RuleSets} {
+	for _, keeper := range []*KeptService{b.RuleSets} {
 		if keeper == nil || keeper.store == nil {
 			continue
 		}
@@ -659,8 +696,6 @@ func (b *Bootstrap) remove(ctx context.Context, name string) error {
 	switch {
 	case strings.HasPrefix(name, projectNamePrefix):
 		return b.Projects.deleteProject(ctx, &webapi.DeleteProjectRequest{Name: name})
-	case strings.HasPrefix(name, librariesKind.prefix):
-		return b.Libraries.remove(ctx, name)
 	case strings.HasPrefix(name, ruleSetsKind.prefix):
 		return b.RuleSets.remove(ctx, name)
 	case strings.Contains(name, "/artifacts/"):

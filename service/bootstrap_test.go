@@ -12,15 +12,19 @@ import (
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/internal/projects"
+	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
 )
 
-// bootWorld is a server's design, library, rule set and project services over fresh stores. The
-// mount "board" reads a private repo only alice may read, and bootstrap runs with no caller at all.
+// bootWorld is a server's design, rule set and project services over fresh stores, with a keeper
+// per kind a plan library's sections become. The mount "board" reads a private repo only alice may
+// read, and bootstrap runs with no caller at all. The rules repo's project.yaml holds a rail lexicon
+// beside its rules.
 type bootWorld struct {
-	boot    *service.Bootstrap
-	board   *fakeMount
-	designs *service.DesignService
+	boot     *service.Bootstrap
+	board    *fakeMount
+	lexicons *service.KeptService
+	designs  *service.DesignService
 	// catalog writes the store's records directly, as an older server left them.
 	catalog *service.DesignCatalog
 	blobs   blobs
@@ -31,8 +35,10 @@ func bootstrapWorld(t *testing.T) *bootWorld {
 	b := blobs{}
 	board := &fakeMount{b: b, refs: map[string]string{"main": "c1", "rev-a": "c0"}, branches: map[string]bool{"main": true},
 		files: map[string]map[string]string{"c1": kicadFolder("(kicad_sch)"), "c0": kicadFolder("(kicad_sch (old))")}}
+	folder := rulesFolder(t, "house-naming")
+	folder["rules/project.yaml"] += "  lexicon:\n    net:\n      rail:\n        patterns: [\"^VRAIL_\"]\n"
 	rules := &fakeMount{b: b, refs: map[string]string{"main": "r1"}, branches: map[string]bool{"main": true},
-		files: map[string]map[string]string{"r1": rulesFolder(t, "house-naming")}}
+		files: map[string]map[string]string{"r1": folder}}
 	access := &fakeAccess{guarded: map[string]string{"board": "github://acme/board"}, readers: map[string][]string{"alice": {"github://acme/board"}}}
 	guard := service.NewAccessGuard(access, "uploads")
 	root := t.TempDir()
@@ -49,14 +55,31 @@ func bootstrapWorld(t *testing.T) *bootWorld {
 	}, "uploads")
 	libs, sets := keepersOver(t, b, map[string]*fakeMount{"rules": rules}, access)
 	projectSvc := wireSeries(designs)
+	keep := func(dir, prefix, viewsDir string) *projects.DirKept {
+		recs, err := records.NewDir(filepath.Join(root, dir))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return projects.NewDirKept(recs, store.Blobs(), projects.ViewsRoot(filepath.Join(root, "uploads")), "uploads", prefix, viewsDir)
+	}
+	sections := service.LibraryConversion{
+		Blobs:       b.source,
+		Lexicons:    service.NewLexiconKeeper(keep("lexicons", "lexicons/", "@lexicons"), b.source),
+		BomMappings: service.NewBomMappingKeeper(keep("bommappings", "bomMappings/", "@bommappings"), b.source),
+		PartLists:   service.NewPartListKeeper(keep("partlists", "partLists/", "@partlists"), b.source),
+		SymbolPacks: service.NewSymbolPackKeeper(keep("symbolpacks", "symbolPacks/", "@symbolpacks"), b.source),
+		Modules:     service.NewModuleKeeper(keep("modules", "modules/", "@modules"), b.source),
+		ReadLib:     readLib,
+	}
 	return &bootWorld{
-		boot:  &service.Bootstrap{Designs: designs, Libraries: libs.WithGuard(guard), RuleSets: sets.WithGuard(guard), Projects: projectSvc},
-		board: board, designs: designs, catalog: catalog, blobs: b,
+		boot:  &service.Bootstrap{Designs: designs, Libraries: libs.WithGuard(guard), Sections: sections, RuleSets: sets.WithGuard(guard), Projects: projectSvc},
+		board: board, lexicons: sections.Lexicons, designs: designs, catalog: catalog, blobs: b,
 	}
 }
 
 // bootPlan is a library and a rule set from the rules repo, the design bb from the private board
-// repo at ref, read under the library, and a project grouping them that applies the rule set.
+// repo at ref, read under the library's sections, and a project grouping them that applies the rule
+// set.
 func bootPlan(t *testing.T, ref string) *service.BootstrapPlan {
 	t.Helper()
 	p, err := service.ParseBootstrap([]byte(`
@@ -110,8 +133,11 @@ func TestBootstrapAppliesAPlanAndASecondApplyWritesNothing(t *testing.T) {
 	if _, err := w.designs.GetArtifact(as("mallory"), &webapi.GetArtifactRequest{Name: "designs/bb/artifacts/schematic"}); !errors.Is(err, service.ErrPermissionDenied) {
 		t.Errorf("designs/bb's schematic as mallory: %v; want permission denied, as for any design linked from the repo", err)
 	}
-	if d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/house"}) || d.GetTitle() != "Baseboard" {
-		t.Errorf("designs/bb = %v, %v; want the title Baseboard, read under libraries/house", d, err)
+	if lex, err := w.lexicons.Kept(ctx, "lexicons/house"); err != nil || lex.GetSource() != nil {
+		t.Errorf("lexicons/house = %v, %v; want the library's lexicon kept as a record of its own, with no link", lex, err)
+	}
+	if d, err := w.designs.GetDesign(as("alice"), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || d.GetReadConfig().GetLexicon() != "lexicons/house" || d.GetTitle() != "Baseboard" {
+		t.Errorf("designs/bb = %v, %v; want the title Baseboard, read under lexicons/house", d, err)
 	}
 	if list, err := w.designs.ListDesigns(as("alice"), &webapi.ListDesignsRequest{Filter: `project = "projects/team"`}); err != nil || len(list.GetDesigns()) != 1 || list.GetDesigns()[0].GetName() != "designs/bb" {
 		t.Errorf("projects/team's designs = %v, %v; want designs/bb, whose series the plan put in it", list.GetDesigns(), err)

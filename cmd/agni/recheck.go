@@ -9,7 +9,7 @@ import (
 )
 
 // packWrites hears each write to a store whose records change what a design reads under: a project,
-// a series, a library or a rule set (agni issue 2476). Writes that come close together are heard as
+// a series or a rule set (agni issue 2476). Writes that come close together are heard as
 // one.
 type packWrites struct{ c chan struct{} }
 
@@ -66,7 +66,7 @@ func (h heardRecords) Replace(ctx context.Context, key string, body []byte, ver 
 }
 
 // recheckQuiet is how long recheckParts waits after a write for the next one, so a push that writes
-// a library, a rule set and a project rechecks the designs once.
+// a rule set and a project rechecks the designs once.
 const recheckQuiet = 500 * time.Millisecond
 
 // recheckParts runs on a role that prepares designs. After each write w hears, and a quiet spell, it

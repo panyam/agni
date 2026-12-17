@@ -39,18 +39,14 @@ function clients(): PackClients & { calls: Record<string, unknown[]> } {
         return create(CompareAssignmentsResponseSchema, { tables: [{ name: "claim_changes", columns: [{ name: "snapshot" }, { name: "subject" }], rows: [{ cells: ["s", "12V_FB"] }] }] });
       },
     },
-    library: {
-      listLibraries: async () => ({ libraries: [{ name: "libraries/house", title: "House" }] }),
-      renderLibrary: async (req) => {
-        log("render", req);
-        return { filename: "project.yaml", contentType: "application/yaml", content: new Uint8Array([1]) } as never;
-      },
-    },
     lexicon: {
       listLexicons: async () => ({ lexicons: [{ name: "lexicons/house", title: "House" }] }),
       listLexiconAssignments: async () => ({ assignments: [{ name: "lexicons/house/assignments/zone", assignment: create(AssignmentSchema, { name: "zone", match: ["^Z"], sets: { role: "rail" } }) }] }),
       listLexiconKeys: async () => ({ keys: [{ name: "lexicons/house/keys/zone", spec: { type: "enum", values: ["a", "b"] } as never }] }),
-      getLexicon: async () => ({ title: "House" }),
+      renderConvention: async (req) => {
+        log("renderConvention", req);
+        return { filename: "conventions.yaml", contentType: "application/yaml", content: new Uint8Array([1]) };
+      },
     },
     drafts: {
       createPackDraft: async (req) => {
@@ -65,7 +61,11 @@ function clients(): PackClients & { calls: Record<string, unknown[]> } {
       tryPackDraft: async () => create(OperationSchema, { name: "operations/1", state: OperationState.RUNNING }),
       commitPackDraft: async (req) => {
         log("commit", req);
-        return create(CommitPackDraftResponseSchema, { pack: "libraries/house", hash: "sha256:x" });
+        return create(CommitPackDraftResponseSchema, { pack: "lexicons/house", hash: "sha256:x" });
+      },
+      renderPack: async (req) => {
+        log("render", req);
+        return { filename: "project.yaml", contentType: "application/yaml", content: new Uint8Array([1]) } as never;
       },
     },
     operations: { waitOperation: async () => create(OperationSchema, { name: "operations/1", state: OperationState.DONE }) },
@@ -143,8 +143,17 @@ describe("PackPresenter", () => {
     await h.p.reload();
     h.p.addAssignment("zone", "^Z_", { role: "rail" });
     await h.p.save();
-    const req = h.c.calls.render[0] as { config: { lexicon: { assign: { name: string }[] } } };
-    expect(req.config.lexicon.assign.map((a) => a.name)).toEqual(["zone"]);
+    const req = h.c.calls.renderConvention[0] as { conventions: { lexicon: { assign: { name: string }[] } } };
+    expect(req.conventions.lexicon.assign.map((a) => a.name)).toEqual(["zone"]);
+    expect(h.download).toHaveBeenCalledTimes(1);
+  });
+
+  it("saves a stored lexicon through RenderPack", async () => {
+    const h = harness();
+    await h.p.reload();
+    await h.p.open("lexicons/house");
+    await h.p.save();
+    expect(h.c.calls.render).toEqual([{ name: "lexicons/house" }]);
     expect(h.download).toHaveBeenCalledTimes(1);
   });
 });

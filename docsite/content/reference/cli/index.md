@@ -72,7 +72,6 @@ This page and the pages under it are generated from `agni <command> --help` by `
 | [connections](connections/) | List, add and remove the sign-ins an agni server reads private repos through |
 | [designs](designs/) | Create, list and change the designs an agni server keeps, and put their artifacts |
 | [healthcheck](healthcheck/) | Probe a running server's /healthz and exit non-zero if it is unhealthy |
-| [libraries](libraries/) | Keep libraries, how to read a design, on an agni server |
 | [login](login/) | Sign in to an agni server from a terminal, with GitHub, its OpenID Connect provider or a local account, and keep the token it mints |
 | [mounts](mounts/) | List an agni server's mounts, and add or remove a GitHub mount while it runs |
 | [operations](operations/) | List and wait on the work an agni server does on its designs, such as preparing a write |

@@ -170,17 +170,10 @@ type Project struct {
 	// disagree about what config is. A design's own layer goes on top of its project's.
 	Config *AnalysisConfig `protobuf:"bytes,9,opt,name=config,proto3" json:"config,omitempty"`
 	// default_rule_sets names the rule sets a check of one of this project's designs applies, each
-	// "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-	// before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+	// "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+	// names. A stored project keeps the list the caller wrote. A mounted
 	// project has none.
 	DefaultRuleSets []string `protobuf:"bytes,12,rep,name=default_rule_sets,json=defaultRuleSets,proto3" json:"default_rule_sets,omitempty"`
-	// default_libraries names the libraries every design in this project reads under, each
-	// "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-	// libraries, so a design's library wins where the two set the same thing. A design that names a
-	// library itself, at any version, reads it at its own place. An empty list takes the server's
-	// default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-	// frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-	DefaultLibraries []string `protobuf:"bytes,13,rep,name=default_libraries,json=defaultLibraries,proto3" json:"default_libraries,omitempty"`
 	// read_config and check_config are the defaults every design in this project reads and is checked
 	// under, field by field, unless the design sets its own (agni issue 2678).
 	ReadConfig    *ReadConfig  `protobuf:"bytes,14,opt,name=read_config,json=readConfig,proto3" json:"read_config,omitempty"`
@@ -250,13 +243,6 @@ func (x *Project) GetConfig() *AnalysisConfig {
 func (x *Project) GetDefaultRuleSets() []string {
 	if x != nil {
 		return x.DefaultRuleSets
-	}
-	return nil
-}
-
-func (x *Project) GetDefaultLibraries() []string {
-	if x != nil {
-		return x.DefaultLibraries
 	}
 	return nil
 }
@@ -346,9 +332,6 @@ type Design struct {
 	RemovedPredecessor *RemovedDesign `protobuf:"bytes,25,opt,name=removed_predecessor,json=removedPredecessor,proto3" json:"removed_predecessor,omitempty"`
 	// removed_related are the related designs forced deletes removed. Output only.
 	RemovedRelated []*RemovedDesign `protobuf:"bytes,26,rep,name=removed_related,json=removedRelated,proto3" json:"removed_related,omitempty"`
-	// libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-	// from its predecessor, or an update. Output only.
-	LibrariesUpdateTime *timestamppb.Timestamp `protobuf:"bytes,29,opt,name=libraries_update_time,json=librariesUpdateTime,proto3" json:"libraries_update_time,omitempty"`
 	// flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
 	// that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
 	// 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -364,12 +347,6 @@ type Design struct {
 	// read_only is true on a design a mounted folder declares, whose every write is refused, and false
 	// on one the server stores (agni issue 1697). Output only.
 	ReadOnly bool `protobuf:"varint,14,opt,name=read_only,json=readOnly,proto3" json:"read_only,omitempty"`
-	// libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-	// (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-	// copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-	// the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-	// mounted folder has none.
-	Libraries []string `protobuf:"bytes,28,rep,name=libraries,proto3" json:"libraries,omitempty"`
 	// access_sources name the private sources that decide who may open this design, such as
 	// "github://acme/board", one per source its artifacts were read from through a connection (agni
 	// issue 1728). On a server with --auth, only a caller whose own connection can read every one of
@@ -388,8 +365,7 @@ type Design struct {
 	RoutingKey string `protobuf:"bytes,19,opt,name=routing_key,json=routingKey,proto3" json:"routing_key,omitempty"`
 	// ship_report is the report FreezeDesign kept as this revision's ship report,
 	// "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-	// design's libraries name the versions it was frozen with, each "libraries/{library}@{version}".
-	// Output only.
+	// design's read_config names the versions it was frozen with, each "{name}@{version}". Output only.
 	ShipReport string `protobuf:"bytes,40,opt,name=ship_report,json=shipReport,proto3" json:"ship_report,omitempty"`
 	// freeze_time is when the design was frozen. Output only.
 	FreezeTime *timestamppb.Timestamp `protobuf:"bytes,41,opt,name=freeze_time,json=freezeTime,proto3" json:"freeze_time,omitempty"`
@@ -539,13 +515,6 @@ func (x *Design) GetRemovedRelated() []*RemovedDesign {
 	return nil
 }
 
-func (x *Design) GetLibrariesUpdateTime() *timestamppb.Timestamp {
-	if x != nil {
-		return x.LibrariesUpdateTime
-	}
-	return nil
-}
-
 func (x *Design) GetFlattenHierarchy() bool {
 	if x != nil {
 		return x.FlattenHierarchy
@@ -572,13 +541,6 @@ func (x *Design) GetReadOnly() bool {
 		return x.ReadOnly
 	}
 	return false
-}
-
-func (x *Design) GetLibraries() []string {
-	if x != nil {
-		return x.Libraries
-	}
-	return nil
 }
 
 func (x *Design) GetAccessSources() []string {
@@ -1430,8 +1392,8 @@ type UpdateProjectRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// project names the project and carries the new values.
 	Project *Project `protobuf:"bytes,1,opt,name=project,proto3" json:"project,omitempty"`
-	// update_mask names the fields to change, `title`, `default_rule_sets` or `default_libraries`. An
-	// empty mask changes all three.
+	// update_mask names the fields to change, `title`, `default_rule_sets`, `read_config` or
+	// `check_config`. An empty mask changes the first two.
 	UpdateMask    *fieldmaskpb.FieldMask `protobuf:"bytes,2,opt,name=update_mask,json=updateMask,proto3" json:"update_mask,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -1653,18 +1615,17 @@ var File_agni_v1_webapi_project_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\n" +
-	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a agni/v1/webapi/read_config.proto\"\x95\x03\n" +
+	"\x1cagni/v1/webapi/project.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/webapi/config.proto\x1a google/protobuf/field_mask.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a\x1fgoogle/protobuf/timestamp.proto\x1a agni/v1/webapi/read_config.proto\"\x81\x03\n" +
 	"\aProject\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
 	"\x05title\x18\x02 \x01(\tR\x05title\x12\x10\n" +
 	"\x03uri\x18\x03 \x01(\tR\x03uri\x126\n" +
 	"\x06config\x18\t \x01(\v2\x1e.agni.v1.webapi.AnalysisConfigR\x06config\x12*\n" +
-	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSets\x12+\n" +
-	"\x11default_libraries\x18\r \x03(\tR\x10defaultLibraries\x12;\n" +
+	"\x11default_rule_sets\x18\f \x03(\tR\x0fdefaultRuleSets\x12;\n" +
 	"\vread_config\x18\x0e \x01(\v2\x1a.agni.v1.webapi.ReadConfigR\n" +
 	"readConfig\x12>\n" +
 	"\fcheck_config\x18\x0f \x01(\v2\x1b.agni.v1.webapi.CheckConfigR\vcheckConfigJ\x04\b\x04\x10\x05J\x04\b\x05\x10\x06J\x04\b\x06\x10\aJ\x04\b\a\x10\bJ\x04\b\b\x10\tJ\x04\b\n" +
-	"\x10\vJ\x04\b\v\x10\fR\adesignsR\rdefault_packs\"\xd5\n" +
+	"\x10\vJ\x04\b\v\x10\fJ\x04\b\r\x10\x0eR\adesignsR\rdefault_packsR\x11default_libraries\"\x95\n" +
 	"\n" +
 	"\x06Design\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x14\n" +
@@ -1682,14 +1643,12 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\barchived\x18\x17 \x01(\bR\barchived\x12=\n" +
 	"\farchive_time\x18\x18 \x01(\v2\x1a.google.protobuf.TimestampR\varchiveTime\x12N\n" +
 	"\x13removed_predecessor\x18\x19 \x01(\v2\x1d.agni.v1.webapi.RemovedDesignR\x12removedPredecessor\x12F\n" +
-	"\x0fremoved_related\x18\x1a \x03(\v2\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12N\n" +
-	"\x15libraries_update_time\x18\x1d \x01(\v2\x1a.google.protobuf.TimestampR\x13librariesUpdateTime\x12+\n" +
+	"\x0fremoved_related\x18\x1a \x03(\v2\x1d.agni.v1.webapi.RemovedDesignR\x0eremovedRelated\x12+\n" +
 	"\x11flatten_hierarchy\x18\t \x01(\bR\x10flattenHierarchy\x12;\n" +
 	"\vupdate_time\x18\v \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"updateTime\x12\x1c\n" +
 	"\tartifacts\x18\r \x03(\tR\tartifacts\x12\x1b\n" +
-	"\tread_only\x18\x0e \x01(\bR\breadOnly\x12\x1c\n" +
-	"\tlibraries\x18\x1c \x03(\tR\tlibraries\x12%\n" +
+	"\tread_only\x18\x0e \x01(\bR\breadOnly\x12%\n" +
 	"\x0eaccess_sources\x18\x10 \x03(\tR\raccessSources\x12F\n" +
 	"\x10on_source_change\x18\x11 \x01(\x0e2\x1c.agni.v1.webapi.SourceChangeR\x0eonSourceChange\x12\x1f\n" +
 	"\vrouting_key\x18\x13 \x01(\tR\n" +
@@ -1701,7 +1660,7 @@ const file_agni_v1_webapi_project_proto_rawDesc = "" +
 	"\x10pinned_rule_sets\x18* \x03(\tR\x0epinnedRuleSets\x12;\n" +
 	"\vread_config\x18+ \x01(\v2\x1a.agni.v1.webapi.ReadConfigR\n" +
 	"readConfig\x12>\n" +
-	"\fcheck_config\x18, \x01(\v2\x1b.agni.v1.webapi.CheckConfigR\vcheckConfigJ\x04\b\x06\x10\aJ\x04\b\b\x10\tJ\x04\b\f\x10\rJ\x04\b\x0f\x10\x10J\x04\b\x1b\x10\x1cR\trevisionsR\rseries_latestR\x05packsR\x11packs_update_time\"X\n" +
+	"\fcheck_config\x18, \x01(\v2\x1b.agni.v1.webapi.CheckConfigR\vcheckConfigJ\x04\b\x06\x10\aJ\x04\b\b\x10\tJ\x04\b\f\x10\rJ\x04\b\x0f\x10\x10J\x04\b\x1b\x10\x1cJ\x04\b\x1c\x10\x1dJ\x04\b\x1d\x10\x1eR\trevisionsR\rseries_latestR\x05packsR\x11packs_update_timeR\tlibrariesR\x15libraries_update_time\"X\n" +
 	"\rRelatedDesign\x12\x16\n" +
 	"\x06design\x18\x01 \x01(\tR\x06design\x12/\n" +
 	"\x04kind\x18\x02 \x01(\x0e2\x1b.agni.v1.webapi.RelatedKindR\x04kind\"\xce\x01\n" +
@@ -1842,53 +1801,52 @@ var file_agni_v1_webapi_project_proto_depIdxs = []int32{
 	24, // 5: agni.v1.webapi.Design.archive_time:type_name -> google.protobuf.Timestamp
 	5,  // 6: agni.v1.webapi.Design.removed_predecessor:type_name -> agni.v1.webapi.RemovedDesign
 	5,  // 7: agni.v1.webapi.Design.removed_related:type_name -> agni.v1.webapi.RemovedDesign
-	24, // 8: agni.v1.webapi.Design.libraries_update_time:type_name -> google.protobuf.Timestamp
-	24, // 9: agni.v1.webapi.Design.update_time:type_name -> google.protobuf.Timestamp
-	1,  // 10: agni.v1.webapi.Design.on_source_change:type_name -> agni.v1.webapi.SourceChange
-	24, // 11: agni.v1.webapi.Design.freeze_time:type_name -> google.protobuf.Timestamp
-	22, // 12: agni.v1.webapi.Design.read_config:type_name -> agni.v1.webapi.ReadConfig
-	23, // 13: agni.v1.webapi.Design.check_config:type_name -> agni.v1.webapi.CheckConfig
-	0,  // 14: agni.v1.webapi.RelatedDesign.kind:type_name -> agni.v1.webapi.RelatedKind
-	0,  // 15: agni.v1.webapi.RemovedDesign.kind:type_name -> agni.v1.webapi.RelatedKind
-	24, // 16: agni.v1.webapi.RemovedDesign.remove_time:type_name -> google.protobuf.Timestamp
-	24, // 17: agni.v1.webapi.Series.update_time:type_name -> google.protobuf.Timestamp
-	6,  // 18: agni.v1.webapi.CreateSeriesRequest.series:type_name -> agni.v1.webapi.Series
-	6,  // 19: agni.v1.webapi.ListSeriesResponse.series:type_name -> agni.v1.webapi.Series
-	6,  // 20: agni.v1.webapi.UpdateSeriesRequest.series:type_name -> agni.v1.webapi.Series
-	25, // 21: agni.v1.webapi.UpdateSeriesRequest.update_mask:type_name -> google.protobuf.FieldMask
-	2,  // 22: agni.v1.webapi.ListProjectsResponse.projects:type_name -> agni.v1.webapi.Project
-	2,  // 23: agni.v1.webapi.CreateProjectRequest.project:type_name -> agni.v1.webapi.Project
-	2,  // 24: agni.v1.webapi.UpdateProjectRequest.project:type_name -> agni.v1.webapi.Project
-	25, // 25: agni.v1.webapi.UpdateProjectRequest.update_mask:type_name -> google.protobuf.FieldMask
-	3,  // 26: agni.v1.webapi.ResolveDesignResponse.design:type_name -> agni.v1.webapi.Design
-	2,  // 27: agni.v1.webapi.ResolveDesignResponse.project:type_name -> agni.v1.webapi.Project
-	13, // 28: agni.v1.webapi.ProjectService.GetProject:input_type -> agni.v1.webapi.GetProjectRequest
-	14, // 29: agni.v1.webapi.ProjectService.ListProjects:input_type -> agni.v1.webapi.ListProjectsRequest
-	16, // 30: agni.v1.webapi.ProjectService.CreateProject:input_type -> agni.v1.webapi.CreateProjectRequest
-	17, // 31: agni.v1.webapi.ProjectService.UpdateProject:input_type -> agni.v1.webapi.UpdateProjectRequest
-	18, // 32: agni.v1.webapi.ProjectService.DeleteProject:input_type -> agni.v1.webapi.DeleteProjectRequest
-	7,  // 33: agni.v1.webapi.ProjectService.CreateSeries:input_type -> agni.v1.webapi.CreateSeriesRequest
-	8,  // 34: agni.v1.webapi.ProjectService.GetSeries:input_type -> agni.v1.webapi.GetSeriesRequest
-	9,  // 35: agni.v1.webapi.ProjectService.ListSeries:input_type -> agni.v1.webapi.ListSeriesRequest
-	11, // 36: agni.v1.webapi.ProjectService.UpdateSeries:input_type -> agni.v1.webapi.UpdateSeriesRequest
-	12, // 37: agni.v1.webapi.ProjectService.DeleteSeries:input_type -> agni.v1.webapi.DeleteSeriesRequest
-	19, // 38: agni.v1.webapi.ProjectService.ResolveDesign:input_type -> agni.v1.webapi.ResolveDesignRequest
-	2,  // 39: agni.v1.webapi.ProjectService.GetProject:output_type -> agni.v1.webapi.Project
-	15, // 40: agni.v1.webapi.ProjectService.ListProjects:output_type -> agni.v1.webapi.ListProjectsResponse
-	2,  // 41: agni.v1.webapi.ProjectService.CreateProject:output_type -> agni.v1.webapi.Project
-	2,  // 42: agni.v1.webapi.ProjectService.UpdateProject:output_type -> agni.v1.webapi.Project
-	26, // 43: agni.v1.webapi.ProjectService.DeleteProject:output_type -> google.protobuf.Empty
-	6,  // 44: agni.v1.webapi.ProjectService.CreateSeries:output_type -> agni.v1.webapi.Series
-	6,  // 45: agni.v1.webapi.ProjectService.GetSeries:output_type -> agni.v1.webapi.Series
-	10, // 46: agni.v1.webapi.ProjectService.ListSeries:output_type -> agni.v1.webapi.ListSeriesResponse
-	6,  // 47: agni.v1.webapi.ProjectService.UpdateSeries:output_type -> agni.v1.webapi.Series
-	26, // 48: agni.v1.webapi.ProjectService.DeleteSeries:output_type -> google.protobuf.Empty
-	20, // 49: agni.v1.webapi.ProjectService.ResolveDesign:output_type -> agni.v1.webapi.ResolveDesignResponse
-	39, // [39:50] is the sub-list for method output_type
-	28, // [28:39] is the sub-list for method input_type
-	28, // [28:28] is the sub-list for extension type_name
-	28, // [28:28] is the sub-list for extension extendee
-	0,  // [0:28] is the sub-list for field type_name
+	24, // 8: agni.v1.webapi.Design.update_time:type_name -> google.protobuf.Timestamp
+	1,  // 9: agni.v1.webapi.Design.on_source_change:type_name -> agni.v1.webapi.SourceChange
+	24, // 10: agni.v1.webapi.Design.freeze_time:type_name -> google.protobuf.Timestamp
+	22, // 11: agni.v1.webapi.Design.read_config:type_name -> agni.v1.webapi.ReadConfig
+	23, // 12: agni.v1.webapi.Design.check_config:type_name -> agni.v1.webapi.CheckConfig
+	0,  // 13: agni.v1.webapi.RelatedDesign.kind:type_name -> agni.v1.webapi.RelatedKind
+	0,  // 14: agni.v1.webapi.RemovedDesign.kind:type_name -> agni.v1.webapi.RelatedKind
+	24, // 15: agni.v1.webapi.RemovedDesign.remove_time:type_name -> google.protobuf.Timestamp
+	24, // 16: agni.v1.webapi.Series.update_time:type_name -> google.protobuf.Timestamp
+	6,  // 17: agni.v1.webapi.CreateSeriesRequest.series:type_name -> agni.v1.webapi.Series
+	6,  // 18: agni.v1.webapi.ListSeriesResponse.series:type_name -> agni.v1.webapi.Series
+	6,  // 19: agni.v1.webapi.UpdateSeriesRequest.series:type_name -> agni.v1.webapi.Series
+	25, // 20: agni.v1.webapi.UpdateSeriesRequest.update_mask:type_name -> google.protobuf.FieldMask
+	2,  // 21: agni.v1.webapi.ListProjectsResponse.projects:type_name -> agni.v1.webapi.Project
+	2,  // 22: agni.v1.webapi.CreateProjectRequest.project:type_name -> agni.v1.webapi.Project
+	2,  // 23: agni.v1.webapi.UpdateProjectRequest.project:type_name -> agni.v1.webapi.Project
+	25, // 24: agni.v1.webapi.UpdateProjectRequest.update_mask:type_name -> google.protobuf.FieldMask
+	3,  // 25: agni.v1.webapi.ResolveDesignResponse.design:type_name -> agni.v1.webapi.Design
+	2,  // 26: agni.v1.webapi.ResolveDesignResponse.project:type_name -> agni.v1.webapi.Project
+	13, // 27: agni.v1.webapi.ProjectService.GetProject:input_type -> agni.v1.webapi.GetProjectRequest
+	14, // 28: agni.v1.webapi.ProjectService.ListProjects:input_type -> agni.v1.webapi.ListProjectsRequest
+	16, // 29: agni.v1.webapi.ProjectService.CreateProject:input_type -> agni.v1.webapi.CreateProjectRequest
+	17, // 30: agni.v1.webapi.ProjectService.UpdateProject:input_type -> agni.v1.webapi.UpdateProjectRequest
+	18, // 31: agni.v1.webapi.ProjectService.DeleteProject:input_type -> agni.v1.webapi.DeleteProjectRequest
+	7,  // 32: agni.v1.webapi.ProjectService.CreateSeries:input_type -> agni.v1.webapi.CreateSeriesRequest
+	8,  // 33: agni.v1.webapi.ProjectService.GetSeries:input_type -> agni.v1.webapi.GetSeriesRequest
+	9,  // 34: agni.v1.webapi.ProjectService.ListSeries:input_type -> agni.v1.webapi.ListSeriesRequest
+	11, // 35: agni.v1.webapi.ProjectService.UpdateSeries:input_type -> agni.v1.webapi.UpdateSeriesRequest
+	12, // 36: agni.v1.webapi.ProjectService.DeleteSeries:input_type -> agni.v1.webapi.DeleteSeriesRequest
+	19, // 37: agni.v1.webapi.ProjectService.ResolveDesign:input_type -> agni.v1.webapi.ResolveDesignRequest
+	2,  // 38: agni.v1.webapi.ProjectService.GetProject:output_type -> agni.v1.webapi.Project
+	15, // 39: agni.v1.webapi.ProjectService.ListProjects:output_type -> agni.v1.webapi.ListProjectsResponse
+	2,  // 40: agni.v1.webapi.ProjectService.CreateProject:output_type -> agni.v1.webapi.Project
+	2,  // 41: agni.v1.webapi.ProjectService.UpdateProject:output_type -> agni.v1.webapi.Project
+	26, // 42: agni.v1.webapi.ProjectService.DeleteProject:output_type -> google.protobuf.Empty
+	6,  // 43: agni.v1.webapi.ProjectService.CreateSeries:output_type -> agni.v1.webapi.Series
+	6,  // 44: agni.v1.webapi.ProjectService.GetSeries:output_type -> agni.v1.webapi.Series
+	10, // 45: agni.v1.webapi.ProjectService.ListSeries:output_type -> agni.v1.webapi.ListSeriesResponse
+	6,  // 46: agni.v1.webapi.ProjectService.UpdateSeries:output_type -> agni.v1.webapi.Series
+	26, // 47: agni.v1.webapi.ProjectService.DeleteSeries:output_type -> google.protobuf.Empty
+	20, // 48: agni.v1.webapi.ProjectService.ResolveDesign:output_type -> agni.v1.webapi.ResolveDesignResponse
+	38, // [38:49] is the sub-list for method output_type
+	27, // [27:38] is the sub-list for method input_type
+	27, // [27:27] is the sub-list for extension type_name
+	27, // [27:27] is the sub-list for extension extendee
+	0,  // [0:27] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_project_proto_init() }

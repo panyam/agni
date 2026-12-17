@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"slices"
 	"testing"
+	"testing/fstest"
 
 	"google.golang.org/protobuf/proto"
-	"google.golang.org/protobuf/types/known/fieldmaskpb"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	ir "github.com/panyam/agni/gen/go/agni/v1/ir"
@@ -16,14 +16,62 @@ import (
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/internal/records"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/agni/stdlib/lib"
 )
 
-// conversionOver is a library store holding libraries lab and esd, a project that names lab, a
-// design that names esd, and a keeper per kind they convert into, all over one fresh folder store.
-func conversionOver(t *testing.T) (service.LibraryConversion, map[string]*service.KeptService, string, string, *[]string) {
+// legacyProjects are project records whose one project named default libraries before agni issue
+// 2692. They read back until the project's first write, as a store that drops the field on write.
+type legacyProjects struct {
+	*service.MemProjectRecords
+	project   string
+	libraries []string
+}
+
+func (r *legacyProjects) LegacyDefaultLibraries(context.Context) (map[string][]string, error) {
+	if r.project == "" || len(r.libraries) == 0 {
+		return nil, nil
+	}
+	return map[string][]string{r.project: r.libraries}, nil
+}
+
+func (r *legacyProjects) Update(ctx context.Context, id string, update func(*webapi.Project) error) (*webapi.Project, error) {
+	p, err := r.MemProjectRecords.Update(ctx, id, update)
+	if err == nil && p.GetName() == r.project {
+		r.libraries = nil
+	}
+	return p, err
+}
+
+var _ service.LegacyProjectLibraries = (*legacyProjects)(nil)
+
+// conversion is a library store holding libraries lab and esd, a project that names lab, a design
+// that names esd, and a keeper per kind they convert into, all over one fresh folder store.
+type conversion struct {
+	service.LibraryConversion
+	kept            map[string]*service.KeptService
+	project, design string
+	legacy          *legacyProjects
+	logged          *[]string
+}
+
+func conversionOver(t *testing.T) conversion {
 	t.Helper()
 	ctx := context.Background()
-	svc, projs, dv0, _, b := seriesDesignsWithBlobs(t)
+	svc, b, _ := designService(t)
+	legacy := &legacyProjects{MemProjectRecords: service.NewMemProjectRecords()}
+	series := service.NewMemSeriesRecords()
+	projs := service.NewProjectService(nil).WithRecords(legacy).WithSeries(series)
+	svc.WithProjects(projs).WithSeries(series)
+	projs.WithDesigns(svc)
+	p, err := projs.CreateProject(ctx, &webapi.CreateProjectRequest{Project: &webapi.Project{Title: "MotherBoard"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	ser, err := projs.CreateSeries(ctx, &webapi.CreateSeriesRequest{Series: &webapi.Series{Project: p.GetName()}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy.project, legacy.libraries = p.GetName(), []string{"libraries/lab"}
 	root := t.TempDir()
 	store, err := projects.NewDirStore(filepath.Join(root, "records"), filepath.Join(root, "uploads"), "uploads")
 	if err != nil {
@@ -65,18 +113,10 @@ func conversionOver(t *testing.T) (service.LibraryConversion, map[string]*servic
 	if _, err := libs.CreateRecord(ctx, "esd", esd, source); err != nil {
 		t.Fatal(err)
 	}
-	ser, err := projs.GetSeries(ctx, &webapi.GetSeriesRequest{Name: dv0})
-	if err != nil {
+	d := save(t, svc, &webapi.Design{Series: ser.GetName()})
+	if err := service.SetLegacyLibraries(ctx, svc, d.GetName(), []string{"libraries/esd"}); err != nil {
 		t.Fatal(err)
 	}
-	p, err := projs.GetProject(ctx, &webapi.GetProjectRequest{Name: ser.GetProject()})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if _, err := projs.UpdateProject(ctx, &webapi.UpdateProjectRequest{Project: &webapi.Project{Name: p.GetName(), DefaultLibraries: []string{"libraries/lab"}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_libraries"}}}); err != nil {
-		t.Fatal(err)
-	}
-	d := save(t, svc, &webapi.Design{Series: dv0, Libraries: []string{"libraries/esd"}})
 	kept := map[string]*service.KeptService{
 		"lexicons":    service.NewLexiconKeeper(keep("lexicons", "lexicons/", "@lexicons"), source),
 		"bomMappings": service.NewBomMappingKeeper(keep("bommappings", "bomMappings/", "@bommappings"), source),
@@ -89,16 +129,18 @@ func conversionOver(t *testing.T) (service.LibraryConversion, map[string]*servic
 		Libraries: libs, Blobs: source,
 		Lexicons: kept["lexicons"], BomMappings: kept["bomMappings"], PartLists: kept["partLists"], SymbolPacks: kept["symbolPacks"], Modules: kept["modules"],
 		Designs: svc, Projects: projs,
-		Log: func(format string, args ...any) { logged = append(logged, format) },
+		Log:     func(format string, args ...any) { logged = append(logged, format) },
+		ReadLib: readLib,
 	}
-	return c, kept, p.GetName(), d.GetName(), &logged
+	return conversion{LibraryConversion: c, kept: kept, project: p.GetName(), design: d.GetName(), legacy: legacy, logged: &logged}
 }
 
 // Each library converts into a record per kind it holds, the project and the design that named
 // libraries name those records instead, and the libraries are gone (agni issue 2692).
 func TestStoredLibrariesConvertIntoTheKindsAReadConfigNames(t *testing.T) {
 	ctx := context.Background()
-	c, kept, project, design, _ := conversionOver(t)
+	cv := conversionOver(t)
+	c, kept, project, design := cv.LibraryConversion, cv.kept, cv.project, cv.design
 	n, err := service.ConvertLibraries(ctx, c)
 	if err != nil || n != 2 {
 		t.Fatalf("ConvertLibraries = %d, %v; want 2 converted", n, err)
@@ -129,19 +171,22 @@ func TestStoredLibrariesConvertIntoTheKindsAReadConfigNames(t *testing.T) {
 		t.Fatal(err)
 	}
 	wantRead := &webapi.ReadConfig{Lexicon: "lexicons/lab", BomMapping: "bomMappings/lab", PartList: "partLists/lab", SymbolPacks: []string{"symbolPacks/lab", "symbolPacks/lab-2"}}
-	if !proto.Equal(p.GetReadConfig(), wantRead) || !slices.Equal(p.GetCheckConfig().GetModules(), []string{"modules/house"}) || len(p.GetDefaultLibraries()) != 0 {
-		t.Errorf("project reads %v, checks %v, libraries %v; want %v, [modules/house] and none", p.GetReadConfig(), p.GetCheckConfig(), p.GetDefaultLibraries(), wantRead)
+	if !proto.Equal(p.GetReadConfig(), wantRead) || !slices.Equal(p.GetCheckConfig().GetModules(), []string{"modules/house"}) {
+		t.Errorf("project reads %v, checks %v; want %v and [modules/house]", p.GetReadConfig(), p.GetCheckConfig(), wantRead)
+	}
+	if legacy, err := cv.legacy.LegacyDefaultLibraries(ctx); err != nil || len(legacy) != 0 {
+		t.Errorf("after the conversion the project store reads default libraries %v (%v), want none", legacy, err)
 	}
 	d, err := c.Designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: design})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if d.GetReadConfig().GetLexicon() != "lexicons/esd" || d.GetReadConfig().GetBomMapping() != "bomMappings/esd" || len(d.GetLibraries()) != 0 {
-		t.Errorf("design reads %v, libraries %v; want esd's lexicon and mapping and no libraries", d.GetReadConfig(), d.GetLibraries())
+	if d.GetReadConfig().GetLexicon() != "lexicons/esd" || d.GetReadConfig().GetBomMapping() != "bomMappings/esd" {
+		t.Errorf("design reads %v; want esd's lexicon and mapping", d.GetReadConfig())
 	}
 	// It reads its project's symbol packs and its own lexicon, as the layering did.
 	got, err := c.Designs.AttachedPacks(ctx, design, false)
-	if err != nil || !slices.Equal(got, []string{"symbolPacks/lab", "symbolPacks/lab-2", "lexicons/esd", "bomMappings/esd", "partLists/lab"}) {
+	if err != nil || !slices.Equal(got, []string{"symbolPacks/lab", "symbolPacks/lab-2", "lexicons/esd", "bomMappings/esd", "partLists/lab", "modules/house"}) {
 		t.Errorf("AttachedPacks = %v, %v", got, err)
 	}
 
@@ -157,8 +202,9 @@ func TestStoredLibrariesConvertIntoTheKindsAReadConfigNames(t *testing.T) {
 // says so.
 func TestAConversionLeavesARecordThatExists(t *testing.T) {
 	ctx := context.Background()
-	c, kept, _, _, logged := conversionOver(t)
-	drafts, _, _ := draftsOver(t)
+	cv := conversionOver(t)
+	c, kept, logged := cv.LibraryConversion, cv.kept, cv.logged
+	drafts, _ := draftsOver(t)
 	maps := service.NewBomMappingService(kept["bomMappings"], drafts)
 	if _, err := maps.CreateBomMapping(ctx, &webapi.CreateBomMappingRequest{BomMappingId: "lab", BomMapping: &webapi.BomMapping{Mapping: &configpb.BomMapping{RefDesColumn: "RefDes", MpnColumn: "MPN"}}}); err != nil {
 		t.Fatal(err)
@@ -173,4 +219,52 @@ func TestAConversionLeavesARecordThatExists(t *testing.T) {
 	if !slices.Contains(*logged, "note: %s exists, so %s's %s is not copied into it") {
 		t.Errorf("the conversion logged %v, want a note that bomMappings/lab exists", *logged)
 	}
+}
+
+// A design whose record named libraries names the converted records afterwards and no libraries, so
+// a later conversion leaves it alone. A library that reappears in the store under the same name
+// changes nothing the design reads (agni issue 2692).
+func TestAConvertedDesignNamesNoLibraries(t *testing.T) {
+	ctx := context.Background()
+	cv := conversionOver(t)
+	c, design := cv.LibraryConversion, cv.design
+	if n, err := service.ConvertLibraries(ctx, c); err != nil || n != 2 {
+		t.Fatalf("ConvertLibraries = %d, %v; want 2 converted", n, err)
+	}
+	want := []string{"symbolPacks/lab", "symbolPacks/lab-2", "lexicons/esd", "bomMappings/esd", "partLists/lab", "modules/house"}
+	if got, err := c.Designs.AttachedPacks(ctx, design, false); err != nil || !slices.Equal(got, want) {
+		t.Fatalf("AttachedPacks = %v, %v; want %v", got, err, want)
+	}
+	if n, err := service.ConvertLibraries(ctx, c); err != nil || n != 0 {
+		t.Errorf("a second ConvertLibraries = %d, %v; want nothing to convert", n, err)
+	}
+	// Were the design's record still naming libraries/esd, this library's symbol folder would join
+	// the symbol packs it reads.
+	esd := &storepb.KeptRecord{Title: "ESD", Config: &webapi.AnalysisConfig{SymbolPathUris: []string{"mount://kicad/esd"}}}
+	if _, err := c.Libraries.CreateRecord(ctx, "esd", esd, c.Blobs); err != nil {
+		t.Fatal(err)
+	}
+	if n, err := service.ConvertLibraries(ctx, c); err != nil || n != 1 {
+		t.Fatalf("ConvertLibraries of the new esd = %d, %v; want 1 converted", n, err)
+	}
+	if got, err := c.Designs.AttachedPacks(ctx, design, false); err != nil || !slices.Equal(got, want) {
+		t.Errorf("after esd converts again, AttachedPacks = %v, %v; want %v as before", got, err, want)
+	}
+}
+
+// readLib reads a lib folder through stdlib/lib, as agni serve passes it to the conversion.
+func readLib(files map[string][]byte) ([]*webapi.LibraryModule, int, error) {
+	fsys := fstest.MapFS{}
+	for p, b := range files {
+		fsys[p] = &fstest.MapFile{Data: b}
+	}
+	read, docs, err := lib.Read(fsys)
+	if err != nil {
+		return nil, 0, err
+	}
+	var out []*webapi.LibraryModule
+	for _, m := range read {
+		out = append(out, &webapi.LibraryModule{Path: m.Path, Text: m.Text})
+	}
+	return out, len(docs), nil
 }

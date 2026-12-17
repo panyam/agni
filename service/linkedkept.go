@@ -94,6 +94,39 @@ func (s *KeptService) link(ctx context.Context, id, title string, src *webapi.Ar
 	})
 }
 
+// readSource reads the project folder src names into a record named id, and keeps nothing (agni
+// issue 2692). A bootstrap plan reads a project's sections this way before it keeps each one as a
+// resource. An empty id or title takes project.yaml's.
+func (s *KeptService) readSource(ctx context.Context, id, title string, src *webapi.ArtifactSource) (*storepb.KeptRecord, error) {
+	if s.readers == nil {
+		return nil, fmt.Errorf("%w: this server reads no project folders from mounts; start it with --store and --uploads", ErrFailedPrecondition)
+	}
+	p, err := cleanSourcePath(src.GetPath())
+	if err != nil {
+		return nil, err
+	}
+	r, err := s.readers(ctx, src.GetMount())
+	if err != nil {
+		return nil, err
+	}
+	version, _, err := r.Resolve(ctx, src.GetRef())
+	if err != nil {
+		return nil, err
+	}
+	pid, pack, _, err := s.importFolder(ctx, linkedFolder(ctx, r, version, p))
+	if err != nil {
+		return nil, err
+	}
+	if id == "" {
+		id = pid
+	}
+	if title == "" {
+		title = pack.GetTitle()
+	}
+	pack.Name, pack.Title = s.kind.name(id), title
+	return pack, nil
+}
+
 // readLinked reads src's folder at src.version into the pack id, creating or replacing it, and
 // records src with the read's time and hash.
 func (s *KeptService) readLinked(ctx context.Context, r MountReader, id, title string, src *webapi.ArtifactSource) (*storepb.KeptRecord, error) {

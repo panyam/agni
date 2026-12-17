@@ -72,7 +72,7 @@ beforeEach(() => {
       predecessor: "designs/d1",
       shipReport: "designs/d2/reports/r1",
       freezeTime: { seconds: 1797000000n },
-      libraries: ["libraries/mb@0a1b2c3d4e5f"],
+      readConfig: { lexicon: "lexicons/mb@0a1b2c3d4e5f" },
     }),
     create(DesignSchema, { name: "designs/d1", title: "r1", series: "series/sdv0", revision: 1 }),
     create(DesignSchema, { name: "designs/d3", series: "series/sdv0", revision: 3, predecessor: "designs/d2", archived: true }),
@@ -161,7 +161,7 @@ describe("a series' page", () => {
     expect(shipped.querySelector(".lb-shipped")?.textContent).toBe("shipped");
     const panel = shipped.querySelector("[data-testid=ship-panel]") as HTMLElement;
     expect(panel.textContent).toContain("ship report r1");
-    expect(panel.textContent).toContain("libraries/mb@0a1b2c3d4e5f");
+    expect(panel.textContent).toContain("lexicons/mb@0a1b2c3d4e5f");
     expect(fake.deltas).toEqual([]);
     (panel.querySelector("[data-testid=ship-delta]") as HTMLButtonElement).click();
     await vi.waitFor(() => expect(panel.querySelector("[data-testid=ship-summary]")).not.toBeNull());

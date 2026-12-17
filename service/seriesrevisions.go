@@ -179,38 +179,18 @@ func (s *DesignService) copyForward(ctx context.Context, design, from string) (*
 	return s.catalog.Design(ctx, design)
 }
 
-// inherit gives a new revision its predecessor's libraries and intent when the request names none,
-// as it gets the predecessor's artifacts (agni issues 2433, 2451), and stamps when its libraries were
-// set.
+// inherit gives a new revision its predecessor's read config and intent when the request names
+// none, as it gets the predecessor's artifacts (agni issues 2433, 2451, 2678).
 func (s *DesignService) inherit(ctx context.Context, rec *DesignRecord) error {
 	if err := s.inheritReadConfig(ctx, rec); err != nil {
 		return err
 	}
-	if rec.Predecessor != "" && (len(rec.Libraries) == 0 || rec.Intent == nil) {
+	if rec.Predecessor != "" && rec.Intent == nil {
 		pred, err := s.catalog.Design(ctx, rec.Predecessor)
 		if err != nil {
 			return fmt.Errorf("reading the predecessor %s: %w", rec.Predecessor, err)
 		}
-		// A frozen predecessor reads pinned versions, and its next revision follows the latest ones
-		// again (agni issue 2434). Its pins hold the libraries its project supplied, and the next
-		// revision reads those from the project again rather than naming them itself (agni issue
-		// 2607).
-		if len(rec.Libraries) == 0 {
-			rec.Libraries = unpinned(pred.GetLibraries())
-			if pred.GetShipReport() != "" {
-				supplied, err := s.projectLibraries(ctx, pred)
-				if err != nil {
-					return err
-				}
-				rec.Libraries = slices.DeleteFunc(rec.Libraries, func(n string) bool { return slices.Contains(supplied, n) })
-			}
-		}
-		if rec.Intent == nil {
-			rec.Intent = pred.GetConfig().GetIntent()
-		}
-	}
-	if len(rec.Libraries) > 0 {
-		rec.LibrariesUpdateTime = time.Now().UTC().Truncate(time.Second)
+		rec.Intent = pred.GetConfig().GetIntent()
 	}
 	return nil
 }
@@ -293,27 +273,8 @@ func (s *DesignService) checkNoCycle(ctx context.Context, self, predecessor stri
 	return nil
 }
 
-// projectLibraries is the libraries d's project supplies to a read of d, the server's default ones
-// when its project names none or it is in no project.
-func (s *DesignService) projectLibraries(ctx context.Context, d *webapi.Design) ([]string, error) {
-	if s.projects == nil {
-		return nil, nil
-	}
-	project, err := s.projectOf(ctx, d)
-	if err != nil {
-		return nil, err
-	}
-	var p *webapi.Project
-	if project != "" {
-		if p, err = s.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project}); err != nil && !errors.Is(err, ErrNotFound) {
-			return nil, err
-		}
-	}
-	return s.projects.LibrariesFor(p), nil
-}
-
-// inheritReadConfig starts a new revision naming no read_config with its predecessor's, as it starts
-// with its libraries (agni issue 2678). A frozen predecessor pinned what its project named too, and
+// inheritReadConfig starts a new revision naming no read_config with its predecessor's (agni issue
+// 2678). A frozen predecessor pinned what its project named too, and
 // the next revision follows the latest versions again, leaving the project's fields to the project.
 func (s *DesignService) inheritReadConfig(ctx context.Context, rec *DesignRecord) error {
 	if rec.Predecessor == "" || rec.ReadConfig != nil {

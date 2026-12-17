@@ -84,11 +84,11 @@ type RuleSetServiceClient interface {
 	DeleteRuleSet(context.Context, *webapi.DeleteRuleSetRequest) (*emptypb.Empty, error)
 	// ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
 	// whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-	// checklist and naming rule sections, and keeps the files those name. Errors are as for
-	// ImportLibraryFiles.
+	// checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+	// intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
 	ImportRuleSetFiles(context.Context, *webapi.ImportRuleSetFilesRequest) (*webapi.RuleSet, error)
-	// LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-	// library, with the same errors.
+	// LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+	// is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
 	LinkRuleSet(context.Context, *webapi.LinkRuleSetRequest) (*webapi.RuleSet, error)
 	// UnlinkRuleSet makes a linked rule set an uploaded one. Its config and files stay as they are.
 	UnlinkRuleSet(context.Context, *webapi.UnlinkRuleSetRequest) (*webapi.RuleSet, error)
@@ -296,11 +296,11 @@ type RuleSetServiceHandler interface {
 	DeleteRuleSet(context.Context, *webapi.DeleteRuleSetRequest) (*emptypb.Empty, error)
 	// ImportRuleSetFiles keeps the rule set a project folder's files make, creating it or replacing it
 	// whole. The server reads the folder's project.yaml, takes its rule, query set, profile, param,
-	// checklist and naming rule sections, and keeps the files those name. Errors are as for
-	// ImportLibraryFiles.
+	// checklist and naming rule sections, and keeps the files those name. A project.yaml that declares
+	// intent is INVALID_ARGUMENT, and so is a file the sections name that the request lacks.
 	ImportRuleSetFiles(context.Context, *webapi.ImportRuleSetFilesRequest) (*webapi.RuleSet, error)
-	// LinkRuleSet points a rule set at a project folder in a mount, at a ref, as LinkLibrary does for a
-	// library, with the same errors.
+	// LinkRuleSet points a rule set at a project folder in a mount, at a ref. A mount the server lacks
+	// is NOT_FOUND, and a folder with no project.yaml is INVALID_ARGUMENT.
 	LinkRuleSet(context.Context, *webapi.LinkRuleSetRequest) (*webapi.RuleSet, error)
 	// UnlinkRuleSet makes a linked rule set an uploaded one. Its config and files stay as they are.
 	UnlinkRuleSet(context.Context, *webapi.UnlinkRuleSetRequest) (*webapi.RuleSet, error)

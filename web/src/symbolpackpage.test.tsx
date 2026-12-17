@@ -31,7 +31,6 @@ vi.mock("./api.js", () => {
       updatePackDraft: log("updatePackDraft"),
     }),
     operationsClient: () => ({}),
-    libraryClient: () => ({}),
     projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
     uploadsClient: () => ({}),
     designClient: () => ({}),

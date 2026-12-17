@@ -30,13 +30,16 @@ import (
 // pushOptions are what a push was told on its command line.
 type pushOptions struct {
 	id, title, series, project, predecessor string
-	// library and ruleSet, when not empty, are what pushExtends kept from the project.yaml the
-	// design extends, and projectID and projectTitle are its id and title. The design reads under the
-	// library, and a new series goes in the project that checks under the rule set (agni issues 2451,
-	// 2599).
-	library, ruleSet, projectID, projectTitle string
-	// keep keeps the library and the rule set. push calls it once it knows it will not refuse a new
-	// series for its project, so a refused push writes nothing (agni issue 2599). nil keeps nothing.
+	// ruleSet, when not empty, is the rule set pushExtends keeps from the project.yaml the design
+	// extends, and projectID and projectTitle are its id and title. A new series goes in the project
+	// that checks under the rule set (agni issues 2451, 2599).
+	ruleSet, projectID, projectTitle string
+	// sections is what keep kept of the project's sections, once keep has run. The design reads under
+	// them (agni issue 2692). nil keeps none.
+	sections *pushedSections
+	// keep keeps the project's sections and the rule set. push calls it once it knows it will not
+	// refuse a new series for its project, so a refused push writes nothing (agni issue 2599). nil
+	// keeps nothing.
 	keep func() error
 	// errw is where push writes a warning, stderr. nil writes none.
 	errw io.Writer
@@ -306,13 +309,10 @@ func (c *designsClient) push(ctx context.Context, w io.Writer, dir string, o pus
 	if err != nil {
 		return err
 	}
-	// The design reads under the library pushExtends kept, as AddDesigns attaches one (agni issues
-	// 2114, 2451). A library the design already names, or one a person added, stays where it is.
-	if o.library != "" && !slices.Contains(d.GetLibraries(), o.library) {
-		in := &webapi.Design{Name: name, Libraries: append(slices.Clone(d.GetLibraries()), o.library)}
-		if d, err = c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
-			return err
-		}
+	// The design reads under the sections pushExtends kept, as AddDesigns points a design at its
+	// project's (agni issues 2114, 2692). A field the design's own read config sets keeps its value.
+	if d, err = c.pointAtSections(ctx, d, o.sections); err != nil {
+		return err
 	}
 	printDesign(w, d)
 	for _, a := range resp.GetArtifacts() {
@@ -371,7 +371,11 @@ func (c *designsClient) noteProject(ctx context.Context, o pushOptions, s *webap
 	project := s.GetProject()
 	p, err := c.projects.GetProject(ctx, &webapi.GetProjectRequest{Name: project})
 	if err == nil && slices.Contains(p.GetDefaultRuleSets(), o.ruleSet) {
-		fmt.Fprintf(o.errw, "note: the design reads under %s, and a check of it applies %s through %s, the project %s sits in\n", o.library, o.ruleSet, project, s.GetName())
+		if reads := readConfigRefs(o.sections.readConfig()); len(reads) > 0 {
+			fmt.Fprintf(o.errw, "note: the design reads under %s, and a check of it applies %s through %s, the project %s sits in\n", strings.Join(reads, ", "), o.ruleSet, project, s.GetName())
+			return
+		}
+		fmt.Fprintf(o.errw, "note: a check of the design applies %s through %s, the project %s sits in\n", o.ruleSet, project, s.GetName())
 		return
 	}
 	var fixes []string
@@ -599,4 +603,47 @@ func canWrite(p string) bool {
 	}
 	_ = f.Close()
 	return true
+}
+
+// pointAtSections sets d's read config to name what kept holds, where d's own read config names
+// nothing for that field, and adds kept's modules to d's check config. It writes only a config it
+// changes, and returns d as the server holds it after.
+func (c *designsClient) pointAtSections(ctx context.Context, d *webapi.Design, kept *pushedSections) (*webapi.Design, error) {
+	if kept == nil {
+		return d, nil
+	}
+	have := d.GetReadConfig()
+	read := &webapi.ReadConfig{Lexicon: have.GetLexicon(), BomMapping: have.GetBomMapping(), PartList: have.GetPartList(), SymbolPacks: slices.Clone(have.GetSymbolPacks())}
+	if read.Lexicon == "" {
+		read.Lexicon = kept.read.GetLexicon()
+	}
+	if read.BomMapping == "" {
+		read.BomMapping = kept.read.GetBomMapping()
+	}
+	if read.PartList == "" {
+		read.PartList = kept.read.GetPartList()
+	}
+	if len(read.SymbolPacks) == 0 {
+		read.SymbolPacks = slices.Clone(kept.read.GetSymbolPacks())
+	}
+	check := &webapi.CheckConfig{RuleSets: slices.Clone(d.GetCheckConfig().GetRuleSets()), Modules: slices.Clone(d.GetCheckConfig().GetModules())}
+	for _, m := range kept.modules {
+		if !slices.Contains(check.Modules, m) {
+			check.Modules = append(check.Modules, m)
+		}
+	}
+	var paths []string
+	if !proto.Equal(read, &webapi.ReadConfig{}) && !proto.Equal(read, have) {
+		paths = append(paths, "read_config")
+	}
+	if len(check.Modules) != len(d.GetCheckConfig().GetModules()) {
+		paths = append(paths, "check_config")
+	}
+	if len(paths) == 0 {
+		return d, nil
+	}
+	return c.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{
+		Design:     &webapi.Design{Name: d.GetName(), ReadConfig: read, CheckConfig: check},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: paths},
+	})
 }

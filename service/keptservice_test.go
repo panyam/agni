@@ -138,7 +138,7 @@ func TestPacksLayerBetweenTheDesignAndTheRequest(t *testing.T) {
 }
 
 // RuleSetService checks ids, masks and names before it reaches the store, and a server with no store
-// says which flag it needs. LibraryService runs the same kernel.
+// says which flag it needs.
 func TestRuleSetServiceRefusesBadRequests(t *testing.T) {
 	ctx := context.Background()
 	none := NewRuleSetService(nil)
@@ -154,8 +154,8 @@ func TestRuleSetServiceRefusesBadRequests(t *testing.T) {
 	if _, err := none.ListRuleSets(ctx, &webapi.ListRuleSetsRequest{Filter: `title = "a"`}); !errors.Is(err, ErrInvalidArgument) {
 		t.Errorf("list with a filter = %v; want ErrInvalidArgument, as none is implemented", err)
 	}
-	if _, err := none.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "libraries/a"}); !errors.Is(err, ErrInvalidArgument) {
-		t.Errorf("get libraries/a as a rule set = %v; want ErrInvalidArgument", err)
+	if _, err := none.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: "lexicons/a"}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("get lexicons/a as a rule set = %v; want ErrInvalidArgument", err)
 	}
 	svc := NewRuleSetService(NewRuleSetKeeper(&nopPacks{}, nil))
 	if _, err := svc.CreateRuleSet(ctx, &webapi.CreateRuleSetRequest{RuleSetId: "Bad Id"}); !errors.Is(err, ErrInvalidArgument) {

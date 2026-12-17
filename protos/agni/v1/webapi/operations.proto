@@ -54,8 +54,8 @@ message Operation {
   google.protobuf.Timestamp update_time = 10;
   // done_time is when the operation finished, done or failed, and the clock its expiry runs from.
   google.protobuf.Timestamp done_time = 11;
-  // draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
-  // rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+  // draft is the pack draft a "try-draft" operation tries, "lexicons/{lexicon}/drafts/{draft}" or
+  // another pack's (agni issue 2422). Its producers_done and producers count the designs read.
   string draft = 12;
   // snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
   // host that runs it named its ingest of the definition (agni issue 2628). design is set too when

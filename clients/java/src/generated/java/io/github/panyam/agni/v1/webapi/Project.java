@@ -50,8 +50,6 @@ private static final long serialVersionUID = 0L;
     uri_ = "";
     defaultRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    defaultLibraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -297,8 +295,8 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -312,8 +310,8 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -326,8 +324,8 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -341,8 +339,8 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-   * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-   * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+   * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+   * names. A stored project keeps the list the caller wrote. A mounted
    * project has none.
    * </pre>
    *
@@ -353,79 +351,6 @@ private static final long serialVersionUID = 0L;
   public com.google.protobuf.ByteString
       getDefaultRuleSetsBytes(int index) {
     return defaultRuleSets_.getByteString(index);
-  }
-
-  public static final int DEFAULT_LIBRARIES_FIELD_NUMBER = 13;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList defaultLibraries_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @return A list containing the defaultLibraries.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getDefaultLibrariesList() {
-    return defaultLibraries_;
-  }
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @return The count of defaultLibraries.
-   */
-  public int getDefaultLibrariesCount() {
-    return defaultLibraries_.size();
-  }
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @param index The index of the element to return.
-   * @return The defaultLibraries at the given index.
-   */
-  public java.lang.String getDefaultLibraries(int index) {
-    return defaultLibraries_.get(index);
-  }
-  /**
-   * <pre>
-   * default_libraries names the libraries every design in this project reads under, each
-   * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-   * libraries, so a design's library wins where the two set the same thing. A design that names a
-   * library itself, at any version, reads it at its own place. An empty list takes the server's
-   * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-   * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-   * </pre>
-   *
-   * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the defaultLibraries at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getDefaultLibrariesBytes(int index) {
-    return defaultLibraries_.getByteString(index);
   }
 
   public static final int READ_CONFIG_FIELD_NUMBER = 14;
@@ -524,9 +449,6 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < defaultRuleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, defaultRuleSets_.getRaw(i));
     }
-    for (int i = 0; i < defaultLibraries_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 13, defaultLibraries_.getRaw(i));
-    }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(14, getReadConfig());
     }
@@ -557,14 +479,6 @@ private static final long serialVersionUID = 0L;
       }
       size += dataSize;
       size += 1 * getDefaultRuleSetsList().size();
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < defaultLibraries_.size(); i++) {
-        dataSize += computeStringSizeNoTag(defaultLibraries_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getDefaultLibrariesList().size();
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
@@ -611,8 +525,6 @@ private static final long serialVersionUID = 0L;
     }
     if (!getDefaultRuleSetsList()
         .equals(other.getDefaultRuleSetsList())) return false;
-    if (!getDefaultLibrariesList()
-        .equals(other.getDefaultLibrariesList())) return false;
     if (hasReadConfig() != other.hasReadConfig()) return false;
     if (hasReadConfig()) {
       if (!getReadConfig()
@@ -647,10 +559,6 @@ private static final long serialVersionUID = 0L;
     if (getDefaultRuleSetsCount() > 0) {
       hash = (37 * hash) + DEFAULT_RULE_SETS_FIELD_NUMBER;
       hash = (53 * hash) + getDefaultRuleSetsList().hashCode();
-    }
-    if (getDefaultLibrariesCount() > 0) {
-      hash = (37 * hash) + DEFAULT_LIBRARIES_FIELD_NUMBER;
-      hash = (53 * hash) + getDefaultLibrariesList().hashCode();
     }
     if (hasReadConfig()) {
       hash = (37 * hash) + READ_CONFIG_FIELD_NUMBER;
@@ -826,8 +734,6 @@ private static final long serialVersionUID = 0L;
       }
       defaultRuleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
-      defaultLibraries_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
       readConfig_ = null;
       if (readConfigBuilder_ != null) {
         readConfigBuilder_.dispose();
@@ -892,16 +798,12 @@ private static final long serialVersionUID = 0L;
         result.defaultRuleSets_ = defaultRuleSets_;
       }
       if (((from_bitField0_ & 0x00000020) != 0)) {
-        defaultLibraries_.makeImmutable();
-        result.defaultLibraries_ = defaultLibraries_;
-      }
-      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.readConfig_ = readConfigBuilder_ == null
             ? readConfig_
             : readConfigBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
+      if (((from_bitField0_ & 0x00000040) != 0)) {
         result.checkConfig_ = checkConfigBuilder_ == null
             ? checkConfig_
             : checkConfigBuilder_.build();
@@ -947,16 +849,6 @@ private static final long serialVersionUID = 0L;
         } else {
           ensureDefaultRuleSetsIsMutable();
           defaultRuleSets_.addAll(other.defaultRuleSets_);
-        }
-        onChanged();
-      }
-      if (!other.defaultLibraries_.isEmpty()) {
-        if (defaultLibraries_.isEmpty()) {
-          defaultLibraries_ = other.defaultLibraries_;
-          bitField0_ |= 0x00000020;
-        } else {
-          ensureDefaultLibrariesIsMutable();
-          defaultLibraries_.addAll(other.defaultLibraries_);
         }
         onChanged();
       }
@@ -1017,23 +909,18 @@ private static final long serialVersionUID = 0L;
               defaultRuleSets_.add(input.readStringRequireUtf8());
               break;
             } // case 98
-            case 106: {
-              ensureDefaultLibrariesIsMutable();
-              defaultLibraries_.add(input.readStringRequireUtf8());
-              break;
-            } // case 106
             case 114: {
               input.readMessage(
                   internalGetReadConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000040;
+              bitField0_ |= 0x00000020;
               break;
             } // case 114
             case 122: {
               input.readMessage(
                   internalGetCheckConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000040;
               break;
             } // case 122
             default: {
@@ -1605,8 +1492,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1621,8 +1508,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1635,8 +1522,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1650,8 +1537,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1666,8 +1553,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1688,8 +1575,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1709,8 +1596,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1730,8 +1617,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1748,8 +1635,8 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * default_rule_sets names the rule sets a check of one of this project's designs applies, each
-     * "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-     * before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+     * "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+     * names. A stored project keeps the list the caller wrote. A mounted
      * project has none.
      * </pre>
      *
@@ -1768,198 +1655,6 @@ private static final long serialVersionUID = 0L;
       return this;
     }
 
-    private com.google.protobuf.LazyStringArrayList defaultLibraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureDefaultLibrariesIsMutable() {
-      if (!defaultLibraries_.isModifiable()) {
-        defaultLibraries_ = new com.google.protobuf.LazyStringArrayList(defaultLibraries_);
-      }
-      bitField0_ |= 0x00000020;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @return A list containing the defaultLibraries.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getDefaultLibrariesList() {
-      defaultLibraries_.makeImmutable();
-      return defaultLibraries_;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @return The count of defaultLibraries.
-     */
-    public int getDefaultLibrariesCount() {
-      return defaultLibraries_.size();
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param index The index of the element to return.
-     * @return The defaultLibraries at the given index.
-     */
-    public java.lang.String getDefaultLibraries(int index) {
-      return defaultLibraries_.get(index);
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the defaultLibraries at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getDefaultLibrariesBytes(int index) {
-      return defaultLibraries_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param index The index to set the value at.
-     * @param value The defaultLibraries to set.
-     * @return This builder for chaining.
-     */
-    public Builder setDefaultLibraries(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureDefaultLibrariesIsMutable();
-      defaultLibraries_.set(index, value);
-      bitField0_ |= 0x00000020;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param value The defaultLibraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addDefaultLibraries(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureDefaultLibrariesIsMutable();
-      defaultLibraries_.add(value);
-      bitField0_ |= 0x00000020;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param values The defaultLibraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllDefaultLibraries(
-        java.lang.Iterable<java.lang.String> values) {
-      ensureDefaultLibrariesIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, defaultLibraries_);
-      bitField0_ |= 0x00000020;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearDefaultLibraries() {
-      defaultLibraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000020);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * default_libraries names the libraries every design in this project reads under, each
-     * "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-     * libraries, so a design's library wins where the two set the same thing. A design that names a
-     * library itself, at any version, reads it at its own place. An empty list takes the server's
-     * default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-     * frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-     * </pre>
-     *
-     * <code>repeated string default_libraries = 13 [json_name = "defaultLibraries"];</code>
-     * @param value The bytes of the defaultLibraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addDefaultLibrariesBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensureDefaultLibrariesIsMutable();
-      defaultLibraries_.add(value);
-      bitField0_ |= 0x00000020;
-      onChanged();
-      return this;
-    }
-
     private io.github.panyam.agni.v1.webapi.ReadConfig readConfig_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.webapi.ReadConfig, io.github.panyam.agni.v1.webapi.ReadConfig.Builder, io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder> readConfigBuilder_;
@@ -1973,7 +1668,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the readConfig field is set.
      */
     public boolean hasReadConfig() {
-      return ((bitField0_ & 0x00000040) != 0);
+      return ((bitField0_ & 0x00000020) != 0);
     }
     /**
      * <pre>
@@ -2006,7 +1701,7 @@ private static final long serialVersionUID = 0L;
       } else {
         readConfigBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }
@@ -2025,7 +1720,7 @@ private static final long serialVersionUID = 0L;
       } else {
         readConfigBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000020;
       onChanged();
       return this;
     }
@@ -2039,7 +1734,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
       if (readConfigBuilder_ == null) {
-        if (((bitField0_ & 0x00000040) != 0) &&
+        if (((bitField0_ & 0x00000020) != 0) &&
           readConfig_ != null &&
           readConfig_ != io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance()) {
           getReadConfigBuilder().mergeFrom(value);
@@ -2050,7 +1745,7 @@ private static final long serialVersionUID = 0L;
         readConfigBuilder_.mergeFrom(value);
       }
       if (readConfig_ != null) {
-        bitField0_ |= 0x00000040;
+        bitField0_ |= 0x00000020;
         onChanged();
       }
       return this;
@@ -2064,7 +1759,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.ReadConfig read_config = 14 [json_name = "readConfig"];</code>
      */
     public Builder clearReadConfig() {
-      bitField0_ = (bitField0_ & ~0x00000040);
+      bitField0_ = (bitField0_ & ~0x00000020);
       readConfig_ = null;
       if (readConfigBuilder_ != null) {
         readConfigBuilder_.dispose();
@@ -2082,7 +1777,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.ReadConfig read_config = 14 [json_name = "readConfig"];</code>
      */
     public io.github.panyam.agni.v1.webapi.ReadConfig.Builder getReadConfigBuilder() {
-      bitField0_ |= 0x00000040;
+      bitField0_ |= 0x00000020;
       onChanged();
       return internalGetReadConfigFieldBuilder().getBuilder();
     }
@@ -2132,7 +1827,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the checkConfig field is set.
      */
     public boolean hasCheckConfig() {
-      return ((bitField0_ & 0x00000080) != 0);
+      return ((bitField0_ & 0x00000040) != 0);
     }
     /**
      * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
@@ -2155,7 +1850,7 @@ private static final long serialVersionUID = 0L;
       } else {
         checkConfigBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -2169,7 +1864,7 @@ private static final long serialVersionUID = 0L;
       } else {
         checkConfigBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -2178,7 +1873,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeCheckConfig(io.github.panyam.agni.v1.webapi.CheckConfig value) {
       if (checkConfigBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0) &&
+        if (((bitField0_ & 0x00000040) != 0) &&
           checkConfig_ != null &&
           checkConfig_ != io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance()) {
           getCheckConfigBuilder().mergeFrom(value);
@@ -2189,7 +1884,7 @@ private static final long serialVersionUID = 0L;
         checkConfigBuilder_.mergeFrom(value);
       }
       if (checkConfig_ != null) {
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       return this;
@@ -2198,7 +1893,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
      */
     public Builder clearCheckConfig() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000040);
       checkConfig_ = null;
       if (checkConfigBuilder_ != null) {
         checkConfigBuilder_.dispose();
@@ -2211,7 +1906,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.CheckConfig check_config = 15 [json_name = "checkConfig"];</code>
      */
     public io.github.panyam.agni.v1.webapi.CheckConfig.Builder getCheckConfigBuilder() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return internalGetCheckConfigFieldBuilder().getBuilder();
     }

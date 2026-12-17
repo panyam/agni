@@ -39,7 +39,7 @@ func EnsureDefaultLexicon(ctx context.Context, k *KeptService) (bool, error) {
 	}
 	b := builtinLexicon()
 	id, _ := lexiconsKind.id(DefaultLexicon)
-	if _, err := k.create(ctx, id, lexiconsKind.record("", b.GetTitle(), &webapi.LibraryConfig{Lexicon: b.GetLexicon()})); err != nil {
+	if _, err := k.create(ctx, id, lexiconsKind.record("", b.GetTitle(), &webapi.SectionConfig{Lexicon: b.GetLexicon()})); err != nil {
 		if errors.Is(err, ErrAlreadyExists) {
 			return false, nil
 		}

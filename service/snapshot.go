@@ -848,7 +848,7 @@ func (s *SnapshotService) packNamesOf(ctx context.Context, def *webapi.Snapshot)
 		if err != nil {
 			return nil, err
 		}
-		attached = d.GetLibraries()
+		attached = readConfigRefs(d.GetReadConfig())
 	}
 	// The request's read_config replaces, kind by kind, what the design and its project name (agni
 	// issue 2678).

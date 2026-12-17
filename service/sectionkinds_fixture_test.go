@@ -45,7 +45,7 @@ func sectionsOver(t *testing.T) sections {
 		}
 		return projects.NewDirKept(recs, store.Blobs(), views, "uploads", prefix, viewsDir)
 	}
-	drafts, _, _ := draftsOver(t)
+	drafts, _ := draftsOver(t)
 	s := sections{
 		lex:    service.NewLexiconService(nil).WithStore(service.NewLexiconKeeper(keep("lexicons", "lexicons/", "@lexicons"), nil), drafts),
 		bom:    service.NewBomMappingService(service.NewBomMappingKeeper(keep("bommappings", "bomMappings/", "@bommappings"), nil), drafts),

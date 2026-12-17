@@ -189,8 +189,8 @@ public interface OperationOrBuilder extends
 
   /**
    * <pre>
-   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
-   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * draft is the pack draft a "try-draft" operation tries, "lexicons/{lexicon}/drafts/{draft}" or
+   * another pack's (agni issue 2422). Its producers_done and producers count the designs read.
    * </pre>
    *
    * <code>string draft = 12 [json_name = "draft"];</code>
@@ -199,8 +199,8 @@ public interface OperationOrBuilder extends
   java.lang.String getDraft();
   /**
    * <pre>
-   * draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
-   * rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+   * draft is the pack draft a "try-draft" operation tries, "lexicons/{lexicon}/drafts/{draft}" or
+   * another pack's (agni issue 2422). Its producers_done and producers count the designs read.
    * </pre>
    *
    * <code>string draft = 12 [json_name = "draft"];</code>

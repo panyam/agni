@@ -1,6 +1,6 @@
 // The store's pages beyond the design list (agni issue 1697): which page a URL addresses, how the
-// design list filters, how a report reads as current or stale, and how a library or a rule set goes
-// up from a dropped project folder. The panels in librarypanels.tsx and storepanels.tsx render these.
+// design list filters, how a report reads as current or stale, and how a rule set goes up from a
+// dropped project folder. The panels in librarypanels.tsx and storepanels.tsx render these.
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { Report } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
@@ -9,14 +9,13 @@ import { emptyLocation, locationToUrl } from "./router.js";
 import { manifestOf, missingHashes, stripCommonFolder, uploadMissing, type Picked, type UploadsClient } from "./libraryupload.js";
 import type { Kept, KeptKind } from "./keptkinds.js";
 
-// StoreRoute is the page a URL under /designs/, /projects/, /libraries/ or /rulesets/ addresses.
+// StoreRoute is the page a URL under /designs/, /projects/, /rulesets/ or a read config kind's space
+// addresses.
 export type StoreRoute =
   | { kind: "designs" }
   | { kind: "design"; id: string }
   | { kind: "projects" }
   | { kind: "project"; id: string }
-  | { kind: "libraries" }
-  | { kind: "library"; id: string; section: string }
   | { kind: "rulesets" }
   | { kind: "ruleset"; id: string; section: string }
   | { kind: "lexicons" }
@@ -31,10 +30,9 @@ export type StoreRoute =
   | { kind: "module"; id: string; section: string }
   | { kind: "series"; id: string };
 
-// PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX mirror projectsPrefix, librariesPrefix and
-// ruleSetsPrefix in cmd/agni/webpage.go.
+// PROJECTS_PREFIX and RULESETS_PREFIX mirror projectsPrefix and ruleSetsPrefix in
+// cmd/agni/webpage.go.
 export const PROJECTS_PREFIX = "/projects/";
-export const LIBRARIES_PREFIX = "/libraries/";
 export const RULESETS_PREFIX = "/rulesets/";
 // LEXICONS_PREFIX, BOM_MAPPINGS_PREFIX and PART_LISTS_PREFIX mirror the prefixes of the same names
 // in cmd/agni/webpage.go. Each is its resources' name, so a page's path is its resource's (agni issue
@@ -61,7 +59,6 @@ export function storeRoute(pathname: string): StoreRoute {
   for (const [prefix, list, one] of [
     [DESIGNS, "designs", "design"],
     [PROJECTS_PREFIX, "projects", "project"],
-    [LIBRARIES_PREFIX, "libraries", "library"],
     [RULESETS_PREFIX, "rulesets", "ruleset"],
     [LEXICONS_PREFIX, "lexicons", "lexicon"],
     [BOM_MAPPINGS_PREFIX, "bomMappings", "bomMapping"],
@@ -72,8 +69,8 @@ export function storeRoute(pathname: string): StoreRoute {
     if (!pathname.startsWith(prefix)) continue;
     const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
     if (rest === "") return { kind: list };
-    // A library's and a rule set's page has a page per section, /libraries/<id>/<section> (agni
-    // issues 2646, 2647).
+    // A kept record's page has a page per section, /rulesets/<id>/<section> (agni issues 2646,
+    // 2647).
     if (one !== "design" && one !== "project") {
       const [id, ...section] = rest.split("/");
       return { kind: one, id: decodeURIComponent(id), section: section.join("/") };
@@ -83,7 +80,7 @@ export function storeRoute(pathname: string): StoreRoute {
   return { kind: "designs" };
 }
 
-// projectUrl is one project's page, and keptUrl one library's or rule set's.
+// projectUrl is one project's page, and keptUrl one kept record's, such as a rule set's.
 export function projectUrl(id: string): string {
   return PROJECTS_PREFIX + encodeURIComponent(id);
 }
@@ -92,17 +89,12 @@ export function keptUrl(k: KeptKind, id: string): string {
   return k.page + encodeURIComponent(id);
 }
 
-// keptSectionUrl is one section of a library's or a rule set's page, the overview for "overview".
+// keptSectionUrl is one section of a kept record's page, the overview for "overview".
 export function keptSectionUrl(k: KeptKind, id: string, section: string): string {
   return k.page + encodeURIComponent(id) + (section && section !== "overview" ? `/${section}` : "");
 }
 
-// librarySectionUrl is one section of a library's page.
-export function librarySectionUrl(id: string, section: string): string {
-  return LIBRARIES_PREFIX + encodeURIComponent(id) + (section && section !== "overview" ? `/${section}` : "");
-}
-
-// keptPageOf is the page of a library or a rule set by its resource name.
+// keptPageOf is the page of a kept record by its resource name, a rule set's when it names no kind.
 export function keptPageOf(name: string): string {
   const base = name.split("@")[0];
   const kind = base.slice(0, base.indexOf("/") + 1) || "rulesets/";
@@ -184,12 +176,12 @@ export function filterDesigns(designs: Design[], f: DesignFilter): Design[] {
   });
 }
 
-// reportState says whether a report ran on the design, its libraries and its rule sets as they are
-// now.
+// reportState says whether a report ran on the design, its read config records and its rule sets as
+// they are now (agni issue 2692).
 export function reportState(r: Report): string {
   const said: string[] = [];
   if (r.designChanged) said.push("run on earlier design files");
-  for (const p of [...r.librariesChanged, ...r.ruleSetsChanged]) said.push(`${p} changed since`);
+  for (const p of [...r.readConfigChanged, ...r.ruleSetsChanged]) said.push(`${p} changed since`);
   return said.length ? said.join("; ") : "current";
 }
 
@@ -238,7 +230,7 @@ export interface KeptImportClient {
 // then the files it names, so two rounds of uploads and a third call are the most one needs.
 const importRounds = 4;
 
-// importKept keeps the library or rule set a dropped project folder makes. The server reads its
+// importKept keeps the rule set a dropped project folder makes. The server reads its
 // project.yaml and asks only for the files that kind holds, so a folder's designs are never sent.
 export async function importKept(c: KeptImportClient, uploads: UploadsClient, req: { id: string; title: string }, files: Picked): Promise<Kept> {
   const m = await manifestOf(stripCommonFolder(files));
@@ -256,7 +248,7 @@ export async function importKept(c: KeptImportClient, uploads: UploadsClient, re
   }
 }
 
-// keptSourceWords says where a linked library or rule set was read from, as `agni rulesets get`
+// keptSourceWords says where a linked rule set was read from, as `agni rulesets get`
 // prints it: "rules@main at 3f2a9c1b04de, followed". An uploaded one has none, and gives "".
 export function keptSourceWords(p: Kept): string {
   const s = p.source;
@@ -271,7 +263,7 @@ export interface KeptLinkClient {
   link(req: { id: string; title: string; source: { mount: string; path: string; ref: string } }): Promise<Kept>;
 }
 
-// linkKept points a library or a rule set at a project folder in a mount at a ref (agni issue 1801).
+// linkKept points a rule set at a project folder in a mount at a ref (agni issue 1801).
 // An empty id takes project.yaml's name, an empty path is the mount's root, and an empty ref follows
 // the mount's branch.
 export function linkKept(c: KeptLinkClient, req: { id: string; mount: string; path: string; ref: string }): Promise<Kept> {

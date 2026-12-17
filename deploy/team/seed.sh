@@ -11,7 +11,7 @@
 # API answers, when the datasheet side is up. AGNI_TOKEN and AGNI_CA_FILE reach the CLI as they are. A push writes
 # `series:` into the folder's design.yaml, so seeding pushes a copy and never changes agni-samples. A line naming a
 # project folder copies its project.yaml beside the design's copy and points the copy's design.yaml
-# at it with `extends`, so push keeps the project as a library and a rule set. The project checks
+# at it with `extends`, so push keeps the project's sections as resources and a rule set. The project checks
 # under that rule set from its first push on, so its later revisions are prepared under it. Files in
 # team/overlay/<design folder>/ go into the copy too, and an overlay design.yaml is appended to the
 # copy's own, as Glasgow revC3's BOM is added.

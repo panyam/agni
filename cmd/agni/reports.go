@@ -11,6 +11,7 @@ import (
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/service"
 )
 
 func reportsCmd() *cobra.Command {
@@ -20,8 +21,9 @@ func reportsCmd() *cobra.Command {
 		Short: "Check a design an agni server keeps against rule sets, and keep the run under the design",
 		Long: `reports manages the reports an agni serve started with --store keeps (agni issue 1704). A report
 is a check of a stored design against rule sets, named designs/<id>/reports/<report>. It records the
-design's content hash and the hash of each library and rule set it read, so a later list says when
-the design's files, a library or a rule set changed since it ran.
+design's content hash, the version of each record its read config named, and the hash of each rule
+set it read, so a later list says when the design's files, a read config record or a rule set changed
+since it ran.
 
   agni reports create designs/bb-1.1.3 --rule-set jetson --remote http://localhost:8080
   agni reports list designs/bb-1.1.3 --remote http://localhost:8080`,
@@ -47,7 +49,7 @@ the design's files, a library or a rule set changed since it ran.
 		Long: `create checks the design, as <id> or designs/<id>, against the rule sets named, and keeps the
 run. <id>@<ref> checks the design at a tag, a commit or a revision id instead, and the server keeps
 that revision while the report exists.
-The design reads under its own libraries. Its project's default rule sets apply first, the project
+The design reads under its read config and its project's. Its project's default rule sets apply first, the project
 its series names, and the --rule-set ones layer over them (agni issues 2433, 2451). --project names
 another project whose default rule sets stand in for the design's project's, and
 --ignore-default-rule-sets applies the --rule-set ones alone. The run checks the whole catalog the
@@ -72,7 +74,7 @@ rule sets compose, as agni check with no --rule does.`,
 	}
 	create.Flags().StringArrayVar(&ruleSets, "rule-set", nil, "a rule set to apply, as <k> or rulesets/<k>; repeatable, each layering over the one before")
 	create.Flags().StringVar(&project, "project", "", "a project, as <id> or projects/<id>, whose default rule sets apply first in place of the design's project's")
-	create.Flags().BoolVar(&ignoreDefaults, "ignore-default-rule-sets", false, "apply the --rule-set ones alone, leaving out the project's default rule sets; the design's libraries still apply")
+	create.Flags().BoolVar(&ignoreDefaults, "ignore-default-rule-sets", false, "apply the --rule-set ones alone, leaving out the project's default rule sets; the design's read config still applies")
 	create.Flags().StringVar(&id, "id", "", "the report's id; the server assigns one that sorts by time when empty")
 
 	list := &cobra.Command{
@@ -141,14 +143,14 @@ rule sets compose, as agni check with no --rule does.`,
 	return cmd
 }
 
-// printReport writes one line per report: its name, the libraries and rule sets it read, its finding
-// count, and what changed since.
+// printReport writes one line per report: its name, the read config records and rule sets it read,
+// its finding count, and what changed since.
 func printReport(w io.Writer, r *webapi.Report) {
 	var changed []string
 	if r.GetDesignChanged() {
 		changed = append(changed, "run on earlier design files")
 	}
-	for _, p := range append(slices.Clone(r.GetLibrariesChanged()), r.GetRuleSetsChanged()...) {
+	for _, p := range slices.Concat(r.GetReadConfigChanged(), r.GetModulesChanged(), r.GetRuleSetsChanged()) {
 		changed = append(changed, p+" changed since")
 	}
 	note := "current"
@@ -164,13 +166,9 @@ func printReport(w io.Writer, r *webapi.Report) {
 		}
 		note += "; " + id + " at " + v
 	}
-	// It names the commit each linked library and rule set was read at, so a run after a push says
-	// which rules it ran (agni issues 1801, 2451).
-	packVersions := maps.Clone(r.GetRuleSetVersions())
-	if packVersions == nil {
-		packVersions = map[string]string{}
-	}
-	maps.Copy(packVersions, r.GetLibraryVersions())
+	// It names the commit each linked rule set was read at, so a run after a push says which rules it
+	// ran (agni issues 1801, 2451).
+	packVersions := r.GetRuleSetVersions()
 	for _, p := range slices.Sorted(maps.Keys(packVersions)) {
 		note += "; " + p + " at " + shortVersion(packVersions[p])
 	}
@@ -178,5 +176,22 @@ func printReport(w io.Writer, r *webapi.Report) {
 	if rev := r.GetRevision(); rev != "" {
 		note += "; revision " + rev
 	}
-	fmt.Fprintf(w, "%s\t%s\t%d findings\t%s\n", r.GetName(), strings.Join(append(slices.Clone(r.GetLibraries()), r.GetRuleSets()...), ","), r.GetFindingCount(), note)
+	fmt.Fprintf(w, "%s\t%s\t%d findings\t%s\n", r.GetName(), strings.Join(slices.Concat(readConfigNames(r.GetReadConfig()), unversioned(r.GetModules()), r.GetRuleSets()), ","), r.GetFindingCount(), note)
+}
+
+// readConfigNames lists the records rc names, in the order a read layers them, each without the
+// version a report pins.
+func readConfigNames(rc *webapi.ReadConfig) []string {
+	return unversioned(readConfigRefs(rc))
+}
+
+// unversioned is each of refs without the version a report pins, "modules/house" for
+// "modules/house@3f2a9c1b7d0e".
+func unversioned(refs []string) []string {
+	var out []string
+	for _, ref := range refs {
+		name, _ := service.SplitVersion(ref)
+		out = append(out, name)
+	}
+	return out
 }

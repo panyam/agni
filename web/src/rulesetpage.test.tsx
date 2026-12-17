@@ -36,7 +36,6 @@ vi.mock("./api.js", () => {
     uploadsClient: () => ({}),
     designClient: () => ({}),
     workspaceClient: () => ({ listMounts: async () => ({ mounts: [] }) }),
-    libraryClient: () => ({}),
   };
 });
 

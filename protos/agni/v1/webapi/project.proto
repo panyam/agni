@@ -125,24 +125,17 @@ message Project {
   AnalysisConfig config = 9;
 
   // default_rule_sets names the rule sets a check of one of this project's designs applies, each
-  // "rulesets/{rule_set}", in order (agni issue 2451). They apply after the design's libraries and
-  // before the rule sets the check names. A stored project keeps the list the caller wrote. A mounted
+  // "rulesets/{rule_set}", in order (agni issue 2451). They apply before the rule sets the check
+  // names. A stored project keeps the list the caller wrote. A mounted
   // project has none.
   repeated string default_rule_sets = 12;
-
-  // default_libraries names the libraries every design in this project reads under, each
-  // "libraries/{library}", in order (agni issue 2607). A read layers them before the design's own
-  // libraries, so a design's library wins where the two set the same thing. A design that names a
-  // library itself, at any version, reads it at its own place. An empty list takes the server's
-  // default libraries, `agni serve --default-library`. A frozen design reads the versions it was
-  // frozen with alone. A stored project keeps the list the caller wrote. A mounted project has none.
-  repeated string default_libraries = 13;
 
   // conventions, profile_uris, param_uris, checklist_uri and conventions_uri, which moved into config.
   // 10 was designs. Each series names its project now, so ListDesigns with a filter on the series'
   // project lists a project's designs (agni issue 2441). 11 was default_packs (agni issue 2451).
-  reserved 4, 5, 6, 7, 8, 10, 11;
-  reserved "designs", "default_packs";
+  // 13 was default_libraries, which the read config replaced (agni issue 2692).
+  reserved 4, 5, 6, 7, 8, 10, 11, 13;
+  reserved "designs", "default_packs", "default_libraries";
   // read_config and check_config are the defaults every design in this project reads and is checked
   // under, field by field, unless the design sets its own (agni issue 2678).
   ReadConfig read_config = 14;
@@ -220,9 +213,6 @@ message Design {
   RemovedDesign removed_predecessor = 25;
   // removed_related are the related designs forced deletes removed. Output only.
   repeated RemovedDesign removed_related = 26;
-  // libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-  // from its predecessor, or an update. Output only.
-  google.protobuf.Timestamp libraries_update_time = 29;
   // flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
   // that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
   // 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -238,12 +228,6 @@ message Design {
   // read_only is true on a design a mounted folder declares, whose every write is refused, and false
   // on one the server stores (agni issue 1697). Output only.
   bool read_only = 14;
-  // libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-  // (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-  // copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-  // the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-  // mounted folder has none.
-  repeated string libraries = 28;
   // access_sources name the private sources that decide who may open this design, such as
   // "github://acme/board", one per source its artifacts were read from through a connection (agni
   // issue 1728). On a server with --auth, only a caller whose own connection can read every one of
@@ -262,8 +246,7 @@ message Design {
   string routing_key = 19;
   // ship_report is the report FreezeDesign kept as this revision's ship report,
   // "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-  // design's libraries name the versions it was frozen with, each "libraries/{library}@{version}".
-  // Output only.
+  // design's read_config names the versions it was frozen with, each "{name}@{version}". Output only.
   string ship_report = 40;
   // freeze_time is when the design was frozen. Output only.
   google.protobuf.Timestamp freeze_time = 41;
@@ -274,8 +257,10 @@ message Design {
   // intent_uri, which moved into config and is now config.intent. revisions, whose versions became
   // designs of their own named by series (agni issue 1692).
   // series_latest, which a series' highest revision replaced (agni issue 2430).
-  reserved 6, 8, 12, 15, 27;
-  reserved "revisions", "series_latest", "packs", "packs_update_time";
+  // 28 and 29 were libraries and libraries_update_time, which the read config replaced (agni issue
+  // 2692).
+  reserved 6, 8, 12, 15, 27, 28, 29;
+  reserved "revisions", "series_latest", "packs", "packs_update_time", "libraries", "libraries_update_time";
   // read_config and check_config are what this design reads and is checked under, each field
   // replacing its project's when set (agni issue 2678).
   ReadConfig read_config = 43;
@@ -428,8 +413,8 @@ message CreateProjectRequest {
 message UpdateProjectRequest {
   // project names the project and carries the new values.
   Project project = 1;
-  // update_mask names the fields to change, `title`, `default_rule_sets` or `default_libraries`. An
-  // empty mask changes all three.
+  // update_mask names the fields to change, `title`, `default_rule_sets`, `read_config` or
+  // `check_config`. An empty mask changes the first two.
   google.protobuf.FieldMask update_mask = 2;
 }
 

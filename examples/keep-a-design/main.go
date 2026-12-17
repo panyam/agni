@@ -1,6 +1,6 @@
 // Command keep-a-design is the walkthrough of the designs a server keeps (agni issues 1694, 1696).
 // It stores two revisions of a board as designs of one series, each holding a netlist artifact, keeps a
-// library of house names and a report under it (agni issues 1704, 2451), groups the designs in a project with a design
+// lexicon of house names and a report read under it (agni issues 1704, 2677), groups the designs in a project with a design
 // from a mounted folder, and shows what a mounted folder will not let it change. Last, it links a
 // design to a folder and lets a poll follow the folder's changes (agni issue 1726), and does the same
 // for a rule set read from a project folder (agni issue 1801). The narration is in
@@ -75,10 +75,10 @@ func main() {
 		return nil
 	})
 
-	demo.Bind("library").Run(func(demokit.StepContext) *demokit.StepResult {
-		before, after, err := t.keepLibrary(ctx)
+	demo.Bind("lexicon").Run(func(demokit.StepContext) *demokit.StepResult {
+		before, after, err := t.keepLexicon(ctx)
 		if err != nil {
-			return demokit.Errf("keep the library: %v", err)
+			return demokit.Errf("keep the lexicon: %v", err)
 		}
 		fmt.Printf("kept %s, %q\n  hash %s\n", before.GetName(), before.GetTitle(), before.GetHash())
 		fmt.Printf("after its rail pattern changed\n  hash %s\n", after.GetHash())
@@ -90,7 +90,7 @@ func main() {
 		if err != nil {
 			return demokit.Errf("report: %v", err)
 		}
-		fmt.Printf("kept %s\n  libraries %v, %d findings\n", kept.GetName(), kept.GetLibraries(), len(kept.GetResults().GetFindings()))
+		fmt.Printf("kept %s\n  lexicon %s, %d findings\n", kept.GetName(), kept.GetReadConfig().GetLexicon(), len(kept.GetResults().GetFindings()))
 		fmt.Printf("after rev B's netlist was replaced\n  design_changed %v\n", after.GetDesignChanged())
 		return nil
 	})

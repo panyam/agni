@@ -105,8 +105,8 @@ type Operation struct {
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// done_time is when the operation finished, done or failed, and the clock its expiry runs from.
 	DoneTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=done_time,json=doneTime,proto3" json:"done_time,omitempty"`
-	// draft is the pack draft a "try-draft" operation tries, "libraries/{library}/drafts/{draft}" or a
-	// rule set's (agni issue 2422). Its producers_done and producers count the designs read.
+	// draft is the pack draft a "try-draft" operation tries, "lexicons/{lexicon}/drafts/{draft}" or
+	// another pack's (agni issue 2422). Its producers_done and producers count the designs read.
 	Draft string `protobuf:"bytes,12,opt,name=draft,proto3" json:"draft,omitempty"`
 	// snapshot is the snapshot a "prepare-snapshot" operation prepares, "snapshots/{snapshot}", as the
 	// host that runs it named its ingest of the definition (agni issue 2628). design is set too when

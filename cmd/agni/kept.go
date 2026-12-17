@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"testing/fstest"
 
 	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/spf13/cobra"
@@ -16,37 +17,73 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/internal/projects"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/agni/stdlib/lib"
 )
 
-// keepers are the library and rule set kernels `agni serve` keeps (agni issue 2451). Both kinds are
-// linked, synced and swept the same way, so a push webhook, a poll or a mount's deletion asks both.
+// keepers are the kernels of the kinds `agni serve` keeps (agni issue 2451). Each kind is linked,
+// synced and swept the same way, so a push webhook, a poll or a mount's deletion asks each.
 type keepers struct {
-	libraries, ruleSets *service.KeptService
+	// libraries reads the libraries an older server kept, for the startup conversion and a bootstrap
+	// plan's libraries (agni issue 2692). It is in no list all returns.
+	libraries *service.KeptService
+	ruleSets  *service.KeptService
 	// symbolPacks and modules keep "symbolPacks/{pack}" and "modules/{module}" (agni issue 2644).
 	symbolPacks, modules *service.KeptService
 	// lexicons, bomMappings and partLists keep the three kinds a read changes the model with beside
 	// symbol packs (agni issue 2677).
 	lexicons, bomMappings, partLists *service.KeptService
-	// writes hears each write to the store's projects, series, libraries and rule sets, or is nil
-	// without a store.
+	// writes hears each write to the store's projects, series and rule sets, or is nil without a
+	// store.
 	writes *packWrites
 }
 
 func (k *keepers) all() []*service.KeptService {
-	return []*service.KeptService{k.libraries, k.ruleSets, k.symbolPacks, k.modules, k.lexicons, k.bomMappings, k.partLists}
+	return []*service.KeptService{k.ruleSets, k.symbolPacks, k.modules, k.lexicons, k.bomMappings, k.partLists}
 }
 
-// lookup finds a library or a rule set by its name.
+// sections is the conversion that keeps a project folder's reading sections as the kinds a read
+// config names (agni issue 2692). blobs reads the folder's files.
+func (k *keepers) sections(blobs service.BlobSource, logf func(string, ...any)) service.LibraryConversion {
+	return service.LibraryConversion{
+		Blobs:    blobs,
+		Lexicons: k.lexicons, BomMappings: k.bomMappings, PartLists: k.partLists, SymbolPacks: k.symbolPacks, Modules: k.modules,
+		Log: logf, ReadLib: readLib,
+	}
+}
+
+// readLib reads a lib folder's Datalog files into modules, for the library conversion (agni issue
+// 2692).
+func readLib(files map[string][]byte) ([]*webapi.LibraryModule, int, error) {
+	fsys := fstest.MapFS{}
+	for p, b := range files {
+		fsys[p] = &fstest.MapFile{Data: b}
+	}
+	read, docs, err := lib.Read(fsys)
+	if err != nil {
+		return nil, 0, err
+	}
+	out := make([]*webapi.LibraryModule, 0, len(read))
+	for _, m := range read {
+		out = append(out, &webapi.LibraryModule{Path: m.Path, Text: m.Text})
+	}
+	return out, len(docs), nil
+}
+
+// lookup finds a kept record of any kind by its name.
 func (k *keepers) lookup() service.Keepers { return service.Keepers(k.all()) }
 
-// WithLinks links both kinds to project folders in mounts.
+// WithLinks links each kind, and the libraries reader, to project folders in mounts.
 func (k *keepers) WithLinks(readers service.MountReaders, uploads string, src service.SourceAccess, mountsOf service.MountsOf) {
 	for _, s := range k.all() {
 		s.WithLinks(readers, uploads, src, mountsOf)
 	}
+	// A bootstrap plan's libraries read their folders from mounts too (agni issue 2692).
+	if k.libraries != nil {
+		k.libraries.WithLinks(readers, uploads, src, mountsOf)
+	}
 }
 
-// SourceChanged moves every linked library and rule set that follows c.
+// SourceChanged moves every linked record that follows c.
 func (k *keepers) SourceChanged(ctx context.Context, c mounts.Change) ([]service.KeptMove, error) {
 	var out []service.KeptMove
 	for _, s := range k.all() {
@@ -59,7 +96,7 @@ func (k *keepers) SourceChanged(ctx context.Context, c mounts.Change) ([]service
 	return out, nil
 }
 
-// PollSources makes one pass over every linked library and rule set.
+// PollSources makes one pass over every linked record.
 func (k *keepers) PollSources(ctx context.Context) ([]service.KeptMove, error) {
 	var out []service.KeptMove
 	for _, s := range k.all() {
@@ -72,7 +109,7 @@ func (k *keepers) PollSources(ctx context.Context) ([]service.KeptMove, error) {
 	return out, nil
 }
 
-// LinkedTo names the libraries and rule sets linked to mount.
+// LinkedTo names the records linked to mount.
 func (k *keepers) LinkedTo(ctx context.Context, mount string) ([]string, error) {
 	var out []string
 	for _, s := range k.all() {
@@ -85,33 +122,13 @@ func (k *keepers) LinkedTo(ctx context.Context, mount string) ([]string, error) 
 	return out, nil
 }
 
-// keptView is a library or a rule set as the CLI prints it.
+// keptView is a rule set as the CLI prints it.
 type keptView struct {
 	name, title, hash string
 	files             int
 	source            *webapi.ArtifactSource
 	// tiers are the config's sections, one "name: value" line each.
 	tiers []string
-}
-
-func libraryView(l *webapi.Library) keptView {
-	v := keptView{name: l.GetName(), title: l.GetTitle(), hash: l.GetHash(), files: len(l.GetFiles()), source: l.GetSource()}
-	c := l.GetConfig()
-	if c.GetLexicon() != nil {
-		v.tiers = append(v.tiers, "lexicon: declared")
-	}
-	if c.GetBom() != nil {
-		v.tiers = append(v.tiers, "bom_mapping: declared")
-	}
-	for _, t := range []struct {
-		name string
-		refs []string
-	}{{"symbols", c.GetSymbolPathUris()}, {"lib", c.GetLibraryUris()}} {
-		for _, r := range t.refs {
-			v.tiers = append(v.tiers, t.name+": "+r)
-		}
-	}
-	return v
 }
 
 func ruleSetView(r *webapi.RuleSet) keptView {
@@ -156,7 +173,7 @@ func printKeptDetail(w io.Writer, v keptView) {
 	}
 }
 
-// keptKind is one of the two kinds `agni libraries` and `agni rulesets` manage, as calls on a server.
+// keptKind is the kind `agni rulesets` manages, as calls on a server.
 type keptKind struct {
 	use, noun, nouns, prefix, short, long string
 	// open returns the calls on the server r.
@@ -175,56 +192,6 @@ type keptCalls struct {
 }
 
 func (k keptKind) name(arg string) string { return k.prefix + strings.TrimPrefix(arg, k.prefix) }
-
-var librariesKindCLI = keptKind{
-	use: "libraries", noun: "library", nouns: "libraries", prefix: "libraries/",
-	short: "Keep libraries, how to read a design, on an agni server",
-	long: `libraries manages the libraries an agni serve started with --store keeps (agni issue 2451). A
-library is named libraries/<id> and says how to read a design: its symbol folders, part libraries, BOM
-mapping and naming lexicon. A design names the libraries it reads under, and its next revision copies
-them. A project names default libraries too, and every design in it reads under those before its
-own (agni projects libraries). push reads a project.yaml's reading sections into one.
-
-  agni libraries push ./jetson-project --remote http://localhost:8080
-  agni libraries link house packs@main --remote http://localhost:8080`,
-	open: func(r *remoteServer) keptCalls {
-		c := webapiconnect.NewLibraryServiceClient(r.http, r.url)
-		return keptCalls{
-			importFiles: func(ctx context.Context, id, title string, files []*webapi.SnapshotFile) (keptView, error) {
-				l, err := c.ImportLibraryFiles(ctx, &webapi.ImportLibraryFilesRequest{LibraryId: id, Title: title, Files: files})
-				return libraryView(l), err
-			},
-			get: func(ctx context.Context, name string) (keptView, error) {
-				l, err := c.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: name})
-				return libraryView(l), err
-			},
-			list: func(ctx context.Context, token string) ([]keptView, string, error) {
-				resp, err := c.ListLibraries(ctx, &webapi.ListLibrariesRequest{PageToken: token})
-				var out []keptView
-				for _, l := range resp.GetLibraries() {
-					out = append(out, libraryView(l))
-				}
-				return out, resp.GetNextPageToken(), err
-			},
-			remove: func(ctx context.Context, name string) error {
-				_, err := c.DeleteLibrary(ctx, &webapi.DeleteLibraryRequest{Name: name})
-				return err
-			},
-			link: func(ctx context.Context, id, title string, src *webapi.ArtifactSource) (keptView, error) {
-				l, err := c.LinkLibrary(ctx, &webapi.LinkLibraryRequest{LibraryId: id, Title: title, Source: src})
-				return libraryView(l), err
-			},
-			unlink: func(ctx context.Context, name string) (keptView, error) {
-				l, err := c.UnlinkLibrary(ctx, &webapi.UnlinkLibraryRequest{Name: name})
-				return libraryView(l), err
-			},
-			sync: func(ctx context.Context, name string) (keptView, string, string, bool, error) {
-				resp, err := c.SyncLibrary(ctx, &webapi.SyncLibraryRequest{Name: name})
-				return libraryView(resp.GetLibrary()), resp.GetFromVersion(), resp.GetToVersion(), resp.GetChanged(), err
-			},
-		}
-	},
-}
 
 var ruleSetsKindCLI = keptKind{
 	use: "rulesets", noun: "rule set", nouns: "rule sets", prefix: "rulesets/",
@@ -277,21 +244,9 @@ project.yaml's checking sections into one.
 	},
 }
 
-func librariesCmd() *cobra.Command {
-	cmd := keptCmd(librariesKindCLI)
-	cmd.AddCommand(libraryIOCmds(func(c *cobra.Command) (*remoteServer, error) {
-		raw := c.Flag("remote").Value.String()
-		if raw == "" {
-			return nil, fmt.Errorf("agni libraries %s needs --remote, the URL of an agni serve started with --store", c.Name())
-		}
-		return dialRemote(c.Context(), raw)
-	})...)
-	return cmd
-}
-
 func ruleSetsCmd() *cobra.Command { return keptCmd(ruleSetsKindCLI) }
 
-// keptCmd is `agni libraries` or `agni rulesets`, for kind k.
+// keptCmd is `agni rulesets`, for kind k.
 func keptCmd(k keptKind) *cobra.Command {
 	var remoteURL string
 	cmd := &cobra.Command{Use: k.use, Short: k.short, Long: k.long}
@@ -492,15 +447,6 @@ func orDefault(v, def string) string {
 
 // ruleSetName turns <id> or rulesets/<id> into a rule set's resource name.
 func ruleSetName(arg string) string { return ruleSetsKindCLI.name(arg) }
-
-// libraryNames turns each library argument, <id> or libraries/<id>, into a resource name.
-func libraryNames(args []string) []string {
-	var out []string
-	for _, a := range args {
-		out = append(out, librariesKindCLI.name(a))
-	}
-	return out
-}
 
 // ruleSetNames turns each --rule-set value into a resource name.
 func ruleSetNames(args []string) []string {

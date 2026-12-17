@@ -28,7 +28,6 @@ vi.mock("./api.js", () => ({
   projectClient: () => ({}),
   uploadsClient: () => ({}),
   workspaceClient: () => ({ listMounts: async () => ({ mounts: [] }) }),
-  libraryClient: () => ({}),
   ruleSetClient: () => ({}),
   lexiconClient: () => ({}),
   bomMappingClient: () => ({}),

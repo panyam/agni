@@ -58,27 +58,10 @@ func sortedNames[V any](m map[string]V, prefix string) []string {
 	return out
 }
 
-// RenderLibrary writes a library as the project.yaml that holds it: its name, title, symbol and
-// library folders, BOM mapping, lexicon and approved parts.
-func (s *LibraryService) RenderLibrary(ctx context.Context, req *webapi.RenderLibraryRequest) (*webapi.RenderedPack, error) {
-	id, title, cfg := strings.TrimPrefix(req.GetName(), "libraries/"), req.GetTitle(), req.GetConfig()
-	if req.GetName() != "" {
-		p, err := s.k.Kept(ctx, req.GetName())
-		if err != nil {
-			return nil, err
-		}
-		lib := libraryOf(p)
-		title, cfg = lib.GetTitle(), lib.GetConfig()
-	} else if cfg == nil {
-		return nil, fmt.Errorf("%w: RenderLibrary needs a name or a config", ErrInvalidArgument)
-	}
-	return renderSections(id, title, cfg)
-}
-
 // renderSections writes cfg's sections as the project.yaml that holds them, named id and titled
 // title: its symbol and library folders, BOM mapping, lexicon and approved parts. agni config push
 // reads the file back into the same resources.
-func renderSections(id, title string, cfg *webapi.LibraryConfig) (*webapi.RenderedPack, error) {
+func renderSections(id, title string, cfg *webapi.SectionConfig) (*webapi.RenderedPack, error) {
 	var conv proto.Message
 	if cfg.GetLexicon() != nil {
 		conv = &configpb.NamingConvention{Lexicon: cfg.GetLexicon()}

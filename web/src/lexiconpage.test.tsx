@@ -35,7 +35,6 @@ vi.mock("./api.js", () => {
       },
     }),
     operationsClient: () => ({}),
-    libraryClient: () => ({}),
     projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
     uploadsClient: () => ({}),
     designClient: () => ({}),
@@ -68,8 +67,7 @@ beforeEach(() => {
   fake.assignments = [{ name: "lexicons/lab/assignments/rail", assignment: rail }];
 });
 
-// A lexicon's page edits its assignments and keys through one draft (agni issue 2677). These came
-// from a library's page, which held the lexicon before.
+// A lexicon's page edits its assignments and keys through one draft (agni issue 2677).
 describe("a lexicon's page", () => {
   it("counts its assignments and keys on the overview, and offers no import or link", async () => {
     const el = mount("");
