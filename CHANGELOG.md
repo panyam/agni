@@ -8,6 +8,38 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.20.0] - 2026-12-17
+
+Libraries are gone: a design reads under lexicons, BOM mappings, part lists, symbol packs and modules, each a resource with drafts, and a server converts its stored libraries at first start. Marks come in named lists that import and export as CSV, and each says who sees it. Full write-up in [`RELEASES/v0.20.0.md`](RELEASES/v0.20.0.md).
+
+### Breaking
+
+- `LibraryService`, `agni libraries`, `agni projects libraries` and `agni serve --default-library`, `--conventions` and `--profile-path` are removed. A server converts each stored library at its first start (PR 2711).
+- `LexiconService.GetLexicon` reads a stored lexicon, and the snapshot read is `GetEffectiveLexicon` (PR 2687). LIBRARY is LEXICON in `LexiconSource` and `ClaimLayer` (PR 2715).
+- `Mark.scope` is replaced by `Mark.visible_to` (PR 2719).
+
+### Added
+
+- Read config and check config, with a resource per kind, `agni config push`, and pages for symbol packs and modules (PRs 2687, 2709, 2711).
+- A BOM mapping draft's try lists each designator whose BOM line changes (PR 2705).
+- Marks in named lists, CSV import and export, and `BatchCreateMarks` (PR 2718).
+- Who sees a mark or acknowledgement, and a "No longer raised" list in the Checks panel (PR 2719).
+- Parts panel links into the workbench, and a derive run's gaps in it (PR 2717).
+
+### Changed
+
+- One corpus's datasheet services merge by symbol and limit kind (PR 2714).
+- `agni serve` reads through one loader over the mount table, and a design's identity hashes its whole folder (PR 2710).
+
+### Fixed
+
+- A served finding names its file by its mount path, and the browser engine relays a design's own datasheet URL (PR 2698).
+- The verdict golden test ignores boards an exercise copies in (PR 2719).
+
+### Known issue
+
+- On Windows, `agni serve` holds each mounted folder open until it stops. v0.20.1 fixes it.
+
 ## [v0.19.9] - 2026-12-16
 
 Ships what v0.19.8 described: its release workflows failed before building its binaries, agnids image, Python package and docs. Marks can be resolved and linked. Full write-up in [`RELEASES/v0.19.9.md`](RELEASES/v0.19.9.md).
