@@ -8,6 +8,20 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.20.2] - 2026-12-17
+
+A warm open of a stored design reads none of its files again, and agni moves onto goapplib v0.8.40. Full write-up in [`RELEASES/v0.20.2.md`](RELEASES/v0.20.2.md).
+
+### Fixed
+
+- A warm `Ingest` stamps a packed board by its archive file, and a warm `ListDesignFiles` keeps a member's hash under its archive's stamp. On Jetson's ODB++ board a warm `Ingest` takes 5.4 ms rather than 22 ms (issue 2724, PR 2725).
+- Every host gives a design one identity when its folder holds an archive (PR 2725).
+
+### Changed
+
+- A seed warm-up builds from the listing in hand, once per design at a time (PR 2725).
+- goapplib v0.8.40, Go modules and npm packages (PR 2725).
+
 ## [v0.20.1] - 2026-12-17
 
 On Windows, `agni serve` no longer keeps each mounted folder open, and agni moves onto goapplib v0.8.39. Full write-up in [`RELEASES/v0.20.1.md`](RELEASES/v0.20.1.md).
