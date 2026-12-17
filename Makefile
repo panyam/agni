@@ -555,12 +555,13 @@ DEMO_DESIGN ?= jetson
 #
 # Headed, the default, the browser is then yours until you close its window. UNTIL=<number or caption
 # words> stops before that step, so you take it yourself, and each run lists the steps first. STEP=1
-# waits for the Next button on the caption before each step. RECORD=1 records the window, your own
+# waits for a Next button in the page before each step. RECORD=1 records the window, your own
 # clicks included, as $(DEMO_OUT)/<name>-try.mp4 once you close it, and HANDOVER=0 closes the browser
 # when the journey ends.
 #
 # HEADED=0 records the journey headless as $(DEMO_OUT)/<name>.mp4 at 1080p after a title card, for the
-# docsite and release notes, and fails on a page error.
+# docsite and release notes, with the walk's screenshots and guide.md in $(DEMO_OUT)/<name>-walk, and
+# fails on a page error.
 #
 # DEMO_DESIGN=cut plays on the committed cut of Jetson, which needs no samples. It rebuilds the viewer
 # bundle and the wasm only when their sources changed (hack/try.mk).
