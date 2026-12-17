@@ -211,6 +211,10 @@ type Mark struct {
 	// reading_reason names each recorded field that differs, with its old and new value, or why the
 	// anchor is missing. Output only.
 	ReadingReason string `protobuf:"bytes,14,opt,name=reading_reason,json=readingReason,proto3" json:"reading_reason,omitempty"`
+	// list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+	// shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+	// is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+	List          string `protobuf:"bytes,15,opt,name=list,proto3" json:"list,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -339,6 +343,13 @@ func (x *Mark) GetReading() MarkReading {
 func (x *Mark) GetReadingReason() string {
 	if x != nil {
 		return x.ReadingReason
+	}
+	return ""
+}
+
+func (x *Mark) GetList() string {
+	if x != nil {
+		return x.List
 	}
 	return ""
 }
@@ -912,7 +923,7 @@ var File_agni_v1_webapi_marks_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\n" +
-	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x05\n" +
+	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x05\n" +
 	"\x04Mark\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06design\x18\x02 \x01(\tR\x06design\x12\x16\n" +
@@ -930,7 +941,8 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"updateTime\x12>\n" +
 	"\brecorded\x18\f \x03(\v2\".agni.v1.webapi.Mark.RecordedEntryR\brecorded\x125\n" +
 	"\areading\x18\r \x01(\x0e2\x1b.agni.v1.webapi.MarkReadingR\areading\x12%\n" +
-	"\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x1a;\n" +
+	"\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x12\x12\n" +
+	"\x04list\x18\x0f \x01(\tR\x04list\x1a;\n" +
 	"\rRecordedEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
 	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xae\x01\n" +

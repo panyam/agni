@@ -28,7 +28,7 @@ from google.protobuf import field_mask_pb2 as google_dot_protobuf_dot_field__mas
 from google.protobuf import timestamp_pb2 as google_dot_protobuf_dot_timestamp__pb2
 
 
-DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1a\x61gni/v1/webapi/marks.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x05\n\x04Mark\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n\x06\x64\x65sign\x18\x02 \x01(\tR\x06\x64\x65sign\x12\x16\n\x06series\x18\x03 \x01(\tR\x06series\x12\x32\n\x06\x61nchor\x18\x04 \x01(\x0b\x32\x1a.agni.v1.webapi.MarkAnchorR\x06\x61nchor\x12\x12\n\x04note\x18\x05 \x01(\tR\x04note\x12\x32\n\x06status\x18\x06 \x01(\x0e\x32\x1a.agni.v1.webapi.MarkStatusR\x06status\x12/\n\x05scope\x18\x07 \x01(\x0e\x32\x19.agni.v1.webapi.MarkScopeR\x05scope\x12I\n\x0f\x61\x63knowledgement\x18\x08 \x01(\x0b\x32\x1f.agni.v1.webapi.AcknowledgementR\x0f\x61\x63knowledgement\x12\x16\n\x06\x61uthor\x18\t \x01(\tR\x06\x61uthor\x12;\n\x0b\x63reate_time\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12;\n\x0bupdate_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12>\n\x08recorded\x18\x0c \x03(\x0b\x32\".agni.v1.webapi.Mark.RecordedEntryR\x08recorded\x12\x35\n\x07reading\x18\r \x01(\x0e\x32\x1b.agni.v1.webapi.MarkReadingR\x07reading\x12%\n\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x1a;\n\rRecordedEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xae\x01\n\nMarkAnchor\x12\x1e\n\tcomponent\x18\x01 \x01(\tH\x00R\tcomponent\x12+\n\x03pin\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.MarkPinH\x00R\x03pin\x12\x12\n\x03net\x18\x03 \x01(\tH\x00R\x03net\x12\x37\n\x07\x66inding\x18\x06 \x01(\x0b\x32\x1b.agni.v1.webapi.MarkFindingH\x00R\x07\x66indingB\x06\n\x04kind\"-\n\x07MarkPin\x12\x10\n\x03ref\x18\x01 \x01(\tR\x03ref\x12\x10\n\x03pin\x18\x02 \x01(\tR\x03pin\"s\n\x0bMarkFinding\x12\x1d\n\nverdict_id\x18\x01 \x01(\tR\tverdictId\x12\x12\n\x04rule\x18\x02 \x01(\tR\x04rule\x12\x31\n\x07subject\x18\x03 \x01(\x0b\x32\x17.agni.v1.checks.SubjectR\x07subject\")\n\x0f\x41\x63knowledgement\x12\x16\n\x06reason\x18\x01 \x01(\tR\x06reason\".\n\x10ListMarksRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\"?\n\x11ListMarksResponse\x12*\n\x05marks\x18\x01 \x03(\x0b\x32\x14.agni.v1.webapi.MarkR\x05marks\"$\n\x0eGetMarkRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"Y\n\x11\x43reateMarkRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12(\n\x04mark\x18\x02 \x01(\x0b\x32\x14.agni.v1.webapi.MarkR\x04mark\"z\n\x11UpdateMarkRequest\x12(\n\x04mark\x18\x01 \x01(\x0b\x32\x14.agni.v1.webapi.MarkR\x04mark\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"\'\n\x11\x44\x65leteMarkRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name*Y\n\nMarkStatus\x12\x1b\n\x17MARK_STATUS_UNSPECIFIED\x10\x00\x12\x14\n\x10MARK_STATUS_OPEN\x10\x01\x12\x18\n\x14MARK_STATUS_RESOLVED\x10\x02*U\n\tMarkScope\x12\x1a\n\x16MARK_SCOPE_UNSPECIFIED\x10\x00\x12\x13\n\x0fMARK_SCOPE_TEAM\x10\x01\x12\x17\n\x13MARK_SCOPE_PERSONAL\x10\x02*{\n\x0bMarkReading\x12\x1c\n\x18MARK_READING_UNSPECIFIED\x10\x00\x12\x1a\n\x16MARK_READING_UNCHANGED\x10\x01\x12\x18\n\x14MARK_READING_CHANGED\x10\x02\x12\x18\n\x14MARK_READING_MISSING\x10\x03\x32\xf7\x02\n\x0bMarkService\x12P\n\tListMarks\x12 .agni.v1.webapi.ListMarksRequest\x1a!.agni.v1.webapi.ListMarksResponse\x12?\n\x07GetMark\x12\x1e.agni.v1.webapi.GetMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12\x45\n\nCreateMark\x12!.agni.v1.webapi.CreateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12\x45\n\nUpdateMark\x12!.agni.v1.webapi.UpdateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12G\n\nDeleteMark\x12!.agni.v1.webapi.DeleteMarkRequest\x1a\x16.google.protobuf.EmptyB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
+DESCRIPTOR = _descriptor_pool.Default().AddSerializedFile(b'\n\x1a\x61gni/v1/webapi/marks.proto\x12\x0e\x61gni.v1.webapi\x1a\x1b\x61gni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xc3\x05\n\x04Mark\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n\x06\x64\x65sign\x18\x02 \x01(\tR\x06\x64\x65sign\x12\x16\n\x06series\x18\x03 \x01(\tR\x06series\x12\x32\n\x06\x61nchor\x18\x04 \x01(\x0b\x32\x1a.agni.v1.webapi.MarkAnchorR\x06\x61nchor\x12\x12\n\x04note\x18\x05 \x01(\tR\x04note\x12\x32\n\x06status\x18\x06 \x01(\x0e\x32\x1a.agni.v1.webapi.MarkStatusR\x06status\x12/\n\x05scope\x18\x07 \x01(\x0e\x32\x19.agni.v1.webapi.MarkScopeR\x05scope\x12I\n\x0f\x61\x63knowledgement\x18\x08 \x01(\x0b\x32\x1f.agni.v1.webapi.AcknowledgementR\x0f\x61\x63knowledgement\x12\x16\n\x06\x61uthor\x18\t \x01(\tR\x06\x61uthor\x12;\n\x0b\x63reate_time\x18\n \x01(\x0b\x32\x1a.google.protobuf.TimestampR\ncreateTime\x12;\n\x0bupdate_time\x18\x0b \x01(\x0b\x32\x1a.google.protobuf.TimestampR\nupdateTime\x12>\n\x08recorded\x18\x0c \x03(\x0b\x32\".agni.v1.webapi.Mark.RecordedEntryR\x08recorded\x12\x35\n\x07reading\x18\r \x01(\x0e\x32\x1b.agni.v1.webapi.MarkReadingR\x07reading\x12%\n\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x12\x12\n\x04list\x18\x0f \x01(\tR\x04list\x1a;\n\rRecordedEntry\x12\x10\n\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n\x05value\x18\x02 \x01(\tR\x05value:\x02\x38\x01\"\xae\x01\n\nMarkAnchor\x12\x1e\n\tcomponent\x18\x01 \x01(\tH\x00R\tcomponent\x12+\n\x03pin\x18\x02 \x01(\x0b\x32\x17.agni.v1.webapi.MarkPinH\x00R\x03pin\x12\x12\n\x03net\x18\x03 \x01(\tH\x00R\x03net\x12\x37\n\x07\x66inding\x18\x06 \x01(\x0b\x32\x1b.agni.v1.webapi.MarkFindingH\x00R\x07\x66indingB\x06\n\x04kind\"-\n\x07MarkPin\x12\x10\n\x03ref\x18\x01 \x01(\tR\x03ref\x12\x10\n\x03pin\x18\x02 \x01(\tR\x03pin\"s\n\x0bMarkFinding\x12\x1d\n\nverdict_id\x18\x01 \x01(\tR\tverdictId\x12\x12\n\x04rule\x18\x02 \x01(\tR\x04rule\x12\x31\n\x07subject\x18\x03 \x01(\x0b\x32\x17.agni.v1.checks.SubjectR\x07subject\")\n\x0f\x41\x63knowledgement\x12\x16\n\x06reason\x18\x01 \x01(\tR\x06reason\".\n\x10ListMarksRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\"?\n\x11ListMarksResponse\x12*\n\x05marks\x18\x01 \x03(\x0b\x32\x14.agni.v1.webapi.MarkR\x05marks\"$\n\x0eGetMarkRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name\"Y\n\x11\x43reateMarkRequest\x12\x1a\n\x08snapshot\x18\x01 \x01(\tR\x08snapshot\x12(\n\x04mark\x18\x02 \x01(\x0b\x32\x14.agni.v1.webapi.MarkR\x04mark\"z\n\x11UpdateMarkRequest\x12(\n\x04mark\x18\x01 \x01(\x0b\x32\x14.agni.v1.webapi.MarkR\x04mark\x12;\n\x0bupdate_mask\x18\x02 \x01(\x0b\x32\x1a.google.protobuf.FieldMaskR\nupdateMask\"\'\n\x11\x44\x65leteMarkRequest\x12\x12\n\x04name\x18\x01 \x01(\tR\x04name*Y\n\nMarkStatus\x12\x1b\n\x17MARK_STATUS_UNSPECIFIED\x10\x00\x12\x14\n\x10MARK_STATUS_OPEN\x10\x01\x12\x18\n\x14MARK_STATUS_RESOLVED\x10\x02*U\n\tMarkScope\x12\x1a\n\x16MARK_SCOPE_UNSPECIFIED\x10\x00\x12\x13\n\x0fMARK_SCOPE_TEAM\x10\x01\x12\x17\n\x13MARK_SCOPE_PERSONAL\x10\x02*{\n\x0bMarkReading\x12\x1c\n\x18MARK_READING_UNSPECIFIED\x10\x00\x12\x1a\n\x16MARK_READING_UNCHANGED\x10\x01\x12\x18\n\x14MARK_READING_CHANGED\x10\x02\x12\x18\n\x14MARK_READING_MISSING\x10\x03\x32\xf7\x02\n\x0bMarkService\x12P\n\tListMarks\x12 .agni.v1.webapi.ListMarksRequest\x1a!.agni.v1.webapi.ListMarksResponse\x12?\n\x07GetMark\x12\x1e.agni.v1.webapi.GetMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12\x45\n\nCreateMark\x12!.agni.v1.webapi.CreateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12\x45\n\nUpdateMark\x12!.agni.v1.webapi.UpdateMarkRequest\x1a\x14.agni.v1.webapi.Mark\x12G\n\nDeleteMark\x12!.agni.v1.webapi.DeleteMarkRequest\x1a\x16.google.protobuf.EmptyB.Z,github.com/panyam/agni/gen/go/agni/v1/webapib\x06proto3')
 
 _globals = globals()
 _builder.BuildMessageAndEnumDescriptors(DESCRIPTOR, _globals)
@@ -38,36 +38,36 @@ if not _descriptor._USE_C_DESCRIPTORS:
   _globals['DESCRIPTOR']._serialized_options = b'Z,github.com/panyam/agni/gen/go/agni/v1/webapi'
   _globals['_MARK_RECORDEDENTRY']._loaded_options = None
   _globals['_MARK_RECORDEDENTRY']._serialized_options = b'8\001'
-  _globals['_MARKSTATUS']._serialized_start=1652
-  _globals['_MARKSTATUS']._serialized_end=1741
-  _globals['_MARKSCOPE']._serialized_start=1743
-  _globals['_MARKSCOPE']._serialized_end=1828
-  _globals['_MARKREADING']._serialized_start=1830
-  _globals['_MARKREADING']._serialized_end=1953
+  _globals['_MARKSTATUS']._serialized_start=1672
+  _globals['_MARKSTATUS']._serialized_end=1761
+  _globals['_MARKSCOPE']._serialized_start=1763
+  _globals['_MARKSCOPE']._serialized_end=1848
+  _globals['_MARKREADING']._serialized_start=1850
+  _globals['_MARKREADING']._serialized_end=1973
   _globals['_MARK']._serialized_start=172
-  _globals['_MARK']._serialized_end=859
-  _globals['_MARK_RECORDEDENTRY']._serialized_start=800
-  _globals['_MARK_RECORDEDENTRY']._serialized_end=859
-  _globals['_MARKANCHOR']._serialized_start=862
-  _globals['_MARKANCHOR']._serialized_end=1036
-  _globals['_MARKPIN']._serialized_start=1038
-  _globals['_MARKPIN']._serialized_end=1083
-  _globals['_MARKFINDING']._serialized_start=1085
-  _globals['_MARKFINDING']._serialized_end=1200
-  _globals['_ACKNOWLEDGEMENT']._serialized_start=1202
-  _globals['_ACKNOWLEDGEMENT']._serialized_end=1243
-  _globals['_LISTMARKSREQUEST']._serialized_start=1245
-  _globals['_LISTMARKSREQUEST']._serialized_end=1291
-  _globals['_LISTMARKSRESPONSE']._serialized_start=1293
-  _globals['_LISTMARKSRESPONSE']._serialized_end=1356
-  _globals['_GETMARKREQUEST']._serialized_start=1358
-  _globals['_GETMARKREQUEST']._serialized_end=1394
-  _globals['_CREATEMARKREQUEST']._serialized_start=1396
-  _globals['_CREATEMARKREQUEST']._serialized_end=1485
-  _globals['_UPDATEMARKREQUEST']._serialized_start=1487
-  _globals['_UPDATEMARKREQUEST']._serialized_end=1609
-  _globals['_DELETEMARKREQUEST']._serialized_start=1611
-  _globals['_DELETEMARKREQUEST']._serialized_end=1650
-  _globals['_MARKSERVICE']._serialized_start=1956
-  _globals['_MARKSERVICE']._serialized_end=2331
+  _globals['_MARK']._serialized_end=879
+  _globals['_MARK_RECORDEDENTRY']._serialized_start=820
+  _globals['_MARK_RECORDEDENTRY']._serialized_end=879
+  _globals['_MARKANCHOR']._serialized_start=882
+  _globals['_MARKANCHOR']._serialized_end=1056
+  _globals['_MARKPIN']._serialized_start=1058
+  _globals['_MARKPIN']._serialized_end=1103
+  _globals['_MARKFINDING']._serialized_start=1105
+  _globals['_MARKFINDING']._serialized_end=1220
+  _globals['_ACKNOWLEDGEMENT']._serialized_start=1222
+  _globals['_ACKNOWLEDGEMENT']._serialized_end=1263
+  _globals['_LISTMARKSREQUEST']._serialized_start=1265
+  _globals['_LISTMARKSREQUEST']._serialized_end=1311
+  _globals['_LISTMARKSRESPONSE']._serialized_start=1313
+  _globals['_LISTMARKSRESPONSE']._serialized_end=1376
+  _globals['_GETMARKREQUEST']._serialized_start=1378
+  _globals['_GETMARKREQUEST']._serialized_end=1414
+  _globals['_CREATEMARKREQUEST']._serialized_start=1416
+  _globals['_CREATEMARKREQUEST']._serialized_end=1505
+  _globals['_UPDATEMARKREQUEST']._serialized_start=1507
+  _globals['_UPDATEMARKREQUEST']._serialized_end=1629
+  _globals['_DELETEMARKREQUEST']._serialized_start=1631
+  _globals['_DELETEMARKREQUEST']._serialized_end=1670
+  _globals['_MARKSERVICE']._serialized_start=1976
+  _globals['_MARKSERVICE']._serialized_end=2351
 # @@protoc_insertion_point(module_scope)

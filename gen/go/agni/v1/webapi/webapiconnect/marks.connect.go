@@ -56,7 +56,9 @@ type MarkServiceClient interface {
 	GetMark(context.Context, *webapi.GetMarkRequest) (*webapi.Mark, error)
 	// CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
 	// times, and records the anchor's fields from that design. An anchor the design does not hold is
-	// NOT_FOUND, since a mark on nothing could never read as anything but missing.
+	// NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+	// marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+	// fill the store.
 	CreateMark(context.Context, *webapi.CreateMarkRequest) (*webapi.Mark, error)
 	// UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
 	// Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.
@@ -173,7 +175,9 @@ type MarkServiceHandler interface {
 	GetMark(context.Context, *webapi.GetMarkRequest) (*webapi.Mark, error)
 	// CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
 	// times, and records the anchor's fields from that design. An anchor the design does not hold is
-	// NOT_FOUND, since a mark on nothing could never read as anything but missing.
+	// NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+	// marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+	// fill the store.
 	CreateMark(context.Context, *webapi.CreateMarkRequest) (*webapi.Mark, error)
 	// UpdateMark changes the note, the status or the acknowledgement's reason, named in update_mask.
 	// Any other path is INVALID_ARGUMENT. Two updates that race leave one, and the other is ABORTED.

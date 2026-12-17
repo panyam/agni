@@ -6792,6 +6792,11 @@ pub struct Mark {
     /// anchor is missing. Output only.
     #[prost(string, tag="14")]
     pub reading_reason: ::prost::alloc::string::String,
+    /// list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+    /// shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+    /// is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+    #[prost(string, tag="15")]
+    pub list: ::prost::alloc::string::String,
 }
 /// MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
 /// every revision. Points and areas on a sheet or a board layer come with agni issue 1617, as fields 4

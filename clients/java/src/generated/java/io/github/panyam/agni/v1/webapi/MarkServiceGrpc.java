@@ -270,7 +270,9 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store.
      * </pre>
      */
     default void createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request,
@@ -369,7 +371,9 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store.
      * </pre>
      */
     public void createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request,
@@ -451,7 +455,9 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Mark createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request) throws io.grpc.StatusException {
@@ -530,7 +536,9 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Mark createMark(io.github.panyam.agni.v1.webapi.CreateMarkRequest request) {
@@ -611,7 +619,9 @@ public final class MarkServiceGrpc {
      * <pre>
      * CreateMark keeps a new mark on the snapshot's design. The server assigns its name, author and
      * times, and records the anchor's fields from that design. An anchor the design does not hold is
-     * NOT_FOUND, since a mark on nothing could never read as anything but missing.
+     * NOT_FOUND, since a mark on nothing could never read as anything but missing. A create past 2,000
+     * marks in one list, or past 10,000 on one series, is RESOURCE_EXHAUSTED, so a bad import can't
+     * fill the store.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Mark> createMark(

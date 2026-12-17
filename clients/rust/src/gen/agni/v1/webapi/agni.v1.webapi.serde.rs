@@ -40518,6 +40518,9 @@ impl serde::Serialize for Mark {
         if !self.reading_reason.is_empty() {
             len += 1;
         }
+        if !self.list.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("agni.v1.webapi.Mark", len)?;
         if !self.name.is_empty() {
             struct_ser.serialize_field("name", &self.name)?;
@@ -40567,6 +40570,9 @@ impl serde::Serialize for Mark {
         if !self.reading_reason.is_empty() {
             struct_ser.serialize_field("readingReason", &self.reading_reason)?;
         }
+        if !self.list.is_empty() {
+            struct_ser.serialize_field("list", &self.list)?;
+        }
         struct_ser.end()
     }
 }
@@ -40594,6 +40600,7 @@ impl<'de> serde::Deserialize<'de> for Mark {
             "reading",
             "reading_reason",
             "readingReason",
+            "list",
         ];
 
         #[allow(clippy::enum_variant_names)]
@@ -40612,6 +40619,7 @@ impl<'de> serde::Deserialize<'de> for Mark {
             Recorded,
             Reading,
             ReadingReason,
+            List,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -40647,6 +40655,7 @@ impl<'de> serde::Deserialize<'de> for Mark {
                             "recorded" => Ok(GeneratedField::Recorded),
                             "reading" => Ok(GeneratedField::Reading),
                             "readingReason" | "reading_reason" => Ok(GeneratedField::ReadingReason),
+                            "list" => Ok(GeneratedField::List),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -40680,6 +40689,7 @@ impl<'de> serde::Deserialize<'de> for Mark {
                 let mut recorded__ = None;
                 let mut reading__ = None;
                 let mut reading_reason__ = None;
+                let mut list__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::Name => {
@@ -40768,6 +40778,12 @@ impl<'de> serde::Deserialize<'de> for Mark {
                             }
                             reading_reason__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::List => {
+                            if list__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("list"));
+                            }
+                            list__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(Mark {
@@ -40785,6 +40801,7 @@ impl<'de> serde::Deserialize<'de> for Mark {
                     recorded: recorded__.unwrap_or_default(),
                     reading: reading__.unwrap_or_default(),
                     reading_reason: reading_reason__.unwrap_or_default(),
+                    list: list__.unwrap_or_default(),
                 })
             }
         }

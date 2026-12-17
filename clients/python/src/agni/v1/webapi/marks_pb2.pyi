@@ -43,7 +43,7 @@ MARK_READING_CHANGED: MarkReading
 MARK_READING_MISSING: MarkReading
 
 class Mark(_message.Message):
-    __slots__ = ("name", "design", "series", "anchor", "note", "status", "scope", "acknowledgement", "author", "create_time", "update_time", "recorded", "reading", "reading_reason")
+    __slots__ = ("name", "design", "series", "anchor", "note", "status", "scope", "acknowledgement", "author", "create_time", "update_time", "recorded", "reading", "reading_reason", "list")
     class RecordedEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -65,6 +65,7 @@ class Mark(_message.Message):
     RECORDED_FIELD_NUMBER: _ClassVar[int]
     READING_FIELD_NUMBER: _ClassVar[int]
     READING_REASON_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
     name: str
     design: str
     series: str
@@ -79,7 +80,8 @@ class Mark(_message.Message):
     recorded: _containers.ScalarMap[str, str]
     reading: MarkReading
     reading_reason: str
-    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., scope: _Optional[_Union[MarkScope, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ...) -> None: ...
+    list: str
+    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., scope: _Optional[_Union[MarkScope, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ..., list: _Optional[str] = ...) -> None: ...
 
 class MarkAnchor(_message.Message):
     __slots__ = ("component", "pin", "net", "finding")
