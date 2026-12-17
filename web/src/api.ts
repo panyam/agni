@@ -19,6 +19,8 @@ import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_p
 import { LibraryService } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { BomMappingService } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
 import { PartListService } from "@panyam/agni-client/gen/agni/v1/webapi/part_lists_pb";
+import { SymbolPackService } from "@panyam/agni-client/gen/agni/v1/webapi/symbol_packs_pb";
+import { ModuleService } from "@panyam/agni-client/gen/agni/v1/webapi/modules_pb";
 import { RuleSetService } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "@panyam/agni-client/gen/agni/v1/webapi/rule_set_sections_pb";
 import { DesignService } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
@@ -236,6 +238,18 @@ export function bomMappingClient(baseUrl?: string): Client<typeof BomMappingServ
 // issue 2677).
 export function partListClient(baseUrl?: string): Client<typeof PartListService> {
   return createClient(PartListService, newTransport(baseUrl));
+}
+
+// symbolPackClient returns a typed client for SymbolPackService, "symbolPacks/{pack}" and its
+// symbols (agni issues 2644, 2683).
+export function symbolPackClient(baseUrl?: string): Client<typeof SymbolPackService> {
+  return createClient(SymbolPackService, newTransport(baseUrl));
+}
+
+// moduleClient returns a typed client for ModuleService, "modules/{module}" (agni issues 2644,
+// 2683).
+export function moduleClient(baseUrl?: string): Client<typeof ModuleService> {
+  return createClient(ModuleService, newTransport(baseUrl));
 }
 
 // propertyClient returns a typed client for PropertyService, every claim on an entity with its

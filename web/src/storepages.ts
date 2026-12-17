@@ -25,6 +25,10 @@ export type StoreRoute =
   | { kind: "bomMapping"; id: string; section: string }
   | { kind: "partLists" }
   | { kind: "partList"; id: string; section: string }
+  | { kind: "symbolPacks" }
+  | { kind: "symbolPack"; id: string; section: string }
+  | { kind: "modules" }
+  | { kind: "module"; id: string; section: string }
   | { kind: "series"; id: string };
 
 // PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX mirror projectsPrefix, librariesPrefix and
@@ -38,6 +42,10 @@ export const RULESETS_PREFIX = "/rulesets/";
 export const LEXICONS_PREFIX = "/lexicons/";
 export const BOM_MAPPINGS_PREFIX = "/bomMappings/";
 export const PART_LISTS_PREFIX = "/partLists/";
+// SYMBOL_PACKS_PREFIX and MODULES_PREFIX mirror the prefixes of the same names in
+// cmd/agni/webpage.go (agni issue 2683).
+export const SYMBOL_PACKS_PREFIX = "/symbolPacks/";
+export const MODULES_PREFIX = "/modules/";
 // SERIES_PREFIX mirrors seriesPrefix in cmd/agni/webpage.go. A series has a page of its own and no
 // list, since a project's page lists its series (agni issue 2442).
 export const SERIES_PREFIX = "/series/";
@@ -58,6 +66,8 @@ export function storeRoute(pathname: string): StoreRoute {
     [LEXICONS_PREFIX, "lexicons", "lexicon"],
     [BOM_MAPPINGS_PREFIX, "bomMappings", "bomMapping"],
     [PART_LISTS_PREFIX, "partLists", "partList"],
+    [SYMBOL_PACKS_PREFIX, "symbolPacks", "symbolPack"],
+    [MODULES_PREFIX, "modules", "module"],
   ] as const) {
     if (!pathname.startsWith(prefix)) continue;
     const rest = pathname.slice(prefix.length).replace(/\/+$/, "");
