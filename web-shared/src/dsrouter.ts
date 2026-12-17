@@ -55,22 +55,29 @@ export function currentDs(): DsLocation {
 // IOVDD (agni issue 261). A review's unmet item names both. The workbench finds the part's document
 // through the corpus listing, so the URL names no file. symbol is empty when only the part is named.
 // maker is the part's manufacturer when the link knows it, as a needs row does, so a draft started
-// from it names its maker from the first save (agni issue 2633).
+// from it names its maker from the first save (agni issue 2633). page is the page to open the
+// document at, when the link cites one, as the viewer's parts panel does for a parameter (agni issue
+// 1212). With no page the document opens at its first.
 export interface DsResolve {
   mpn: string;
   symbol: string;
   maker?: string;
+  page?: number;
 }
 
 const DS_RESOLVE_PREFIX = "/datasheets/resolve/";
 
-// resolveToUrl renders a resolve request as /datasheets/resolve/<mpn>[/<symbol>][?maker=<maker>].
-// Each segment is percent-encoded whole, so a part number with a slash, such as LM1117MP-3.3/NOPB,
-// stays one segment.
+// resolveToUrl renders a resolve request as
+// /datasheets/resolve/<mpn>[/<symbol>][?maker=<maker>][&page=<n>]. Each segment is percent-encoded
+// whole, so a part number with a slash, such as LM1117MP-3.3/NOPB, stays one segment. A page below 1
+// is left out.
 export function resolveToUrl(r: DsResolve): string {
   const segs = [r.mpn, r.symbol].filter((s) => s !== "").map(encodeURIComponent);
-  const maker = r.maker?.trim() ? "?" + new URLSearchParams({ maker: r.maker.trim() }).toString() : "";
-  return DS_RESOLVE_PREFIX + segs.join("/") + maker;
+  const q = new URLSearchParams();
+  if (r.maker?.trim()) q.set("maker", r.maker.trim());
+  if (r.page && r.page >= 1) q.set("page", String(Math.floor(r.page)));
+  const query = q.toString();
+  return DS_RESOLVE_PREFIX + segs.join("/") + (query ? "?" + query : "");
 }
 
 // parseResolveUrl reads a resolve request back out of a pathname and its query, or returns null when
@@ -83,8 +90,13 @@ export function parseResolveUrl(pathname: string, search = ""): DsResolve | null
     .filter((s) => s !== "")
     .map(decodeURIComponent);
   if (segs.length === 0) return null;
-  const maker = new URLSearchParams(search).get("maker")?.trim() ?? "";
-  return maker ? { mpn: segs[0], symbol: segs[1] ?? "", maker } : { mpn: segs[0], symbol: segs[1] ?? "" };
+  const q = new URLSearchParams(search);
+  const out: DsResolve = { mpn: segs[0], symbol: segs[1] ?? "" };
+  const maker = q.get("maker")?.trim() ?? "";
+  if (maker) out.maker = maker;
+  const page = Number(q.get("page"));
+  if (Number.isInteger(page) && page >= 1) out.page = page;
+  return out;
 }
 
 // A pushed datasheet's page is /datasheets/<id>, where id is the 64 lowercase hex digits of its PDF's

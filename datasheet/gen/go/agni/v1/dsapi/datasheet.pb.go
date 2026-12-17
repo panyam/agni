@@ -8,6 +8,7 @@ package dsapi
 
 import (
 	candidate "github.com/panyam/agni/datasheet/gen/go/agni/v1/candidate"
+	derive "github.com/panyam/agni/datasheet/gen/go/agni/v1/derive"
 	doc "github.com/panyam/agni/datasheet/gen/go/agni/v1/doc"
 	param "github.com/panyam/agni/gen/go/agni/v1/param"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
@@ -1560,6 +1561,134 @@ func (x *ProposeCandidatesResponse) GetRefused() int32 {
 	return 0
 }
 
+type GetDerivationRequest struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// uri names the datasheet PDF, as GetDocument takes it.
+	Uri string `protobuf:"bytes,1,opt,name=uri,proto3" json:"uri,omitempty"`
+	// datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri. Give one of the two.
+	Datasheet string `protobuf:"bytes,2,opt,name=datasheet,proto3" json:"datasheet,omitempty"`
+	// mpn is the part the run derives for. The corpus listing's row for it gives the document's
+	// number and revision. Empty runs for the doc-IR's title, and then the manifest has an
+	// unidentified-document gap.
+	Mpn           string `protobuf:"bytes,3,opt,name=mpn,proto3" json:"mpn,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDerivationRequest) Reset() {
+	*x = GetDerivationRequest{}
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDerivationRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDerivationRequest) ProtoMessage() {}
+
+func (x *GetDerivationRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDerivationRequest.ProtoReflect.Descriptor instead.
+func (*GetDerivationRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *GetDerivationRequest) GetUri() string {
+	if x != nil {
+		return x.Uri
+	}
+	return ""
+}
+
+func (x *GetDerivationRequest) GetDatasheet() string {
+	if x != nil {
+		return x.Datasheet
+	}
+	return ""
+}
+
+func (x *GetDerivationRequest) GetMpn() string {
+	if x != nil {
+		return x.Mpn
+	}
+	return ""
+}
+
+type GetDerivationResponse struct {
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// extracted is false when the datasheet has no doc-IR yet.
+	Extracted bool `protobuf:"varint,1,opt,name=extracted,proto3" json:"extracted,omitempty"`
+	// derives is false when this server's corpus runs no recipes, such as one started without
+	// --recipes.
+	Derives       bool                `protobuf:"varint,2,opt,name=derives,proto3" json:"derives,omitempty"`
+	Manifest      *derive.RunManifest `protobuf:"bytes,3,opt,name=manifest,proto3" json:"manifest,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *GetDerivationResponse) Reset() {
+	*x = GetDerivationResponse{}
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[25]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *GetDerivationResponse) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*GetDerivationResponse) ProtoMessage() {}
+
+func (x *GetDerivationResponse) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[25]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use GetDerivationResponse.ProtoReflect.Descriptor instead.
+func (*GetDerivationResponse) Descriptor() ([]byte, []int) {
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{25}
+}
+
+func (x *GetDerivationResponse) GetExtracted() bool {
+	if x != nil {
+		return x.Extracted
+	}
+	return false
+}
+
+func (x *GetDerivationResponse) GetDerives() bool {
+	if x != nil {
+		return x.Derives
+	}
+	return false
+}
+
+func (x *GetDerivationResponse) GetManifest() *derive.RunManifest {
+	if x != nil {
+		return x.Manifest
+	}
+	return nil
+}
+
 // ProposedCandidate is a candidate with the row it becomes when a person accepts it. The row is not
 // verified: it carries the proposer's method and confidence, and no conditions.
 type ProposedCandidate struct {
@@ -1572,7 +1701,7 @@ type ProposedCandidate struct {
 
 func (x *ProposedCandidate) Reset() {
 	*x = ProposedCandidate{}
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[24]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1584,7 +1713,7 @@ func (x *ProposedCandidate) String() string {
 func (*ProposedCandidate) ProtoMessage() {}
 
 func (x *ProposedCandidate) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[24]
+	mi := &file_agni_v1_dsapi_datasheet_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1597,7 +1726,7 @@ func (x *ProposedCandidate) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ProposedCandidate.ProtoReflect.Descriptor instead.
 func (*ProposedCandidate) Descriptor() ([]byte, []int) {
-	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_dsapi_datasheet_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ProposedCandidate) GetCandidate() *candidate.Candidate {
@@ -1618,7 +1747,7 @@ var File_agni_v1_dsapi_datasheet_proto protoreflect.FileDescriptor
 
 const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\n" +
-	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"n\n" +
+	"\x1dagni/v1/dsapi/datasheet.proto\x12\ragni.v1.dsapi\x1a!agni/v1/candidate/candidate.proto\x1a\x1bagni/v1/derive/derive.proto\x1a\x15agni/v1/doc/doc.proto\x1a\x1bagni/v1/param/listing.proto\x1a\x19agni/v1/param/param.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"n\n" +
 	"\x12GetDocumentRequest\x12\x10\n" +
 	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x1c\n" +
 	"\tdatasheet\x18\x03 \x01(\tR\tdatasheet\x12(\n" +
@@ -1723,13 +1852,22 @@ const file_agni_v1_dsapi_datasheet_proto_rawDesc = "" +
 	"\n" +
 	"candidates\x18\x02 \x03(\v2 .agni.v1.dsapi.ProposedCandidateR\n" +
 	"candidates\x12\x18\n" +
-	"\arefused\x18\x03 \x01(\x05R\arefused\"\x87\x01\n" +
+	"\arefused\x18\x03 \x01(\x05R\arefused\"X\n" +
+	"\x14GetDerivationRequest\x12\x10\n" +
+	"\x03uri\x18\x01 \x01(\tR\x03uri\x12\x1c\n" +
+	"\tdatasheet\x18\x02 \x01(\tR\tdatasheet\x12\x10\n" +
+	"\x03mpn\x18\x03 \x01(\tR\x03mpn\"\x88\x01\n" +
+	"\x15GetDerivationResponse\x12\x1c\n" +
+	"\textracted\x18\x01 \x01(\bR\textracted\x12\x18\n" +
+	"\aderives\x18\x02 \x01(\bR\aderives\x127\n" +
+	"\bmanifest\x18\x03 \x01(\v2\x1b.agni.v1.derive.RunManifestR\bmanifest\"\x87\x01\n" +
 	"\x11ProposedCandidate\x12:\n" +
 	"\tcandidate\x18\x01 \x01(\v2\x1c.agni.v1.candidate.CandidateR\tcandidate\x126\n" +
-	"\tparameter\x18\x02 \x01(\v2\x18.agni.v1.param.ParameterR\tparameter2\x86\a\n" +
+	"\tparameter\x18\x02 \x01(\v2\x18.agni.v1.param.ParameterR\tparameter2\xe2\a\n" +
 	"\x10DatasheetService\x12T\n" +
 	"\vGetDocument\x12!.agni.v1.dsapi.GetDocumentRequest\x1a\".agni.v1.dsapi.GetDocumentResponse\x12f\n" +
-	"\x11ProposeCandidates\x12'.agni.v1.dsapi.ProposeCandidatesRequest\x1a(.agni.v1.dsapi.ProposeCandidatesResponse\x12K\n" +
+	"\x11ProposeCandidates\x12'.agni.v1.dsapi.ProposeCandidatesRequest\x1a(.agni.v1.dsapi.ProposeCandidatesResponse\x12Z\n" +
+	"\rGetDerivation\x12#.agni.v1.dsapi.GetDerivationRequest\x1a$.agni.v1.dsapi.GetDerivationResponse\x12K\n" +
 	"\bGetDraft\x12\x1e.agni.v1.dsapi.GetDraftRequest\x1a\x1f.agni.v1.dsapi.GetDraftResponse\x12Q\n" +
 	"\n" +
 	"ListDrafts\x12 .agni.v1.dsapi.ListDraftsRequest\x1a!.agni.v1.dsapi.ListDraftsResponse\x12N\n" +
@@ -1754,7 +1892,7 @@ func file_agni_v1_dsapi_datasheet_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_dsapi_datasheet_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_dsapi_datasheet_proto_msgTypes = make([]protoimpl.MessageInfo, 25)
+var file_agni_v1_dsapi_datasheet_proto_msgTypes = make([]protoimpl.MessageInfo, 27)
 var file_agni_v1_dsapi_datasheet_proto_goTypes = []any{
 	(ValidationProblem_Kind)(0),       // 0: agni.v1.dsapi.ValidationProblem.Kind
 	(*GetDocumentRequest)(nil),        // 1: agni.v1.dsapi.GetDocumentRequest
@@ -1781,60 +1919,66 @@ var file_agni_v1_dsapi_datasheet_proto_goTypes = []any{
 	(*SaveAnnotationsResponse)(nil),   // 22: agni.v1.dsapi.SaveAnnotationsResponse
 	(*ProposeCandidatesRequest)(nil),  // 23: agni.v1.dsapi.ProposeCandidatesRequest
 	(*ProposeCandidatesResponse)(nil), // 24: agni.v1.dsapi.ProposeCandidatesResponse
-	(*ProposedCandidate)(nil),         // 25: agni.v1.dsapi.ProposedCandidate
-	(*doc.Document)(nil),              // 26: agni.v1.doc.Document
-	(*param.PartSpec)(nil),            // 27: agni.v1.param.PartSpec
-	(*timestamppb.Timestamp)(nil),     // 28: google.protobuf.Timestamp
-	(*param.Datasheet)(nil),           // 29: agni.v1.param.Datasheet
-	(*doc.BBox)(nil),                  // 30: agni.v1.doc.BBox
-	(*param.Parameter)(nil),           // 31: agni.v1.param.Parameter
-	(*candidate.Candidate)(nil),       // 32: agni.v1.candidate.Candidate
+	(*GetDerivationRequest)(nil),      // 25: agni.v1.dsapi.GetDerivationRequest
+	(*GetDerivationResponse)(nil),     // 26: agni.v1.dsapi.GetDerivationResponse
+	(*ProposedCandidate)(nil),         // 27: agni.v1.dsapi.ProposedCandidate
+	(*doc.Document)(nil),              // 28: agni.v1.doc.Document
+	(*param.PartSpec)(nil),            // 29: agni.v1.param.PartSpec
+	(*timestamppb.Timestamp)(nil),     // 30: google.protobuf.Timestamp
+	(*param.Datasheet)(nil),           // 31: agni.v1.param.Datasheet
+	(*doc.BBox)(nil),                  // 32: agni.v1.doc.BBox
+	(*param.Parameter)(nil),           // 33: agni.v1.param.Parameter
+	(*derive.RunManifest)(nil),        // 34: agni.v1.derive.RunManifest
+	(*candidate.Candidate)(nil),       // 35: agni.v1.candidate.Candidate
 }
 var file_agni_v1_dsapi_datasheet_proto_depIdxs = []int32{
-	26, // 0: agni.v1.dsapi.GetDocumentResponse.document:type_name -> agni.v1.doc.Document
-	26, // 1: agni.v1.dsapi.ExtractDocIRResponse.document:type_name -> agni.v1.doc.Document
-	27, // 2: agni.v1.dsapi.Draft.spec:type_name -> agni.v1.param.PartSpec
-	28, // 3: agni.v1.dsapi.Draft.update_time:type_name -> google.protobuf.Timestamp
+	28, // 0: agni.v1.dsapi.GetDocumentResponse.document:type_name -> agni.v1.doc.Document
+	28, // 1: agni.v1.dsapi.ExtractDocIRResponse.document:type_name -> agni.v1.doc.Document
+	29, // 2: agni.v1.dsapi.Draft.spec:type_name -> agni.v1.param.PartSpec
+	30, // 3: agni.v1.dsapi.Draft.update_time:type_name -> google.protobuf.Timestamp
 	5,  // 4: agni.v1.dsapi.GetDraftResponse.draft:type_name -> agni.v1.dsapi.Draft
 	5,  // 5: agni.v1.dsapi.ListDraftsResponse.drafts:type_name -> agni.v1.dsapi.Draft
 	5,  // 6: agni.v1.dsapi.SaveDraftRequest.draft:type_name -> agni.v1.dsapi.Draft
 	16, // 7: agni.v1.dsapi.SaveDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
-	29, // 8: agni.v1.dsapi.PutListingRequest.datasheets:type_name -> agni.v1.param.Datasheet
+	31, // 8: agni.v1.dsapi.PutListingRequest.datasheets:type_name -> agni.v1.param.Datasheet
 	16, // 9: agni.v1.dsapi.PublishDraftResponse.problems:type_name -> agni.v1.dsapi.ValidationProblem
 	0,  // 10: agni.v1.dsapi.ValidationProblem.kind:type_name -> agni.v1.dsapi.ValidationProblem.Kind
-	30, // 11: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
-	31, // 12: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
+	32, // 11: agni.v1.dsapi.RegionAnnotation.bbox:type_name -> agni.v1.doc.BBox
+	33, // 12: agni.v1.dsapi.RegionAnnotation.draft_params:type_name -> agni.v1.param.Parameter
 	17, // 13: agni.v1.dsapi.AnnotationSet.annotations:type_name -> agni.v1.dsapi.RegionAnnotation
 	18, // 14: agni.v1.dsapi.GetAnnotationsResponse.sets:type_name -> agni.v1.dsapi.AnnotationSet
 	18, // 15: agni.v1.dsapi.SaveAnnotationsRequest.set:type_name -> agni.v1.dsapi.AnnotationSet
-	25, // 16: agni.v1.dsapi.ProposeCandidatesResponse.candidates:type_name -> agni.v1.dsapi.ProposedCandidate
-	32, // 17: agni.v1.dsapi.ProposedCandidate.candidate:type_name -> agni.v1.candidate.Candidate
-	31, // 18: agni.v1.dsapi.ProposedCandidate.parameter:type_name -> agni.v1.param.Parameter
-	1,  // 19: agni.v1.dsapi.DatasheetService.GetDocument:input_type -> agni.v1.dsapi.GetDocumentRequest
-	23, // 20: agni.v1.dsapi.DatasheetService.ProposeCandidates:input_type -> agni.v1.dsapi.ProposeCandidatesRequest
-	6,  // 21: agni.v1.dsapi.DatasheetService.GetDraft:input_type -> agni.v1.dsapi.GetDraftRequest
-	8,  // 22: agni.v1.dsapi.DatasheetService.ListDrafts:input_type -> agni.v1.dsapi.ListDraftsRequest
-	10, // 23: agni.v1.dsapi.DatasheetService.SaveDraft:input_type -> agni.v1.dsapi.SaveDraftRequest
-	14, // 24: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
-	12, // 25: agni.v1.dsapi.DatasheetService.PutListing:input_type -> agni.v1.dsapi.PutListingRequest
-	3,  // 26: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
-	19, // 27: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
-	21, // 28: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
-	2,  // 29: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
-	24, // 30: agni.v1.dsapi.DatasheetService.ProposeCandidates:output_type -> agni.v1.dsapi.ProposeCandidatesResponse
-	7,  // 31: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
-	9,  // 32: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
-	11, // 33: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
-	15, // 34: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
-	13, // 35: agni.v1.dsapi.DatasheetService.PutListing:output_type -> agni.v1.dsapi.PutListingResponse
-	4,  // 36: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
-	20, // 37: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
-	22, // 38: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
-	29, // [29:39] is the sub-list for method output_type
-	19, // [19:29] is the sub-list for method input_type
-	19, // [19:19] is the sub-list for extension type_name
-	19, // [19:19] is the sub-list for extension extendee
-	0,  // [0:19] is the sub-list for field type_name
+	27, // 16: agni.v1.dsapi.ProposeCandidatesResponse.candidates:type_name -> agni.v1.dsapi.ProposedCandidate
+	34, // 17: agni.v1.dsapi.GetDerivationResponse.manifest:type_name -> agni.v1.derive.RunManifest
+	35, // 18: agni.v1.dsapi.ProposedCandidate.candidate:type_name -> agni.v1.candidate.Candidate
+	33, // 19: agni.v1.dsapi.ProposedCandidate.parameter:type_name -> agni.v1.param.Parameter
+	1,  // 20: agni.v1.dsapi.DatasheetService.GetDocument:input_type -> agni.v1.dsapi.GetDocumentRequest
+	23, // 21: agni.v1.dsapi.DatasheetService.ProposeCandidates:input_type -> agni.v1.dsapi.ProposeCandidatesRequest
+	25, // 22: agni.v1.dsapi.DatasheetService.GetDerivation:input_type -> agni.v1.dsapi.GetDerivationRequest
+	6,  // 23: agni.v1.dsapi.DatasheetService.GetDraft:input_type -> agni.v1.dsapi.GetDraftRequest
+	8,  // 24: agni.v1.dsapi.DatasheetService.ListDrafts:input_type -> agni.v1.dsapi.ListDraftsRequest
+	10, // 25: agni.v1.dsapi.DatasheetService.SaveDraft:input_type -> agni.v1.dsapi.SaveDraftRequest
+	14, // 26: agni.v1.dsapi.DatasheetService.PublishDraft:input_type -> agni.v1.dsapi.PublishDraftRequest
+	12, // 27: agni.v1.dsapi.DatasheetService.PutListing:input_type -> agni.v1.dsapi.PutListingRequest
+	3,  // 28: agni.v1.dsapi.DatasheetService.ExtractDocIR:input_type -> agni.v1.dsapi.ExtractDocIRRequest
+	19, // 29: agni.v1.dsapi.DatasheetService.GetAnnotations:input_type -> agni.v1.dsapi.GetAnnotationsRequest
+	21, // 30: agni.v1.dsapi.DatasheetService.SaveAnnotations:input_type -> agni.v1.dsapi.SaveAnnotationsRequest
+	2,  // 31: agni.v1.dsapi.DatasheetService.GetDocument:output_type -> agni.v1.dsapi.GetDocumentResponse
+	24, // 32: agni.v1.dsapi.DatasheetService.ProposeCandidates:output_type -> agni.v1.dsapi.ProposeCandidatesResponse
+	26, // 33: agni.v1.dsapi.DatasheetService.GetDerivation:output_type -> agni.v1.dsapi.GetDerivationResponse
+	7,  // 34: agni.v1.dsapi.DatasheetService.GetDraft:output_type -> agni.v1.dsapi.GetDraftResponse
+	9,  // 35: agni.v1.dsapi.DatasheetService.ListDrafts:output_type -> agni.v1.dsapi.ListDraftsResponse
+	11, // 36: agni.v1.dsapi.DatasheetService.SaveDraft:output_type -> agni.v1.dsapi.SaveDraftResponse
+	15, // 37: agni.v1.dsapi.DatasheetService.PublishDraft:output_type -> agni.v1.dsapi.PublishDraftResponse
+	13, // 38: agni.v1.dsapi.DatasheetService.PutListing:output_type -> agni.v1.dsapi.PutListingResponse
+	4,  // 39: agni.v1.dsapi.DatasheetService.ExtractDocIR:output_type -> agni.v1.dsapi.ExtractDocIRResponse
+	20, // 40: agni.v1.dsapi.DatasheetService.GetAnnotations:output_type -> agni.v1.dsapi.GetAnnotationsResponse
+	22, // 41: agni.v1.dsapi.DatasheetService.SaveAnnotations:output_type -> agni.v1.dsapi.SaveAnnotationsResponse
+	31, // [31:42] is the sub-list for method output_type
+	20, // [20:31] is the sub-list for method input_type
+	20, // [20:20] is the sub-list for extension type_name
+	20, // [20:20] is the sub-list for extension extendee
+	0,  // [0:20] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_dsapi_datasheet_proto_init() }
@@ -1849,7 +1993,7 @@ func file_agni_v1_dsapi_datasheet_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_dsapi_datasheet_proto_rawDesc), len(file_agni_v1_dsapi_datasheet_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   25,
+			NumMessages:   27,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

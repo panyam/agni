@@ -342,6 +342,18 @@ func TestViewerPageCarriesItsEngine(t *testing.T) {
 	}
 }
 
+// The viewer's parts panel links each part and citation to the workbench, so the shell hands it the
+// workbench's address (agni issue 1212).
+func TestViewerPageGivesThePartsPanelTheWorkbench(t *testing.T) {
+	mux := http.NewServeMux()
+	registerPages(newPageApp(filepath.Join("..", "..", "web"), &serveApp{datasheetsURL: "http://ds:8090"}), mux)
+	rec := httptest.NewRecorder()
+	mux.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/mounts/tut/boards/gateway/view", nil))
+	if want := `id="parts-panel" data-component="parts" data-datasheets-url="http://ds:8090"`; !strings.Contains(rec.Body.String(), want) {
+		t.Errorf("the shell does not carry %s", want)
+	}
+}
+
 // TestViewerPageCarriesItsBoardLayers checks that `--board-layers all` reaches the shell, so boards
 // open with every layer, and that the default leaves the page to open the side in view (agni issue
 // 2185).

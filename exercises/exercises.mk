@@ -201,6 +201,11 @@ exercise-viewer-rooms: agni ui
 #   make exercise-browser-review STEP_BY_STEP=0
 #   make exercise-browser-review HEADED=0
 #   make exercise-browser-review WALK_DESIGN=gateway
+# The markup walk defaults to the cut, where this file defaults WALK_DESIGN to jetson. So it reads
+# WALK_DESIGN only when the command line or the environment sets it, and decides here, before the
+# ?= below. GNU Make 3.81, the one macOS ships, reports a ?= variable's origin as file even when the
+# command line sets it (agni issue 2720).
+MARKUP_DESIGN := $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
 WALK_DESIGN ?= jetson
 exercise-browser-review: HEADED ?= 1
 exercise-browser-review: ui $(if $(filter jetson,$(WALK_DESIGN)),samples-oracle)
@@ -237,9 +242,7 @@ exercise-cross-probe: ui wasm $(if $(filter jetson clay,$(WALK_DESIGN)),samples-
 # $(EXERCISE_OUT), headed unless HEADED=0.
 #   make exercise-markup
 #   make exercise-markup WALK_DESIGN=jetson HEADED=0
-# The walk defaults to the cut, where the root's WALK_DESIGN defaults to jetson, so it reads
-# WALK_DESIGN only when the command line or the environment sets it.
-MARKUP_DESIGN := $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
+# MARKUP_DESIGN, set beside the review walk's WALK_DESIGN above, picks the board.
 exercise-markup: HEADED ?= 1
 # The suite's server mounts tools/samples (web/browser/serve.ts), so the cut needs them too.
 exercise-markup: ui wasm samples-oracle

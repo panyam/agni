@@ -57,6 +57,27 @@ func (s *DerivingStore) Propose(req *candpb.Request, d *docpb.Document) ([]*cand
 
 var _ candidate.Source = (*DerivingStore)(nil)
 
+// Derivation runs the recipes over d for mpn and returns the run's manifest, the same run Resolve and
+// Propose make (agni issue 1212). The listing's row for mpn gives the document's number and revision,
+// as it does for a resolved part. A part with no such row runs with none, and the manifest then has
+// an unidentified-document gap.
+func (s *DerivingStore) Derivation(ctx context.Context, d *docpb.Document, mpn string) (*derivepb.RunManifest, error) {
+	title := ""
+	if s.listing != nil {
+		rows, err := s.listing.Datasheets(ctx)
+		if err != nil {
+			return nil, err
+		}
+		if listed := param.ListedFor(rows, mpn); len(listed) > 0 {
+			title = param.DocumentTitle(listed[0])
+		}
+	}
+	_, manifest, err := derive.Run(d, s.recipes, s.patches, derive.Identity{MPN: mpn, Title: title})
+	return manifest, err
+}
+
+var _ Deriver = (*DerivingStore)(nil)
+
 // Resolve answers each part and symbol from the published spec, else from the part's derived
 // doc-IR. A part whose document has no doc-IR yet, whose doc-IR the recipes find nothing in, or
 // whose derived row cannot be compared unattended needs a person, and its resolution names the

@@ -9,6 +9,8 @@ import { dsTreeIsland, type DsTreeView } from "./dstree.js";
 import { workbenchIsland, type RegionView } from "./regionview.js";
 import { realPdfSource } from "./pdfrender.js";
 import { paramsPanelIsland } from "./paramspanel.js";
+import { gapsPanelIsland } from "./gapspanel.js";
+import type { GapsState } from "./gaps.js";
 import type { Parameter } from "./gen/agni/v1/param/param_pb.js";
 import { currentDs, dsToUrl, hasDatasheet, parseResolveUrl, type DsLocation, type DsResolve } from "@agni/web-shared/dsrouter.js";
 import { resolveBarIsland, type ResolveView } from "./resolvebar.js";
@@ -87,9 +89,14 @@ class DatasheetsRoot extends BaseComponent {
     // the panel is built after the workbench so its onLocate can call workbench.locate.
     let pushParams: (p: Parameter[]) => void = () => {};
     // pdf.js enters the app HERE and nowhere else, so the workbench can be rendered by a test.
-    const region = workbenchIsland(viewEl, this._eventBus, (p) => pushParams(p), realPdfSource);
+    // The gaps panel is optional, so an older page shell still opens datasheets (agni issue 1212).
+    let pushGaps: (g: GapsState) => void = () => {};
+    const region = workbenchIsland(viewEl, this._eventBus, (p) => pushParams(p), realPdfSource, (g) => pushGaps(g));
     const params = paramsPanelIsland(paramsEl, this._eventBus, (page, regionId) => region.view.locate(page, regionId));
     pushParams = params.view.setState;
+    const gapsEl = document.getElementById("ds-gaps");
+    const gaps = gapsEl ? gapsPanelIsland(gapsEl, this._eventBus, (page, regionId) => region.view.locate(page, regionId)) : null;
+    if (gaps) pushGaps = gaps.view.setState;
 
     let treeView: DsTreeView | null = null;
     // open is the single "show this datasheet" action, shared by a tree click and a URL restore.
@@ -121,6 +128,7 @@ class DatasheetsRoot extends BaseComponent {
     this.open = open;
 
     children.push(tree.island, region.island, params.island);
+    if (gaps) children.push(gaps.island);
     // The resolve bar is optional, so a page without its hole still opens datasheets.
     const resolveEl = document.getElementById("ds-resolve");
     if (resolveEl) {

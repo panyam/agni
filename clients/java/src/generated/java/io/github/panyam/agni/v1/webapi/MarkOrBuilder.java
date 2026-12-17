@@ -172,7 +172,7 @@ public interface MarkOrBuilder extends
    * other entry.
    * </pre>
    *
-   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * <code>repeated string visible_to = 16 [json_name = "visibleTo"];</code>
    * @return A list containing the visibleTo.
    */
   java.util.List<java.lang.String>
@@ -188,7 +188,7 @@ public interface MarkOrBuilder extends
    * other entry.
    * </pre>
    *
-   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * <code>repeated string visible_to = 16 [json_name = "visibleTo"];</code>
    * @return The count of visibleTo.
    */
   int getVisibleToCount();
@@ -203,7 +203,7 @@ public interface MarkOrBuilder extends
    * other entry.
    * </pre>
    *
-   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * <code>repeated string visible_to = 16 [json_name = "visibleTo"];</code>
    * @param index The index of the element to return.
    * @return The visibleTo at the given index.
    */
@@ -219,7 +219,7 @@ public interface MarkOrBuilder extends
    * other entry.
    * </pre>
    *
-   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * <code>repeated string visible_to = 16 [json_name = "visibleTo"];</code>
    * @param index The index of the value to return.
    * @return The bytes of the visibleTo at the given index.
    */
@@ -357,4 +357,28 @@ java.lang.String defaultValue);
    */
   com.google.protobuf.ByteString
       getReadingReasonBytes();
+
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The list.
+   */
+  java.lang.String getList();
+  /**
+   * <pre>
+   * list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+   * shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+   * is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+   * </pre>
+   *
+   * <code>string list = 15 [json_name = "list"];</code>
+   * @return The bytes for list.
+   */
+  com.google.protobuf.ByteString
+      getListBytes();
 }

@@ -6781,7 +6781,7 @@ pub struct Mark {
     /// CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
     /// server with no sign-in tells nobody apart, so it keeps every mark as \["*"\] and refuses any
     /// other entry.
-    #[prost(string, repeated, tag="15")]
+    #[prost(string, repeated, tag="16")]
     pub visible_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(message, optional, tag="10")]
     pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
@@ -6799,6 +6799,11 @@ pub struct Mark {
     /// anchor is missing. Output only.
     #[prost(string, tag="14")]
     pub reading_reason: ::prost::alloc::string::String,
+    /// list names the list the mark belongs to, such as "bring-up" or "layout review". The Marks panel
+    /// shows one list at a time, and an imported CSV becomes a list of its own (agni issue 2174). Empty
+    /// is the default list. An acknowledgement keeps it empty, since the Checks panel shows those.
+    #[prost(string, tag="15")]
+    pub list: ::prost::alloc::string::String,
 }
 /// MarkAnchor is the one place a mark is anchored. Each kind has a key that names it the same way on
 /// every revision. Points and areas on a sheet or a board layer come with agni issue 1617, as fields 4
@@ -6872,8 +6877,8 @@ pub struct CreateMarkRequest {
     /// snapshot names the snapshot whose design the mark is made on.
     #[prost(string, tag="1")]
     pub snapshot: ::prost::alloc::string::String,
-    /// mark holds the anchor, the note, visible_to and any acknowledgement. Every other field is set
-    /// by the server.
+    /// mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
+    /// resolved when it is made resolved. Every other field is set by the server.
     #[prost(message, optional, tag="2")]
     pub mark: ::core::option::Option<Mark>,
 }
@@ -6888,6 +6893,56 @@ pub struct UpdateMarkRequest {
 pub struct DeleteMarkRequest {
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateMarksRequest {
+    /// snapshot names the snapshot whose design every mark is made on.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// marks carry what CreateMark's mark carries, each with its own list and status.
+    #[prost(message, repeated, tag="2")]
+    pub marks: ::prost::alloc::vec::Vec<Mark>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateMarksResponse {
+    /// marks are the marks made, in the order asked, without the ones listed in not_found.
+    #[prost(message, repeated, tag="1")]
+    pub marks: ::prost::alloc::vec::Vec<Mark>,
+    /// not_found lists the index in the request of each mark whose anchor the design does not hold.
+    #[prost(int32, repeated, tag="2")]
+    pub not_found: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenameMarkListRequest {
+    /// snapshot names the snapshot whose series holds the list.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// list is the list to rename, and new_list the name its marks move to. Either may be empty, the
+    /// default list.
+    #[prost(string, tag="2")]
+    pub list: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub new_list: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenameMarkListResponse {
+    /// moved counts the marks moved.
+    #[prost(int32, tag="1")]
+    pub moved: i32,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteMarkListRequest {
+    /// snapshot names the snapshot whose series holds the list.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub list: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteMarkListResponse {
+    /// deleted counts the marks deleted.
+    #[prost(int32, tag="1")]
+    pub deleted: i32,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]

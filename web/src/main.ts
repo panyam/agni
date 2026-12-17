@@ -49,6 +49,8 @@ import type { PackedSheet } from "@panyam/agni-client/gen/agni/v1/geom/geom_pack
 import { type Members, areaSelection, emptyMembers, membersIn, membersOf, size, toggle } from "./area.js";
 import { FindBox } from "./findbox.js";
 import { findEntries, litCount, membersOfMatches } from "./findindex.js";
+import { namesOf } from "./markscsv.js";
+import type { Inventory } from "./properties.js";
 import { compareButton } from "./compare.js";
 import { designListing, loadedKey, onStaticHost, pageEngine, showEngineNote, startPageEngine, warmPageEngine, withEngineParams } from "./engineboot.js";
 import { fetchMeshes } from "./stackmeshes.js";
@@ -994,6 +996,9 @@ class AppRoot extends BaseComponent {
     // The engine says where a selected part or net is drawn (LocateSubjects, agni issue 1325). It
     // adds the board only while the board is on screen, since this worker has read the board then, and
     // asking on a schematic would read a large board for one panel row (agni issue 943).
+    // markInventory is the last inventory Properties read, which a marks import matches its rows
+    // against (agni issue 2174).
+    let markInventory: Inventory | null = null;
     const propertiesPresenter = new PropertiesPresenter(properties.view, {
       getSummary: async (uri, readMask) => designViewClient().getSummary({ snapshot: await snapshots().of(uri, presenter.overlayConfig()), readMask: { paths: readMask } }),
       drawn: () => surface.drawn(),
@@ -1028,6 +1033,7 @@ class AppRoot extends BaseComponent {
       boardParts: () => presenter.designBoardParts(),
       // The trace pickers list the parts and pins Properties has already read.
       onInventory: (inv) => {
+        markInventory = inv;
         trace.view.setPicks(tracePicks(inv));
         // A Cell caption that names a library cell rather than its part's MPN is marked (agni 2581).
         captions.set({ mpnOf: inv ? (ref) => inv.components.get(ref)?.mpn : null });
@@ -1427,7 +1433,7 @@ class AppRoot extends BaseComponent {
     // the same component-highlight path a finding uses.
     const parts = partsPanelIsland(partsEl, this._eventBus, {
       onLocate: (refDes) => void presenter.locateEntity("component", refDes),
-    }, { staticHost: onStaticHost });
+    }, { staticHost: onStaticHost, datasheetsUrl: partsEl.dataset.datasheetsUrl ?? "" });
     // In the naming-vocabulary bar (WS9-128), choosing a convention re-runs everything under it, since
     // a request convention replaces the server's rather than adding to it.
     const conventionBar = conventionBarIsland(conventionEl, this._eventBus, {
@@ -1444,6 +1450,13 @@ class AppRoot extends BaseComponent {
       },
       onDelete: (name) => void presenter.deleteMark(name),
       onResolve: (name, resolved) => void presenter.setMarkResolved(name, resolved),
+      // A list's CSV goes to the visitor's machine as a download, and an imported file becomes a list
+      // of its own (agni issue 2174).
+      onList: (list) => presenter.showMarkList(list),
+      onImport: (file) => void file.text().then((text) => presenter.importMarks(file.name, text)),
+      onExport: () => saveFile(presenter.marksCsv()),
+      onRename: (to) => void presenter.renameMarkList(to),
+      onDeleteList: () => void presenter.deleteMarkList(),
     });
     const lexicon = lexiconPanelIsland(lexiconEl as HTMLElement, this._eventBus, {
       onAdd: (vocabulary, kind, value) => void lexiconPresenter.add(vocabulary, kind, value),
@@ -1657,6 +1670,11 @@ class AppRoot extends BaseComponent {
     // An address with no ?mode= opens in WebGL on a hardware GPU, and in SVG otherwise (agni 1329).
     presenter.useDefaultMode(gpuMode);
     presenter.useMarks(marksClient());
+    // An import matches pins by their functional names too, which Properties asks the engine for.
+    presenter.useMarkNames(async () => {
+      await propertiesPresenter.askServed();
+      return markInventory ? namesOf(markInventory) : null;
+    });
     // A design's hidden board layers are kept in this browser (agni 1351), as a board view's turn is.
     presenter.layerStore = storageLayers(() => window.localStorage);
     presenter.everyLayer = everyLayer;

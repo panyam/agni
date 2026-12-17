@@ -26,6 +26,7 @@ const client = vi.hoisted(() => ({
   saveDraft: vi.fn(async () => ({ version: "v2", problems: [] })),
   extractDocIR: vi.fn(async () => ({})),
   proposeCandidates: vi.fn(async () => ({ extracted: true, refused: 0, candidates: [] as unknown[] })),
+  getDerivation: vi.fn(async () => ({ extracted: true, derives: true, manifest: { gaps: [] as unknown[] } })),
 }));
 // A pushed datasheet's record and parts (agni issue 2577): the catalog and each page, by hash.
 const pushed = vi.hoisted(() => ({
@@ -512,5 +513,73 @@ describe("a pushed datasheet no folder mounts", () => {
     await vi.waitFor(() => expect(own.rendered).toContain(1));
     expect(own.loaded).toEqual([`/datasheets/pushed/${ID}/pdf`]);
     await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
+  });
+});
+
+// agni issue 1212: the parts panel's citation link names a page, and the workbench opens there.
+describe("workbench opened at a cited page", () => {
+  it("rasterizes the page the link cites, held to the document's pages", async () => {
+    for (const [asked, want] of [[3, 3], [9, 3]]) {
+      document.body.replaceChildren();
+      renders.length = 0;
+      const el = document.createElement("div");
+      document.body.appendChild(el);
+      const { island, view } = workbenchIsland(el, null, () => {}, stubPdf(3));
+      island.activate();
+      view.load("ds", "ti/lm1117.pdf", { mpn: "LM1117", symbol: "VIN", page: asked });
+      await vi.waitFor(() => expect(renders.length).toBeGreaterThan(0));
+      expect(renders[0].page).toBe(want);
+    }
+  });
+});
+
+// agni issue 1212: the workbench asks the server for the derive run over the document it opened, and
+// hands the gaps to the sidebar, each with the page its table sits on.
+describe("a derive run's gaps", () => {
+  function openWithGaps(want?: { mpn: string; symbol: string }) {
+    const gaps = vi.fn();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const { island, view } = workbenchIsland(el, null, () => {}, stubPdf(), gaps);
+    island.activate();
+    view.load("ds", "ti/lm1117.pdf", want);
+    return gaps;
+  }
+
+  it("asks for the run for the part opened, and groups its gaps with their pages", async () => {
+    client.getDocument.mockResolvedValueOnce({
+      extracted: true,
+      extractAvailable: false,
+      document: create(DocumentSchema, { contentHash: "abc", pages: [{ number: 4, tables: [{ id: "p4.t9" }] }] }),
+    } as never);
+    client.getDerivation.mockClear();
+    client.getDerivation.mockResolvedValueOnce({
+      extracted: true,
+      derives: true,
+      manifest: { gaps: [{ kind: "unclassified-table", region: "p4.t9", detail: "7.4 Thermal Information" }] },
+    } as never);
+    const gaps = openWithGaps({ mpn: "LM1117", symbol: "VIN" });
+    await vi.waitFor(() => expect(gaps).toHaveBeenLastCalledWith(expect.objectContaining({ status: "ok" })));
+    expect(client.getDerivation).toHaveBeenCalledWith({ uri: "mount://ds/ti/lm1117.pdf", mpn: "LM1117" });
+    expect(gaps.mock.calls.map((c) => c[0].status)).toEqual(["loading", "ok"]);
+    expect(gaps.mock.lastCall![0]).toEqual({
+      status: "ok",
+      total: 1,
+      groups: [{ kind: "unclassified-table", gaps: [{ kind: "unclassified-table", region: "p4.t9", detail: "7.4 Thermal Information", page: 4 }] }],
+    });
+  });
+
+  it("asks nothing of a datasheet with no doc-IR, and says why", async () => {
+    client.getDerivation.mockClear();
+    const gaps = openWithGaps();
+    await vi.waitFor(() => expect(gaps).toHaveBeenCalledWith({ status: "unextracted" }));
+    expect(client.getDerivation).not.toHaveBeenCalled();
+  });
+
+  it("says a server runs no recipes rather than showing an empty list", async () => {
+    client.getDocument.mockResolvedValueOnce({ extracted: true, extractAvailable: false, document: create(DocumentSchema, { contentHash: "abc" }) } as never);
+    client.getDerivation.mockResolvedValueOnce({ extracted: true, derives: false } as never);
+    const gaps = openWithGaps();
+    await vi.waitFor(() => expect(gaps).toHaveBeenLastCalledWith({ status: "noderive" }));
   });
 });

@@ -34,7 +34,7 @@ MARK_READING_CHANGED: MarkReading
 MARK_READING_MISSING: MarkReading
 
 class Mark(_message.Message):
-    __slots__ = ("name", "design", "series", "anchor", "note", "status", "acknowledgement", "author", "visible_to", "create_time", "update_time", "recorded", "reading", "reading_reason")
+    __slots__ = ("name", "design", "series", "anchor", "note", "status", "acknowledgement", "author", "visible_to", "create_time", "update_time", "recorded", "reading", "reading_reason", "list")
     class RecordedEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -56,6 +56,7 @@ class Mark(_message.Message):
     RECORDED_FIELD_NUMBER: _ClassVar[int]
     READING_FIELD_NUMBER: _ClassVar[int]
     READING_REASON_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
     name: str
     design: str
     series: str
@@ -70,7 +71,8 @@ class Mark(_message.Message):
     recorded: _containers.ScalarMap[str, str]
     reading: MarkReading
     reading_reason: str
-    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., visible_to: _Optional[_Iterable[str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ...) -> None: ...
+    list: str
+    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., visible_to: _Optional[_Iterable[str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ..., list: _Optional[str] = ...) -> None: ...
 
 class MarkAnchor(_message.Message):
     __slots__ = ("component", "pin", "net", "finding")
@@ -147,3 +149,49 @@ class DeleteMarkRequest(_message.Message):
     NAME_FIELD_NUMBER: _ClassVar[int]
     name: str
     def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class BatchCreateMarksRequest(_message.Message):
+    __slots__ = ("snapshot", "marks")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    MARKS_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    marks: _containers.RepeatedCompositeFieldContainer[Mark]
+    def __init__(self, snapshot: _Optional[str] = ..., marks: _Optional[_Iterable[_Union[Mark, _Mapping]]] = ...) -> None: ...
+
+class BatchCreateMarksResponse(_message.Message):
+    __slots__ = ("marks", "not_found")
+    MARKS_FIELD_NUMBER: _ClassVar[int]
+    NOT_FOUND_FIELD_NUMBER: _ClassVar[int]
+    marks: _containers.RepeatedCompositeFieldContainer[Mark]
+    not_found: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, marks: _Optional[_Iterable[_Union[Mark, _Mapping]]] = ..., not_found: _Optional[_Iterable[int]] = ...) -> None: ...
+
+class RenameMarkListRequest(_message.Message):
+    __slots__ = ("snapshot", "list", "new_list")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
+    NEW_LIST_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    list: str
+    new_list: str
+    def __init__(self, snapshot: _Optional[str] = ..., list: _Optional[str] = ..., new_list: _Optional[str] = ...) -> None: ...
+
+class RenameMarkListResponse(_message.Message):
+    __slots__ = ("moved",)
+    MOVED_FIELD_NUMBER: _ClassVar[int]
+    moved: int
+    def __init__(self, moved: _Optional[int] = ...) -> None: ...
+
+class DeleteMarkListRequest(_message.Message):
+    __slots__ = ("snapshot", "list")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    list: str
+    def __init__(self, snapshot: _Optional[str] = ..., list: _Optional[str] = ...) -> None: ...
+
+class DeleteMarkListResponse(_message.Message):
+    __slots__ = ("deleted",)
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    deleted: int
+    def __init__(self, deleted: _Optional[int] = ...) -> None: ...

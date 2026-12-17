@@ -16,9 +16,11 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
-import { MarkService, MarkReading, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import type { MessageInitShape } from "@bufbuild/protobuf";
+import { MarkService, MarkReading, MarkStatus, type Mark, type MarkSchema } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { markArrival, markNote, withLinks, type MarkNote } from "./marklink.js";
-import { anchorOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
+import { ACK_LIST, anchorOf, listLabel, listsOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
+import { csvFilename, importNote, listNameOf, matchMark, readMarksCsv, sortImport, writeMarksCsv, type CsvRow, type MarkNames } from "./markscsv.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ResolveDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { OverlayConfigSchema, type OverlayConfig } from "@panyam/agni-client/gen/agni/v1/webapi/config_pb";
@@ -72,6 +74,9 @@ import {
 
 // NO_LONGER_HOLDS is what a review finding's derivation says when the open design gives its subject
 // no row (agni issue 1166).
+// MARK_BATCH is how many rows of an imported CSV go in one BatchCreateMarks, under the server's
+// 1,000 a batch (agni issue 2720).
+const MARK_BATCH = 500;
 const NO_LONGER_HOLDS = "This finding no longer holds on the design as it is open now, so there is no derivation to show.";
 
 type DesignClient = Client<typeof DesignViewService>;
@@ -353,6 +358,14 @@ export class ViewerPresenter {
   private marksAvailable = false;
   // focusedMark is the mark a link opened the page at, "" when none. Its row is highlighted.
   private focusedMark = "";
+  // markList is the list the Marks panel shows, and madeLists the lists made on this page that hold
+  // no mark yet (agni issue 2174). ackRows are the acknowledgements as their CSV writes them.
+  private markList = "";
+  private madeLists = new Set<string>();
+  private ackRows: { mark: string; note: string; resolved: boolean }[] = [];
+  private marksNote = "";
+  // markNames finds the open design's parts, pins and nets for an import, null before they load.
+  private markNames?: () => Promise<MarkNames | null>;
   private canAcknowledge = false;
   private selectedSubject = "";
   // selectedNetId is the per-instance net id of the focused finding (WS9), so focusing one of two
@@ -488,11 +501,13 @@ export class ViewerPresenter {
       const acks = new Map<string, AckView>();
       const acked: FindingItem[] = [];
       const rows: MarkRow[] = [];
+      this.ackRows = [];
       for (const m of resp.marks) {
         const view = ackView(m);
         if (view) {
           acks.set(view.id, view.ack);
           acked.push({ ...this.doc.findingItem(view.finding), ack: view.ack });
+          this.ackRows.push({ mark: view.id, note: view.ack.reason, resolved: m.status === MarkStatus.RESOLVED });
         }
         const row = markRow(m, design);
         if (row) rows.push(row);
@@ -506,6 +521,7 @@ export class ViewerPresenter {
     } catch {
       this.acks = new Map();
       this.ackedFindings = [];
+      this.ackRows = [];
       this.canAcknowledge = false;
       this.markRows = [];
       this.marksAvailable = false;
@@ -514,7 +530,158 @@ export class ViewerPresenter {
   }
 
   private pushMarks(error = ""): void {
-    this.views.marks?.setState({ marks: this.markRows, available: this.marksAvailable, error, focused: this.focusedMark });
+    const list = this.markList;
+    this.views.marks?.setState({
+      marks: list === ACK_LIST ? [] : this.markRows.filter((r) => r.list === list),
+      available: this.marksAvailable,
+      error,
+      focused: this.focusedMark,
+      lists: listsOf(this.markRows, [...this.madeLists, list]),
+      list,
+      acks: this.ackRows.length,
+      note: this.marksNote,
+    });
+  }
+
+  // useMarkNames tells the presenter how to find the open design's parts, pins and nets for an
+  // import (agni issue 2174). The page reads them from Properties' inventory.
+  useMarkNames(names: () => Promise<MarkNames | null>): void {
+    this.markNames = names;
+  }
+
+  // showMarkList shows one list in the Marks panel. A name no mark carries yet is a new list, and the
+  // next mark made goes into it.
+  showMarkList(list: string): void {
+    this.markList = list;
+    if (list && list !== ACK_LIST) this.madeLists.add(list);
+    this.marksNote = "";
+    this.pushMarks();
+  }
+
+  // importFailed clears the running import's line and says why it stopped before adding anything.
+  private importFailed(error: string): void {
+    this.marksNote = "";
+    this.pushMarks(error);
+  }
+
+  // marksCsv writes the list the panel shows as a CSV file, the acknowledgements' list included.
+  marksCsv(): { filename: string; contentType: string; content: Uint8Array } {
+    const list = this.markList;
+    const rows = list === ACK_LIST ? this.ackRows : this.markRows.filter((r) => r.list === list).map((r) => ({ mark: r.title, note: r.note, resolved: r.resolved }));
+    return { filename: csvFilename(list === ACK_LIST ? "acknowledgements" : list), contentType: "text/csv", content: new TextEncoder().encode(writeMarksCsv(rows)) };
+  }
+
+  // importMarks makes a mark for each row of a CSV file that names something on the open revision
+  // (agni issue 2174). The file becomes a list named after it, or, while the panel shows the
+  // acknowledgements, each row acknowledges a finding of the last check run. A row the list already
+  // holds adds nothing, so importing a file twice adds nothing new. The panel then says how many rows
+  // it added and lists the rows that matched nothing.
+  async importMarks(filename: string, text: string): Promise<void> {
+    if (!this.marks) return;
+    // The line says the import runs until it says what it did, so a second import of the same file
+    // never shows the first one's count.
+    this.marksNote = `importing ${filename}…`;
+    this.pushMarks();
+    const rows = readMarksCsv(text);
+    const acks = this.markList === ACK_LIST;
+    const list = acks ? ACK_LIST : listNameOf(filename);
+    let added = 0;
+    let sorted: { already: CsvRow[]; unmatched: CsvRow[] };
+    // pending are the marks to make, each with the row it came from.
+    let pending: { row: CsvRow; mark: MessageInitShape<typeof MarkSchema> }[];
+    const status = (row: CsvRow) => (row.resolved ? MarkStatus.RESOLVED : MarkStatus.OPEN);
+    if (acks) {
+      if (!this.doc.run) return this.importFailed("Run the checks first. An acknowledgement in the file matches a finding of the last run.");
+      const byId = new Map<string, { id: string; f: FindingItem }>();
+      for (const raw of this.doc.run.resp.findings) {
+        const f = this.doc.findingItem(raw);
+        for (const id of f.verdictIds ?? []) byId.set(id.toLowerCase(), { id, f });
+      }
+      const s = sortImport(rows, (row) => {
+        const hit = byId.get(row.mark.toLowerCase());
+        return hit && { row, key: hit.id, f: hit.f };
+      }, new Set(this.acks.keys()));
+      sorted = s;
+      pending = s.add.map((m) => ({
+        row: m.row,
+        mark: {
+          anchor: { kind: { case: "finding", value: { verdictId: m.key, rule: m.f.rule, subject: { kind: m.f.kind, ref: m.f.subject, pin: m.f.pin } } } },
+          acknowledgement: { reason: m.row.note },
+          visibleTo: ["*"],
+          status: status(m.row),
+        },
+      }));
+    } else {
+      const names = await this.markNames?.();
+      if (!names) return this.importFailed("The design's parts and nets have not loaded yet. Try the import again in a moment.");
+      const have = new Set(this.markRows.filter((r) => r.list === list).map((r) => r.key));
+      const s = sortImport(rows, (row) => {
+        const m = matchMark(row.mark, names);
+        return m && { row, ...m };
+      }, have);
+      sorted = s;
+      pending = s.add.map((m) => ({ row: m.row, mark: { anchor: m.anchor, note: m.row.note, visibleTo: ["*"], list, status: status(m.row) } }));
+    }
+    // One BatchCreateMarks per MARK_BATCH rows, so the server reads the design and counts the caps
+    // once a batch (agni issue 2720). A row whose anchor the server can't find, such as a pin its
+    // part doesn't have, joins the unmatched rows.
+    const unmatched = [...sorted.unmatched];
+    try {
+      const snapshot = await this.checked();
+      for (let i = 0; i < pending.length; i += MARK_BATCH) {
+        const chunk = pending.slice(i, i + MARK_BATCH);
+        const resp = await this.marks.batchCreateMarks({ snapshot, marks: chunk.map((p) => p.mark) });
+        added += resp.marks.length;
+        for (const j of resp.notFound) unmatched.push(chunk[j].row);
+      }
+    } catch (e) {
+      this.markList = list;
+      this.marksNote = "";
+      await this.loadMarks();
+      if (acks) this.assembleFindings();
+      return this.pushMarks(`The import stopped after ${added} ${added === 1 ? "mark" : "marks"}: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    unmatched.sort((a, b) => a.line - b.line);
+    this.markList = list;
+    if (!acks) this.madeLists.add(list);
+    this.marksNote = importNote(listLabel(list), added, sorted.already.length, unmatched);
+    await this.loadMarks();
+    if (acks) this.assembleFindings();
+  }
+
+  // renameMarkList moves every mark in the list on show into the list named to, which may already
+  // hold marks, and shows it (agni issue 2720). The acknowledgements' entry is no list to rename.
+  async renameMarkList(to: string): Promise<void> {
+    const from = this.markList;
+    to = to.trim();
+    if (!this.marks || from === ACK_LIST || to === ACK_LIST || to === from) return;
+    try {
+      await this.marks.renameMarkList({ snapshot: await this.checked(), list: from, newList: to });
+    } catch (e) {
+      return this.pushMarks(`The list was not renamed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.madeLists.delete(from);
+    if (to) this.madeLists.add(to);
+    this.markList = to;
+    this.marksNote = `${listLabel(from)} is now ${listLabel(to)}.`;
+    await this.loadMarks();
+  }
+
+  // deleteMarkList deletes the named list on show and every mark in it, then shows the default
+  // list (agni issue 2720). The default list and the acknowledgements are never deleted whole.
+  async deleteMarkList(): Promise<void> {
+    const list = this.markList;
+    if (!this.marks || !list || list === ACK_LIST) return;
+    let deleted = 0;
+    try {
+      deleted = (await this.marks.deleteMarkList({ snapshot: await this.checked(), list })).deleted;
+    } catch (e) {
+      return this.pushMarks(`The list was not deleted: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.madeLists.delete(list);
+    this.markList = "";
+    this.marksNote = `Deleted ${list} and its ${deleted} ${deleted === 1 ? "mark" : "marks"}.`;
+    await this.loadMarks();
   }
 
   // markSelection keeps a team mark on a part, a pin or a net with the reader's note, and lists it
@@ -524,7 +691,8 @@ export class ViewerPresenter {
     const anchor = anchorOf(sel);
     if (!anchor) return this.pushMarks("A mark holds one part, pin or net. Select one of those first.");
     try {
-      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, visibleTo: ["*"] } });
+      const list = this.markList === ACK_LIST ? "" : this.markList;
+      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, visibleTo: ["*"], list } });
     } catch (e) {
       return this.pushMarks(`The mark was not kept: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -560,6 +728,8 @@ export class ViewerPresenter {
     if (!this.marksAvailable) return;
     const a = markArrival(this.markRows, name);
     this.focusedMark = a.kind === "deleted" ? "" : a.row.name;
+    // The mark's own list shows, so its row is in the panel.
+    if (a.kind !== "deleted") this.markList = a.row.list;
     this.pushMarks();
     this.views.markNote?.(markNote(a));
     // The Marks drawer would cover the toast and its offer, so only a mark found here brings it
@@ -2566,7 +2736,7 @@ export class ViewerPresenter {
 
   // refreshParts fetches the datasheet-params join for the open design (WS9-035) and pushes it to
   // the parts panel, a no-op when the panel is unwired. A design with no joined specs pushes an
-  // empty state, and so do a serve started without --params and a fetch failure. The panel then
+  // empty state, and so do a serve started without --datasheets and a fetch failure. The panel then
   // shows its empty hint rather than stale parts from the previous design.
   private async refreshParts(): Promise<void> {
     if (!this.views.parts) return;

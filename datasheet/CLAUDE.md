@@ -29,6 +29,8 @@ This file covers the datasheet tooling, the workbench's drafts, the corpus index
 - **A PR does not build the agnids image** (`images-agnids.yml` runs on a published release, agni 1741). A PR that changes `Dockerfile.agnids` or the pdf2doc locks starts it by hand with `gh workflow run images-agnids.yml --ref <branch>`, which builds both architectures and runs `hack/image_smoke.sh` with the real docling.
 - The workbench saves nothing until an MPN is confirmed.
 - **`/datasheets/resolve/<mpn>/<symbol>` opens a part's listed document with its Candidates panel** (agni 261). Accept verifies the row as the person's and keeps the proposer's `method`. `web/browser/datasheet-resolve.spec.ts` walks it over LM1117 and builds its own agnids.
+- `?page=N` on a resolve URL opens the document at that page, and the viewer's parts panel writes one per citation (agni 1212). `GetDerivation` reruns derive per call for the workbench's gap list and stores nothing.
+- **`DatasheetService` embeds no Unimplemented handler**, so a new rpc's generated Go and its implementation ship in one commit, or the module does not build.
 - **Publishing and the corpus index belong to the datasheet service** (`datasheet/corpus`). Publishing writes `corpus.index.json` (MPN, file, hash, a generation) beside the specs.
 - `agnids index [--check]` rebuilds or verifies the index, and `agnids serve --corpus` refreshes it at start.
 - All of them build from `folder.LoadCorpus`. `LoadSet` makes the same walk, so the index and every eager load agree.
