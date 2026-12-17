@@ -487,6 +487,10 @@ raw-kept conditions, unapplied patches and untyped pins.
   put a false ground on the pad's net.
 - **The gap list is also the diagnostic instrument.** An unknown token is a vocabulary gap that
   names its own fix. A missing column needs a person.
+- **The workbench shows the gap list.** `DatasheetService.GetDerivation` runs the corpus's recipes
+  over one document's doc-IR and returns the manifest, and the workbench's Not extracted section
+  groups its gaps by kind (agni issue 1212). It runs on each call and stores nothing, so the list
+  follows the recipes as they are now. A gap on a table goes to its page.
 - `derive_test.go` asserts that deriving the raw-shaped BSS138 doc-IR reproduces every hand-encoded
   row. A change keeps that or updates the goldens on purpose.
 - Deferred are an ensemble or VLM second path, the verification queue, realtime derivation, curves
@@ -578,6 +582,10 @@ datasheet, part and symbol from a review's unmet entry.
 `/datasheets/resolve/LM1117/VIN` opens LM1117's listed document in the workbench. The Candidates
 panel highlights each proposal's cell. Accept puts the row in the draft, and Publish makes it the
 spec. A candidate with no value has no Accept, so the path works with every proposer off.
+
+`?page=N` opens the document at that page. The viewer's parts panel writes such a link for each
+cited parameter when `agni serve --workbench-url` gives the workbench's address, and links each
+part's MPN to its document (agni issue 1212).
 
 A rule names the parts it could not judge. `Verdict.Missing` names the part, the symbols and the
 corpus's answer, and a review item lists each such part as `Unmet`, even on a pass. The example
