@@ -23,14 +23,19 @@
 // - a row's data-mark-link holds a link that opens the design at the mark, and focuses its row with
 //   data-mark-focused. A link to a mark the revision lacks says so in #mark-note, whose
 //   data-action="open-made-on" opens the revision the mark was made on (#1614)
-// - a finding row's data-action="acknowledge" opens [data-ack-reason], with ack and cancel. Once
-//   personal acknowledgements exist, [data-ack-scope] chooses team or personal. The acknowledged row moves into [data-checks-group="acknowledged"] and carries
-//   data-ack-state, one of acknowledged, changed and missing (#2397, #2398)
+// - a finding row's data-action="acknowledge" opens [data-ack-reason], with ack and cancel. A
+//   signed-in reader's [data-ack-for] select picks who sees it: everyone, me, or one of their groups.
+//   The acknowledged row moves into [data-checks-group="acknowledged"] and carries data-ack-state,
+//   one of acknowledged, changed and missing (#2397, #2398)
 // - the Marks panel's .marks-list-pick chooses the list shown, Acknowledgements included.
 //   [data-marks-file] takes a CSV that becomes a list named after the file, the role="status" line
 //   says what the import did, and data-action="export-marks" saves the list shown as CSV (#2174).
 //   data-action="rename-list" opens [data-list-rename], and data-action="delete-list" deletes a named
 //   list on its second click (#2720)
+//
+// The walk runs on a server of its own with sign-in, since an acknowledgement for oneself needs one.
+// alice walks, and bob is the teammate. bob reads alice's own acknowledgement as a failing finding,
+// and opens each mark's link.
 //
 // After the next revision opens, the reader imports a bring-up list someone sent as CSV: five parts,
 // a net, a pin and a misspelt row. Every name is on both revisions of both walks, since the cut is
@@ -45,14 +50,22 @@ const BRING_UP_MARKS = 7;
 
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
-import { mkdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { launch, viewportFor } from "./browser.js";
+import { freePort, start, type Server } from "./childserver.js";
 import { showPanel } from "./panels.js";
 import { exitCode, table, waitedOn, type Row } from "./exercise-report.js";
 import { picked } from "./picks.js";
 
-const base = (): string => inject("baseUrl");
+const repoRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const PASSWORDS = { alice: "alice's long password", bob: "bob's long password" } as const;
+type Person = keyof typeof PASSWORDS;
+let server: Server;
+const base = (): string => server.base;
 const SHEET = "#svg-view";
 
 // A mark is made on one revision and read on the next. key is the mark's data-mark-key. title is the
@@ -67,7 +80,8 @@ type Mark = {
 };
 // An acknowledgement names a finding by its rule and subject, and after is its state on the next
 // revision.
-type Ack = { rule: string; kind: string; subject: string; scope: "team" | "personal"; reason: string; after: "acknowledged" | "changed" | "missing" };
+// forWhom is the [data-ack-for] choice: everyone, or me for alice alone.
+type Ack = { rule: string; kind: string; subject: string; forWhom: "everyone" | "me"; reason: string; after: "acknowledged" | "changed" | "missing" };
 
 const walks = {
   cut: {
@@ -86,8 +100,8 @@ const walks = {
       { key: "net:/USB Debug, PD/UART3_DEBUG.TX", title: "/USB Debug, PD/UART3_DEBUG.TX", sheet: "USB Debug, PD", note: "debug UART", after: "missing" },
     ] as Mark[],
     acks: [
-      { rule: "bulk-cap", kind: "net", subject: "/Power/USBPD1_HV", scope: "team", reason: "load cap fitted at assembly", after: "changed" },
-      { rule: "single-pin-net", kind: "net", subject: "/USB Debug, PD/UART3_DEBUG.TX", scope: "personal", reason: "debug header pin, fitted on the bench", after: "missing" },
+      { rule: "bulk-cap", kind: "net", subject: "/Power/USBPD1_HV", forWhom: "everyone", reason: "load cap fitted at assembly", after: "changed" },
+      { rule: "single-pin-net", kind: "net", subject: "/USB Debug, PD/UART3_DEBUG.TX", forWhom: "me", reason: "debug header pin, fitted on the bench", after: "missing" },
     ] as Ack[],
     link: "component:C38",
     resolve: ["component:TP76", "pin:R123.1"],
@@ -106,8 +120,8 @@ const walks = {
       { key: "net:/USB Debug, PD/PDC_I2C1_IRQn", title: "/USB Debug, PD/PDC_I2C1_IRQn", sheet: "USB Debug, PD", note: "active low, spell it with an overbar", after: "missing" },
     ] as Mark[],
     acks: [
-      { rule: "reverse-blocking-absent", kind: "net", subject: "VCC_IN", scope: "team", reason: "the supply module blocks reverse current", after: "acknowledged" },
-      { rule: "jetson/active-low-overbar", kind: "net", subject: "/USB Debug, PD/PDC_I2C1_IRQn", scope: "personal", reason: "renamed in rev B", after: "missing" },
+      { rule: "reverse-blocking-absent", kind: "net", subject: "VCC_IN", forWhom: "everyone", reason: "the supply module blocks reverse current", after: "acknowledged" },
+      { rule: "jetson/active-low-overbar", kind: "net", subject: "/USB Debug, PD/PDC_I2C1_IRQn", forWhom: "me", reason: "renamed in rev B", after: "missing" },
     ] as Ack[],
     link: "component:C38",
     resolve: ["component:J12", "pin:R123.1"],
@@ -122,11 +136,47 @@ for (const w of chosen) {
 
 let browser: Browser;
 beforeAll(async () => {
+  const store = pathToFileURL(mkdtempSync(join(tmpdir(), "agni-markup-store-"))).href;
+  for (const [name, password] of Object.entries(PASSWORDS)) {
+    execFileSync(inject("agniBin"), ["users", "add", name, "--store", store, "--password-stdin"], { input: `${password}\n`, cwd: repoRoot });
+  }
+  const port = await freePort();
+  const at = `http://127.0.0.1:${port}`;
+  server = await start({
+    what: "agni serve (markup walk, alice and bob)",
+    command: inject("agniBin"),
+    args: [
+      "serve", "--addr", `127.0.0.1:${port}`, "--auth", "tokens", "--local-accounts", "--store", store,
+      "--mount", "probe=examples/cross-probe-project",
+      "--mount", "jetson=examples/jetson-project",
+      "--model-path", "tools/samples/remote/kicad-models",
+      "--model-var", "ANT3DMDL=tools/samples/remote/antmicro-models/hardware-components",
+      "--web-dir", "web",
+    ],
+    cwd: repoRoot,
+    base: at,
+    health: `${at}/healthz`,
+  });
   browser = await launch();
 }, 180_000);
 afterAll(async () => {
   await browser?.close();
+  await server?.stop();
 });
+
+// signedIn opens url in a fresh browser context as who, through the sign-in form the server sends
+// a page to, and returns the page once the design draws.
+async function signedIn(who: Person, url: string): Promise<Page> {
+  const ctx = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+  const page = await ctx.newPage();
+  await page.goto(url);
+  await page.waitForURL((u) => u.pathname === "/signin", { timeout: 30_000 });
+  await page.locator("#username").fill(who);
+  await page.locator("#password").fill(PASSWORDS[who]);
+  await page.locator('form[action="/signin/local"] button[type="submit"]').click();
+  await page.waitForURL((u) => u.pathname.startsWith("/mounts/"), { timeout: 60_000 });
+  return page;
+}
 
 const closed = new Set((process.env.CLOSED_TICKETS ?? "").split(",").filter((t) => t !== "").map((t) => `#${t.replace(/^#/, "")}`));
 
@@ -185,6 +235,9 @@ async function runChecks(page: Page): Promise<void> {
   for (let i = await twists.count(); i > 0; i--) await twists.first().click({ timeout: 5_000 });
 }
 
+// acked names the step that acknowledges a.
+const acked = (a: Ack): string => `acknowledge ${a.rule} on ${a.subject} for ${a.forWhom === "everyone" ? "everyone" : "myself"}`;
+
 // findingRow is the row of a finding on a subject, an instance row when its rule groups several.
 const findingRow = (page: Page, a: Ack) => page.locator("tr", { has: page.locator(`.check-locate[title^="locate ${a.kind} ${a.subject.replace(/"/g, '\\"')}"]`) }).first();
 
@@ -197,7 +250,9 @@ for (const name of chosen) {
       const passed = new Set<string>();
       const out = process.env.EXERCISE_OUT;
       if (out) mkdirSync(out, { recursive: true });
-      const page = await browser.newPage({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+      const first = `${base()}/mounts/${walk.mount}/${walk.path}/view?mode=svg`;
+      const next = `${base()}/mounts/${walk.mount}/${walk.next}/view?mode=svg`;
+      const page = await signedIn("alice", first);
       const pageErrors: string[] = [];
       page.on("pageerror", (e) => pageErrors.push(String(e)));
 
@@ -226,8 +281,6 @@ for (const name of chosen) {
         if (shut.length > 0) detail += ` (${shut.join(", ")} closed)`;
         rows.push({ step: name, design: label, ms: Date.now() - t0, ...waitedOn(ok, open, detail) });
       };
-      const first = `${base()}/mounts/${walk.mount}/${walk.path}/view?mode=svg`;
-      const next = `${base()}/mounts/${walk.mount}/${walk.next}/view?mode=svg`;
 
       try {
         // The controls pass today. The design opens, each entity to mark can be selected, and the
@@ -264,18 +317,40 @@ for (const name of chosen) {
         });
 
         for (const a of walk.acks) {
-          await step(`acknowledge ${a.rule} on ${a.subject} for ${a.scope === "team" ? "the team" : "myself"}`, { needs: ["the checks raise the findings to acknowledge"], waitsOn: a.scope === "team" ? [] : ["#2398"] }, async () => {
+          await step(acked(a), { needs: ["the checks raise the findings to acknowledge"] }, async () => {
             await showPanel(page, "checks");
             await findingRow(page, a).locator('[data-action="acknowledge"]').click({ timeout: 5_000 });
             await page.locator("[data-ack-reason]").first().fill(a.reason);
-            // The form offers a scope choice only once personal acknowledgements exist (#2398).
-            if (a.scope !== "team") await page.locator(`[data-ack-scope="${a.scope}"]`).first().click({ timeout: 5_000 });
-            await page.keyboard.press("Enter");
+            await page.locator("[data-ack-for]").first().selectOption(a.forWhom, { timeout: 5_000 });
+            await page.locator("[data-ack-reason]").first().press("Enter");
             const grouped = page.locator('[data-checks-group="acknowledged"]').locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`);
             await grouped.first().waitFor({ state: "attached", timeout: 10_000 });
             return `grouped under Acknowledged, "${a.reason}"`;
           });
         }
+
+        // bob, a teammate, runs the checks on the same revision. alice's acknowledgement for everyone
+        // is grouped for him too, and her own one is a failing finding with nothing to say it was
+        // acknowledged.
+        const everyone = walk.acks.find((a) => a.forWhom === "everyone")!;
+        const mine = walk.acks.find((a) => a.forWhom === "me")!;
+        await step(`bob reads ${mine.rule} on ${mine.subject} as failing`, { needs: walk.acks.map(acked) }, async () => {
+          const bob = await signedIn("bob", first);
+          try {
+            await bob.waitForFunction(() => document.querySelectorAll("#svg-view svg *").length > 0, null, { timeout: 120_000 });
+            await runChecks(bob);
+            const grouped = (a: Ack) => bob.locator('[data-checks-group="acknowledged"]').locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`);
+            await grouped(everyone).first().waitFor({ state: "attached", timeout: 10_000 }).catch(() => {
+              throw new Error(`bob does not see ${everyone.rule} on ${everyone.subject} under Acknowledged`);
+            });
+            if ((await grouped(mine).count()) > 0) throw new Error(`bob sees alice's own acknowledgement of ${mine.rule} on ${mine.subject}`);
+            if ((await findingRow(bob, mine).count()) === 0) throw new Error(`bob's checks list no ${mine.rule} on ${mine.subject}`);
+            if (out) await bob.screenshot({ path: join(out, `markup-${n}-bob.png`) }).catch(() => {});
+            return `${everyone.rule} grouped under Acknowledged, ${mine.rule} failing`;
+          } finally {
+            await bob.context().close();
+          }
+        });
 
         // The next day: the reader opens the next revision, and every mark and acknowledgement made on
         // the last one is listed with what became of it.
@@ -325,8 +400,7 @@ for (const name of chosen) {
         });
 
         for (const a of walk.acks) {
-          const made = `acknowledge ${a.rule} on ${a.subject} for ${a.scope === "team" ? "the team" : "myself"}`;
-          await step(`${a.rule} on ${a.subject} reads ${a.after}`, { needs: ["open the next revision", made], waitsOn: a.scope === "team" ? [] : ["#2398"] }, async () => {
+          await step(`${a.rule} on ${a.subject} reads ${a.after}`, { needs: ["open the next revision", acked(a)] }, async () => {
             await runChecks(page);
             const row = page.locator(`[data-ack-state]`, { has: page.locator(`.check-locate[title^="locate ${a.kind} ${a.subject}"]`) }).first();
             await row.waitFor({ state: "attached", timeout: 10_000 });
@@ -374,8 +448,8 @@ for (const name of chosen) {
           if (rows[0] !== "mark,note,status" || JSON.stringify(marks) !== JSON.stringify(want)) throw new Error(`the file holds ${JSON.stringify(rows)}`);
           return `${rows.length - 1} rows: ${marks.join(", ")}`;
         });
-        const team = walk.acks.find((a) => a.scope === "team")!;
-        await step("the acknowledgements export with their reasons", { needs: ["open the next revision", `acknowledge ${team.rule} on ${team.subject} for the team`] }, async () => {
+        const team = walk.acks.find((a) => a.forWhom === "everyone")!;
+        await step("the acknowledgements export with their reasons", { needs: ["open the next revision", acked(team)] }, async () => {
           await showPanel(page, "marks");
           const pick = marksPanel.locator(".marks-list-pick");
           const ackValue = await pick.evaluate((el: HTMLSelectElement) => [...el.options].find((o) => o.textContent?.startsWith("Acknowledgements"))?.value ?? "");
@@ -423,14 +497,14 @@ for (const name of chosen) {
           return "none";
         });
 
-        // These open links in a fresh browser, as a teammate does, so they go after the page error
+        // These open links as bob, the teammate, in a fresh browser, so they go after the page error
         // check.
         const linked = walk.marks.find((m) => m.key === walk.link)!;
         const fresh = async (href: string, body: (p: Page) => Promise<string>): Promise<string> => {
-          const ctx = await browser.newContext({ viewport: viewportFor({ width: 1400, height: 1000 }) });
+          const p = await signedIn("bob", new URL(href, base()).toString());
+          const ctx = p.context();
           try {
-            const p = await ctx.newPage();
-            await p.goto(new URL(href, base()).toString(), { waitUntil: "networkidle" });
+            await p.waitForLoadState("networkidle");
             try {
               return await body(p);
             } finally {
@@ -447,7 +521,7 @@ for (const name of chosen) {
           return fresh(href, async (p) => {
             await picked(p, linked.title);
             await markRow(p, linked.key).and(p.locator("[data-mark-focused]")).waitFor({ state: "visible", timeout: 10_000 });
-            return `${href} opened in a fresh browser with ${linked.title} selected and its note showing`;
+            return `${href} opened for bob with ${linked.title} selected and its note showing`;
           });
         });
 

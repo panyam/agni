@@ -101,7 +101,7 @@ private static final long serialVersionUID = 0L;
   private io.github.panyam.agni.v1.webapi.Mark mark_;
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
@@ -114,7 +114,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
@@ -127,7 +127,7 @@ private static final long serialVersionUID = 0L;
   }
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
@@ -576,7 +576,7 @@ private static final long serialVersionUID = 0L;
         io.github.panyam.agni.v1.webapi.Mark, io.github.panyam.agni.v1.webapi.Mark.Builder, io.github.panyam.agni.v1.webapi.MarkOrBuilder> markBuilder_;
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -588,7 +588,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -604,7 +604,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -623,7 +623,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -642,7 +642,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -668,7 +668,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -686,7 +686,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -699,7 +699,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *
@@ -715,7 +715,7 @@ private static final long serialVersionUID = 0L;
     }
     /**
      * <pre>
-     * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+     * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
      * resolved when it is made resolved. Every other field is set by the server.
      * </pre>
      *

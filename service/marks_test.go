@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"errors"
+	"slices"
 	"testing"
 
 	checkspb "github.com/panyam/agni/gen/go/agni/v1/checks"
@@ -76,13 +77,101 @@ func TestAMarkOnNothingOrOfTheWrongShapeIsRefused(t *testing.T) {
 	}{
 		{"a part the design lacks", &webapi.Mark{Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Component{Component: "C9"}}}, ErrNotFound},
 		{"no anchor", &webapi.Mark{Note: "x"}, ErrInvalidArgument},
-		{"a personal mark", &webapi.Mark{Scope: webapi.MarkScope_MARK_SCOPE_PERSONAL, Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}, ErrInvalidArgument},
+		{"a mark for one user on a server with no sign-in", &webapi.Mark{VisibleTo: []string{"alice"}, Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}, ErrInvalidArgument},
+		{"a pattern in visible_to", &webapi.Mark{VisibleTo: []string{"oidc:*"}, Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}, ErrInvalidArgument},
 		{"an acknowledgement of a net", &webapi.Mark{Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}, Acknowledgement: &webapi.Acknowledgement{Reason: "r"}}, ErrInvalidArgument},
 		{"a finding with no verdict id", ack("", "net", "VBUS", "r"), ErrInvalidArgument},
 	} {
 		if _, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: c.mark}); !errors.Is(err, c.want) {
 			t.Errorf("%s: %v, want %v", c.name, err, c.want)
 		}
+	}
+}
+
+// Alice, bob and carol sign in to one server, and carol's sign-in carries the hw group. Alice
+// acknowledges three findings: one for everyone, one for herself and one for the hw group.
+func TestAMarkShowsToItsAuthorAndTheReadersItsVisibleToNames(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	as := func(who string, claims ...string) context.Context {
+		return WithCaller(context.Background(), Caller{Subject: who, Claims: claims})
+	}
+	alice, bob, carol := as("alice"), as("bob"), as("carol", "oidc:group:hw")
+	made := map[string]*webapi.Mark{}
+	for _, c := range []struct {
+		verdict string
+		to      []string
+		want    []string
+	}{
+		{"bulk-cap:(net:VBUS)", []string{"*"}, []string{"*"}},
+		{"bulk-cap:(net:GND)", nil, []string{"alice"}},
+		{"bulk-cap:(component:C1)", []string{"oidc:group:hw", "oidc:group:hw"}, []string{"oidc:group:hw"}},
+	} {
+		m := ack(c.verdict, "net", "VBUS", "r")
+		m.VisibleTo = c.to
+		kept, err := svc.CreateMark(alice, &webapi.CreateMarkRequest{Snapshot: snap, Mark: m})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(kept.GetVisibleTo(), c.want) {
+			t.Errorf("%s asked for %q and kept %q, want %q", c.verdict, c.to, kept.GetVisibleTo(), c.want)
+		}
+		made[c.verdict] = kept
+	}
+	for _, c := range []struct {
+		who  string
+		ctx  context.Context
+		sees []string
+	}{
+		{"alice", alice, []string{"bulk-cap:(component:C1)", "bulk-cap:(net:GND)", "bulk-cap:(net:VBUS)"}},
+		{"bob", bob, []string{"bulk-cap:(net:VBUS)"}},
+		{"carol", carol, []string{"bulk-cap:(component:C1)", "bulk-cap:(net:VBUS)"}},
+	} {
+		list, err := svc.ListMarks(c.ctx, &webapi.ListMarksRequest{Snapshot: snap})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, m := range list.GetMarks() {
+			got = append(got, m.GetAnchor().GetFinding().GetVerdictId())
+		}
+		slices.Sort(got)
+		if !slices.Equal(got, c.sees) {
+			t.Errorf("%s lists %q, want %q", c.who, got, c.sees)
+		}
+	}
+	mine := made["bulk-cap:(net:GND)"].GetName()
+	if _, err := svc.GetMark(bob, &webapi.GetMarkRequest{Name: mine}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("bob got alice's own mark: %v, want NOT_FOUND", err)
+	}
+	if _, err := svc.UpdateMark(bob, &webapi.UpdateMarkRequest{Mark: &webapi.Mark{Name: mine, Note: "x"}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"note"}}}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("bob updated alice's own mark: %v, want NOT_FOUND", err)
+	}
+	if _, err := svc.DeleteMark(bob, &webapi.DeleteMarkRequest{Name: mine}); !errors.Is(err, ErrNotFound) {
+		t.Errorf("bob deleted alice's own mark: %v, want NOT_FOUND", err)
+	}
+}
+
+// A server with no sign-in keeps every mark for everyone, so agni open's marks show to anyone who
+// opens the design.
+func TestAMarkOnAServerWithNoSignInShowsToEveryone(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	for _, to := range [][]string{nil, {"*"}} {
+		m := ack("bulk-cap:(net:VBUS)", "net", "VBUS", "r")
+		m.VisibleTo = to
+		kept, err := svc.CreateMark(context.Background(), &webapi.CreateMarkRequest{Snapshot: snap, Mark: m})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(kept.GetVisibleTo(), []string{"*"}) {
+			t.Errorf("visible_to %q kept as %q, want [*]", to, kept.GetVisibleTo())
+		}
+	}
+	list, err := svc.ListMarks(WithCaller(context.Background(), Caller{Subject: "bob"}), &webapi.ListMarksRequest{Snapshot: snap})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list.GetMarks()) != 2 {
+		t.Errorf("a signed-in reader lists %d of the two marks, want both", len(list.GetMarks()))
 	}
 }
 
@@ -265,5 +354,28 @@ func TestAListRenamesAndDeletesWithItsMarks(t *testing.T) {
 	}
 	if got := lists(); got["b"] != 0 || got["c"] != 1 || got["ack"] != 1 {
 		t.Errorf("after deleting b the lists hold %v", got)
+	}
+}
+
+// BatchCreateMarks keeps each mark's visible_to by CreateMark's rules (agni issue 2398).
+func TestABatchKeepsEachMarksVisibleTo(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	alice := WithCaller(context.Background(), Caller{Subject: "alice"})
+	resp, err := svc.BatchCreateMarks(alice, &webapi.BatchCreateMarksRequest{Snapshot: snap, Marks: []*webapi.Mark{
+		{Anchor: onPart("C1")},
+		{Anchor: onPart("U1"), VisibleTo: []string{"*"}},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got [][]string
+	for _, m := range resp.GetMarks() {
+		got = append(got, m.GetVisibleTo())
+	}
+	if len(got) != 2 || !slices.Equal(got[0], []string{"alice"}) || !slices.Equal(got[1], []string{"*"}) {
+		t.Errorf("kept visible_to %q, want [alice] then [*]", got)
+	}
+	if _, err := svc.BatchCreateMarks(context.Background(), &webapi.BatchCreateMarksRequest{Snapshot: snap, Marks: []*webapi.Mark{{Anchor: onPart("C1"), VisibleTo: []string{"alice"}}}}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("a batch naming alice on a server with no sign-in answered %v, want INVALID_ARGUMENT", err)
 	}
 }

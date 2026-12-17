@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { findingsPanelIsland } from "./findingspanel.jsx";
+import { findingsPanelIsland, signedInFrom, type SignedIn } from "./findingspanel.jsx";
 import type { FindingItem, FindingsState, VerdictItem } from "./findings.js";
 
 function f(over: Partial<FindingItem>): FindingItem {
@@ -591,18 +591,18 @@ describe("a rule group links to the rule's reference page", () => {
 });
 
 describe("acknowledging a finding (agni issue 2397)", () => {
-  function mountAck(over: Partial<FindingsState>) {
+  function mountAck(over: Partial<FindingsState>, signedIn?: SignedIn) {
     const onAcknowledge = vi.fn();
     const onUnacknowledge = vi.fn();
     const el = document.createElement("div");
     document.body.appendChild(el);
-    const panel = findingsPanelIsland(el, null, { onSelect: vi.fn(), onLocateContext: vi.fn(), onRun: vi.fn(), onSelectVerdict: vi.fn(), onAcknowledge, onUnacknowledge });
+    const panel = findingsPanelIsland(el, null, { onSelect: vi.fn(), onLocateContext: vi.fn(), onRun: vi.fn(), onSelectVerdict: vi.fn(), onAcknowledge, onUnacknowledge, signedIn });
     panel.island.activate();
     panel.view.setState(state(over));
     return { el, onAcknowledge, onUnacknowledge };
   }
   const rail = f({ rule: "bulk-cap", subject: "VBUS", verdictIds: ["bulk-cap:(net:VBUS)"] });
-  const ack = { name: "marks/k.m1234567", reason: "load cap fitted at assembly", author: "ana", when: "2026-12-13", why: "" };
+  const ack = { name: "marks/k.m1234567", reason: "load cap fitted at assembly", author: "ana", when: "2026-12-13", why: "", audience: ["*"] };
 
   it("offers Acknowledge on a finding only when the server keeps marks", () => {
     expect(mountAck({ findings: [rail] }).el.querySelector('[data-action="acknowledge"]')).toBeNull();
@@ -617,7 +617,7 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     input.value = "load cap fitted at assembly";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     el.querySelector<HTMLFormElement>(".check-ack-form")!.requestSubmit();
-    expect(onAcknowledge).toHaveBeenCalledWith(rail, "load cap fitted at assembly");
+    expect(onAcknowledge).toHaveBeenCalledWith(rail, "load cap fitted at assembly", ["*"]);
   });
 
   // The reason is optional (agni issue 2567). It replaces #2565's required reason.
@@ -629,7 +629,7 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     input.value = "   ";
     input.dispatchEvent(new Event("input", { bubbles: true }));
     el.querySelector<HTMLFormElement>(".check-ack-form")!.requestSubmit();
-    expect(onAcknowledge).toHaveBeenCalledWith(rail, "");
+    expect(onAcknowledge).toHaveBeenCalledWith(rail, "", ["*"]);
     document.body.replaceChildren();
     const listed = mountAck({ findings: [], acknowledged: [{ ...rail, ack: { ...ack, reason: "", state: "acknowledged" } }], canAcknowledge: true }).el;
     expect(listed.querySelector('[data-checks-group="acknowledged"] .check-ack-reason')!.textContent).toBe("no reason given");
@@ -665,5 +665,72 @@ describe("acknowledging a finding (agni issue 2397)", () => {
     expect(row.textContent).toContain("C38 value C_100n_0402 to C_220n_0402");
     expect(el.querySelector('[data-checks-group="acknowledged"]')).toBeNull();
     expect(row.querySelector('[data-action="acknowledge"]')).toBeNull();
+  });
+
+  // agni issue 2398. carol is signed in, and her sign-in carries the hw group.
+  const carol: SignedIn = { person: "carol", groups: ["oidc:group:hw"] };
+
+  it("offers no audience choice when nobody is signed in", () => {
+    const { el } = mountAck({ findings: [rail], canAcknowledge: true });
+    el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
+    expect(el.querySelector("[data-ack-for]")).toBeNull();
+  });
+
+  it("lets a signed-in reader acknowledge for everyone, for themselves or for one of their groups", () => {
+    for (const [pick, want] of [
+      ["everyone", ["*"]],
+      ["me", ["carol"]],
+      ["oidc:group:hw", ["oidc:group:hw"]],
+    ] as const) {
+      document.body.replaceChildren();
+      const { el, onAcknowledge } = mountAck({ findings: [rail], canAcknowledge: true }, carol);
+      el.querySelector<HTMLButtonElement>('[data-action="acknowledge"]')!.click();
+      const select = el.querySelector<HTMLSelectElement>("[data-ack-for]")!;
+      expect([...select.options].map((o) => [o.value, o.textContent])).toEqual([
+        ["everyone", "everyone"],
+        ["me", "only me"],
+        ["oidc:group:hw", "oidc:group:hw"],
+      ]);
+      select.value = pick;
+      select.dispatchEvent(new Event("change", { bubbles: true }));
+      el.querySelector<HTMLFormElement>(".check-ack-form")!.requestSubmit();
+      expect(onAcknowledge).toHaveBeenCalledWith(rail, "", [...want]);
+    }
+  });
+
+  it("labels an acknowledged row with who sees it when that is not everyone", () => {
+    const row = (audience: string[]) => {
+      document.body.replaceChildren();
+      const { el } = mountAck({ findings: [], acknowledged: [{ ...rail, ack: { ...ack, state: "acknowledged", audience } }], canAcknowledge: true }, carol);
+      return el.querySelector<HTMLElement>('[data-checks-group="acknowledged"] tr')!;
+    };
+    for (const [audience, kind, label] of [
+      [["*"], "everyone", null],
+      [["carol"], "me", "only you"],
+      [["oidc:group:hw"], "some", "for oidc:group:hw"],
+    ] as const) {
+      const r = row([...audience]);
+      expect(r.dataset.ackAudience).toBe(kind);
+      expect(r.querySelector(".check-ack-for")?.textContent ?? null).toBe(label);
+    }
+  });
+
+  it("lists an acknowledgement the run no longer raises apart, saying its subject is missing", () => {
+    const gone = { ...rail, ack: { ...ack, state: "missing" as const, why: "nothing in the revision matches", audience: ["carol"] } };
+    const { el, onUnacknowledge } = mountAck({ findings: [], notRaised: [gone], canAcknowledge: true }, carol);
+    const row = el.querySelector<HTMLElement>('[data-checks-group="not-raised"] tr[data-ack-state="missing"]')!;
+    expect(row.querySelector<HTMLButtonElement>('.check-locate[title="locate net VBUS"]')!.disabled).toBe(true);
+    expect(row.querySelector(".check-ack-gone")!.textContent).toBe("missing on this revision: nothing in the revision matches");
+    expect(row.querySelector(".check-ack-for")!.textContent).toBe("only you");
+    expect(el.querySelector('[data-checks-group="acknowledged"]')).toBeNull();
+    row.querySelector<HTMLButtonElement>('[data-action="unacknowledge"]')!.click();
+    expect(onUnacknowledge).toHaveBeenCalledWith("marks/k.m1234567");
+  });
+
+  it("reads the signed-in reader and their groups from the viewer shell", () => {
+    expect(signedInFrom({ person: "", groups: "" })).toBeUndefined();
+    expect(signedInFrom(undefined)).toBeUndefined();
+    expect(signedInFrom({ person: "carol", groups: "oidc:group:hw github:org:acme" })).toEqual({ person: "carol", groups: ["oidc:group:hw", "github:org:acme"] });
+    expect(signedInFrom({ person: "carol", groups: "" })).toEqual({ person: "carol", groups: [] });
   });
 });

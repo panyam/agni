@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -19,25 +20,34 @@ import (
 
 var updateVerdictGolden = flag.Bool("update-verdict-golden", false, "rewrite testdata/verdicts.golden from this build")
 
-// verdictCorpus lists every design file under the examples and the fetched sample boards that a
-// reader claims as a netlist, by its path from the repo root.
+// verdictCorpus lists every design file that a reader claims as a netlist, by its path from the repo
+// root. Under examples it keeps only the files git tracks, so a board an exercise copies in, such as
+// `make -C examples/jetson-project board`, leaves the record alone (agni issue 2703). The fetched
+// sample boards are never tracked, so it walks their folder.
 func verdictCorpus(t *testing.T) []string {
 	t.Helper()
-	var out []string
-	for _, root := range []string{"examples", "tools/samples/boards"} {
-		_ = filepath.WalkDir(filepath.Join("../..", root), func(path string, e fs.DirEntry, err error) error {
-			if err != nil {
-				return nil
-			}
-			if e.IsDir() && (e.Name() == "node_modules" || e.Name() == "testdata") {
-				return filepath.SkipDir
-			}
-			if !e.IsDir() && formats.HasNetlist(path) {
-				out = append(out, path)
-			}
-			return nil
-		})
+	tracked, err := exec.Command("git", "-C", "../..", "ls-files", "-z", "examples").Output()
+	if err != nil {
+		t.Fatalf("listing the examples git tracks: %v", err)
 	}
+	var out []string
+	for _, rel := range strings.Split(string(tracked), "\x00") {
+		if rel != "" && !strings.Contains("/"+rel, "/testdata/") && !strings.Contains("/"+rel, "/node_modules/") && formats.HasNetlist(rel) {
+			out = append(out, filepath.Join("../..", rel))
+		}
+	}
+	_ = filepath.WalkDir(filepath.Join("../..", "tools/samples/boards"), func(path string, e fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		if e.IsDir() && (e.Name() == "node_modules" || e.Name() == "testdata") {
+			return filepath.SkipDir
+		}
+		if !e.IsDir() && formats.HasNetlist(path) {
+			out = append(out, path)
+		}
+		return nil
+	})
 	sort.Strings(out)
 	return out
 }

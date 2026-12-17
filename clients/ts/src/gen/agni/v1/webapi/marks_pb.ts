@@ -14,7 +14,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file agni/v1/webapi/marks.proto.
  */
 export const file_agni_v1_webapi_marks: GenFile = /*@__PURE__*/
-  fileDesc("ChphZ25pL3YxL3dlYmFwaS9tYXJrcy5wcm90bxIOYWduaS52MS53ZWJhcGkiqwQKBE1hcmsSDAoEbmFtZRgBIAEoCRIOCgZkZXNpZ24YAiABKAkSDgoGc2VyaWVzGAMgASgJEioKBmFuY2hvchgEIAEoCzIaLmFnbmkudjEud2ViYXBpLk1hcmtBbmNob3ISDAoEbm90ZRgFIAEoCRIqCgZzdGF0dXMYBiABKA4yGi5hZ25pLnYxLndlYmFwaS5NYXJrU3RhdHVzEigKBXNjb3BlGAcgASgOMhkuYWduaS52MS53ZWJhcGkuTWFya1Njb3BlEjgKD2Fja25vd2xlZGdlbWVudBgIIAEoCzIfLmFnbmkudjEud2ViYXBpLkFja25vd2xlZGdlbWVudBIOCgZhdXRob3IYCSABKAkSLwoLY3JlYXRlX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEi8KC3VwZGF0ZV90aW1lGAsgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcBI0CghyZWNvcmRlZBgMIAMoCzIiLmFnbmkudjEud2ViYXBpLk1hcmsuUmVjb3JkZWRFbnRyeRIsCgdyZWFkaW5nGA0gASgOMhsuYWduaS52MS53ZWJhcGkuTWFya1JlYWRpbmcSFgoOcmVhZGluZ19yZWFzb24YDiABKAkSDAoEbGlzdBgPIAEoCRovCg1SZWNvcmRlZEVudHJ5EgsKA2tleRgBIAEoCRINCgV2YWx1ZRgCIAEoCToCOAEikAEKCk1hcmtBbmNob3ISEwoJY29tcG9uZW50GAEgASgJSAASJgoDcGluGAIgASgLMhcuYWduaS52MS53ZWJhcGkuTWFya1BpbkgAEg0KA25ldBgDIAEoCUgAEi4KB2ZpbmRpbmcYBiABKAsyGy5hZ25pLnYxLndlYmFwaS5NYXJrRmluZGluZ0gAQgYKBGtpbmQiIwoHTWFya1BpbhILCgNyZWYYASABKAkSCwoDcGluGAIgASgJIlkKC01hcmtGaW5kaW5nEhIKCnZlcmRpY3RfaWQYASABKAkSDAoEcnVsZRgCIAEoCRIoCgdzdWJqZWN0GAMgASgLMhcuYWduaS52MS5jaGVja3MuU3ViamVjdCIhCg9BY2tub3dsZWRnZW1lbnQSDgoGcmVhc29uGAEgASgJIiQKEExpc3RNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkiOAoRTGlzdE1hcmtzUmVzcG9uc2USIwoFbWFya3MYASADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIh4KDkdldE1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiSQoRQ3JlYXRlTWFya1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIgoEbWFyaxgCIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsiaAoRVXBkYXRlTWFya1JlcXVlc3QSIgoEbWFyaxgBIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiEKEURlbGV0ZU1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiUAoXQmF0Y2hDcmVhdGVNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIwoFbWFya3MYAiADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIlIKGEJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRIjCgVtYXJrcxgBIAMoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSEQoJbm90X2ZvdW5kGAIgAygFIkkKFVJlbmFtZU1hcmtMaXN0UmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIMCgRsaXN0GAIgASgJEhAKCG5ld19saXN0GAMgASgJIicKFlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USDQoFbW92ZWQYASABKAUiNwoVRGVsZXRlTWFya0xpc3RSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEgwKBGxpc3QYAiABKAkiKQoWRGVsZXRlTWFya0xpc3RSZXNwb25zZRIPCgdkZWxldGVkGAEgASgFKlkKCk1hcmtTdGF0dXMSGwoXTUFSS19TVEFUVVNfVU5TUEVDSUZJRUQQABIUChBNQVJLX1NUQVRVU19PUEVOEAESGAoUTUFSS19TVEFUVVNfUkVTT0xWRUQQAipVCglNYXJrU2NvcGUSGgoWTUFSS19TQ09QRV9VTlNQRUNJRklFRBAAEhMKD01BUktfU0NPUEVfVEVBTRABEhcKE01BUktfU0NPUEVfUEVSU09OQUwQAip7CgtNYXJrUmVhZGluZxIcChhNQVJLX1JFQURJTkdfVU5TUEVDSUZJRUQQABIaChZNQVJLX1JFQURJTkdfVU5DSEFOR0VEEAESGAoUTUFSS19SRUFESU5HX0NIQU5HRUQQAhIYChRNQVJLX1JFQURJTkdfTUlTU0lORxADMqAFCgtNYXJrU2VydmljZRJQCglMaXN0TWFya3MSIC5hZ25pLnYxLndlYmFwaS5MaXN0TWFya3NSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlzdE1hcmtzUmVzcG9uc2USPwoHR2V0TWFyaxIeLmFnbmkudjEud2ViYXBpLkdldE1hcmtSZXF1ZXN0GhQuYWduaS52MS53ZWJhcGkuTWFyaxJFCgpDcmVhdGVNYXJrEiEuYWduaS52MS53ZWJhcGkuQ3JlYXRlTWFya1JlcXVlc3QaFC5hZ25pLnYxLndlYmFwaS5NYXJrEmUKEEJhdGNoQ3JlYXRlTWFya3MSJy5hZ25pLnYxLndlYmFwaS5CYXRjaENyZWF0ZU1hcmtzUmVxdWVzdBooLmFnbmkudjEud2ViYXBpLkJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRJfCg5SZW5hbWVNYXJrTGlzdBIlLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVxdWVzdBomLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USXwoORGVsZXRlTWFya0xpc3QSJS5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlc3BvbnNlEkUKClVwZGF0ZU1hcmsSIS5hZ25pLnYxLndlYmFwaS5VcGRhdGVNYXJrUmVxdWVzdBoULmFnbmkudjEud2ViYXBpLk1hcmsSRwoKRGVsZXRlTWFyaxIhLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1hcmtSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Qi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
+  fileDesc("ChphZ25pL3YxL3dlYmFwaS9tYXJrcy5wcm90bxIOYWduaS52MS53ZWJhcGkiogQKBE1hcmsSDAoEbmFtZRgBIAEoCRIOCgZkZXNpZ24YAiABKAkSDgoGc2VyaWVzGAMgASgJEioKBmFuY2hvchgEIAEoCzIaLmFnbmkudjEud2ViYXBpLk1hcmtBbmNob3ISDAoEbm90ZRgFIAEoCRIqCgZzdGF0dXMYBiABKA4yGi5hZ25pLnYxLndlYmFwaS5NYXJrU3RhdHVzEjgKD2Fja25vd2xlZGdlbWVudBgIIAEoCzIfLmFnbmkudjEud2ViYXBpLkFja25vd2xlZGdlbWVudBIOCgZhdXRob3IYCSABKAkSEgoKdmlzaWJsZV90bxgQIAMoCRIvCgtjcmVhdGVfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXASLwoLdXBkYXRlX3RpbWUYCyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wEjQKCHJlY29yZGVkGAwgAygLMiIuYWduaS52MS53ZWJhcGkuTWFyay5SZWNvcmRlZEVudHJ5EiwKB3JlYWRpbmcYDSABKA4yGy5hZ25pLnYxLndlYmFwaS5NYXJrUmVhZGluZxIWCg5yZWFkaW5nX3JlYXNvbhgOIAEoCRIMCgRsaXN0GA8gASgJGi8KDVJlY29yZGVkRW50cnkSCwoDa2V5GAEgASgJEg0KBXZhbHVlGAIgASgJOgI4AUoECAcQCFIFc2NvcGUikAEKCk1hcmtBbmNob3ISEwoJY29tcG9uZW50GAEgASgJSAASJgoDcGluGAIgASgLMhcuYWduaS52MS53ZWJhcGkuTWFya1BpbkgAEg0KA25ldBgDIAEoCUgAEi4KB2ZpbmRpbmcYBiABKAsyGy5hZ25pLnYxLndlYmFwaS5NYXJrRmluZGluZ0gAQgYKBGtpbmQiIwoHTWFya1BpbhILCgNyZWYYASABKAkSCwoDcGluGAIgASgJIlkKC01hcmtGaW5kaW5nEhIKCnZlcmRpY3RfaWQYASABKAkSDAoEcnVsZRgCIAEoCRIoCgdzdWJqZWN0GAMgASgLMhcuYWduaS52MS5jaGVja3MuU3ViamVjdCIhCg9BY2tub3dsZWRnZW1lbnQSDgoGcmVhc29uGAEgASgJIiQKEExpc3RNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkiOAoRTGlzdE1hcmtzUmVzcG9uc2USIwoFbWFya3MYASADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIh4KDkdldE1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiSQoRQ3JlYXRlTWFya1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIgoEbWFyaxgCIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsiaAoRVXBkYXRlTWFya1JlcXVlc3QSIgoEbWFyaxgBIAEoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSLwoLdXBkYXRlX21hc2sYAiABKAsyGi5nb29nbGUucHJvdG9idWYuRmllbGRNYXNrIiEKEURlbGV0ZU1hcmtSZXF1ZXN0EgwKBG5hbWUYASABKAkiUAoXQmF0Y2hDcmVhdGVNYXJrc1JlcXVlc3QSEAoIc25hcHNob3QYASABKAkSIwoFbWFya3MYAiADKAsyFC5hZ25pLnYxLndlYmFwaS5NYXJrIlIKGEJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRIjCgVtYXJrcxgBIAMoCzIULmFnbmkudjEud2ViYXBpLk1hcmsSEQoJbm90X2ZvdW5kGAIgAygFIkkKFVJlbmFtZU1hcmtMaXN0UmVxdWVzdBIQCghzbmFwc2hvdBgBIAEoCRIMCgRsaXN0GAIgASgJEhAKCG5ld19saXN0GAMgASgJIicKFlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USDQoFbW92ZWQYASABKAUiNwoVRGVsZXRlTWFya0xpc3RSZXF1ZXN0EhAKCHNuYXBzaG90GAEgASgJEgwKBGxpc3QYAiABKAkiKQoWRGVsZXRlTWFya0xpc3RSZXNwb25zZRIPCgdkZWxldGVkGAEgASgFKlkKCk1hcmtTdGF0dXMSGwoXTUFSS19TVEFUVVNfVU5TUEVDSUZJRUQQABIUChBNQVJLX1NUQVRVU19PUEVOEAESGAoUTUFSS19TVEFUVVNfUkVTT0xWRUQQAip7CgtNYXJrUmVhZGluZxIcChhNQVJLX1JFQURJTkdfVU5TUEVDSUZJRUQQABIaChZNQVJLX1JFQURJTkdfVU5DSEFOR0VEEAESGAoUTUFSS19SRUFESU5HX0NIQU5HRUQQAhIYChRNQVJLX1JFQURJTkdfTUlTU0lORxADMqAFCgtNYXJrU2VydmljZRJQCglMaXN0TWFya3MSIC5hZ25pLnYxLndlYmFwaS5MaXN0TWFya3NSZXF1ZXN0GiEuYWduaS52MS53ZWJhcGkuTGlzdE1hcmtzUmVzcG9uc2USPwoHR2V0TWFyaxIeLmFnbmkudjEud2ViYXBpLkdldE1hcmtSZXF1ZXN0GhQuYWduaS52MS53ZWJhcGkuTWFyaxJFCgpDcmVhdGVNYXJrEiEuYWduaS52MS53ZWJhcGkuQ3JlYXRlTWFya1JlcXVlc3QaFC5hZ25pLnYxLndlYmFwaS5NYXJrEmUKEEJhdGNoQ3JlYXRlTWFya3MSJy5hZ25pLnYxLndlYmFwaS5CYXRjaENyZWF0ZU1hcmtzUmVxdWVzdBooLmFnbmkudjEud2ViYXBpLkJhdGNoQ3JlYXRlTWFya3NSZXNwb25zZRJfCg5SZW5hbWVNYXJrTGlzdBIlLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVxdWVzdBomLmFnbmkudjEud2ViYXBpLlJlbmFtZU1hcmtMaXN0UmVzcG9uc2USXwoORGVsZXRlTWFya0xpc3QSJS5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlcXVlc3QaJi5hZ25pLnYxLndlYmFwaS5EZWxldGVNYXJrTGlzdFJlc3BvbnNlEkUKClVwZGF0ZU1hcmsSIS5hZ25pLnYxLndlYmFwaS5VcGRhdGVNYXJrUmVxdWVzdBoULmFnbmkudjEud2ViYXBpLk1hcmsSRwoKRGVsZXRlTWFyaxIhLmFnbmkudjEud2ViYXBpLkRlbGV0ZU1hcmtSZXF1ZXN0GhYuZ29vZ2xlLnByb3RvYnVmLkVtcHR5Qi5aLGdpdGh1Yi5jb20vcGFueWFtL2FnbmkvZ2VuL2dvL2FnbmkvdjEvd2ViYXBpYgZwcm90bzM", [file_agni_v1_checks_checks, file_google_protobuf_empty, file_google_protobuf_field_mask, file_google_protobuf_timestamp]);
 
 /**
  * Mark is a note anchored to one place in a design.
@@ -62,11 +62,6 @@ export type Mark = Message<"agni.v1.webapi.Mark"> & {
   status: MarkStatus;
 
   /**
-   * @generated from field: agni.v1.webapi.MarkScope scope = 7;
-   */
-  scope: MarkScope;
-
-  /**
    * acknowledgement is set on a mark anchored to a finding that acknowledges it.
    *
    * @generated from field: agni.v1.webapi.Acknowledgement acknowledgement = 8;
@@ -79,6 +74,19 @@ export type Mark = Message<"agni.v1.webapi.Mark"> & {
    * @generated from field: string author = 9;
    */
   author: string;
+
+  /**
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   *
+   * @generated from field: repeated string visible_to = 16;
+   */
+  visibleTo: string[];
 
   /**
    * @generated from field: google.protobuf.Timestamp create_time = 10;
@@ -320,7 +328,7 @@ export type CreateMarkRequest = Message<"agni.v1.webapi.CreateMarkRequest"> & {
   snapshot: string;
 
   /**
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    *
    * @generated from field: agni.v1.webapi.Mark mark = 2;
@@ -547,34 +555,6 @@ export const MarkStatusSchema: GenEnum<MarkStatus> = /*@__PURE__*/
   enumDesc(file_agni_v1_webapi_marks, 0);
 
 /**
- * MarkScope says who sees a mark. A personal mark shows only to its author.
- *
- * @generated from enum agni.v1.webapi.MarkScope
- */
-export enum MarkScope {
-  /**
-   * @generated from enum value: MARK_SCOPE_UNSPECIFIED = 0;
-   */
-  UNSPECIFIED = 0,
-
-  /**
-   * @generated from enum value: MARK_SCOPE_TEAM = 1;
-   */
-  TEAM = 1,
-
-  /**
-   * @generated from enum value: MARK_SCOPE_PERSONAL = 2;
-   */
-  PERSONAL = 2,
-}
-
-/**
- * Describes the enum agni.v1.webapi.MarkScope.
- */
-export const MarkScopeSchema: GenEnum<MarkScope> = /*@__PURE__*/
-  enumDesc(file_agni_v1_webapi_marks, 1);
-
-/**
  * MarkReading is what became of a mark's anchor on the design it was read against.
  *
  * @generated from enum agni.v1.webapi.MarkReading
@@ -611,7 +591,7 @@ export enum MarkReading {
  * Describes the enum agni.v1.webapi.MarkReading.
  */
 export const MarkReadingSchema: GenEnum<MarkReading> = /*@__PURE__*/
-  enumDesc(file_agni_v1_webapi_marks, 2);
+  enumDesc(file_agni_v1_webapi_marks, 1);
 
 /**
  * MarkService keeps marks, notes anchored to one place in a design and read again on every revision

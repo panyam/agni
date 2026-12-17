@@ -788,6 +788,29 @@ describe("ViewerPresenter", () => {
     expect(last.findings.map((f: FindingItem) => [f.subject, f.ack?.state ?? ""])).toEqual([["B", "changed"], ["C", ""]]);
   });
 
+  // An acknowledgement whose finding the run no longer raises is listed apart with its reading, and
+  // one on a rule the run did not answer is left out (agni issues 2397, 2398).
+  it("lists an acknowledgement the run no longer raises, and none for a rule it did not run", async () => {
+    const h = harness();
+    const raised = { rule: "single-pin-net", severity: "info", subject: { kind: "net", ref: "A", pin: "" }, message: "stub", verdictIds: ["single-pin-net:(net:A)"] };
+    h.checkDesign.mockResolvedValueOnce({ findings: [raised] });
+    const ackOf = (rule: string, ref: string, reading: MarkReading) => ({
+      name: `marks/k.m${ref.toLowerCase()}aaaaaa`,
+      anchor: { kind: { case: "finding", value: { verdictId: `${rule}:(net:${ref})`, rule, subject: { kind: "net", ref, pin: "" } } } },
+      acknowledgement: { reason: `why ${ref}` },
+      author: "ana",
+      visibleTo: ["ana"],
+      reading,
+      readingReason: reading === MarkReading.MISSING ? "nothing in the revision matches" : "",
+    });
+    const listMarks = vi.fn(async () => ({ marks: [ackOf("single-pin-net", "A", MarkReading.UNCHANGED), ackOf("single-pin-net", "GONE", MarkReading.MISSING), ackOf("bulk-cap", "B", MarkReading.MISSING)] }));
+    h.presenter.useMarks({ listMarks } as never);
+    await openAndCheck(h, "m", "board.edn");
+    const last = lastFindings(h);
+    expect(last.acknowledged.map((f: FindingItem) => f.subject)).toEqual(["A"]);
+    expect(last.notRaised.map((f: FindingItem) => [f.rule, f.kind, f.subject, f.ack?.state, f.ack?.why, f.ack?.audience])).toEqual([["single-pin-net", "net", "GONE", "missing", "nothing in the revision matches", ["ana"]]]);
+  });
+
   // A click on an acknowledged finding locates it as a failing one would, so Properties and the
   // canvas follow it.
   it("selects an acknowledged finding when it is clicked under Acknowledged", async () => {

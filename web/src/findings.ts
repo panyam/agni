@@ -123,6 +123,9 @@ export interface AckView {
   when: string;
   state: "acknowledged" | "changed" | "missing";
   why: string;
+  // audience is the mark's visible_to: ["*"] for everyone, or the users and groups it shows to
+  // besides its author (agni issue 2398).
+  audience: string[];
 }
 
 // SkippedRuleItem is one selected rule that could not evaluate, with the reason the ENGINE gave.
@@ -138,6 +141,9 @@ export interface FindingsState {
   // their verdicts, and the panel lists them apart, so counts of failing findings leave them out
   // (agni issue 2397).
   acknowledged?: FindingItem[];
+  // notRaised holds the acknowledged findings the run no longer raises, each with its ack read
+  // against the open revision: missing when its subject is gone (agni issue 2397's design table).
+  notRaised?: FindingItem[];
   // canAcknowledge is true when the server keeps marks, so the panel offers Acknowledge.
   canAcknowledge?: boolean;
   // verdicts is the CONSIDERED SET for the same run, what each converted rule concluded about every

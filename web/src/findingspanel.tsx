@@ -58,10 +58,13 @@ function ChecksPanel(props: {
   // onSave saves the run as the check report page or the results document (agni issue 127), or as
   // csv tables (agni issue 956). Absent, the panel offers no save.
   onSave?: (format: "html" | "json" | "csv") => void;
-  // onAcknowledge keeps a team acknowledgement of a finding with a reason, and onUnacknowledge takes
-  // one back (agni issue 2397). Absent, the panel offers neither.
-  onAcknowledge?: (f: FindingItem, reason: string) => void;
+  // onAcknowledge keeps an acknowledgement of a finding with a reason, shown to visibleTo, and
+  // onUnacknowledge takes one back (agni issues 2397, 2398). Absent, the panel offers neither.
+  onAcknowledge?: (f: FindingItem, reason: string, visibleTo: string[]) => void;
   onUnacknowledge?: (name: string) => void;
+  // signedIn names the reader and their groups. Absent, nobody is signed in, every acknowledgement is
+  // for everyone, and the form offers no choice.
+  signedIn?: SignedIn;
 }) {
   // A report describes a run, so it can be saved only once every selected rule has run and nothing
   // is running.
@@ -328,7 +331,7 @@ function ChecksPanel(props: {
                       </tr>
                     </Show>
                     <Show when={sec.value === null || !collapsed().has(sec.value!)}>
-                      <For each={sec.rows}>{(row) => <Row row={row} state={props.state} onSelect={props.onSelect} onLocateContext={props.onLocateContext} expanded={expanded} toggleRow={toggleRow} summaries={() => props.state().ruleSummaries} onAcknowledge={props.onAcknowledge} />}</For>
+                      <For each={sec.rows}>{(row) => <Row row={row} state={props.state} onSelect={props.onSelect} onLocateContext={props.onLocateContext} expanded={expanded} toggleRow={toggleRow} summaries={() => props.state().ruleSummaries} onAcknowledge={props.onAcknowledge} signedIn={props.signedIn} />}</For>
                     </Show>
                   </>
                 )}
@@ -337,14 +340,16 @@ function ChecksPanel(props: {
           </table>
         </Show>
       </Show>
-      <Acknowledged items={() => props.state().acknowledged ?? []} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
+      <Acknowledged items={() => props.state().acknowledged ?? []} person={props.signedIn?.person ?? ""} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
+      <NotRaised items={() => props.state().notRaised ?? []} person={props.signedIn?.person ?? ""} onSelect={props.onSelect} onUnacknowledge={props.onUnacknowledge} />
     </div>
   );
 }
 
-// Acknowledged lists the findings the team acknowledged, apart from the failing ones (agni issue
-// 2397). Each keeps its verdict, and the list shows why it was accepted, by whom and when.
-function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: string, sheet?: string, netId?: string) => void; onUnacknowledge?: (name: string) => void }) {
+// Acknowledged lists the acknowledged findings the reader can see, apart from the failing ones (agni
+// issues 2397, 2398). Each keeps its verdict, and the list shows why it was accepted, by whom, when,
+// and who else sees it when that is not everyone.
+function Acknowledged(props: { items: () => FindingItem[]; person: string; onSelect: (subject: string, sheet?: string, netId?: string) => void; onUnacknowledge?: (name: string) => void }) {
   return (
     <Show when={props.items().length > 0}>
       <div class="checks-acked" data-checks-group="acknowledged">
@@ -353,7 +358,7 @@ function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: s
           <tbody>
             <For each={props.items()}>
               {(f) => (
-                <tr class="check-row acked" data-ack-state="acknowledged">
+                <tr class="check-row acked" data-ack-state="acknowledged" data-ack-audience={audienceKind(f.ack?.audience ?? [], props.person)}>
                   <td class="check-subject">
                     <button type="button" class="check-locate" title={`locate ${f.kind} ${f.subject}`} onClick={() => props.onSelect(f.subject, undefined, f.netId || f.busId)}>
                       {f.subject}
@@ -364,8 +369,50 @@ function Acknowledged(props: { items: () => FindingItem[]; onSelect: (subject: s
                   <td class="check-msg">
                     <span class="check-ack-reason">{ackReason(f.ack?.reason)}</span>
                     <span class="check-ack-by">{[f.ack?.author, f.ack?.when].filter((x) => x).join(", ")}</span>
+                    <Show when={audienceLabel(f.ack?.audience ?? [], props.person)}>{(label) => <span class="check-ack-for">{label()}</span>}</Show>
                     <Show when={props.onUnacknowledge}>
                       <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back, and list the finding as failing again" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
+                        take back
+                      </button>
+                    </Show>
+                  </td>
+                </tr>
+              )}
+            </For>
+          </tbody>
+        </table>
+      </div>
+    </Show>
+  );
+}
+
+// NotRaised lists the acknowledgements whose finding the run no longer raises, as
+// architecture/design-marks.md's table has them (agni issue 2397). Each says whether its subject is
+// missing on this revision, or is there and no longer fails. A missing subject has nothing to locate.
+function NotRaised(props: { items: () => FindingItem[]; person: string; onSelect: (subject: string, sheet?: string, netId?: string) => void; onUnacknowledge?: (name: string) => void }) {
+  return (
+    <Show when={props.items().length > 0}>
+      <div class="checks-acked" data-checks-group="not-raised">
+        <div class="checks-acked-head">No longer raised ({props.items().length})</div>
+        <table class="checks-table">
+          <tbody>
+            <For each={props.items()}>
+              {(f) => (
+                <tr class="check-row acked" data-ack-state={f.ack?.state} data-ack-audience={audienceKind(f.ack?.audience ?? [], props.person)}>
+                  <td class="check-subject">
+                    <button type="button" class="check-locate" title={`locate ${f.kind} ${f.subject}`} disabled={f.ack?.state === "missing"} onClick={() => props.onSelect(f.subject, undefined, f.netId || f.busId)}>
+                      {f.subject}
+                      {f.pin ? `.${f.pin}` : ""}
+                    </button>
+                  </td>
+                  <td class="check-rule">{f.rule}</td>
+                  <td class="check-msg">
+                    <span class="check-ack-gone">{f.ack?.state === "missing" ? `missing on this revision${f.ack.why ? `: ${f.ack.why}` : ""}` : "no longer raised"}</span>
+                    <span class="check-ack-reason">{ackReason(f.ack?.reason)}</span>
+                    <span class="check-ack-by">{[f.ack?.author, f.ack?.when].filter((x) => x).join(", ")}</span>
+                    <Show when={audienceLabel(f.ack?.audience ?? [], props.person)}>{(label) => <span class="check-ack-for">{label()}</span>}</Show>
+                    <Show when={props.onUnacknowledge}>
+                      <button type="button" class="check-ack-undo" data-action="unacknowledge" title="Take the acknowledgement back" onClick={() => props.onUnacknowledge?.(f.ack!.name)}>
                         take back
                       </button>
                     </Show>
@@ -385,13 +432,61 @@ export function ackReason(reason: string | undefined): string {
   return reason ? reason : "no reason given";
 }
 
-// AckControl acknowledges one finding for the team. The reader may give a reason, and Enter or ack
-// keeps it. The reason is optional (agni issue 2567), since the acknowledgement records who accepted
-// the finding and when. Every acknowledgement is team scope until agni issue 2398 adds a personal one, so the form
-// offers no scope choice.
-function AckControl(props: { onSubmit: (reason: string) => void }) {
+// SignedIn is the reader the page says is signed in, and the groups their sign-in claims, such as
+// "oidc:group:hw" (agni issue 2398).
+export interface SignedIn {
+  person: string;
+  groups: string[];
+}
+
+// signedInFrom reads SignedIn from the viewer shell's data-person and data-groups, or undefined when
+// nobody is signed in.
+export function signedInFrom(shell: DOMStringMap | undefined): SignedIn | undefined {
+  const person = shell?.person ?? "";
+  if (!person) return undefined;
+  return { person, groups: (shell?.groups ?? "").split(" ").filter((g) => g !== "") };
+}
+
+// AckChoice is one audience the acknowledge form offers. key is its data-ack-for value.
+export interface AckChoice {
+  key: string;
+  label: string;
+  visibleTo: string[];
+}
+
+// ackChoices lists who an acknowledgement may show to: everyone, the reader alone, or one of their
+// groups. With nobody signed in it lists only everyone, since the server tells nobody apart.
+export function ackChoices(who: SignedIn | undefined): AckChoice[] {
+  const everyone = { key: "everyone", label: "everyone", visibleTo: ["*"] };
+  if (!who) return [everyone];
+  return [everyone, { key: "me", label: "only me", visibleTo: [who.person] }, ...who.groups.map((g) => ({ key: g, label: g, visibleTo: [g] }))];
+}
+
+// audienceKind sorts an acknowledgement's visible_to for the row's data-ack-audience: "everyone", "me"
+// when it shows to the reader alone, or "some" for other users or groups. An empty list shows to its
+// author alone, and only its author lists it.
+export function audienceKind(audience: string[], person: string): "everyone" | "me" | "some" {
+  if (audience.includes("*")) return "everyone";
+  return audience.every((a) => a === person) ? "me" : "some";
+}
+
+// audienceLabel says who sees an acknowledgement besides its author, or "" when everyone does.
+export function audienceLabel(audience: string[], person: string): string {
+  const kind = audienceKind(audience, person);
+  if (kind === "everyone") return "";
+  if (kind === "me") return "only you";
+  return `for ${audience.filter((a) => a !== person).join(", ")}`;
+}
+
+// AckControl acknowledges one finding. The reader may give a reason, and Enter or ack keeps it. The
+// reason is optional (agni issue 2567), since the acknowledgement records who accepted the finding
+// and when. A signed-in reader also picks who sees it: everyone, only them, or one of their groups
+// (agni issue 2398). Everyone is the default.
+function AckControl(props: { signedIn?: SignedIn; onSubmit: (reason: string, visibleTo: string[]) => void }) {
   const [open, setOpen] = createSignal(false);
   const [reason, setReason] = createSignal("");
+  const choices = () => ackChoices(props.signedIn);
+  const [choice, setChoice] = createSignal("everyone");
   let input: HTMLInputElement | undefined;
   return (
     <Show
@@ -401,7 +496,7 @@ function AckControl(props: { onSubmit: (reason: string) => void }) {
           type="button"
           class="check-ack-open"
           data-action="acknowledge"
-          title="Accept this finding for the team. It keeps its verdict and moves under Acknowledged."
+          title="Accept this finding. It keeps its verdict and moves under Acknowledged."
           onClick={() => {
             setOpen(true);
             queueMicrotask(() => input?.focus());
@@ -415,19 +510,24 @@ function AckControl(props: { onSubmit: (reason: string) => void }) {
         class="check-ack-form"
         onSubmit={(e) => {
           e.preventDefault();
-          props.onSubmit(reason().trim());
+          props.onSubmit(reason().trim(), (choices().find((c) => c.key === choice()) ?? choices()[0]).visibleTo);
           setOpen(false);
         }}
       >
         <input
           ref={input}
           data-ack-reason
-          placeholder="why the team accepts it (optional)"
+          placeholder="why you accept it (optional)"
           value={reason()}
           onInput={(e) => setReason(e.currentTarget.value)}
           onKeyDown={(e) => e.key === "Escape" && setOpen(false)}
         />
-        <button type="submit" class="check-ack-save" title="Acknowledge for everyone on this server. The finding keeps its verdict and moves under Acknowledged.">
+        <Show when={choices().length > 1}>
+          <select class="check-ack-pick" data-ack-for title="Who sees this acknowledgement. Everyone else still sees the finding as failing." value={choice()} onChange={(e) => setChoice(e.currentTarget.value)}>
+            <For each={choices()}>{(c) => <option value={c.key}>{c.label}</option>}</For>
+          </select>
+        </Show>
+        <button type="submit" class="check-ack-save" title="Acknowledge it. The finding keeps its verdict and moves under Acknowledged for whoever sees the acknowledgement.">
           ack
         </button>
         <button type="button" class="check-ack-cancel" data-action="cancel-ack" onClick={() => setOpen(false)}>
@@ -449,7 +549,8 @@ function Row(props: {
   expanded: () => Set<string>;
   toggleRow: (k: string) => void;
   summaries: () => Record<string, string>;
-  onAcknowledge?: (f: FindingItem, reason: string) => void;
+  onAcknowledge?: (f: FindingItem, reason: string, visibleTo: string[]) => void;
+  signedIn?: SignedIn;
 }) {
   const f = () => props.row.head;
   // A single finding with a verdict id can be acknowledged. A collapsed head stands for several
@@ -537,7 +638,7 @@ function Row(props: {
             </div>
           </Show>
           <Show when={canAck()}>
-            <AckControl onSubmit={(reason) => props.onAcknowledge?.(f(), reason)} />
+            <AckControl signedIn={props.signedIn} onSubmit={(reason, visibleTo) => props.onAcknowledge?.(f(), reason, visibleTo)} />
           </Show>
         </td>
       </tr>
@@ -632,8 +733,9 @@ export function findingsPanelIsland(
     onCancel?: () => void;
     onSelectVerdict: (id: string) => void;
     onSave?: (format: "html" | "json" | "csv") => void;
-    onAcknowledge?: (f: FindingItem, reason: string) => void;
+    onAcknowledge?: (f: FindingItem, reason: string, visibleTo: string[]) => void;
     onUnacknowledge?: (name: string) => void;
+    signedIn?: SignedIn;
   },
 ): { island: SolidIsland; view: FindingsView } {
   // The panel mounts before the page has opened a design, and until one opens there is no catalog,
@@ -673,6 +775,7 @@ export function findingsPanelIsland(
         onSave={handlers.onSave}
         onAcknowledge={handlers.onAcknowledge}
         onUnacknowledge={handlers.onUnacknowledge}
+        signedIn={handlers.signedIn}
       />
     ),
     eventBus,

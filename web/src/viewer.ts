@@ -11,12 +11,13 @@ import { emptyProject, type ProjectState, type ProjectBarView } from "./project.
 import { artifactUri, uriPath } from "@agni/web-shared/uri.js";
 import { DesignViewService, SheetFormat, SymbolSource, type SheetRef, type ConversionReport, type GetBoardFeaturesResponse } from "@panyam/agni-client/gen/agni/v1/webapi/design_view_pb";
 import { CheckService, CheckReportFormat, CheckDesignResponseSchema, type CheckDesignResponse } from "@panyam/agni-client/gen/agni/v1/webapi/checks_pb";
+import { FindingSchema, type Finding } from "@panyam/agni-client/gen/agni/v1/checks/checks_pb";
 import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
 import type { MessageInitShape } from "@bufbuild/protobuf";
-import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark, type MarkSchema } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { MarkService, MarkReading, MarkStatus, type Mark, type MarkSchema } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { markArrival, markNote, withLinks, type MarkNote } from "./marklink.js";
 import { ACK_LIST, anchorOf, listLabel, listsOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { csvFilename, importNote, listNameOf, matchMark, readMarksCsv, sortImport, writeMarksCsv, type CsvRow, type MarkNames } from "./markscsv.js";
@@ -347,6 +348,10 @@ export class ViewerPresenter {
   private marks?: MarkClient;
   // acks are the open revision's acknowledgements by verdict id, from the last ListMarks.
   private acks = new Map<string, AckView>();
+  // ackedFindings is each acknowledged finding as its mark recorded it, so an acknowledgement whose
+  // finding the run no longer raises can still be listed (agni issue 2397's design table).
+  private ackedFindings: FindingItem[] = [];
+  private notRaised: FindingItem[] = [];
   // markRows are the Marks panel's rows from the last ListMarks, and marksAvailable says whether the
   // host keeps marks at all.
   private markRows: MarkRow[] = [];
@@ -494,24 +499,28 @@ export class ViewerPresenter {
     try {
       const resp = await this.marks.listMarks({ snapshot: await this.checked() });
       const acks = new Map<string, AckView>();
+      const acked: FindingItem[] = [];
       const rows: MarkRow[] = [];
       this.ackRows = [];
       for (const m of resp.marks) {
         const view = ackView(m);
         if (view) {
           acks.set(view.id, view.ack);
+          acked.push({ ...this.doc.findingItem(view.finding), ack: view.ack });
           this.ackRows.push({ mark: view.id, note: view.ack.reason, resolved: m.status === MarkStatus.RESOLVED });
         }
         const row = markRow(m, design);
         if (row) rows.push(row);
       }
       this.acks = acks;
+      this.ackedFindings = acked;
       this.canAcknowledge = true;
       const here = this.currentLoc();
       this.markRows = sortMarks(rows).map((r) => withLinks(r, this.doc.mount, this.doc.path, here));
       this.marksAvailable = true;
     } catch {
       this.acks = new Map();
+      this.ackedFindings = [];
       this.ackRows = [];
       this.canAcknowledge = false;
       this.markRows = [];
@@ -598,7 +607,7 @@ export class ViewerPresenter {
         mark: {
           anchor: { kind: { case: "finding", value: { verdictId: m.key, rule: m.f.rule, subject: { kind: m.f.kind, ref: m.f.subject, pin: m.f.pin } } } },
           acknowledgement: { reason: m.row.note },
-          scope: MarkScope.TEAM,
+          visibleTo: ["*"],
           status: status(m.row),
         },
       }));
@@ -611,7 +620,7 @@ export class ViewerPresenter {
         return m && { row, ...m };
       }, have);
       sorted = s;
-      pending = s.add.map((m) => ({ row: m.row, mark: { anchor: m.anchor, note: m.row.note, scope: MarkScope.TEAM, list, status: status(m.row) } }));
+      pending = s.add.map((m) => ({ row: m.row, mark: { anchor: m.anchor, note: m.row.note, visibleTo: ["*"], list, status: status(m.row) } }));
     }
     // One BatchCreateMarks per MARK_BATCH rows, so the server reads the design and counts the caps
     // once a batch (agni issue 2720). A row whose anchor the server can't find, such as a pin its
@@ -683,7 +692,7 @@ export class ViewerPresenter {
     if (!anchor) return this.pushMarks("A mark holds one part, pin or net. Select one of those first.");
     try {
       const list = this.markList === ACK_LIST ? "" : this.markList;
-      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, scope: MarkScope.TEAM, list } });
+      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, visibleTo: ["*"], list } });
     } catch (e) {
       return this.pushMarks(`The mark was not kept: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -730,9 +739,10 @@ export class ViewerPresenter {
     this.views.openMark?.(a.row);
   }
 
-  // acknowledge keeps a team acknowledgement of a finding with the reader's reason, and lists the
-  // finding under Acknowledged. It keeps the finding's verdict.
-  async acknowledge(f: FindingItem, reason: string): Promise<void> {
+  // acknowledge keeps an acknowledgement of a finding with the reader's reason, shown to visibleTo,
+  // and lists the finding under Acknowledged. It keeps the finding's verdict. visibleTo is ["*"] for
+  // everyone, or the reader alone or one of their groups (agni issue 2398).
+  async acknowledge(f: FindingItem, reason: string, visibleTo: string[] = ["*"]): Promise<void> {
     const id = f.verdictIds?.[0];
     if (!this.marks || !id) return;
     await this.marks.createMark({
@@ -740,7 +750,7 @@ export class ViewerPresenter {
       mark: {
         anchor: { kind: { case: "finding", value: { verdictId: id, rule: f.rule, subject: { kind: f.kind, ref: f.subject, pin: f.pin } } } },
         acknowledgement: { reason },
-        scope: MarkScope.TEAM,
+        visibleTo,
       },
     });
     await this.loadMarks();
@@ -1991,6 +2001,10 @@ export class ViewerPresenter {
         return ack ? { ...f, ack } : f;
       });
     this.acknowledged = all.filter((f) => f.ack?.state === "acknowledged");
+    // An acknowledgement of a rule the run answered, on a finding it no longer raises, is listed
+    // apart, saying whether its subject is missing or no longer fails.
+    const raised = new Set(all.flatMap((f) => f.verdictIds ?? []));
+    this.notRaised = this.ackedFindings.filter((f) => selected.has(f.rule) && this.doc.ran(f.rule) && !(f.verdictIds ?? []).some((id) => raised.has(id)));
     this.findings = all
       .filter((f) => f.ack?.state !== "acknowledged")
       .sort((a, b) => (a.rule !== b.rule ? (a.rule < b.rule ? -1 : 1) : a.subject < b.subject ? -1 : a.subject > b.subject ? 1 : 0));
@@ -2020,6 +2034,7 @@ export class ViewerPresenter {
     const state: FindingsState = {
       findings: this.findings,
       acknowledged: this.acknowledged,
+      notRaised: this.notRaised,
       canAcknowledge: this.canAcknowledge,
       verdicts: this.doc.panelVerdictList(),
       focusedVerdict: this.focusedVerdict,
@@ -3220,9 +3235,11 @@ function paintIfShown(phases: OpenPhases): Promise<void> {
 
 // ackView reads a mark that acknowledges a finding as the Checks panel shows it, keyed by the
 // finding's verdict id, or undefined for any other mark.
-function ackView(m: Mark): { id: string; ack: AckView } | undefined {
+function ackView(m: Mark): { id: string; ack: AckView; finding: Finding } | undefined {
   if (m.anchor?.kind.case !== "finding" || !m.acknowledgement) return undefined;
   const state = m.reading === MarkReading.CHANGED ? "changed" : m.reading === MarkReading.MISSING ? "missing" : "acknowledged";
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { id: m.anchor.kind.value.verdictId, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason } };
+  const fin = m.anchor.kind.value;
+  const finding = create(FindingSchema, { rule: fin.rule, subject: fin.subject, verdictIds: [fin.verdictId] });
+  return { id: fin.verdictId, finding, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason, audience: [...(m.visibleTo ?? [])] } };
 }

@@ -62,11 +62,20 @@ message Mark {
   MarkAnchor anchor = 4;
   string note = 5;
   MarkStatus status = 6;
-  MarkScope scope = 7;
+  reserved 7;
+  reserved "scope";
   // acknowledgement is set on a mark anchored to a finding that acknowledges it.
   Acknowledgement acknowledgement = 8;
   // author is the signed-in caller who made the mark, empty on a server with no sign-in. Output only.
   string author = 9;
+  // visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+  // everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+  // carries such as "oidc:group:hw". The author always sees their own mark.
+  //
+  // CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+  // server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+  // other entry.
+  repeated string visible_to = 16;
   google.protobuf.Timestamp create_time = 10;
   google.protobuf.Timestamp update_time = 11;
   // recorded holds the anchor's fields when the mark was made, such as "value" or "pin 1". The page
@@ -125,13 +134,6 @@ enum MarkStatus {
   MARK_STATUS_RESOLVED = 2;
 }
 
-// MarkScope says who sees a mark. A personal mark shows only to its author.
-enum MarkScope {
-  MARK_SCOPE_UNSPECIFIED = 0;
-  MARK_SCOPE_TEAM = 1;
-  MARK_SCOPE_PERSONAL = 2;
-}
-
 // MarkReading is what became of a mark's anchor on the design it was read against.
 enum MarkReading {
   MARK_READING_UNSPECIFIED = 0;
@@ -159,7 +161,7 @@ message GetMarkRequest {
 message CreateMarkRequest {
   // snapshot names the snapshot whose design the mark is made on.
   string snapshot = 1;
-  // mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+  // mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
   // resolved when it is made resolved. Every other field is set by the server.
   Mark mark = 2;
 }

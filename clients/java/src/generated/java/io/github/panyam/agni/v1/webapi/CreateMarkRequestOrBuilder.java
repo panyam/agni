@@ -32,7 +32,7 @@ public interface CreateMarkRequestOrBuilder extends
 
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
@@ -42,7 +42,7 @@ public interface CreateMarkRequestOrBuilder extends
   boolean hasMark();
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *
@@ -52,7 +52,7 @@ public interface CreateMarkRequestOrBuilder extends
   io.github.panyam.agni.v1.webapi.Mark getMark();
   /**
    * <pre>
-   * mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+   * mark holds the anchor, the note, visible_to, the list, any acknowledgement, and a status of
    * resolved when it is made resolved. Every other field is set by the server.
    * </pre>
    *

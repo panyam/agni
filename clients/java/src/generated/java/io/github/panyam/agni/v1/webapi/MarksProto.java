@@ -129,85 +129,83 @@ public final class MarksProto extends com.google.protobuf.GeneratedFile {
       "bapi\032\033agni/v1/checks/checks.proto\032\033googl" +
       "e/protobuf/empty.proto\032 google/protobuf/" +
       "field_mask.proto\032\037google/protobuf/timest" +
-      "amp.proto\"\303\005\n\004Mark\022\022\n\004name\030\001 \001(\tR\004name\022\026" +
+      "amp.proto\"\276\005\n\004Mark\022\022\n\004name\030\001 \001(\tR\004name\022\026" +
       "\n\006design\030\002 \001(\tR\006design\022\026\n\006series\030\003 \001(\tR\006" +
       "series\0222\n\006anchor\030\004 \001(\0132\032.agni.v1.webapi." +
       "MarkAnchorR\006anchor\022\022\n\004note\030\005 \001(\tR\004note\0222" +
       "\n\006status\030\006 \001(\0162\032.agni.v1.webapi.MarkStat" +
-      "usR\006status\022/\n\005scope\030\007 \001(\0162\031.agni.v1.weba" +
-      "pi.MarkScopeR\005scope\022I\n\017acknowledgement\030\010" +
-      " \001(\0132\037.agni.v1.webapi.AcknowledgementR\017a" +
-      "cknowledgement\022\026\n\006author\030\t \001(\tR\006author\022;" +
-      "\n\013create_time\030\n \001(\0132\032.google.protobuf.Ti" +
-      "mestampR\ncreateTime\022;\n\013update_time\030\013 \001(\013" +
-      "2\032.google.protobuf.TimestampR\nupdateTime" +
-      "\022>\n\010recorded\030\014 \003(\0132\".agni.v1.webapi.Mark" +
-      ".RecordedEntryR\010recorded\0225\n\007reading\030\r \001(" +
-      "\0162\033.agni.v1.webapi.MarkReadingR\007reading\022" +
-      "%\n\016reading_reason\030\016 \001(\tR\rreadingReason\022\022" +
-      "\n\004list\030\017 \001(\tR\004list\032;\n\rRecordedEntry\022\020\n\003k" +
-      "ey\030\001 \001(\tR\003key\022\024\n\005value\030\002 \001(\tR\005value:\0028\001\"" +
-      "\256\001\n\nMarkAnchor\022\036\n\tcomponent\030\001 \001(\tH\000R\tcom" +
-      "ponent\022+\n\003pin\030\002 \001(\0132\027.agni.v1.webapi.Mar" +
-      "kPinH\000R\003pin\022\022\n\003net\030\003 \001(\tH\000R\003net\0227\n\007findi" +
-      "ng\030\006 \001(\0132\033.agni.v1.webapi.MarkFindingH\000R" +
-      "\007findingB\006\n\004kind\"-\n\007MarkPin\022\020\n\003ref\030\001 \001(\t" +
-      "R\003ref\022\020\n\003pin\030\002 \001(\tR\003pin\"s\n\013MarkFinding\022\035" +
-      "\n\nverdict_id\030\001 \001(\tR\tverdictId\022\022\n\004rule\030\002 " +
-      "\001(\tR\004rule\0221\n\007subject\030\003 \001(\0132\027.agni.v1.che" +
-      "cks.SubjectR\007subject\")\n\017Acknowledgement\022" +
-      "\026\n\006reason\030\001 \001(\tR\006reason\".\n\020ListMarksRequ" +
-      "est\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\"?\n\021ListM" +
-      "arksResponse\022*\n\005marks\030\001 \003(\0132\024.agni.v1.we" +
-      "bapi.MarkR\005marks\"$\n\016GetMarkRequest\022\022\n\004na" +
-      "me\030\001 \001(\tR\004name\"Y\n\021CreateMarkRequest\022\032\n\010s" +
-      "napshot\030\001 \001(\tR\010snapshot\022(\n\004mark\030\002 \001(\0132\024." +
-      "agni.v1.webapi.MarkR\004mark\"z\n\021UpdateMarkR" +
-      "equest\022(\n\004mark\030\001 \001(\0132\024.agni.v1.webapi.Ma" +
-      "rkR\004mark\022;\n\013update_mask\030\002 \001(\0132\032.google.p" +
-      "rotobuf.FieldMaskR\nupdateMask\"\'\n\021DeleteM" +
-      "arkRequest\022\022\n\004name\030\001 \001(\tR\004name\"a\n\027BatchC" +
-      "reateMarksRequest\022\032\n\010snapshot\030\001 \001(\tR\010sna" +
-      "pshot\022*\n\005marks\030\002 \003(\0132\024.agni.v1.webapi.Ma" +
-      "rkR\005marks\"c\n\030BatchCreateMarksResponse\022*\n" +
-      "\005marks\030\001 \003(\0132\024.agni.v1.webapi.MarkR\005mark" +
-      "s\022\033\n\tnot_found\030\002 \003(\005R\010notFound\"b\n\025Rename" +
-      "MarkListRequest\022\032\n\010snapshot\030\001 \001(\tR\010snaps" +
-      "hot\022\022\n\004list\030\002 \001(\tR\004list\022\031\n\010new_list\030\003 \001(" +
-      "\tR\007newList\".\n\026RenameMarkListResponse\022\024\n\005" +
-      "moved\030\001 \001(\005R\005moved\"G\n\025DeleteMarkListRequ" +
-      "est\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\022\022\n\004list\030" +
-      "\002 \001(\tR\004list\"2\n\026DeleteMarkListResponse\022\030\n" +
-      "\007deleted\030\001 \001(\005R\007deleted*Y\n\nMarkStatus\022\033\n" +
-      "\027MARK_STATUS_UNSPECIFIED\020\000\022\024\n\020MARK_STATU" +
-      "S_OPEN\020\001\022\030\n\024MARK_STATUS_RESOLVED\020\002*U\n\tMa" +
-      "rkScope\022\032\n\026MARK_SCOPE_UNSPECIFIED\020\000\022\023\n\017M" +
-      "ARK_SCOPE_TEAM\020\001\022\027\n\023MARK_SCOPE_PERSONAL\020" +
-      "\002*{\n\013MarkReading\022\034\n\030MARK_READING_UNSPECI" +
-      "FIED\020\000\022\032\n\026MARK_READING_UNCHANGED\020\001\022\030\n\024MA" +
-      "RK_READING_CHANGED\020\002\022\030\n\024MARK_READING_MIS" +
-      "SING\020\0032\240\005\n\013MarkService\022P\n\tListMarks\022 .ag" +
-      "ni.v1.webapi.ListMarksRequest\032!.agni.v1." +
-      "webapi.ListMarksResponse\022?\n\007GetMark\022\036.ag" +
-      "ni.v1.webapi.GetMarkRequest\032\024.agni.v1.we" +
-      "bapi.Mark\022E\n\nCreateMark\022!.agni.v1.webapi" +
-      ".CreateMarkRequest\032\024.agni.v1.webapi.Mark" +
-      "\022e\n\020BatchCreateMarks\022\'.agni.v1.webapi.Ba" +
-      "tchCreateMarksRequest\032(.agni.v1.webapi.B" +
-      "atchCreateMarksResponse\022_\n\016RenameMarkLis" +
-      "t\022%.agni.v1.webapi.RenameMarkListRequest" +
-      "\032&.agni.v1.webapi.RenameMarkListResponse" +
-      "\022_\n\016DeleteMarkList\022%.agni.v1.webapi.Dele" +
-      "teMarkListRequest\032&.agni.v1.webapi.Delet" +
-      "eMarkListResponse\022E\n\nUpdateMark\022!.agni.v" +
-      "1.webapi.UpdateMarkRequest\032\024.agni.v1.web" +
-      "api.Mark\022G\n\nDeleteMark\022!.agni.v1.webapi." +
-      "DeleteMarkRequest\032\026.google.protobuf.Empt" +
-      "yB\265\001\n\037io.github.panyam.agni.v1.webapiB\nM" +
-      "arksProtoP\001Z,github.com/panyam/agni/gen/" +
-      "go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi" +
-      "\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMe" +
-      "tadata\352\002\020Agni::V1::Webapib\006proto3"
+      "usR\006status\022I\n\017acknowledgement\030\010 \001(\0132\037.ag" +
+      "ni.v1.webapi.AcknowledgementR\017acknowledg" +
+      "ement\022\026\n\006author\030\t \001(\tR\006author\022\035\n\nvisible" +
+      "_to\030\020 \003(\tR\tvisibleTo\022;\n\013create_time\030\n \001(" +
+      "\0132\032.google.protobuf.TimestampR\ncreateTim" +
+      "e\022;\n\013update_time\030\013 \001(\0132\032.google.protobuf" +
+      ".TimestampR\nupdateTime\022>\n\010recorded\030\014 \003(\013" +
+      "2\".agni.v1.webapi.Mark.RecordedEntryR\010re" +
+      "corded\0225\n\007reading\030\r \001(\0162\033.agni.v1.webapi" +
+      ".MarkReadingR\007reading\022%\n\016reading_reason\030" +
+      "\016 \001(\tR\rreadingReason\022\022\n\004list\030\017 \001(\tR\004list" +
+      "\032;\n\rRecordedEntry\022\020\n\003key\030\001 \001(\tR\003key\022\024\n\005v" +
+      "alue\030\002 \001(\tR\005value:\0028\001J\004\010\007\020\010R\005scope\"\256\001\n\nM" +
+      "arkAnchor\022\036\n\tcomponent\030\001 \001(\tH\000R\tcomponen" +
+      "t\022+\n\003pin\030\002 \001(\0132\027.agni.v1.webapi.MarkPinH" +
+      "\000R\003pin\022\022\n\003net\030\003 \001(\tH\000R\003net\0227\n\007finding\030\006 " +
+      "\001(\0132\033.agni.v1.webapi.MarkFindingH\000R\007find" +
+      "ingB\006\n\004kind\"-\n\007MarkPin\022\020\n\003ref\030\001 \001(\tR\003ref" +
+      "\022\020\n\003pin\030\002 \001(\tR\003pin\"s\n\013MarkFinding\022\035\n\nver" +
+      "dict_id\030\001 \001(\tR\tverdictId\022\022\n\004rule\030\002 \001(\tR\004" +
+      "rule\0221\n\007subject\030\003 \001(\0132\027.agni.v1.checks.S" +
+      "ubjectR\007subject\")\n\017Acknowledgement\022\026\n\006re" +
+      "ason\030\001 \001(\tR\006reason\".\n\020ListMarksRequest\022\032" +
+      "\n\010snapshot\030\001 \001(\tR\010snapshot\"?\n\021ListMarksR" +
+      "esponse\022*\n\005marks\030\001 \003(\0132\024.agni.v1.webapi." +
+      "MarkR\005marks\"$\n\016GetMarkRequest\022\022\n\004name\030\001 " +
+      "\001(\tR\004name\"Y\n\021CreateMarkRequest\022\032\n\010snapsh" +
+      "ot\030\001 \001(\tR\010snapshot\022(\n\004mark\030\002 \001(\0132\024.agni." +
+      "v1.webapi.MarkR\004mark\"z\n\021UpdateMarkReques" +
+      "t\022(\n\004mark\030\001 \001(\0132\024.agni.v1.webapi.MarkR\004m" +
+      "ark\022;\n\013update_mask\030\002 \001(\0132\032.google.protob" +
+      "uf.FieldMaskR\nupdateMask\"\'\n\021DeleteMarkRe" +
+      "quest\022\022\n\004name\030\001 \001(\tR\004name\"a\n\027BatchCreate" +
+      "MarksRequest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot" +
+      "\022*\n\005marks\030\002 \003(\0132\024.agni.v1.webapi.MarkR\005m" +
+      "arks\"c\n\030BatchCreateMarksResponse\022*\n\005mark" +
+      "s\030\001 \003(\0132\024.agni.v1.webapi.MarkR\005marks\022\033\n\t" +
+      "not_found\030\002 \003(\005R\010notFound\"b\n\025RenameMarkL" +
+      "istRequest\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\022\022" +
+      "\n\004list\030\002 \001(\tR\004list\022\031\n\010new_list\030\003 \001(\tR\007ne" +
+      "wList\".\n\026RenameMarkListResponse\022\024\n\005moved" +
+      "\030\001 \001(\005R\005moved\"G\n\025DeleteMarkListRequest\022\032" +
+      "\n\010snapshot\030\001 \001(\tR\010snapshot\022\022\n\004list\030\002 \001(\t" +
+      "R\004list\"2\n\026DeleteMarkListResponse\022\030\n\007dele" +
+      "ted\030\001 \001(\005R\007deleted*Y\n\nMarkStatus\022\033\n\027MARK" +
+      "_STATUS_UNSPECIFIED\020\000\022\024\n\020MARK_STATUS_OPE" +
+      "N\020\001\022\030\n\024MARK_STATUS_RESOLVED\020\002*{\n\013MarkRea" +
+      "ding\022\034\n\030MARK_READING_UNSPECIFIED\020\000\022\032\n\026MA" +
+      "RK_READING_UNCHANGED\020\001\022\030\n\024MARK_READING_C" +
+      "HANGED\020\002\022\030\n\024MARK_READING_MISSING\020\0032\240\005\n\013M" +
+      "arkService\022P\n\tListMarks\022 .agni.v1.webapi" +
+      ".ListMarksRequest\032!.agni.v1.webapi.ListM" +
+      "arksResponse\022?\n\007GetMark\022\036.agni.v1.webapi" +
+      ".GetMarkRequest\032\024.agni.v1.webapi.Mark\022E\n" +
+      "\nCreateMark\022!.agni.v1.webapi.CreateMarkR" +
+      "equest\032\024.agni.v1.webapi.Mark\022e\n\020BatchCre" +
+      "ateMarks\022\'.agni.v1.webapi.BatchCreateMar" +
+      "ksRequest\032(.agni.v1.webapi.BatchCreateMa" +
+      "rksResponse\022_\n\016RenameMarkList\022%.agni.v1." +
+      "webapi.RenameMarkListRequest\032&.agni.v1.w" +
+      "ebapi.RenameMarkListResponse\022_\n\016DeleteMa" +
+      "rkList\022%.agni.v1.webapi.DeleteMarkListRe" +
+      "quest\032&.agni.v1.webapi.DeleteMarkListRes" +
+      "ponse\022E\n\nUpdateMark\022!.agni.v1.webapi.Upd" +
+      "ateMarkRequest\032\024.agni.v1.webapi.Mark\022G\n\n" +
+      "DeleteMark\022!.agni.v1.webapi.DeleteMarkRe" +
+      "quest\032\026.google.protobuf.EmptyB\265\001\n\037io.git" +
+      "hub.panyam.agni.v1.webapiB\nMarksProtoP\001Z" +
+      ",github.com/panyam/agni/gen/go/agni/v1/w" +
+      "ebapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\W" +
+      "ebapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agn" +
+      "i::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -222,7 +220,7 @@ public final class MarksProto extends com.google.protobuf.GeneratedFile {
     internal_static_agni_v1_webapi_Mark_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_Mark_descriptor,
-        new java.lang.String[] { "Name", "Design", "Series", "Anchor", "Note", "Status", "Scope", "Acknowledgement", "Author", "CreateTime", "UpdateTime", "Recorded", "Reading", "ReadingReason", "List", });
+        new java.lang.String[] { "Name", "Design", "Series", "Anchor", "Note", "Status", "Acknowledgement", "Author", "VisibleTo", "CreateTime", "UpdateTime", "Recorded", "Reading", "ReadingReason", "List", });
     internal_static_agni_v1_webapi_Mark_RecordedEntry_descriptor =
       internal_static_agni_v1_webapi_Mark_descriptor.getNestedType(0);
     internal_static_agni_v1_webapi_Mark_RecordedEntry_fieldAccessorTable = new
