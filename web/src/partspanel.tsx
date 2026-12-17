@@ -92,7 +92,7 @@ function PartsPanel(props: { state: () => PartsState; onLocate: (refDes: string)
           <div class="parts-empty">
             {props.staticHost
               ? "No datasheet-backed parts in this design."
-              : "No datasheet-backed parts in this design. Serve with --params to enable."}
+              : "No datasheet-backed parts in this design. Serve with --datasheets to enable."}
           </div>
         }
       >

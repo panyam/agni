@@ -194,7 +194,7 @@ describe("partsPanel", () => {
   it("shows an empty hint when no parts are datasheet-backed", () => {
     const { el } = mount({ parts: [], corpusConnected: false });
     expect(el.querySelector(".parts-empty")).toBeTruthy();
-    expect(el.querySelector(".parts-empty")!.textContent).toContain("--params");
+    expect(el.querySelector(".parts-empty")!.textContent).toContain("--datasheets");
   });
 
   it("leaves the flag out of the empty hint on a static page", () => {
