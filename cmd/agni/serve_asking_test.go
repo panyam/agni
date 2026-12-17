@@ -27,7 +27,7 @@ func (a *askedResolver) Resolve(_ context.Context, mpns, symbols []string) ([]*p
 // relation resolves what a check would (agni issue 1207).
 func TestServeQueriesAskTheCorpusForTheCatalogsSymbols(t *testing.T) {
 	r := &askedResolver{}
-	_, _, specs, err := serveRuleServices(nil, nil, param.NewRemote(r, time.Minute), "", nil, nil, nil)
+	_, _, specs, err := serveRuleServices(nil, nil, param.NewRemote(r, time.Minute), nil, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

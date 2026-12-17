@@ -36,7 +36,7 @@ func lexiconCmd() *cobra.Command {
 		Use:   "lexicon <design>",
 		Short: "Show the naming vocabulary a design is read with, why a net has its roles, and what a convention would change",
 		Long: "lexicon prints the effective naming lexicon of a design's read: every pattern of every vocabulary, " +
-			"and where it came from (built-in, the server's --conventions, the project, the design, or the request). " +
+			"and where it came from (built-in, the project, the design, or the request). " +
 			"--net explains one net's roles, each with its reason, and lists every pattern its name matches, " +
 			"exclusions included. --try reads the design again with a candidate conventions file in place of the " +
 			"one it uses, runs the checks under both, and lists the nets whose roles change and the findings " +

@@ -1515,9 +1515,8 @@ func loadOverlayProfiles(profilePath string) ([]profiles.Profile, error) {
 // composeReviewInputsFrom is composeReviewInputs over profiles that are already loaded, plus any
 // extra sources the caller composed itself, with agni.New composing the catalog (C22).
 //
-// extra carries serve's --conventions, a startup DEPLOYMENT default rather than a per-request value
-// (WS3-109). Compose through here rather than a second CatalogWith, which would drop the profile
-// sources.
+// extra carries any sources the caller composed itself. Compose through here rather than a second
+// CatalogWith, which would drop the profile sources.
 func composeReviewInputsFrom(overlay []profiles.Profile, extra ...check.RuleSource) (*check.Catalog, map[string][]profiles.Profile, error) {
 	e, err := newEngine(overlay, extra)
 	if err != nil {

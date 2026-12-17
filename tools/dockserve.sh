@@ -8,13 +8,11 @@
 # Each "--mount NAME=PATH" becomes "-v PATH:/workspace/NAME", and the image's own CMD already passes
 # --mount-root /workspace, so nothing needs a --mount flag inside the container.
 #
-# TWO of serve's parameters cannot be forwarded, because the image does not contain what they
-# describe:
+# ONE of serve's parameters cannot be forwarded, because the image does not contain what it
+# describes:
 #
 #   NATIVE_TOOLS  no kicad-cli/xschem/Lepton inside (see the Dockerfile header). Use serve, or
 #                 reach the tools through the nattools container.
-#   OVERLAY_FLAGS host paths that do not resolve in the container. Pass OVERLAY_DIR instead: the
-#                 folder is mounted at /overlay and the flags are rebuilt against it.
 #
 # WHETHER THAT IS A HARD ERROR OR A DROPPED FLAG DEPENDS ON WHO SET THE VALUE. Typed on the make
 # command line, it is an instruction, and the honest answer is to refuse rather than to run
@@ -69,13 +67,6 @@ if [ -n "${NATIVE_TOOLS:-}" ]; then
 		"          Use 'make serve' for native golden renders."
 fi
 
-if [ -n "${OVERLAY_FLAGS:-}" ] && [ -z "${OVERLAY_DIR:-}" ]; then
-	refuse_or_drop OVERLAY_FLAGS \
-		"ignoring OVERLAY_FLAGS; its host paths do not resolve in the container, so this run uses NO overlay. Pass OVERLAY_DIR=<dir> to serve one." \
-		"OVERLAY_FLAGS names host paths that do not exist in the container." \
-		"          Pass OVERLAY_DIR=<dir> instead; it is mounted at /overlay."
-fi
-
 if [ -n "${SYMBOL_PATH:-}" ]; then
 	echo "dockserve: ignoring SYMBOL_PATH; the image ships its own KiCad/xschem/gEDA libraries."
 fi
@@ -113,33 +104,7 @@ if [ -n "${DESIGNS:-}" ]; then
 	vols+=(-v "$d:/workspace/$(basename "$d")")
 fi
 
-# The overlay crosses as a DIRECTORY rather than as assembled flags, and the flags are rebuilt here
-# against the path it lands on inside the container.
-overlay=()
-found=
-if [ -n "${OVERLAY_DIR:-}" ]; then
-	o=$(abs "$OVERLAY_DIR")
-	if [ ! -d "$o" ]; then
-		echo "dockserve: OVERLAY_DIR has no such directory: $o" >&2
-		exit 1
-	fi
-	vols+=(-v "$o:/overlay:ro")
-	if [ -d "$o/profiles" ]; then
-		overlay+=(--profile-path /overlay/profiles)
-		found=1
-	fi
-	if [ -f "$o/conventions.yaml" ]; then
-		overlay+=(--conventions /overlay/conventions.yaml)
-		found=1
-	fi
-	if [ -z "$found" ]; then
-		echo "dockserve: OVERLAY_DIR=$o holds neither profiles/ nor conventions.yaml" >&2
-		exit 1
-	fi
-	echo "dockserve: overlay ${overlay[*]}"
-fi
-
-# The store crosses the way OVERLAY_DIR does, except WRITABLE: its records, such as stored review
+# The store crosses as a mounted folder, WRITABLE: its records, such as stored review
 # runs, are the one thing this server produces rather than reads. Created on the host first so the
 # bind mount does not materialize as a root-owned directory.
 review=()
@@ -154,4 +119,4 @@ port=${ADDR#:}
 echo "serving $IMAGE at http://localhost:$port/"
 exec docker run --rm --name "$DOCKER_NAME" -p "$port:8080" \
 	--user "$(id -u):$(id -g)" ${vols[@]+"${vols[@]}"} ${DOCKER_FLAGS:-} "$IMAGE" \
-	serve --addr :8080 --mount-root /workspace ${overlay[@]+"${overlay[@]}"} ${review[@]+"${review[@]}"}
+	serve --addr :8080 --mount-root /workspace ${review[@]+"${review[@]}"}

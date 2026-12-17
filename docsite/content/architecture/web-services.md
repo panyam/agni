@@ -207,8 +207,8 @@ A caller handles these errors.
   mounts. Without it the stored review methods fail with a failed precondition rather than dropping
   the result. `validate_only` scores a run without storing it.
 - **The viewer can ask under its own vocabulary.** A convention picked from the mount goes on every
-  rule-running request as an `OverlayConfig`. It replaces the server's `--conventions` default rather
-  than adding to it. Replacement can stop a rule, so the top bar names the vocabulary in use.
+  rule-running request as an `OverlayConfig`. It replaces the design's convention rather than adding
+  to it. Replacement can stop a rule, so the top bar names the vocabulary in use.
 - **A stored run embeds the checklist it scored.** A checklist is an editable file. A run that kept
   only its name would re-render against today's questions.
 

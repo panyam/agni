@@ -70,7 +70,7 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, specs, "", nil, resolver, io.Discard)
+	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, specs, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -42,12 +42,9 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 
 	"github.com/panyam/agni"
-	"github.com/panyam/agni/core/check"
-	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
-	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/internal/mcpserver"
 	"github.com/panyam/agni/internal/native"
 	"github.com/panyam/agni/internal/projects"
@@ -89,7 +86,6 @@ func serveCmd() *cobra.Command {
 	var datasheetsURL string
 	var theme string
 	var sheets []string
-	var profilePath, conventions string
 	var githubAPI, githubRaw string
 	var storeURL, uploadsURL, answersURL string
 	var webDir string
@@ -363,7 +359,6 @@ func serveCmd() *cobra.Command {
 				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, defaultLibraries: defaultLibraries, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, datasheets: sheets,
-				profilePath: profilePath, conventions: conventions,
 				store:           store,
 				uploadsDir:      uploadsDir,
 				answers:         answers,
@@ -466,8 +461,6 @@ func serveCmd() *cobra.Command {
 	_ = c.Flags().MarkDeprecated("datasheets-url", "use --workbench-url")
 	c.Flags().StringVar(&theme, "theme", "default", "render palette: "+strings.Join(themeNames(), " | ")+" (applies to SVG and WebGL)")
 	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+", such as http://host:8090 for agnids params serve. Each service is asked once at start, so a wrong URL or a folder that does not load stops the server. Each request fetches its design's parts in one batch, and a spec published there reaches the next request")
-	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML) used as this server's DEFAULT: its rules join the catalog every rule-running surface uses, and its lexicon becomes the default naming vocabulary. A request may carry its own, which REPLACES this one for that request (both halves); reusing this config's name is fine and is the natural way to refine it")
-	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --cache-uploads-dir (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in a temp folder that a stop removes with --parts, so the server can drop a parsed board it can restore, and in memory alone with --parts=false")
@@ -555,9 +548,7 @@ type viewerOpts struct {
 	nativeTools []string
 	theme       string
 	// datasheets are the server-wide datasheet services, --datasheets (agni issue 2523).
-	datasheets  []string
-	profilePath string
-	conventions string
+	datasheets []string
 
 	// store is the opened --store, where the server keeps its records: designs, projects, snapshot
 	// definitions, review runs, runtime mounts, connections and tokens. Nil without --store.
@@ -872,7 +863,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	addr, webDir, mountRoot := o.addr, o.webDir, o.mountRoot
 	nativeTools, theme := o.nativeTools, o.theme
-	profilePath, conventions := o.profilePath, o.conventions
 	if theme == "" {
 		theme = "default"
 	}
@@ -1136,21 +1126,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		projectResolver.Snapshots = &osSnapshotStore{recs: recs}
 	}
-	// --conventions is the DEPLOYMENT default for this server's project (WS3-102). Its lexicon is
-	// installed process-wide, at startup and never mutated after (C22). Its RULES join the catalog
-	// inside serveRuleServices. A request that names its own conventions REPLACES both halves for
-	// that request, with that lexicon travelling with the read (WS3-106, WS3-124).
-	var conventionCfg *configpb.NamingConvention
-	if conventions != "" {
-		cfg, err := naming.Load(conventions)
-		if err != nil {
-			return err
-		}
-		if err := naming.ApplyLexicon(cfg); err != nil {
-			return err
-		}
-		conventionCfg = cfg
-	}
 	// --store holds stored review runs, apart from the read-only design mounts. Without it, the
 	// review resource methods report that they are not configured rather than discarding runs.
 	var reviewStore service.ReviewStore
@@ -1167,7 +1142,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
-	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
+	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, projectResolver, lines)
 	if err != nil {
 		return err
 	}
@@ -1922,23 +1897,10 @@ type serveLoader = agni.RuleLoader
 // wraps it to ask for the catalog's datasheet symbols, for the query service, so a query resolves
 // what a check would (agni issue 1207).
 //
-// conventions may be the zero Config, which contributes nothing. Its lexicon is NOT applied here.
-// Installing a lexicon is process-global and happens once at startup. Tests call this function, so
-// installing it here would leak one test's vocabulary into the next.
-func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
-	overlay, err := loadOverlayProfiles(profilePath)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	var extra []check.RuleSource
-	if len(conventions.GetRules()) > 0 {
-		src, err := naming.Source(conventions)
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		extra = append(extra, src)
-	}
-	e, err := newEngine(overlay, extra, agni.WithProjectResolver(projects))
+// A served request composes what its project and its read config name and nothing ambient, so the
+// server carries no startup conventions or profiles of its own (agni issue 456).
+func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
+	e, err := newEngine(nil, nil, agni.WithProjectResolver(projects))
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -1949,10 +1911,9 @@ func serveRuleServices(loader serveLoader, store service.ReviewStore, specs para
 		}
 	}
 	checkSvc, reviewSvc := e.RuleServices(agni.RuleServiceDeps{
-		Loader:         loader,
-		ReviewStore:    store,
-		Specs:          specs,
-		BaseConvention: conventions.GetName(),
+		Loader:      loader,
+		ReviewStore: store,
+		Specs:       specs,
 	})
 	return checkSvc, reviewSvc, e.AskingSpecs(specs), nil
 }

@@ -257,8 +257,9 @@ Running both would report each re-bound role as missing. [Extending and embeddin
 
 ## Where the flag reaches
 
-`agni check`, `agni review` and `agni serve` accept `--profile-path`. Under `agni serve` an
-overlay profile also gets a row in the viewer's interface-coverage matrix (agni issue 838).
+`agni check` and `agni review` accept `--profile-path`. A server reads a design's profiles from its
+project or its rule sets, and the viewer's interface-coverage matrix gives each one a row (agni
+issues 838, 456).
 
 ## What the tooling tells you when the declaration is wrong
 
