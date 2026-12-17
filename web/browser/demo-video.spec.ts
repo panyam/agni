@@ -15,12 +15,14 @@
 //   start at the title card.
 
 import { execFileSync } from "node:child_process";
-import { mkdirSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterAll, beforeAll, describe, expect, inject, it } from "vitest";
 import type { Browser, Page } from "playwright-core";
-import { headed, launch } from "./browser.js";
-import { type Design, type Journey, type Pace, type Reader, captionOf, designs, journeyNames, journeys, readingTime, testPace, viewerPace } from "./journeys.js";
+import { type WalkOptions, type WalkResult, walk, WalkError } from "@panyam/tsappkit-walk";
+import { chromePath, headed, launch } from "./browser.js";
+import { type Design, type Journey, type Pace, type Reader, captionOf, designs, journeyNames, journeys, readingTime, stepsFor, testPace, viewerPace } from "./journeys.js";
 import { playedSteps, stepsBefore } from "./trysteps.js";
 
 const base = (): string => inject("baseUrl");
@@ -90,6 +92,30 @@ async function play(page: Page, j: Journey, d: Design, pace: Pace, caption: (tex
   }
 }
 
+// walkJourney plays a journey on a design through tsappkit-walk (agni issue 2713). A step that throws
+// stops the journey, and the error names the journey, the step's number among those the design plays,
+// its caption and the cause. The walk's overlay lets every click through, as the journeys click the
+// canvas by its coordinates. o sets the mode and anything else the run needs.
+async function walkJourney(j: Journey, d: Design, o: Partial<WalkOptions> & Pick<WalkOptions, "mode">): Promise<WalkResult> {
+  const steps = stepsFor(j, d, base());
+  try {
+    return await walk(steps, {
+      url: "about:blank",
+      launch: { headless: !headed, executablePath: chromePath() },
+      viewport: { width: 1400, height: 1000 },
+      context: { reducedMotion: "reduce" },
+      block: false,
+      log: () => {},
+      out: mkdtempSync(join(tmpdir(), `agni-walk-${j.name}-`)),
+      ...o,
+    });
+  } catch (e) {
+    if (!(e instanceof WalkError)) throw e;
+    const cause = e.message.replace(/^step \d+ \([^)]*\): /, "");
+    throw new Error(`${j.name} broke at step ${e.index + 1}, "${steps[e.index].text}": ${cause}`);
+  }
+}
+
 describe("the demo journeys, at test pace on the gate's designs", () => {
   // The mission asks that a broken journey fail with the step it broke at, so a video never goes
   // stale without anyone noticing.
@@ -103,11 +129,10 @@ describe("the demo journeys, at test pace on the gate's designs", () => {
         { caption: "Third", run: async () => {} },
       ],
     };
-    const shown: string[] = [];
-    await expect(play({} as Page, broken, designs.cut, testPace, async (t) => void shown.push(t))).rejects.toThrow(
-      'broken broke at step 2, "Second": R0 is not in the answer',
-    );
-    expect(shown).not.toContain("Third");
+    const ran: string[] = [];
+    broken.steps = broken.steps.map((s) => ({ ...s, run: async (r, d) => { ran.push(s.caption as string); await s.run(r, d); } }));
+    await expect(walkJourney(broken, designs.cut, { mode: "check" })).rejects.toThrow('broken broke at step 2, "Second": R0 is not in the answer');
+    expect(ran).not.toContain("Third");
   });
 
   // make try stops before the step UNTIL names, and with STEP=1 waits for Next before each step.
@@ -116,26 +141,26 @@ describe("the demo journeys, at test pace on the gate's designs", () => {
     const steps = ["First", "Second", "Third"].map((caption) => ({ caption, run: async () => void ran.push(caption) }));
     const j: Journey = { name: "three", title: "Three", steps };
     let waited = 0;
-    await play({} as Page, j, designs.cut, testPace, async () => {}, { stop: 2, next: async () => void waited++ });
+    // Live mode asks before each step it plays, and until stops before the third.
+    await walkJourney(j, designs.cut, { mode: "live", pace: testPace, until: 3, ask: async () => { waited++; return ""; } });
     expect(ran).toEqual(["First", "Second"]);
     expect(waited).toBe(2);
     ran.length = 0;
-    await play({} as Page, j, designs.cut, testPace, async () => {});
+    await walkJourney(j, designs.cut, { mode: "check" });
     expect(ran).toEqual(["First", "Second", "Third"]);
   });
 
   for (const j of journeys) {
     it(`plays ${j.name}`, async () => {
-      const page = await browser.newPage({ viewport: { width: 1400, height: 1000 } });
+      const d = designs[j.gate ?? "cut"];
+      if (!d) throw new Error(`${j.name} names no design ${j.gate}`);
       const errors: string[] = [];
-      page.on("pageerror", (e) => errors.push(String(e)));
-      try {
-        const d = designs[j.gate ?? "cut"];
-        if (!d) throw new Error(`${j.name} names no design ${j.gate}`);
-        await play(page, j, d, testPace, async () => {});
-      } finally {
-        await page.close();
-      }
+      const played = await walkJourney(j, d, {
+        mode: "check",
+        setup: (context) => void context.on("page", (p) => p.on("pageerror", (e) => errors.push(String(e)))),
+      });
+      // A count guard: a walk that played none of the journey's steps would pass with no errors.
+      expect(played.steps.length).toBe(stepsFor(j, d, base()).length);
       expect(errors).toEqual([]);
     }, 180_000);
   }
