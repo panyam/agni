@@ -66,9 +66,13 @@ describe("matching a row to the design (agni issue 2174)", () => {
     expect(matchMark("U1", names)?.key).toBe("component:U1");
   });
 
-  it("matches nothing for a misspelt name or a pin the part lacks", () => {
+  it("matches nothing for a misspelt name or a pin of a part the design lacks", () => {
     expect(matchMark("C83", names)).toBeUndefined();
-    expect(matchMark("U1.9", names)).toBeUndefined();
+    expect(matchMark("C83.1", names)).toBeUndefined();
+  });
+
+  it("sends a known part's pin that is on no net as typed, for the server to judge (agni issue 2720)", () => {
+    expect(matchMark("u1.9", names)).toEqual({ anchor: { kind: { case: "pin", value: { ref: "U1", pin: "9" } } }, key: "pin:U1.9" });
   });
 });
 

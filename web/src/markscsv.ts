@@ -142,17 +142,22 @@ export function namesOf(inv: Inventory): MarkNames {
 // matchMark finds the part, pin or net a row's first cell names. A part comes first, then a pin, then
 // a net, so U1 is the part even on a design with a net named U1. A pin splits at its last dot,
 // so a part named U1.A still finds its pin U1.A.3.
+//
+// The names hold only pins on a net. So a known part's pin the names lack, such as an unconnected
+// U1.7, goes to the server as typed, and the server says whether the part's type declares it (agni
+// issue 2720). It is tried last, after the nets.
 export function matchMark(mark: string, names: MarkNames): { anchor: MarkAnchorInit; key: string } | undefined {
   const part = names.part(mark);
   if (part) return { anchor: { kind: { case: "component", value: part } }, key: `component:${part}` };
   const dot = mark.lastIndexOf(".");
-  if (dot > 0) {
-    const ref = names.part(mark.slice(0, dot));
-    const pin = ref ? names.pin(ref, mark.slice(dot + 1)) : undefined;
-    if (ref && pin) return { anchor: { kind: { case: "pin", value: { ref, pin } } }, key: `pin:${ref}.${pin}` };
-  }
+  const ref = dot > 0 ? names.part(mark.slice(0, dot)) : undefined;
+  const pin = ref ? (names.pin(ref, mark.slice(dot + 1)) ?? "") : "";
+  const pinAt = (p: string) => ({ anchor: { kind: { case: "pin" as const, value: { ref: ref!, pin: p } } }, key: `pin:${ref}.${p}` });
+  if (pin) return pinAt(pin);
   const net = names.net(mark);
   if (net) return { anchor: { kind: { case: "net", value: net } }, key: `net:${net}` };
+  const typed = mark.slice(dot + 1);
+  if (ref && typed) return pinAt(typed);
   return undefined;
 }
 

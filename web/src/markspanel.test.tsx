@@ -116,12 +116,14 @@ describe("the Marks panel's lists (agni issue 2174)", () => {
     const onList = vi.fn();
     const onImport = vi.fn();
     const onExport = vi.fn();
+    const onRename = vi.fn();
+    const onDeleteList = vi.fn();
     const el = document.createElement("div");
     document.body.appendChild(el);
-    const p = marksPanelIsland(el, null, { onSelect: vi.fn(), onDelete: vi.fn(), onResolve: vi.fn(), onList, onImport, onExport });
+    const p = marksPanelIsland(el, null, { onSelect: vi.fn(), onDelete: vi.fn(), onResolve: vi.fn(), onList, onImport, onExport, onRename, onDeleteList });
     p.island.activate();
     p.view.setState(st);
-    return { el, onList, onImport, onExport };
+    return { el, onList, onImport, onExport, onRename, onDeleteList };
   }
   const pick = (el: HTMLElement) => el.querySelector<HTMLSelectElement>(".marks-list-pick")!;
 
@@ -154,6 +156,32 @@ describe("the Marks panel's lists (agni issue 2174)", () => {
     el.querySelector<HTMLButtonElement>('[data-action="export-marks"]')!.click();
     expect(onExport).toHaveBeenCalled();
     expect(el.querySelector('[role="status"]')!.textContent).toBe("3 marks added to bring-up.");
+  });
+
+  it("renames the list shown, and deletes it only on a second click (agni issue 2720)", () => {
+    const { el, onRename, onDeleteList } = mountLists({ available: true, error: "", marks: [row({})], lists: ["", "probe"], list: "probe" });
+    el.querySelector<HTMLButtonElement>('[data-action="rename-list"]')!.click();
+    const name = el.querySelector<HTMLInputElement>("[data-list-rename]")!;
+    expect(name.value).toBe("probe");
+    name.value = "bench";
+    name.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onRename).toHaveBeenCalledWith("bench");
+    const del = el.querySelector<HTMLButtonElement>('[data-action="delete-list"]')!;
+    del.click();
+    expect(onDeleteList).not.toHaveBeenCalled();
+    expect(del.textContent).toBe("delete 1 mark?");
+    del.click();
+    expect(onDeleteList).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers no delete for the default list or the acknowledgements", () => {
+    const def = mountLists({ available: true, error: "", marks: [], lists: [""], list: "" });
+    expect(def.el.querySelector('[data-action="delete-list"]')).toBeNull();
+    expect(def.el.querySelector('[data-action="rename-list"]')).not.toBeNull();
+    document.body.replaceChildren();
+    const acks = mountLists({ available: true, error: "", marks: [], lists: [""], list: ACK_LIST });
+    expect(acks.el.querySelector('[data-action="delete-list"]')).toBeNull();
+    expect(acks.el.querySelector('[data-action="rename-list"]')).toBeNull();
   });
 
   it("points at the Checks panel while the acknowledgements are chosen", () => {

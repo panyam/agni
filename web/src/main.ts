@@ -1454,6 +1454,8 @@ class AppRoot extends BaseComponent {
       onList: (list) => presenter.showMarkList(list),
       onImport: (file) => void file.text().then((text) => presenter.importMarks(file.name, text)),
       onExport: () => saveFile(presenter.marksCsv()),
+      onRename: (to) => void presenter.renameMarkList(to),
+      onDeleteList: () => void presenter.deleteMarkList(),
     });
     const lexicon = lexiconPanelIsland(lexiconEl as HTMLElement, this._eventBus, {
       onAdd: (vocabulary, kind, value) => void lexiconPresenter.add(vocabulary, kind, value),

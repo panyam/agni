@@ -15,7 +15,8 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
-import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import type { MessageInitShape } from "@bufbuild/protobuf";
+import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark, type MarkSchema } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { markArrival, markNote, withLinks, type MarkNote } from "./marklink.js";
 import { ACK_LIST, anchorOf, listLabel, listsOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { csvFilename, importNote, listNameOf, matchMark, readMarksCsv, sortImport, writeMarksCsv, type CsvRow, type MarkNames } from "./markscsv.js";
@@ -72,6 +73,9 @@ import {
 
 // NO_LONGER_HOLDS is what a review finding's derivation says when the open design gives its subject
 // no row (agni issue 1166).
+// MARK_BATCH is how many rows of an imported CSV go in one BatchCreateMarks, under the server's
+// 1,000 a batch (agni issue 2720).
+const MARK_BATCH = 500;
 const NO_LONGER_HOLDS = "This finding no longer holds on the design as it is open now, so there is no derivation to show.";
 
 type DesignClient = Client<typeof DesignViewService>;
@@ -574,47 +578,52 @@ export class ViewerPresenter {
     const list = acks ? ACK_LIST : listNameOf(filename);
     let added = 0;
     let sorted: { already: CsvRow[]; unmatched: CsvRow[] };
+    // pending are the marks to make, each with the row it came from.
+    let pending: { row: CsvRow; mark: MessageInitShape<typeof MarkSchema> }[];
+    const status = (row: CsvRow) => (row.resolved ? MarkStatus.RESOLVED : MarkStatus.OPEN);
+    if (acks) {
+      if (!this.doc.run) return this.importFailed("Run the checks first. An acknowledgement in the file matches a finding of the last run.");
+      const byId = new Map<string, { id: string; f: FindingItem }>();
+      for (const raw of this.doc.run.resp.findings) {
+        const f = this.doc.findingItem(raw);
+        for (const id of f.verdictIds ?? []) byId.set(id.toLowerCase(), { id, f });
+      }
+      const s = sortImport(rows, (row) => {
+        const hit = byId.get(row.mark.toLowerCase());
+        return hit && { row, key: hit.id, f: hit.f };
+      }, new Set(this.acks.keys()));
+      sorted = s;
+      pending = s.add.map((m) => ({
+        row: m.row,
+        mark: {
+          anchor: { kind: { case: "finding", value: { verdictId: m.key, rule: m.f.rule, subject: { kind: m.f.kind, ref: m.f.subject, pin: m.f.pin } } } },
+          acknowledgement: { reason: m.row.note },
+          scope: MarkScope.TEAM,
+          status: status(m.row),
+        },
+      }));
+    } else {
+      const names = await this.markNames?.();
+      if (!names) return this.importFailed("The design's parts and nets have not loaded yet. Try the import again in a moment.");
+      const have = new Set(this.markRows.filter((r) => r.list === list).map((r) => r.key));
+      const s = sortImport(rows, (row) => {
+        const m = matchMark(row.mark, names);
+        return m && { row, ...m };
+      }, have);
+      sorted = s;
+      pending = s.add.map((m) => ({ row: m.row, mark: { anchor: m.anchor, note: m.row.note, scope: MarkScope.TEAM, list, status: status(m.row) } }));
+    }
+    // One BatchCreateMarks per MARK_BATCH rows, so the server reads the design and counts the caps
+    // once a batch (agni issue 2720). A row whose anchor the server can't find, such as a pin its
+    // part doesn't have, joins the unmatched rows.
+    const unmatched = [...sorted.unmatched];
     try {
-      if (acks) {
-        if (!this.doc.run) return this.importFailed("Run the checks first. An acknowledgement in the file matches a finding of the last run.");
-        const byId = new Map<string, { id: string; f: FindingItem }>();
-        for (const raw of this.doc.run.resp.findings) {
-          const f = this.doc.findingItem(raw);
-          for (const id of f.verdictIds ?? []) byId.set(id.toLowerCase(), { id, f });
-        }
-        const s = sortImport(rows, (row) => {
-          const hit = byId.get(row.mark.toLowerCase());
-          return hit && { row, key: hit.id, f: hit.f };
-        }, new Set(this.acks.keys()));
-        sorted = s;
-        const snapshot = await this.checked();
-        for (const m of s.add) {
-          const made = await this.marks.createMark({
-            snapshot,
-            mark: {
-              anchor: { kind: { case: "finding", value: { verdictId: m.key, rule: m.f.rule, subject: { kind: m.f.kind, ref: m.f.subject, pin: m.f.pin } } } },
-              acknowledgement: { reason: m.row.note },
-              scope: MarkScope.TEAM,
-            },
-          });
-          if (m.row.resolved) await this.marks.updateMark({ mark: { name: made.name, status: MarkStatus.RESOLVED }, updateMask: { paths: ["status"] } });
-          added++;
-        }
-      } else {
-        const names = await this.markNames?.();
-        if (!names) return this.importFailed("The design's parts and nets have not loaded yet. Try the import again in a moment.");
-        const have = new Set(this.markRows.filter((r) => r.list === list).map((r) => r.key));
-        const s = sortImport(rows, (row) => {
-          const m = matchMark(row.mark, names);
-          return m && { row, ...m };
-        }, have);
-        sorted = s;
-        const snapshot = await this.checked();
-        for (const m of s.add) {
-          const made = await this.marks.createMark({ snapshot, mark: { anchor: m.anchor, note: m.row.note, scope: MarkScope.TEAM, list } });
-          if (m.row.resolved) await this.marks.updateMark({ mark: { name: made.name, status: MarkStatus.RESOLVED }, updateMask: { paths: ["status"] } });
-          added++;
-        }
+      const snapshot = await this.checked();
+      for (let i = 0; i < pending.length; i += MARK_BATCH) {
+        const chunk = pending.slice(i, i + MARK_BATCH);
+        const resp = await this.marks.batchCreateMarks({ snapshot, marks: chunk.map((p) => p.mark) });
+        added += resp.marks.length;
+        for (const j of resp.notFound) unmatched.push(chunk[j].row);
       }
     } catch (e) {
       this.markList = list;
@@ -623,11 +632,47 @@ export class ViewerPresenter {
       if (acks) this.assembleFindings();
       return this.pushMarks(`The import stopped after ${added} ${added === 1 ? "mark" : "marks"}: ${e instanceof Error ? e.message : String(e)}`);
     }
+    unmatched.sort((a, b) => a.line - b.line);
     this.markList = list;
     if (!acks) this.madeLists.add(list);
-    this.marksNote = importNote(listLabel(list), added, sorted.already.length, sorted.unmatched);
+    this.marksNote = importNote(listLabel(list), added, sorted.already.length, unmatched);
     await this.loadMarks();
     if (acks) this.assembleFindings();
+  }
+
+  // renameMarkList moves every mark in the list on show into the list named to, which may already
+  // hold marks, and shows it (agni issue 2720). The acknowledgements' entry is no list to rename.
+  async renameMarkList(to: string): Promise<void> {
+    const from = this.markList;
+    to = to.trim();
+    if (!this.marks || from === ACK_LIST || to === ACK_LIST || to === from) return;
+    try {
+      await this.marks.renameMarkList({ snapshot: await this.checked(), list: from, newList: to });
+    } catch (e) {
+      return this.pushMarks(`The list was not renamed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.madeLists.delete(from);
+    if (to) this.madeLists.add(to);
+    this.markList = to;
+    this.marksNote = `${listLabel(from)} is now ${listLabel(to)}.`;
+    await this.loadMarks();
+  }
+
+  // deleteMarkList deletes the named list on show and every mark in it, then shows the default
+  // list (agni issue 2720). The default list and the acknowledgements are never deleted whole.
+  async deleteMarkList(): Promise<void> {
+    const list = this.markList;
+    if (!this.marks || !list || list === ACK_LIST) return;
+    let deleted = 0;
+    try {
+      deleted = (await this.marks.deleteMarkList({ snapshot: await this.checked(), list })).deleted;
+    } catch (e) {
+      return this.pushMarks(`The list was not deleted: ${e instanceof Error ? e.message : String(e)}`);
+    }
+    this.madeLists.delete(list);
+    this.markList = "";
+    this.marksNote = `Deleted ${list} and its ${deleted} ${deleted === 1 ? "mark" : "marks"}.`;
+    await this.loadMarks();
   }
 
   // markSelection keeps a team mark on a part, a pin or a net with the reader's note, and lists it

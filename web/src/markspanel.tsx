@@ -17,6 +17,10 @@ export interface MarksHandlers {
   onList?: (list: string) => void;
   onImport?: (file: File) => void;
   onExport?: () => void;
+  // onRename moves the list shown, its marks with it, to a new name. onDeleteList deletes the named
+  // list shown and its marks (agni issue 2720).
+  onRename?: (to: string) => void;
+  onDeleteList?: () => void;
 }
 
 // NEW_LIST is the picker's entry that asks for a new list's name.
@@ -40,8 +44,13 @@ function MarksPanel(props: { state: () => MarksState } & MarksHandlers) {
   const s = props.state;
   const list = () => s().list ?? "";
   const [naming, setNaming] = createSignal(false);
+  const [renaming, setRenaming] = createSignal(false);
+  // A list's delete asks once more on the same button, since it takes every mark in the list.
+  const [doomed, setDoomed] = createSignal(false);
   let file: HTMLInputElement | undefined;
   const pick = (v: string) => {
+    setRenaming(false);
+    setDoomed(false);
     setNaming(v === NEW_LIST);
     if (v !== NEW_LIST) props.onList?.(v);
   };
@@ -107,6 +116,42 @@ function MarksPanel(props: { state: () => MarksState } & MarksHandlers) {
             <button type="button" class="marks-export" data-action="export-marks" title="Save this list as CSV" onClick={() => props.onExport?.()}>
               export
             </button>
+            <Show when={props.onRename && list() !== ACK_LIST && !naming()}>
+              <button type="button" class="marks-rename" data-action="rename-list" title="Rename this list, moving its marks" onClick={() => setRenaming(!renaming())}>
+                rename
+              </button>
+            </Show>
+            <Show when={props.onDeleteList && list() && list() !== ACK_LIST && !naming()}>
+              <button
+                type="button"
+                class="marks-delete-list"
+                data-action="delete-list"
+                title="Delete this list and every mark in it"
+                onClick={() => {
+                  if (doomed()) props.onDeleteList?.();
+                  setDoomed(!doomed());
+                }}
+              >
+                {doomed() ? `delete ${s().marks.length} ${s().marks.length === 1 ? "mark" : "marks"}?` : "delete list"}
+              </button>
+            </Show>
+            <Show when={renaming()}>
+              <input
+                class="marks-list-name"
+                data-list-rename
+                aria-label="The list's new name"
+                value={list()}
+                ref={(el) => queueMicrotask(() => el.select())}
+                onKeyDown={(e) => {
+                  const name = e.currentTarget.value.trim();
+                  if (e.key === "Enter") {
+                    setRenaming(false);
+                    props.onRename?.(name);
+                  }
+                  if (e.key === "Escape") setRenaming(false);
+                }}
+              />
+            </Show>
           </div>
         </Show>
         <Show when={s().note}>
