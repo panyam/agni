@@ -97,11 +97,11 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | DesignView | TraceDesign, ReachablePins | `agni trace` and `agni trace --reachable` (agni issue 1541) |
 | DesignView | WalkDesign, ListWalkKinds | a walk out from a start, hop by hop, with the parts it crossed and the ones it stopped at, and the walk kinds it takes. `agni walk` prints the same answer (agni issue 1339) |
 | DesignView | MeasureNetLengths | each net's routed length, via count, skew and delay estimate. `agni lengths` prints the same answer (agni issue 2028) |
-| Lexicon | GetEffectiveLexicon, ExplainNet, CompareLexicons, RenderConvention | a snapshot's effective naming lexicon as `agni lexicon` prints it, one net's roles, a candidate convention's `role_changes` and `finding_changes`, and a convention as YAML. ExplainNet is deprecated for ExplainEntity, RenderConvention for RenderLibrary |
+| Lexicon | GetEffectiveLexicon, ExplainNet, CompareLexicons, RenderConvention | a snapshot's effective naming lexicon as `agni lexicon` prints it, one net's roles, a candidate convention's `role_changes` and `finding_changes`, and a convention as YAML. ExplainNet is deprecated for ExplainEntity, RenderConvention for RenderPack |
 | Property | ExplainEntity, ListClaims | every claim on one entity with its layer and whether it counts, or every claim as a paged row filtered by AIP-160 |
 | Property | CompareAssignments | assignment edits tried over snapshots, returning `claim_changes`, `role_changes` and `finding_changes` |
 | Property | ListLensKeys, ListKeyValues | the colour-by lens keys and every net's value of one (agni issue 2425). A voltage or current key is INVALID_ARGUMENT |
-| Property | GetAssignment, ListAssignments | the assignments in effect, each with its layer and stored library (agni issue 2421) |
+| Property | GetAssignment, ListAssignments | the assignments in effect, each with its layer and stored lexicon (agni issues 2421, 2677) |
 | Check | ListRules | the catalog with tags. A rule is available exactly when a whole CheckDesign runs it. Reads the netlist, never the board |
 | Check | CheckDesign | findings for a rule subset, each subject joined to packed primitive keys |
 | Check | GetExpectations | the expectation sidecar, reconciled against findings client-side |
@@ -133,9 +133,8 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | Design | ListDesignRevisions | a design's revisions newest first, or with `source` set the linked repo's tags or a branch's commits (agni issue 1725) |
 | Design | ImportDesign | a design from a GitHub repo folder at a ref, pinned at its commit. FAILED_PRECONDITION with a ConnectGitHub detail when no connection reads the repo |
 | Design | ListDatasheetWork | the datasheet facts checks asked for and the corpus lacked, across the designs the caller may read, ordered by how many checks each blocks |
-| Library | CreateLibrary, GetLibrary, ListLibraries, UpdateLibrary, DeleteLibrary, ImportLibraryFiles, LinkLibrary, UnlinkLibrary, SyncLibrary | `libraries/{library}`, how to read a design, with its files and a hash (agni issues 1697, 2451) |
-| Library | RenderLibrary | the library as a project.yaml, approved parts included (agni issues 2421, 2638) |
 | Lexicon | Get, List, BatchGet, Create, Update, Delete; and per assignment and key Get, List, BatchGet, Create, Update, Delete, BatchUpdate | `lexicons/{lexicon}`, a stored naming lexicon, with `.../assignments/{a}` and `.../keys/{k}`; each write goes into the lexicon's draft, which PackDraft tries and commits (agni issues 2638, 2677) |
+| Lexicon | ResetDefaultLexicon | the server's built-in vocabulary written into a draft of `lexicons/default`, or `lexicons/default` made from it when the server holds none (agni issue 2679) |
 | BomMapping | Get, List, BatchGet, Create, Update, Delete | `bomMappings/{mapping}`, how a BOM's columns read; Update goes into the mapping's draft (agni issue 2677) |
 | PartList | CreatePartList, GetPartList, ListPartLists, BatchGetPartLists, DeletePartList; and per part Get, List, BatchGet, Create, Update, Delete, BatchUpdate | `partLists/{list}`, the parts a team approves, at `partLists/{list}/parts/{p}`; each part write goes into the list's draft (agni issues 2645, 2677) |
 | SymbolPack | Get, List, BatchGet, Create, Update, Delete, ImportSymbolPackFiles; and per symbol Get, BatchGet, List, Create, Update, Delete, BatchUpdate | `symbolPacks/{pack}`, which answers the key a schematic writes for a symbol from its own files or a mount folder, at `symbolPacks/{pack}/symbols/{key}`; each write goes into the pack's draft (agni issue 2644, architecture/read-config.md) |
@@ -144,6 +143,7 @@ and [Server designs](../../guide/server-designs/) carry their detail.
 | RuleSet | RenderRuleSet | the rule set as a project.yaml (agni issue 2421) |
 | RuleSetEdgeClass, RuleSetGroupKind, RuleSetAssert | Get, List, BatchGet, Create, Update, Delete, BatchUpdate | a rule set's parts, `rulesets/{rule_set}/edge-classes/{e}`, `.../group-kinds/{g}` and `.../asserts/{a}`, unevaluated yet; each write goes into a named draft, which PackDraft tries and commits (agni issues 2491, 2647) |
 | PackDraft | CreatePackDraft, GetPackDraft, ListPackDrafts, UpdatePackDraft, DeletePackDraft, TryPackDraft, CommitPackDraft | a pack's uncommitted change, tried over stored designs and committed as one version (agni issue 2422) |
+| PackDraft | RenderPack | a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that holds it, as a named draft leaves it. `agni config push` reads the file back (agni issue 2692) |
 | Mark | CreateMark, GetMark, ListMarks, UpdateMark, DeleteMark | notes anchored to one place in a design and read again on each revision of its series. FAILED_PRECONDITION with no `--store` (agni issue 1613, [design marks](../design-marks/)) |
 | Operation | GetOperation, ListOperations, WaitOperation | the background work a write starts, such as preparing a design, kept in `--store` so any replica answers. WaitOperation returns once it is done or failed, or at its timeout (agni issue 2318) |
 | Table | Tabulate, Encode | an answer the caller holds, as tables, and tables written as the csv the CLI writes. Reads no design (agni issue 956) |
@@ -207,8 +207,8 @@ A caller handles these errors.
   mounts. Without it the stored review methods fail with a failed precondition rather than dropping
   the result. `validate_only` scores a run without storing it.
 - **The viewer can ask under its own vocabulary.** A convention picked from the mount goes on every
-  rule-running request as an `OverlayConfig`. It replaces the server's `--conventions` default rather
-  than adding to it. Replacement can stop a rule, so the top bar names the vocabulary in use.
+  rule-running request as an `OverlayConfig`. It replaces the design's convention rather than adding
+  to it. Replacement can stop a rule, so the top bar names the vocabulary in use.
 - **A stored run embeds the checklist it scored.** A checklist is an editable file. A run that kept
   only its name would re-render against today's questions.
 

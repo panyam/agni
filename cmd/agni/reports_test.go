@@ -54,17 +54,17 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	}
 
 	out, err := runReports(t, srv.URL, "create", "designs/gw", "--rule-set", "gateway", "--id", "under-gateway")
-	if err != nil || !strings.Contains(out, "designs/gw/reports/under-gateway\tlibraries/gateway,rulesets/gateway\t") || !strings.HasSuffix(strings.TrimSpace(out), "current") {
-		t.Fatalf("reports create --rule-set gateway = %q, %v; want the report named, under the library and the rule set once, current", out, err)
+	if err != nil || !strings.Contains(out, "designs/gw/reports/under-gateway\tlexicons/gateway,modules/house,rulesets/gateway\t") || !strings.HasSuffix(strings.TrimSpace(out), "current") {
+		t.Fatalf("reports create --rule-set gateway = %q, %v; want the report named, under the lexicon, the module and the rule set once, current", out, err)
 	}
 	// The push put gw in the project that checks under rulesets/gateway, so a report under strict
-	// alone has to leave the project's out. The design still reads under its library (agni issues
-	// 2433, 2451).
-	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--ignore-default-rule-sets", "--id", "under-strict"); err != nil || !strings.Contains(out, "\tlibraries/gateway,rulesets/strict\t") {
-		t.Fatalf("reports create --rule-set strict --ignore-default-rule-sets = %q, %v; want it under the library and strict alone", out, err)
+	// alone has to leave the project's out. The design still reads under its lexicon (agni issues
+	// 2433, 2451, 2692).
+	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--ignore-default-rule-sets", "--id", "under-strict"); err != nil || !strings.Contains(out, "\tlexicons/gateway,modules/house,rulesets/strict\t") {
+		t.Fatalf("reports create --rule-set strict --ignore-default-rule-sets = %q, %v; want it under the lexicon, the module and strict alone", out, err)
 	}
-	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--id", "layered"); err != nil || !strings.Contains(out, "libraries/gateway,rulesets/gateway,rulesets/strict") {
-		t.Fatalf("reports create --rule-set strict = %q, %v; want it under the library, the project's rulesets/gateway, then rulesets/strict", out, err)
+	if out, err := runReports(t, srv.URL, "create", "gw", "--rule-set", "strict", "--id", "layered"); err != nil || !strings.Contains(out, "lexicons/gateway,modules/house,rulesets/gateway,rulesets/strict") {
+		t.Fatalf("reports create --rule-set strict = %q, %v; want it under the lexicon, the module, the project's rulesets/gateway, then rulesets/strict", out, err)
 	}
 
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
@@ -102,8 +102,8 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		t.Errorf("each report holds its own rule set's naming findings; got gateway %v, strict %v", reportKeys(gw), reportKeys(st))
 	}
 	for _, r := range got {
-		if r.GetDesignChanged() || len(r.GetRuleSetsChanged()) > 0 || len(r.GetLibrariesChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetRuleSetHashes()) != 1 || len(r.GetLibraryHashes()) != 1 {
-			t.Errorf("%s = changed %v %v %v, hashes %q %v %v; want current, with the hashes it ran on", r.GetName(), r.GetDesignChanged(), r.GetLibrariesChanged(), r.GetRuleSetsChanged(), r.GetDesignHash(), r.GetLibraryHashes(), r.GetRuleSetHashes())
+		if r.GetDesignChanged() || len(r.GetRuleSetsChanged()) > 0 || len(r.GetReadConfigChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetRuleSetHashes()) != 1 || len(readConfigRefs(r.GetReadConfig())) != 1 {
+			t.Errorf("%s = changed %v %v %v, hashes %q, read config %v, rule set hashes %v; want current, with the versions it ran on", r.GetName(), r.GetDesignChanged(), r.GetReadConfigChanged(), r.GetRuleSetsChanged(), r.GetDesignHash(), r.GetReadConfig(), r.GetRuleSetHashes())
 		}
 	}
 
@@ -111,9 +111,9 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		t.Fatal(err)
 	}
 	got = list(designs)
-	if !slices.Equal(got["under-strict"].GetRuleSetsChanged(), []string{"rulesets/strict"}) || len(got["under-gateway"].GetRuleSetsChanged()) != 0 || len(got["under-strict"].GetLibrariesChanged()) != 0 {
-		t.Errorf("after rulesets/strict changed, rule_sets_changed = %v and %v, libraries_changed %v; want rulesets/strict on its report alone",
-			got["under-strict"].GetRuleSetsChanged(), got["under-gateway"].GetRuleSetsChanged(), got["under-strict"].GetLibrariesChanged())
+	if !slices.Equal(got["under-strict"].GetRuleSetsChanged(), []string{"rulesets/strict"}) || len(got["under-gateway"].GetRuleSetsChanged()) != 0 || len(got["under-strict"].GetReadConfigChanged()) != 0 {
+		t.Errorf("after rulesets/strict changed, rule_sets_changed = %v and %v, read_config_changed %v; want rulesets/strict on its report alone",
+			got["under-strict"].GetRuleSetsChanged(), got["under-gateway"].GetRuleSetsChanged(), got["under-strict"].GetReadConfigChanged())
 	}
 
 	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {
@@ -172,7 +172,7 @@ func TestAReportAppliesItsProjectsDefaultRuleSets(t *testing.T) {
 		"a mounted design":            {Parent: "designs/none"},
 		"a missing rule set":          {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"rulesets/none"}}},
 		"a bad rule set name":         {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"projects/lab"}}},
-		"a library named as rule set": {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"libraries/gateway"}}},
+		"a lexicon named as rule set": {Parent: "designs/gw", Report: &webapi.Report{RuleSets: []string{"lexicons/gateway"}}},
 	} {
 		if _, err := designs.CreateReport(ctx, req); err == nil {
 			t.Errorf("CreateReport with %s succeeded; want it refused", name)
@@ -246,10 +246,10 @@ func runSub(t *testing.T, cmd *cobra.Command, url string, args ...string) (strin
 	return out.String(), err
 }
 
-// agni projects libraries sets the libraries every design in a project reads under, and a report
-// of one of its designs reads under them before the design's own. Naming none clears the list (agni
-// issue 2607).
-func TestAReportReadsUnderItsProjectsDefaultLibraries(t *testing.T) {
+// agni projects config sets the read config every design in a project reads under, and a report of
+// one of its designs reads under it where the design's own names nothing. Clearing a field leaves the
+// design's own (agni issues 2607, 2692).
+func TestAReportReadsUnderItsProjectsReadConfig(t *testing.T) {
 	ctx := context.Background()
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	project := tutorialProject(t)
@@ -264,15 +264,16 @@ func TestAReportReadsUnderItsProjectsDefaultLibraries(t *testing.T) {
 	if out, err := runProjects(t, srv.URL, "add", "lab", "gw"); err != nil {
 		t.Fatalf("projects add = %q, %v", out, err)
 	}
-	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
-	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "extra", Library: &webapi.Library{Title: "Extra"}}); err != nil {
+	mappings := webapiconnect.NewBomMappingServiceClient(http.DefaultClient, srv.URL)
+	if _, err := mappings.CreateBomMapping(ctx, &webapi.CreateBomMappingRequest{BomMappingId: "extra", BomMapping: &webapi.BomMapping{Title: "Extra",
+		Mapping: &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Manufacturer PN"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if out, err := runProjects(t, srv.URL, "libraries", "lab", "extra"); err != nil || out != "projects/lab\tlibraries/extra\n" {
-		t.Fatalf("projects libraries = %q, %v; want libraries/extra listed", out, err)
+	if out, err := runProjects(t, srv.URL, "config", "lab", "--bom-mapping", "extra"); err != nil || !strings.Contains(out, "projects/lab\tbom mapping\tbomMappings/extra\n") {
+		t.Fatalf("projects config --bom-mapping extra = %q, %v; want bomMappings/extra listed", out, err)
 	}
-	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  library\tlibraries/extra\n") {
-		t.Errorf("projects get = %q, %v; want its default library", out, err)
+	if out, err := runProjects(t, srv.URL, "get", "lab"); err != nil || !strings.Contains(out, "  bom mapping\tbomMappings/extra\n") {
+		t.Errorf("projects get = %q, %v; want its BOM mapping", out, err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
 	report := func() []string {
@@ -281,16 +282,16 @@ func TestAReportReadsUnderItsProjectsDefaultLibraries(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		return r.GetLibraries()
+		return readConfigNames(r.GetReadConfig())
 	}
-	if got := report(); !slices.Equal(got, []string{"libraries/extra", "libraries/gateway"}) {
-		t.Errorf("a report's libraries = %v; want the project's, then gw's own", got)
+	if got := report(); !slices.Equal(got, []string{"lexicons/gateway", "bomMappings/extra"}) {
+		t.Errorf("a report's read config = %v; want gw's own lexicon and the project's BOM mapping", got)
 	}
-	if out, err := runProjects(t, srv.URL, "libraries", "lab"); err != nil || out != "" {
-		t.Fatalf("clearing the project's libraries = %q, %v; want nothing listed", out, err)
+	if out, err := runProjects(t, srv.URL, "config", "lab", "--bom-mapping", ""); err != nil || strings.Contains(out, "bomMappings/extra") {
+		t.Fatalf("clearing the project's BOM mapping = %q, %v; want it gone", out, err)
 	}
-	if got := report(); !slices.Equal(got, []string{"libraries/gateway"}) {
-		t.Errorf("a report's libraries once the project names none = %v; want gw's own alone", got)
+	if got := report(); !slices.Equal(got, []string{"lexicons/gateway"}) {
+		t.Errorf("a report's read config once the project names no BOM mapping = %v; want gw's own lexicon alone", got)
 	}
 }
 

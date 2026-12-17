@@ -48,7 +48,7 @@ public interface ApprovedPartOrBuilder extends
 
   /**
    * <pre>
-   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
    * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
    * </pre>
    *
@@ -58,7 +58,7 @@ public interface ApprovedPartOrBuilder extends
   java.lang.String getId();
   /**
    * <pre>
-   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
    * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
    * </pre>
    *

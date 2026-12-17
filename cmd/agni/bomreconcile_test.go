@@ -155,9 +155,9 @@ func TestAnAddedDesignKeepsItsBom(t *testing.T) {
 	}
 }
 
-// A pushed design reads under the project pack push keeps, as an added design does, so a check by
-// name reads the BOM through the project's bom_mapping with no --pack (agni issue 2114). A second
-// push names the pack once.
+// A pushed design reads under the BOM mapping push keeps from its project, as an added design does,
+// so a check by name reads the BOM through the project's bom_mapping with no --pack (agni issues 2114,
+// 2692). A second push leaves the read config as the first set it.
 func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
 	ctx := context.Background()
 	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
@@ -176,8 +176,8 @@ func TestAPushedDesignReadsItsBomUnderItsProject(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := d.GetLibraries(); !slices.Equal(got, []string{"libraries/bom-reconcile"}) {
-		t.Errorf("the pushed design's libraries = %v; want [libraries/bom-reconcile]", got)
+	if got := d.GetReadConfig(); got.GetBomMapping() != "bomMappings/bom-reconcile" || len(readConfigRefs(got)) != 1 {
+		t.Errorf("the pushed design's read config = %v; want bom_mapping bomMappings/bom-reconcile alone", got)
 	}
 	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered", "--rule", "bom-line-not-on-board", "--rule", "bom-quantity-mismatch", "--rule", "bom-designator-twice")
 	if err != nil {
@@ -326,10 +326,10 @@ func TestLinkingADeclaredEntryLinksItsBom(t *testing.T) {
 	}
 }
 
-// A design reading under two libraries that both map a BOM reads it under the later one's mapping.
-// When that mapping names a column the BOM lacks, the check's error names the library whose mapping
-// it was, so the person sees which library replaced the one they expected (agni issue 2646).
-func TestABomReadUnderALibrarysMappingNamesIt(t *testing.T) {
+// A design whose read config names another BOM mapping than its project's reads the BOM under the
+// design's. When that mapping names a column the BOM lacks, the check's error names the mapping, so
+// the person sees which one replaced the one they expected (agni issues 2646, 2692).
+func TestABomReadUnderAMappingNamesIt(t *testing.T) {
 	ctx := context.Background()
 	dir, err := filepath.Abs(filepath.Join("..", "..", "examples", "bom-reconcile", "boards", "gateway"))
 	if err != nil {
@@ -339,19 +339,19 @@ func TestABomReadUnderALibrarysMappingNamesIt(t *testing.T) {
 	if out, err := runDesigns(t, srv.URL, "push", dir, "--id", "gateway", "--series", newSeries(t, srv.URL, "gateway")); err != nil {
 		t.Fatalf("push: %v\n%s", err, out)
 	}
-	libs := webapiconnect.NewLibraryServiceClient(http.DefaultClient, srv.URL)
-	if _, err := libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "erp-bom", Library: &webapi.Library{Config: &webapi.LibraryConfig{
-		Bom: &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Mfr PN"},
-	}}}); err != nil {
+	mappings := webapiconnect.NewBomMappingServiceClient(http.DefaultClient, srv.URL)
+	if _, err := mappings.CreateBomMapping(ctx, &webapi.CreateBomMappingRequest{BomMappingId: "erp-bom", BomMapping: &webapi.BomMapping{
+		Mapping: &configpb.BomMapping{RefDesColumn: "Ref Des", MpnColumn: "Mfr PN"},
+	}}); err != nil {
 		t.Fatal(err)
 	}
 	designs := webapiconnect.NewDesignServiceClient(http.DefaultClient, srv.URL)
-	if _, err := designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/gateway", Libraries: []string{"libraries/bom-reconcile", "libraries/erp-bom"}},
-		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
+	if _, err := designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: "designs/gateway", ReadConfig: &webapi.ReadConfig{BomMapping: "bomMappings/erp-bom"}},
+		UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"read_config"}}}); err != nil {
 		t.Fatal(err)
 	}
 	out, err := runAgni(t, "check", "designs/gateway", "--remote", srv.URL, "--format", "json", "--rule", "bom-part-not-ordered")
-	if err == nil || !strings.Contains(err.Error(), "read under libraries/erp-bom's bom mapping") || !strings.Contains(err.Error(), `"Mfr PN"`) {
-		t.Errorf("check under erp-bom's mapping = %v\n%.400s\nwant an error naming libraries/erp-bom and its Mfr PN column", err, out)
+	if err == nil || !strings.Contains(err.Error(), "read under bomMappings/erp-bom's bom mapping") || !strings.Contains(err.Error(), `"Mfr PN"`) {
+		t.Errorf("check under erp-bom's mapping = %v\n%.400s\nwant an error naming bomMappings/erp-bom and its Mfr PN column", err, out)
 	}
 }

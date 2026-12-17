@@ -25,18 +25,21 @@ import (
 	_ "github.com/panyam/agni/stdlib/rules/builtin" // the built-in rule catalog a report runs
 )
 
-// tour holds the services a server answers designs, projects, libraries and rule sets with, over a store in a
+// tour holds the services a server answers designs, projects, lexicons and rule sets with, over a store in a
 // temporary folder and the bundled demo project mounted read-only. uploaded is the server's upload
 // store, the contents a client sent with UploadBlobs, by hash.
 type tour struct {
 	designs  *service.DesignService
 	projects *service.ProjectService
-	// libraries and ruleSets keep each kind of record a project folder makes (agni issue 2451).
-	libraries *service.KeptService
-	ruleSets  *service.KeptService
-	checks    *service.CheckService
-	uploaded  map[string][]byte
-	root      string
+	// lexicons and ruleSets keep two kinds of record a project folder makes (agni issues 2451, 2677).
+	lexicons *service.KeptService
+	ruleSets *service.KeptService
+	// lexicon answers LexiconService, and drafts holds a lexicon's change until it is committed.
+	lexicon  *service.LexiconService
+	drafts   *service.PackDraftService
+	checks   *service.CheckService
+	uploaded map[string][]byte
+	root     string
 	// kept is the store's own blob folder, which a mount's reader fills when a link reads a file.
 	kept *projects.BlobDir
 }
@@ -67,11 +70,13 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 	catalog := service.NewDesignCatalog(store, projects.NewMountedDesigns(tree))
 	t.designs = service.NewDesignService(catalog, t.blob).WithProjects(t.projects).WithSeries(series)
 	views := projects.ViewsRoot(filepath.Join(root, "uploads"))
-	t.libraries = service.NewLibraryKeeper(projects.NewDirKept(records.Sub(recs, "libraries"), store.Blobs(), views, "uploads", "libraries/", "@libraries"), t.blob)
+	t.lexicons = service.NewLexiconKeeper(projects.NewDirKept(records.Sub(recs, "lexicons"), store.Blobs(), views, "uploads", "lexicons/", "@lexicons"), t.blob)
 	t.ruleSets = service.NewRuleSetKeeper(projects.NewDirKept(records.Sub(recs, "rulesets"), store.Blobs(), views, "uploads", "rulesets/", "@rulesets"), t.blob)
+	t.drafts = service.NewPackDraftService(nil, service.NewRuleSetService(t.ruleSets))
+	t.lexicon = service.NewLexiconService(nil).WithStore(t.lexicons, t.drafts)
 	// A report runs a check, so the tour serves the uploads mount through fshost, the way the lexicon
-	// example serves a folder, and checks a stored design by name under its libraries (agni issues
-	// 1704, 2451).
+	// example serves a folder, and checks a stored design by name under its read config (agni issues
+	// 1704, 2678).
 	reports := projects.NewReports(records.Sub(recs, "reports"))
 	eng, err := agni.New()
 	if err != nil {
@@ -83,10 +88,10 @@ func newTourOver(recs records.Store, root, mounted string) (*tour, error) {
 		Store:   projects.NewFSStore(projects.Tree{Mount: up.Name, FS: up.FS}),
 		Config:  &fshost.ConfigResolver{Mounts: []fshost.Mount{up}},
 		Designs: catalog,
-		Packs:   service.Keepers{t.libraries, t.ruleSets},
+		Packs:   service.Keepers{t.lexicons, t.ruleSets},
 	}
 	t.checks = service.NewCheckService(host, eng.Catalog(), nil, "", host, resolver)
-	t.designs.WithReports(reports, t.checks, service.Keepers{t.libraries, t.ruleSets})
+	t.designs.WithReports(reports, t.checks, service.Keepers{t.lexicons, t.ruleSets})
 	return t, nil
 }
 
@@ -153,29 +158,34 @@ func (t *tour) keep(ctx context.Context, id, title, netlist string) (*webapi.Des
 	return d, asked, err
 }
 
-// houseNames is a library's lexicon: the house names a rail by its voltage after an underscore.
-func houseNames(pattern string) *webapi.LibraryConfig {
-	return &webapi.LibraryConfig{Lexicon: &configpb.NamingLexicon{
-		Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{pattern}}}}}
+// houseNames is the house's lexicon: the house names a rail by its voltage after an underscore.
+func houseNames(pattern string) *configpb.NamingLexicon {
+	return &configpb.NamingLexicon{Net: &configpb.NetNameVocab{Rail: &configpb.VocabPatterns{Patterns: []string{pattern}}}}
 }
 
-// keepLibrary keeps the house's names as libraries/house, then changes its rail pattern, and returns
-// the library before and after (agni issues 1704, 2451).
-func (t *tour) keepLibrary(ctx context.Context) (before, after *webapi.Library, err error) {
-	libs := service.NewLibraryService(t.libraries)
-	if before, err = libs.CreateLibrary(ctx, &webapi.CreateLibraryRequest{LibraryId: "house", Library: &webapi.Library{Title: "House names", Config: houseNames("_[0-9]+V[0-9]$")}}); err != nil {
+// keepLexicon keeps the house's names as lexicons/house, then changes its rail pattern in a draft and
+// commits it, and returns the lexicon before and after (agni issues 1704, 2677).
+func (t *tour) keepLexicon(ctx context.Context) (before, after *webapi.Lexicon, err error) {
+	if before, err = t.lexicon.CreateLexicon(ctx, &webapi.CreateLexiconRequest{LexiconId: "house", Lexicon: &webapi.Lexicon{Title: "House names", Lexicon: houseNames("_[0-9]+V[0-9]$")}}); err != nil {
 		return nil, nil, err
 	}
-	after, err = libs.UpdateLibrary(ctx, &webapi.UpdateLibraryRequest{Library: &webapi.Library{Name: "libraries/house", Config: houseNames("^(VCC|VDD)_")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
+	const draft = "lexicons/house/drafts/rails"
+	if _, err := t.lexicon.UpdateLexicon(ctx, &webapi.UpdateLexiconRequest{Lexicon: &webapi.Lexicon{Name: "lexicons/house", Lexicon: houseNames("^(VCC|VDD)_")}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"lexicon.net"}}, Draft: draft}); err != nil {
+		return nil, nil, err
+	}
+	if _, err := t.drafts.CommitPackDraft(ctx, &webapi.CommitPackDraftRequest{Name: draft}); err != nil {
+		return nil, nil, err
+	}
+	after, err = t.lexicon.GetLexicon(ctx, &webapi.GetLexiconRequest{Name: "lexicons/house"})
 	return before, after, err
 }
 
-// report reads mixer-rev-b under libraries/house, checks it and keeps the run, then replaces its
-// netlist with rev A's and reads the report again (agni issues 1704, 2451). It returns the report as
+// report reads mixer-rev-b under lexicons/house, checks it and keeps the run, then replaces its
+// netlist with rev A's and reads the report again (agni issues 1704, 2678). It returns the report as
 // kept and as read after.
 func (t *tour) report(ctx context.Context) (kept, after *webapi.Report, err error) {
-	in := &webapi.Design{Name: "designs/mixer-rev-b", Libraries: []string{"libraries/house"}}
-	if _, err := t.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"libraries"}}}); err != nil {
+	in := &webapi.Design{Name: "designs/mixer-rev-b", ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/house"}}
+	if _, err := t.designs.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: in, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"read_config"}}}); err != nil {
 		return nil, nil, err
 	}
 	kept, err = t.designs.CreateReport(ctx, &webapi.CreateReportRequest{Parent: "designs/mixer-rev-b"})

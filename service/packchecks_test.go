@@ -15,7 +15,7 @@ import (
 // (agni 2491).
 func TestARuleSetKeepsItsGroupKinds(t *testing.T) {
 	ctx := context.Background()
-	_, sets := libraryAndRuleSets(t, blobs{})
+	sets := ruleSets(t, blobs{})
 	kinds := map[string]*configpb.GroupKind{
 		"can-line": {Key: "bus", Role: "signal", Roles: []string{"CANH", "CANL"}},
 	}

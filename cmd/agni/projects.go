@@ -106,7 +106,7 @@ revision in it moves along (agni issue 2441). It prints each series and the proj
 		Short: "Set the rule sets a check of the project's designs applies first, in order",
 		Long: `rulesets replaces the project's default rule sets with the ones named, each as <id> or
 rulesets/<id>, in the order they layer (agni issues 1704, 2451). A check, a review or a report of one
-of the project's designs applies them after the design's libraries, before the rule sets it names.
+of the project's designs applies them before the rule sets it names.
 Naming none clears the list.`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -126,37 +126,6 @@ Naming none clears the list.`,
 				return err
 			}
 			for _, k := range p.GetDefaultRuleSets() {
-				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.GetName(), k)
-			}
-			return nil
-		},
-	}
-	libraries := &cobra.Command{
-		Use:   "libraries <project> [<library>...]",
-		Short: "Set the libraries every design in the project reads under, in order",
-		Long: `libraries replaces the project's default libraries with the ones named, each as <id> or
-libraries/<id>, in the order they layer (agni issue 2607). Every design in the project reads under
-them, before its own libraries, so a design's own library wins where the two set the same thing.
-Naming none clears the list, and the project's designs then read under the server's default
-libraries, agni serve --default-library.`,
-		Args: cobra.MinimumNArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
-			c, err := client(cmd)
-			if err != nil {
-				return err
-			}
-			name, err := resolveProject(cmd.Context(), c, args[0])
-			if err != nil {
-				return err
-			}
-			p, err := c.UpdateProject(cmd.Context(), &webapi.UpdateProjectRequest{
-				Project:    &webapi.Project{Name: name, DefaultLibraries: libraryNames(args[1:])},
-				UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"default_libraries"}},
-			})
-			if err != nil {
-				return err
-			}
-			for _, k := range p.GetDefaultLibraries() {
 				fmt.Fprintf(cmd.OutOrStdout(), "%s\t%s\n", p.GetName(), k)
 			}
 			return nil
@@ -201,7 +170,7 @@ references to give.`,
 	cfgFlags.add(config)
 	get := &cobra.Command{
 		Use:   "get <project>",
-		Short: "Print a project's series, default libraries and default rule sets, one per line",
+		Short: "Print a project's series, default rule sets and configs, one per line",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			c, err := client(cmd)
@@ -224,9 +193,6 @@ references to give.`,
 			for _, s := range series.GetSeries() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  series\t%s\t%q\n", s.GetName(), s.GetTitle())
 			}
-			for _, k := range p.GetDefaultLibraries() {
-				fmt.Fprintf(cmd.OutOrStdout(), "  library\t%s\n", k)
-			}
 			for _, k := range p.GetDefaultRuleSets() {
 				fmt.Fprintf(cmd.OutOrStdout(), "  rule set\t%s\n", k)
 			}
@@ -234,6 +200,6 @@ references to give.`,
 			return nil
 		},
 	}
-	cmd.AddCommand(create, add, ruleSets, libraries, config, get)
+	cmd.AddCommand(create, add, ruleSets, config, get)
 	return cmd
 }

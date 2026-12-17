@@ -3,9 +3,9 @@ import { create } from "@bufbuild/protobuf";
 import { AssignmentSchema, KeySpecSchema } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import { BomMappingSchema } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import { PackOperationSchema } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
-import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import { SectionConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/sections_pb";
 import { ApprovedPartSchema } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
-import { changesBySection, keySummary, marked, opRow, overviewRows, parseSets, parseTolerance, partOfID, sectionOf, setBy, setsText, sourcesSummary } from "./libraryedit.js";
+import { changesBySection, keySummary, marked, opRow, parseSets, parseTolerance, partOfID, setBy, setsText, sourcesSummary } from "./libraryedit.js";
 
 const putA = create(PackOperationSchema, { op: { case: "putAssignment", value: create(AssignmentSchema, { name: "i2c", nameIs: "SDA", sets: { bus: "i2c" } }) } });
 const putBom = create(PackOperationSchema, { op: { case: "putBomMapping", value: create(BomMappingSchema, { refDesColumn: "Ref", quantityColumn: "Qty" }) } });
@@ -17,8 +17,8 @@ const rmPart = create(PackOperationSchema, { op: { case: "removeApprovedPart", v
 describe("a draft's operations", () => {
   it("each say which section they change and what", () => {
     expect(opRow(putA)).toEqual({ section: "assignments", verb: "changed", what: "i2c: name SDA sets bus=i2c" });
-    // Against the library as it is, a put of an entry it lacks adds it.
-    const base = create(LibraryConfigSchema, { lexicon: { assign: [{ name: "rail" }] } });
+    // Against the record as it is, a put of an entry it lacks adds it.
+    const base = create(SectionConfigSchema, { lexicon: { assign: [{ name: "rail" }] } });
     expect(opRow(putA, base).verb).toBe("added");
     expect(opRow(create(PackOperationSchema, { op: { case: "putAssignment", value: create(AssignmentSchema, { name: "rail" }) } }), base).verb).toBe("changed");
     expect(opRow(putBom)).toEqual({ section: "bom-mapping", verb: "changed", what: "Designators from Ref, Quantity from Qty" });
@@ -28,45 +28,24 @@ describe("a draft's operations", () => {
 
   it("say what an approved part's put and remove do, naming the part by its number (agni issue 2665)", () => {
     expect(opRow(putPart)).toEqual({ section: "approved-parts", verb: "changed", what: "CAP-100N: GRM155R61H104KE14D (Murata), CL05B104KB5NNNC (Samsung)" });
-    expect(opRow(putPart, create(LibraryConfigSchema, {})).verb).toBe("added");
-    expect(opRow(putPart, create(LibraryConfigSchema, { approvedParts: [{ partNumber: "CAP-100N" }] })).verb).toBe("changed");
+    expect(opRow(putPart, create(SectionConfigSchema, {})).verb).toBe("added");
+    expect(opRow(putPart, create(SectionConfigSchema, { approvedParts: [{ partNumber: "CAP-100N" }] })).verb).toBe("changed");
     // A part kept under a slug is the same part when the put names that slug.
     const slugged = create(PackOperationSchema, { op: { case: "putApprovedPart", value: create(ApprovedPartSchema, { ...cap, id: "cap", partNumber: "CAP-100N-B" }) } });
-    expect(opRow(slugged, create(LibraryConfigSchema, { approvedParts: [{ id: "cap", partNumber: "CAP-100N" }] })).verb).toBe("changed");
+    expect(opRow(slugged, create(SectionConfigSchema, { approvedParts: [{ id: "cap", partNumber: "CAP-100N" }] })).verb).toBe("changed");
     expect(opRow(rmPart)).toEqual({ section: "approved-parts", verb: "removed", what: "SST26VF064B-104I/SM" });
     expect(partOfID("cap-100n")).toBe("cap-100n");
     expect(partOfID("100%")).toBe("100%");
     expect(sourcesSummary(create(ApprovedPartSchema, { partNumber: "X", sources: [{ mpn: "X" }] }))).toBe("X");
   });
 
-  it("count per section, which the menu's badges and the overview show", () => {
+  it("count per section, which the menu's badges show", () => {
     expect([...changesBySection([putA, putBom, rmKey, putA, putPart, rmPart])]).toEqual([
       ["assignments", 2],
       ["bom-mapping", 1],
       ["keys", 1],
       ["approved-parts", 2],
     ]);
-  });
-});
-
-describe("the overview", () => {
-  it("says what each section holds and how many changes the draft makes to it", () => {
-    const cfg = create(LibraryConfigSchema, {
-      bom: { refDesColumn: "Ref", mpnColumn: "MPN" },
-      lexicon: { assign: [{ name: "a" }, { name: "b" }], keys: { bus: { type: "string" } } },
-      symbolPathUris: ["symbols"],
-    });
-    expect(overviewRows(cfg, [putBom, putA, putA, putPart]).map((r) => [r.section, r.holds, r.changes])).toEqual([
-      ["BOM mapping", "2 columns mapped", 1],
-      ["Assignments", "2 assignments", 2],
-      ["Keys", "1 key", 0],
-      ["Approved parts", "none", 1],
-      ["Symbol paths", "1 path", 0],
-      ["Datalog modules", "none", 0],
-    ]);
-    expect(overviewRows(undefined, [])[0].holds).toBe("maps no BOM");
-    // Only the sections this page edits link to a page of their own.
-    expect(overviewRows(cfg, []).map((r) => r.page ?? "")).toEqual(["bom-mapping", "assignments", "keys", "approved-parts", "", ""]);
   });
 });
 
@@ -118,14 +97,5 @@ describe("keys", () => {
     const as = [create(AssignmentSchema, { name: "i2c", sets: { bus: "i2c" } }), create(AssignmentSchema, { name: "rail", sets: { role: "rail" } })];
     expect(setBy("bus", as)).toEqual(["i2c"]);
     expect(setBy("zone", as)).toEqual([]);
-  });
-});
-
-describe("sectionOf", () => {
-  it("reads a section from the path, and the overview for one it does not know", () => {
-    // A library's page has its overview alone since agni issue 2677; its parts have pages of their own.
-    expect(sectionOf("")).toBe("overview");
-    expect(sectionOf("keys")).toBe("overview");
-    expect(sectionOf("symbol-paths")).toBe("overview");
   });
 });

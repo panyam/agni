@@ -41,25 +41,26 @@ You ->> Agni: ListDesigns(series = "series/mixer")
 Agni -->> You: mixer-rev-a @1, mixer-rev-b @2 after mixer-rev-a
 ```
 
-## Keep a library of house names {#library}
+## Keep a lexicon of house names {#lexicon}
 
-> A library says how to read a design: its symbols, part libraries, BOM mapping and naming lexicon (agni issue 2451). It is named `libraries/{library}`, and a design names the libraries it reads under. Here the library teaches the house's rail names. What to check a design for sits in a rule set instead, `rulesets/{rule_set}`, which a check or a project names. The server hashes each, so a report can later say one changed since it ran.
+> A read changes the model it builds under a few kinds of record: symbol packs, a lexicon, a BOM mapping and a part list (agni issue 2677). Each kind is a resource of its own, and a lexicon is named `lexicons/{lexicon}`. Here the lexicon teaches the house's rail names. A change to it goes into a draft, `lexicons/house/drafts/{draft}`, and the commit moves the lexicon to a new version. What to check a design for sits in a rule set instead, `rulesets/{rule_set}`, which a check or a project names. The server hashes each, so a report can later say one changed since it ran.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: CreateLibrary(house, rail pattern)
-Agni -->> You: libraries/house, hash A
-You ->> Agni: UpdateLibrary(house, new rail pattern)
-Agni -->> You: libraries/house, hash B
+You ->> Agni: CreateLexicon(house, rail pattern)
+Agni -->> You: lexicons/house, hash A
+You ->> Agni: UpdateLexicon(house, new rail pattern, draft rails)
+You ->> Agni: CommitPackDraft(lexicons/house/drafts/rails)
+Agni -->> You: lexicons/house, hash B
 ```
 
-## Check a design under the library, and keep the run {#report}
+## Check a design under the lexicon, and keep the run {#report}
 
-> A report checks a stored design and keeps the run under the design, `designs/{design}/reports/{report}`. It reads the design under its libraries, and applies the rule sets its project and the request name. It records the design's content hash and the hash of each library and rule set. Replace the design's netlist and the report stays, marked as run on earlier files, so last week's result is still there to compare.
+> A design names what it reads under in its `read_config`, one field per kind (agni issue 2678). A field the design leaves empty comes from its project, then from the server's default. A report checks a stored design and keeps the run under the design, `designs/{design}/reports/{report}`. It reads the design under its read config, and applies the rule sets its project and the request name. It records the design's content hash and each record it read under at its version. Replace the design's netlist and the report stays, marked as run on earlier files, so last week's result is still there to compare.
 
 ```mermaid
 sequenceDiagram
-You ->> Agni: UpdateDesign(designs/mixer-rev-b, libraries/house)
+You ->> Agni: UpdateDesign(designs/mixer-rev-b, read_config.lexicon = lexicons/house)
 You ->> Agni: CreateReport(designs/mixer-rev-b)
 Agni -->> You: designs/mixer-rev-b/reports/<id>
 You ->> Agni: UpdateArtifact(netlist, new files)

@@ -229,7 +229,7 @@ function PackPanel(props: { state: () => PackState; on: PackHandlers }) {
         </details>
       </Show>
       <Show when={!stored()}>
-        <div class="lex-note">The design's own conventions are a value: Try runs the draft on this design, and Save writes the project.yaml to keep it. The vocabularies below edit their patterns.</div>
+        <div class="lex-note">The design's own conventions are a value. Try runs the draft on this design, and Save writes them as a conventions file to keep. The vocabularies below edit their patterns.</div>
       </Show>
     </div>
   );

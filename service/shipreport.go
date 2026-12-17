@@ -21,11 +21,11 @@ type Pinner interface {
 	Pin(ctx context.Context, name, hash string) (string, error)
 }
 
-// WithShipping lets the service freeze designs, pinning libraries through libraries and rule sets
-// through ruleSets, and returns s (agni issue 2434). Without it, FreezeDesign answers
+// WithShipping lets the service freeze designs, pinning the records a read config names through
+// reads and rule sets through ruleSets, and returns s (agni issues 2434, 2692). Without it, FreezeDesign answers
 // FAILED_PRECONDITION. Freezing also needs WithReports.
-func (s *DesignService) WithShipping(libraries, ruleSets Pinner) *DesignService {
-	s.libraryPins, s.ruleSetPins = libraries, ruleSets
+func (s *DesignService) WithShipping(reads, ruleSets Pinner) *DesignService {
+	s.readPins, s.ruleSetPins = reads, ruleSets
 	return s
 }
 
@@ -34,8 +34,8 @@ func (s *DesignService) FreezeDesign(ctx context.Context, req *webapi.FreezeDesi
 	if s.reports == nil || s.checks == nil {
 		return nil, errNoReports
 	}
-	if s.libraryPins == nil || s.ruleSetPins == nil {
-		return nil, fmt.Errorf("%w: this server keeps no libraries or rule sets to pin, so it freezes no design", ErrFailedPrecondition)
+	if s.readPins == nil || s.ruleSetPins == nil {
+		return nil, fmt.Errorf("%w: this server keeps no read config records or rule sets to pin, so it freezes no design", ErrFailedPrecondition)
 	}
 	name := req.GetName()
 	id, ok := StandaloneDesignID(name)
@@ -57,10 +57,6 @@ func (s *DesignService) FreezeDesign(ctx context.Context, req *webapi.FreezeDesi
 	if err != nil {
 		return nil, err
 	}
-	libraries, err := s.pinAll(ctx, s.libraryPins, r.GetLibraries(), r.GetLibraryHashes())
-	if err != nil {
-		return nil, err
-	}
 	var ruleSets []string
 	if req.GetPinRuleSets() {
 		if ruleSets, err = s.pinAll(ctx, s.ruleSetPins, r.GetRuleSets(), r.GetRuleSetHashes()); err != nil {
@@ -77,7 +73,6 @@ func (s *DesignService) FreezeDesign(ctx context.Context, req *webapi.FreezeDesi
 	now := time.Now().UTC().Truncate(time.Second)
 	out, err := s.catalog.UpdateDesign(ctx, name, func(rec *DesignRecord) {
 		rec.Ship = &ShipRecord{Report: r.GetName(), Time: now, PinnedRuleSets: ruleSets}
-		freezeLibraries(rec, libraries)
 		if readConfig != nil {
 			rec.ReadConfig = readConfig
 		}
@@ -107,8 +102,8 @@ func (s *DesignService) shipReport(ctx context.Context, id, name string, req *we
 	if r.GetDesignChanged() {
 		return nil, fmt.Errorf("%w: %s changed after %s ran, so it would not ship what the report read; run a new report", ErrFailedPrecondition, name, r.GetName())
 	}
-	if len(r.GetLibrariesChanged()) > 0 {
-		return nil, fmt.Errorf("%w: %s changed after %s read the design under it; run a new report", ErrFailedPrecondition, strings.Join(r.GetLibrariesChanged(), ", "), r.GetName())
+	if len(r.GetReadConfigChanged()) > 0 {
+		return nil, fmt.Errorf("%w: %s changed after %s read the design under it; run a new report", ErrFailedPrecondition, strings.Join(r.GetReadConfigChanged(), ", "), r.GetName())
 	}
 	return r, nil
 }
@@ -141,7 +136,7 @@ func unpinned(names []string) []string {
 }
 
 // GetShipDelta says what changed for a frozen design since its ship report. It checks the design
-// again under the ship report's rule sets as they are now, reading the libraries it was frozen with.
+// again under the ship report's rule sets as they are now, reading the read config it was frozen with.
 func (s *DesignService) GetShipDelta(ctx context.Context, req *webapi.GetShipDeltaRequest) (*webapi.ShipDelta, error) {
 	if s.reports == nil || s.checks == nil {
 		return nil, errNoReports
@@ -238,13 +233,6 @@ func shipSummary(ship *webapi.Report, added, resolved int, changed []string) str
 	return out
 }
 
-// freezeLibraries points a design's libraries at the versions a freeze pinned.
-func freezeLibraries(rec *DesignRecord, pinned []string) {
-	if len(pinned) > 0 {
-		rec.Libraries = pinned
-	}
-}
-
 // pinReadConfig keeps the version of each reference c names, each "{name}@{version}", through the
 // library pinner, which pins every kind a ReadConfig names when it is a Keepers. A nil c pins nothing.
 func (s *DesignService) pinReadConfig(ctx context.Context, c *webapi.ReadConfig) (*webapi.ReadConfig, error) {
@@ -256,7 +244,7 @@ func (s *DesignService) pinReadConfig(ctx context.Context, c *webapi.ReadConfig)
 			return "", nil
 		}
 		base, version := SplitVersion(ref)
-		return s.libraryPins.Pin(ctx, base, version)
+		return s.readPins.Pin(ctx, base, version)
 	}
 	out := &webapi.ReadConfig{}
 	var err error

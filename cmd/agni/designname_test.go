@@ -70,7 +70,7 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 	if err != nil {
 		t.Fatal(err)
 	}
-	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, specs, "", nil, resolver, io.Discard)
+	checkSvc, reviewSvc, _, err := serveRuleServices(loader, nil, specs, resolver, io.Discard)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -82,13 +82,12 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 	resolver.Routing = testDesignKeys
 	designSvc.WithRouting(testDesignKeys)
 	mux := http.NewServeMux()
-	libs, sets, ops := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets), service.NewMemoryOperations()
-	drafts := service.NewPackDraftService(nil, libs, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops)
+	sets, ops := service.NewRuleSetService(packSvc.ruleSets), service.NewMemoryOperations()
+	drafts := service.NewPackDraftService(nil, sets).WithTry(t.Context(), service.NewPropertyService(checkSvc), designSvc, checkSvc.Snapshots(), ops)
 	server.API{
 		Workspace:  service.NewWorkspaceService(osWorkspace(tableOf(ms))).WithDesignFiles(resolver, osFiles(tableOf(ms))),
 		Project:    projectSvc,
 		Design:     designSvc,
-		Library:    libs,
 		RuleSet:    sets,
 		Lexicons:   packSvc.lexicons,
 		PackDraft:  drafts,

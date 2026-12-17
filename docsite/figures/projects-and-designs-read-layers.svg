@@ -1,46 +1,49 @@
 <svg viewBox="0 0 640 300" role="img" aria-labelledby="projects-and-designs-read-layers-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="projects-and-designs-read-layers-title">The order a snapshot or report of a stored design reads under, top to bottom, each layer over the one before. First the design's own config, then its project's default libraries, then the design's own libraries, then its project's default rule sets, which ignore_default_rule_sets leaves out, then the rule sets the request names. Each appears once, at its first place. On the right, how sections merge. A later rule set's params replace earlier ones. Profiles, symbols and derived relations accumulate. The last library with a BOM mapping sets it, and the design's own bom_mapping wins over every library's. A library's lexicon replaces the lexicon whole, and a rule set's naming rules replace the rules, so both apply.</title>
+  <title id="projects-and-designs-read-layers-title">Where a snapshot or report of a stored design takes each field of its read config, top to bottom, the first place that sets a field wins. First the request, for one run. Then the design's read config, then its project's read config, then the server's default read config, whose lexicon is lexicons/default. On the right, how each field resolves. The lexicon and the part list come from the nearest place that sets them. The BOM mapping does too, and a design.yaml's own bom_mapping wins over all. Symbol packs come from the nearest place as a whole list. Rule sets are the project's default rule sets, then the request's, and ignore_default_rule_sets leaves the project's out. A snapshot looks each resource up again on every read, and a frozen design names each one at the version its ship report read.</title>
   <defs>
     <marker id="pad-layers-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="var(--accent-color)"/>
     </marker>
   </defs>
   <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
-    <text x="44" y="22">READ ORDER</text>
-    <text x="356" y="22">HOW SECTIONS MERGE</text>
+    <text x="44" y="22">READ CONFIG, NEAREST FIRST</text>
+    <text x="356" y="22">HOW EACH FIELD RESOLVES</text>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.35">
-    <rect x="40" y="32" width="280" height="38" rx="4"/>
-    <rect x="40" y="78" width="280" height="38" rx="4"/>
-    <rect x="40" y="124" width="280" height="38" rx="4"/>
-    <rect x="40" y="170" width="280" height="38" rx="4" stroke-dasharray="4 3"/>
-    <rect x="40" y="216" width="280" height="38" rx="4"/>
-    <rect x="344" y="32" width="280" height="222" rx="4"/>
+    <rect x="40" y="32" width="280" height="46" rx="4"/>
+    <rect x="40" y="90" width="280" height="46" rx="4"/>
+    <rect x="40" y="148" width="280" height="46" rx="4"/>
+    <rect x="40" y="206" width="280" height="46" rx="4"/>
+    <rect x="344" y="32" width="280" height="220" rx="4"/>
   </g>
   <g font-size="10.5" fill="currentColor" opacity="0.85">
-    <text x="52" y="55">the design's own config</text>
-    <text x="52" y="101">the project's default libraries</text>
-    <text x="52" y="147">the design's own libraries</text>
-    <text x="52" y="193">the project's default rule sets</text>
-    <text x="52" y="239">the rule sets the request names</text>
-  </g>
-  <path d="M 24 36 L 24 250" fill="none" stroke="var(--accent-color)" stroke-width="1.4" marker-end="url(#pad-layers-arrow)"/>
-  <text x="18" y="150" fill="var(--accent-color)" font-size="10" text-anchor="middle" transform="rotate(-90 18 150)">a later layer wins</text>
-  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
-    <text x="356" y="54">params</text>
-    <text x="356" y="94">profiles, symbols, lib</text>
-    <text x="356" y="134">bom_mapping</text>
-    <text x="356" y="190">lexicon</text>
-    <text x="356" y="230">naming rules</text>
+    <text x="52" y="51">the request</text>
+    <text x="52" y="109">the design's read config</text>
+    <text x="52" y="167">its project's read config</text>
+    <text x="52" y="225">the server's default read config</text>
   </g>
   <g font-size="10" fill="currentColor" opacity="0.65">
-    <text x="356" y="70">a later rule set's replace them</text>
-    <text x="356" y="110">accumulate</text>
-    <text x="356" y="150">the last library with one sets it,</text>
-    <text x="356" y="164">and the design's own wins over all</text>
-    <text x="356" y="206">a library's replaces it whole</text>
-    <text x="356" y="246">a rule set's replace the rules</text>
+    <text x="52" y="67">for one run</text>
+    <text x="52" y="125">a new revision copies its predecessor's</text>
+    <text x="52" y="183">from the project the series names</text>
   </g>
-  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">ignore_default_rule_sets drops the dashed layer, and each name applies once, at its first place</text>
-  <text x="320" y="296" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a frozen design reads the library versions it was frozen with alone</text>
+  <text x="52" y="241" font-size="10" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">lexicons/default</text>
+  <path d="M 24 36 L 24 248" fill="none" stroke="var(--accent-color)" stroke-width="1.4" marker-end="url(#pad-layers-arrow)"/>
+  <text x="18" y="142" fill="var(--accent-color)" font-size="10" text-anchor="middle" transform="rotate(-90 18 142)">the first that sets a field wins</text>
+  <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor">
+    <text x="356" y="54">lexicon, part_list</text>
+    <text x="356" y="98">bom_mapping</text>
+    <text x="356" y="156">symbol_packs</text>
+    <text x="356" y="200">rule sets</text>
+  </g>
+  <g font-size="10" fill="currentColor" opacity="0.65">
+    <text x="356" y="70">the nearest one that sets it</text>
+    <text x="356" y="114">the nearest one, and a design.yaml's</text>
+    <text x="356" y="128">own bom_mapping wins over all</text>
+    <text x="356" y="172">the nearest list, whole</text>
+    <text x="356" y="216">the project's defaults, then the request's</text>
+    <text x="356" y="230">ignore_default_rule_sets drops the defaults</text>
+  </g>
+  <text x="320" y="280" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a snapshot looks each resource up again on every read</text>
+  <text x="320" y="296" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">a frozen design names each one at the version its ship report read</text>
 </svg>

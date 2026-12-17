@@ -148,9 +148,8 @@ type DraftSnapshots interface {
 // them as one version (agni issue 2422).
 type PackDraftService struct {
 	webapiconnect.UnimplementedPackDraftServiceHandler
-	drafts    DraftStore
-	libraries *LibraryService
-	ruleSets  *RuleSetService
+	drafts   DraftStore
+	ruleSets *RuleSetService
 	// symbolPacks and modules join when their services are made over this one (agni issue 2644).
 	symbolPacks *SymbolPackService
 	modules     *ModuleService
@@ -165,13 +164,13 @@ type PackDraftService struct {
 	now                              func() time.Time
 }
 
-// NewPackDraftService keeps drafts in drafts, of the packs libraries and ruleSets keep. A nil drafts
-// keeps them in memory. Try needs WithTry.
-func NewPackDraftService(drafts DraftStore, libraries *LibraryService, ruleSets *RuleSetService) *PackDraftService {
+// NewPackDraftService keeps drafts in drafts, of the rule sets ruleSets keeps and of each kind whose
+// service is made over it. A nil drafts keeps them in memory. Try needs WithTry.
+func NewPackDraftService(drafts DraftStore, ruleSets *RuleSetService) *PackDraftService {
 	if drafts == nil {
 		drafts = NewMemoryDrafts()
 	}
-	return &PackDraftService{drafts: drafts, libraries: libraries, ruleSets: ruleSets, life: context.Background(), now: time.Now}
+	return &PackDraftService{drafts: drafts, ruleSets: ruleSets, life: context.Background(), now: time.Now}
 }
 
 // WithClock sets the clock the service stamps and ages drafts by, for a test.
@@ -192,9 +191,9 @@ func (s *PackDraftService) WithTry(life context.Context, props *PropertyService,
 // it, checks it still loads, and writes it back (agni issue 2644). draftKinds lists them, and a
 // resource of a new kind takes drafts once it joins the list.
 type draftKind struct {
-	// prefix starts the kind's resource names, "libraries/".
+	// prefix starts the kind's resource names, "lexicons/".
 	prefix string
-	// shape is how an error names the kind's resources, "libraries/{library}".
+	// shape is how an error names the kind's resources, "lexicons/{lexicon}".
 	shape string
 	kept  func(s *PackDraftService) *KeptService
 	// read returns the resource name names, at its version when name ends in @{version}.
@@ -211,28 +210,6 @@ type draftKind struct {
 }
 
 var draftKinds = []*draftKind{
-	{
-		prefix: "libraries/",
-		shape:  "libraries/{library}",
-		kept:   func(s *PackDraftService) *KeptService { return s.libraries.k },
-		read: func(ctx context.Context, s *PackDraftService, name string) (packConfig, error) {
-			p, err := s.libraries.k.Kept(ctx, name)
-			if err != nil {
-				return packConfig{}, err
-			}
-			lib := libraryOf(p)
-			return packConfig{name: name, hash: p.GetHash(), linked: keptLinked(p), title: lib.GetTitle(), library: lib.GetConfig()}, nil
-		},
-		apply: applyLibrary,
-		commit: func(ctx context.Context, s *PackDraftService, name string, next packConfig) (string, error) {
-			lib, err := s.libraries.UpdateLibrary(ctx, &webapi.UpdateLibraryRequest{Library: &webapi.Library{Name: name, Config: next.library}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}})
-			return lib.GetHash(), err
-		},
-		render: func(ctx context.Context, s *PackDraftService, p packConfig) (*webapi.RenderedPack, error) {
-			return s.libraries.RenderLibrary(ctx, &webapi.RenderLibraryRequest{Config: p.library, Title: p.title})
-		},
-		tries: true,
-	},
 	{
 		prefix: "rulesets/",
 		shape:  "rulesets/{rule_set}",
@@ -306,7 +283,7 @@ type packConfig struct {
 	hash    string
 	linked  bool
 	title   string
-	library *webapi.LibraryConfig
+	library *webapi.SectionConfig
 	ruleSet *webapi.RuleSetConfig
 	// A symbol pack's config and own files, with the symbols its draft puts and removes by key (agni
 	// issue 2644).
@@ -498,6 +475,20 @@ func (s *PackDraftService) render(ctx context.Context, p packConfig) (*webapi.Re
 	return draftKindOf(p.name).render(ctx, s, p)
 }
 
+// RenderPack writes a pack as the project.yaml that holds it, as its draft leaves it when one is
+// named.
+func (s *PackDraftService) RenderPack(ctx context.Context, req *webapi.RenderPackRequest) (*webapi.RenderedPack, error) {
+	name := req.GetName()
+	if !validDraftParent(name) {
+		return nil, fmt.Errorf("%w: %q is not %s", ErrInvalidArgument, name, draftShapes(""))
+	}
+	p, err := newSections(s).readPack(ctx, name, req.GetDraft())
+	if err != nil {
+		return nil, err
+	}
+	return s.render(ctx, p)
+}
+
 // TryPackDraft starts reading every stored design that attaches the draft's pack, as it is and with
 // the draft applied, and keeps what changes on the draft.
 func (s *PackDraftService) TryPackDraft(ctx context.Context, req *webapi.TryPackDraftRequest) (*webapi.Operation, error) {
@@ -631,7 +622,7 @@ func apply(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 // applyLibrary applies a library draft's operations: its lexicon must still build.
 func applyLibrary(p packConfig, ops []*webapi.PackOperation) (packConfig, error) {
 	out := p
-	cfg := proto.Clone(orLibrary(p.library)).(*webapi.LibraryConfig)
+	cfg := proto.Clone(orLibrary(p.library)).(*webapi.SectionConfig)
 	conv, err := applyLexiconOps(&configpb.NamingConvention{Lexicon: cfg.GetLexicon()}, ops)
 	if err != nil {
 		return packConfig{}, err
@@ -674,9 +665,9 @@ func applyRuleSet(p packConfig, ops []*webapi.PackOperation) (packConfig, error)
 	return out, nil
 }
 
-func orLibrary(c *webapi.LibraryConfig) *webapi.LibraryConfig {
+func orLibrary(c *webapi.SectionConfig) *webapi.SectionConfig {
 	if c == nil {
-		return &webapi.LibraryConfig{}
+		return &webapi.SectionConfig{}
 	}
 	return c
 }

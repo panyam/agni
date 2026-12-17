@@ -256,8 +256,9 @@ approved_parts:
 - A BOM line that names only the team number is judged against its approved part.
 - The class a part reads as comes from the number checks join on, the BOM's before the schematic's.
 
-A project's entry replaces its library's for one part number. project.yaml imports the list, and
-the server keeps it with the library (`LibraryConfig.approved_parts`).
+On a server the list is a part list, `partLists/<id>`, and a design's read config names one.
+`agni config push` writes a project.yaml's `approved_parts:` into it, and the list's page edits each
+part through a draft (agni issue 2677).
 
 ### The parts your boards need
 

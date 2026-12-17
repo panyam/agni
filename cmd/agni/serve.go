@@ -42,12 +42,9 @@ import (
 	"go.opentelemetry.io/otel/attribute"
 
 	"github.com/panyam/agni"
-	"github.com/panyam/agni/core/check"
-	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/param"
 	"github.com/panyam/agni/core/render"
 	"github.com/panyam/agni/fshost"
-	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
 	"github.com/panyam/agni/internal/mcpserver"
 	"github.com/panyam/agni/internal/native"
 	"github.com/panyam/agni/internal/projects"
@@ -89,7 +86,6 @@ func serveCmd() *cobra.Command {
 	var datasheetsURL string
 	var theme string
 	var sheets []string
-	var profilePath, conventions string
 	var githubAPI, githubRaw string
 	var storeURL, uploadsURL, answersURL string
 	var webDir string
@@ -146,7 +142,6 @@ func serveCmd() *cobra.Command {
 	var grantsFile string
 	var pollEvery time.Duration
 	var ingestMounts []string
-	var defaultLibraries []string
 	var bootstrapPath, configPath string
 	var checkOnly, checkStrict bool
 	c := &cobra.Command{
@@ -360,10 +355,9 @@ func serveCmd() *cobra.Command {
 				grants:        granted,
 				writeGrants:   writable,
 				auth:          auth, tlsCert: tlsCert, tlsKey: tlsKey, trustedProxies: proxies, connectionsKey: connectionsKey, oidcSignIn: oidcIn,
-				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, defaultLibraries: defaultLibraries, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
+				webhookSecret: hookSecret, graphState: graphState, azureEventSecret: azureSecret, s3Endpoint: s3Endpoint, gcsEndpoint: gcsEndpoint, graphAPI: graphAPI, azblobEndpoint: azblobEndpoint, mountLimits: mounts.Limits{MaxBytes: mountMaxBytes, MaxFiles: mountMaxFiles}, poll: pollEvery, ingest: ingestMounts, bootstrap: plan, githubSignIn: signIn, publicURL: publicURL,
 				addr: addr, webDir: webDir, mountRoot: mountRoot, nativeTools: nativeTools,
 				datasheetsURL: datasheetsURL, theme: theme, datasheets: sheets,
-				profilePath: profilePath, conventions: conventions,
 				store:           store,
 				uploadsDir:      uploadsDir,
 				answers:         answers,
@@ -466,8 +460,6 @@ func serveCmd() *cobra.Command {
 	_ = c.Flags().MarkDeprecated("datasheets-url", "use --workbench-url")
 	c.Flags().StringVar(&theme, "theme", "default", "render palette: "+strings.Join(themeNames(), " | ")+" (applies to SVG and WebGL)")
 	c.Flags().StringArrayVar(&sheets, "datasheets", nil, datasheetsFlagHelp+", such as http://host:8090 for agnids params serve. Each service is asked once at start, so a wrong URL or a folder that does not load stops the server. Each request fetches its design's parts in one batch, and a spec published there reaches the next request")
-	c.Flags().StringVar(&conventions, "conventions", "", "an operator naming-convention config (YAML) used as this server's DEFAULT: its rules join the catalog every rule-running surface uses, and its lexicon becomes the default naming vocabulary. A request may carry its own, which REPLACES this one for that request (both halves); reusing this config's name is fine and is the natural way to refine it")
-	c.Flags().StringVar(&profilePath, "profile-path", "", "directory of YAML interface-profile declarations composed into the catalog every rule-running surface uses")
 	c.Flags().StringVar(&storeURL, "store", "", "where this server keeps its records, as a URL: file:///srv/agni/meta keeps them as files in that folder, created if absent (agni issue 1732); sqlite:///srv/agni/agni.db in one sqlite file; postgres://agni@db/agni in postgres, with the password in PGPASSWORD; datastore://project?namespace=agni in Cloud Datastore (agni issue 1733). The records are designs, each artifact's manifest of paths and hashes, projects, packs, each design's reports, snapshot definitions and review runs; they hold no file bytes. Without it, snapshots live in memory, review runs are not kept, and no design can be created. In a container, mount a volume here")
 	c.Flags().StringVar(&uploadsURL, "uploads", "", "where this server keeps the files of designs its users upload, as a URL: file:///srv/agni/files, created if absent (agni issue 1739), or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, with a local copy in --cache-uploads-dir (agni issues 1730, 1910). An azblob:// one signs with AZURE_STORAGE_KEY, or as the workload or managed identity the server runs as. It keeps each file once, by hash, and never changes one, and serves each design's files as the mount \""+uploadsMount+"\". Needs --store. Without it, a design's files cannot be written")
 	c.Flags().StringVar(&answersURL, "answers-store", "", "where this server keeps the answers it prepares for a design, as a URL: file:///srv/agni/answers, created if absent, or a bucket, s3://<bucket>/<prefix>, gs://<bucket>/<prefix> or azblob://<account>/<container>/<prefix>, signed in as --uploads is (agni issue 2045). The answers are a design's parse, drawings, board, packed board layers and their keys, and its board's catalog of parts, each keyed by the files it read and by this build, and the board's parts sit under parts/, so a restart or a second replica over the same store restores them rather than building them, and a new release builds its own. With it, a design written to --store is prepared in the background, so its first open restores. Empty keeps them in a temp folder that a stop removes with --parts, so the server can drop a parsed board it can restore, and in memory alone with --parts=false")
@@ -518,7 +510,6 @@ func serveCmd() *cobra.Command {
 	c.Flags().BoolVar(&checkOnly, "check", false, "reach what the server would at start and exit without listening (agni issue 2269): ping a postgres:// --store, write and read a probe blob in a bucket --uploads and --answers-store, list each bootstrap mount's Blob Storage container, read --oidc-issuer's discovery document, and fetch the Azure identity's token when one signs. It prints a line for each, ok, FAIL with the error, or skip, and exits 1 if any failed. It reads no design. It also prints a WARN line for each deprecated flag the command line or --config sets, naming its replacement, and for each --config key --role serve skips")
 	c.Flags().StringVar(&configPath, "config", "", "a YAML file that sets these flags (agni issue 1853). Each key is a flag's name, with underscores for dashes, and sections nest: github: {client_id: x} sets --github-client-id. A list sets a list flag. bootstrap: holds the --bootstrap resources inline, or names their file. A flag typed here wins over the file, and an unknown key stops the server before it listens. A value is passed as written, so a path resolves as the flag's would and a secret stays an env: or file: reference")
 	c.Flags().DurationVar(&pollEvery, "poll", 0, "ask every source a linked design follows whether it moved, this often, such as 5m (agni issue 1726). It resolves each branch or folder once per pass, one request to GitHub for a repo, and syncs or marks the designs behind it. Servers sharing a store take turns through a lease in it (agni issue 1827). 0 polls nothing. Needs --store and --uploads")
-	c.Flags().StringArrayVar(&defaultLibraries, "default-library", nil, "a library every design reads under when its project names no default libraries, or when it is in no project, as <id> or libraries/<id> (agni issue 2607); repeatable, in the order they layer. A design's own libraries layer after it")
 	c.Flags().StringArrayVar(&ingestMounts, "ingest-mount", nil, "a mount whose folders become stored designs as they arrive, such as the blob container a customer drops boards into (agni issue 2268); repeatable. The server reads the source as it is now, proposes the designs its files make, as agni propose does, and adds each with its artifacts following their files, as a linked design's do, so it is prepared into parts before anyone opens it. A later look adds a file that landed late, such as a board after its schematic, and a changed file syncs as any linked design's does. It looks at start, on each --poll pass, and on each Event Grid or Graph change in the mount's source. A design id the mount did not make is left alone, and a folder that leaves the mount keeps its design. Needs --store and --uploads")
 	c.Flags().StringVar(&tlsCert, "tls-cert", "", "a PEM certificate file to serve HTTPS with, HTTP/2 included, so gRPC clients reach the server over TLS; with --tls-key")
 	c.Flags().StringVar(&tlsKey, "tls-key", "", "the PEM private key file for --tls-cert")
@@ -555,9 +546,7 @@ type viewerOpts struct {
 	nativeTools []string
 	theme       string
 	// datasheets are the server-wide datasheet services, --datasheets (agni issue 2523).
-	datasheets  []string
-	profilePath string
-	conventions string
+	datasheets []string
 
 	// store is the opened --store, where the server keeps its records: designs, projects, snapshot
 	// definitions, review runs, runtime mounts, connections and tokens. Nil without --store.
@@ -567,9 +556,6 @@ type viewerOpts struct {
 	marksDir string
 	// uploadsDir is --uploads' folder, where the server keeps uploaded files by hash.
 	uploadsDir string
-	// defaultLibraries are --default-library's libraries, which a design reads under when its project
-	// names none (agni issue 2607).
-	defaultLibraries []string
 	// githubAPI is the GitHub REST API's base URL, which a github:// mount reads through.
 	githubAPI string
 	// githubRaw is the host a linked github:// artifact's files are downloaded from, defaultGitHubRaw
@@ -872,7 +858,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	}
 	addr, webDir, mountRoot := o.addr, o.webDir, o.mountRoot
 	nativeTools, theme := o.nativeTools, o.theme
-	profilePath, conventions := o.profilePath, o.conventions
 	if theme == "" {
 		theme = "default"
 	}
@@ -1137,21 +1122,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		projectResolver.Snapshots = &osSnapshotStore{recs: recs}
 	}
-	// --conventions is the DEPLOYMENT default for this server's project (WS3-102). Its lexicon is
-	// installed process-wide, at startup and never mutated after (C22). Its RULES join the catalog
-	// inside serveRuleServices. A request that names its own conventions REPLACES both halves for
-	// that request, with that lexicon travelling with the read (WS3-106, WS3-124).
-	var conventionCfg *configpb.NamingConvention
-	if conventions != "" {
-		cfg, err := naming.Load(conventions)
-		if err != nil {
-			return err
-		}
-		if err := naming.ApplyLexicon(cfg); err != nil {
-			return err
-		}
-		conventionCfg = cfg
-	}
 	// --store holds stored review runs, apart from the read-only design mounts. Without it, the
 	// review resource methods report that they are not configured rather than discarding runs.
 	var reviewStore service.ReviewStore
@@ -1168,7 +1138,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 	if err != nil {
 		return err
 	}
-	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, profilePath, conventionCfg, projectResolver, lines)
+	checkSvc, reviewSvc, specs, err := serveRuleServices(loader, reviewStore, specs, projectResolver, lines)
 	if err != nil {
 		return err
 	}
@@ -1211,9 +1181,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		return err
 	}
 	designSvc.WithRouting(keys).WithImportLimits(o.importMaxFiles, o.importMaxBytes)
-	if _, err := projectSvc.WithDefaultLibraries(libraryNames(o.defaultLibraries)); err != nil {
-		return fmt.Errorf("--default-library: %w", err)
-	}
 	// The parts' brotli copies and the cached answers' go through one stage, so their encoders'
 	// memory has one bound however many designs are being made into parts and answered at once (agni
 	// issue 2258). At the default --part-copy-level both write brotli at one quality and window, so a
@@ -1334,7 +1301,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			lease := records.NewLease(leases, backfillLeaseKey, records.Holder(), backfillLeaseTTL)
 			spawn(func() { backfillParts(life, prep, designSvc.DesignNames, lease, lines, o.backfilled) })
 		}
-		// A design reads under its libraries and its project's rule sets, so a write to one of those
+		// A design reads under its project's series and rule sets, so a write to one of those
 		// can leave its parts made under others, which a serve replica refuses (agni issue 2476).
 		if packSvc.writes != nil {
 			spawn(func() { recheckParts(life, prep, designSvc.DesignNames, packSvc.writes, lines) })
@@ -1361,7 +1328,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			connectURL = authgate.ConnectPath
 		}
 		designSvc.WithImports(table, connectURL)
-		// A library or a rule set links to a project folder in a mount the same way (agni issues 1801,
+		// A rule set or a pack links to a project folder in a mount the same way (agni issues 1801,
 		// 2451).
 		packSvc.WithLinks(table.Readers, uploadsMount, table, table.MountsOf)
 		workspace.WithLinkedArtifacts(func(ctx context.Context, mount string) ([]string, error) {
@@ -1373,12 +1340,12 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			return append(arts, packs...), err
 		})
 		// People publish into a mount's source through agni when a write grant names them (agni
-		// issue 1910). The designs, libraries and rule sets that follow the folder then move, as a change notice
+		// issue 1910). The designs, rule sets and packs that follow the folder then move, as a change notice
 		// would move them.
 		workspace.WithMountWriter(table, func(ctx context.Context, changed string) ([]string, error) {
 			c := mounts.Change{Source: changed, Default: true}
 			if _, err := packSvc.SourceChanged(ctx, c); err != nil {
-				lines.Printf("a write into %s: moving libraries and rule sets: %v", changed, err)
+				lines.Printf("a write into %s: moving rule sets and packs: %v", changed, err)
 			}
 			moves, err := designSvc.SourceChanged(ctx, c)
 			var names []string
@@ -1387,7 +1354,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 			}
 			return names, err
 		})
-		// A push or a poll moves the designs, libraries and rule sets that follow a branch or a folder
+		// A push or a poll moves the designs, rule sets and packs that follow a branch or a folder
 		// (agni issues 1726, 1801).
 		f := &follower{designs: designSvc, packs: packSvc, life: life, log: lines, ingest: o.ingest, mountsOf: table.MountsOf}
 		// Replicas sharing a store take turns through leases in it, so one of them polls and one
@@ -1430,7 +1397,7 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		if o.bootstrap != nil {
 			boot = &bootstrapper{
-				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Libraries: packSvc.libraries, RuleSets: packSvc.ruleSets, Designs: designSvc, Projects: projectSvc},
+				b:    service.Bootstrap{Connections: connSvc, Workspace: workspace, Libraries: packSvc.libraries, Sections: packSvc.sections(projectResolver.Blob, lines.Printf), RuleSets: packSvc.ruleSets, Designs: designSvc, Projects: projectSvc},
 				plan: o.bootstrap, lock: &f.mu, log: lines,
 			}
 			// A bootstrap may make the mount an --ingest-mount names, so the first ingest waits for it.
@@ -1449,8 +1416,8 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		}
 		drafts = service.DraftsIn(storeurl.ServiceRecords{Store: recs})
 	}
-	librarySvc, ruleSetSvc := service.NewLibraryService(packSvc.libraries), service.NewRuleSetService(packSvc.ruleSets)
-	draftSvc := service.NewPackDraftService(drafts, librarySvc, ruleSetSvc).
+	ruleSetSvc := service.NewRuleSetService(packSvc.ruleSets)
+	draftSvc := service.NewPackDraftService(drafts, ruleSetSvc).
 		WithTry(life, service.NewPropertyService(checkSvc), designSvc, snapshots, ops)
 	// Symbol packs and modules write through drafts of their own (agni issue 2644).
 	symbolPackSvc := service.NewSymbolPackService(packSvc.symbolPacks, draftSvc)
@@ -1468,7 +1435,6 @@ func runViewer(cmd *cobra.Command, o viewerOpts) error {
 		Workspace:    workspace,
 		Project:      projectSvc,
 		Design:       designSvc,
-		Library:      librarySvc,
 		RuleSet:      ruleSetSvc,
 		PackDraft:    draftSvc,
 		SymbolPack:   symbolPackSvc,
@@ -1800,7 +1766,8 @@ const (
 	storeSnapshotsDir = "snapshots"
 	// storeOperationsDir holds the server's operations (agni issue 2318).
 	storeOperationsDir = "operations"
-	// storeLibrariesDir and storeRuleSetsDir hold the libraries and rule sets (agni issue 2451).
+	// storeLibrariesDir holds the libraries an older server kept, which the server converts at start
+	// (agni issue 2692), and storeRuleSetsDir the rule sets (agni issue 2451).
 	storeLibrariesDir = "libraries"
 	storeRuleSetsDir  = "rulesets"
 	// storeSymbolPacksDir and storeModulesDir keep symbol packs and modules (agni issue 2644).
@@ -1923,23 +1890,10 @@ type serveLoader = agni.RuleLoader
 // wraps it to ask for the catalog's datasheet symbols, for the query service, so a query resolves
 // what a check would (agni issue 1207).
 //
-// conventions may be the zero Config, which contributes nothing. Its lexicon is NOT applied here.
-// Installing a lexicon is process-global and happens once at startup. Tests call this function, so
-// installing it here would leak one test's vocabulary into the next.
-func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, profilePath string, conventions *configpb.NamingConvention, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
-	overlay, err := loadOverlayProfiles(profilePath)
-	if err != nil {
-		return nil, nil, nil, err
-	}
-	var extra []check.RuleSource
-	if len(conventions.GetRules()) > 0 {
-		src, err := naming.Source(conventions)
-		if err != nil {
-			return nil, nil, nil, err
-		}
-		extra = append(extra, src)
-	}
-	e, err := newEngine(overlay, extra, agni.WithProjectResolver(projects))
+// A served request composes what its project and its read config name and nothing ambient, so the
+// server carries no startup conventions or profiles of its own (agni issue 456).
+func serveRuleServices(loader serveLoader, store service.ReviewStore, specs param.ParamProvider, projects *service.ProjectResolver, notes io.Writer) (*service.CheckService, *service.ReviewService, param.ParamProvider, error) {
+	e, err := newEngine(nil, nil, agni.WithProjectResolver(projects))
 	if err != nil {
 		return nil, nil, nil, err
 	}
@@ -1950,10 +1904,9 @@ func serveRuleServices(loader serveLoader, store service.ReviewStore, specs para
 		}
 	}
 	checkSvc, reviewSvc := e.RuleServices(agni.RuleServiceDeps{
-		Loader:         loader,
-		ReviewStore:    store,
-		Specs:          specs,
-		BaseConvention: conventions.GetName(),
+		Loader:      loader,
+		ReviewStore: store,
+		Specs:       specs,
 	})
 	return checkSvc, reviewSvc, e.AskingSpecs(specs), nil
 }

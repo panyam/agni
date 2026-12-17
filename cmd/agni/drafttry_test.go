@@ -14,16 +14,16 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
-// A draft of the gateway library is tried over every stored design that attaches it: the operation
-// finishes, and the draft keeps the claims its new assignment adds on gw (agni issue 2422).
+// A draft of the gateway lexicon is tried over every stored design that reads under it: the operation
+// finishes, and the draft keeps the claims its new assignment adds on gw (agni issues 2422, 2692).
 func TestTryPackDraftReadsEveryAttachedDesign(t *testing.T) {
 	tryProbe(t, tutorialProject(t))
 }
 
-// A design whose BOM reads under its library's mapping is tried under that mapping too. The second
-// read once dropped the design's libraries, so it read the BOM with no designator column and the
-// try failed (agni issue 2638).
-func TestTryPackDraftKeepsTheLibrarysBomMapping(t *testing.T) {
+// A design whose BOM reads under its project's mapping is tried under that mapping too. The second
+// read once dropped the mapping, so it read the BOM with no designator column and the try failed
+// (agni issues 2638, 2692).
+func TestTryPackDraftKeepsTheDesignsBomMapping(t *testing.T) {
 	project := tutorialProject(t)
 	add := func(path, text string) {
 		t.Helper()
@@ -44,15 +44,15 @@ func TestTryPackDraftKeepsTheLibrarysBomMapping(t *testing.T) {
 	tryProbe(t, project)
 }
 
-// tryProbe pushes project's library and its board gw, then tries a draft adding assignment probe
-// over gw.
+// tryProbe pushes project's sections and its board gw, then tries a draft of the lexicon adding
+// assignment probe over gw.
 func tryProbe(t *testing.T, project string) {
 	t.Helper()
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	pushProject(t, srv.URL, project)
 	pushGW(t, srv.URL, project)
 	probe := &configpb.Assignment{Name: "probe", Match: []string{"^CAN"}, Sets: map[string]string{"bus": "CAN"}}
-	try := tryDraft(t, srv.URL, "libraries/gateway", "probe", &webapi.PackOperation{Op: &webapi.PackOperation_PutAssignment{PutAssignment: probe}})
+	try := tryDraft(t, srv.URL, "lexicons/gateway", "probe", &webapi.PackOperation{Op: &webapi.PackOperation_PutAssignment{PutAssignment: probe}})
 	if !slices.Equal(try.GetDesigns(), []string{"designs/gw"}) || len(try.GetTables()) != 3 {
 		t.Fatalf("last try = %v, want gw and three tables", try)
 	}
@@ -164,21 +164,21 @@ func TestTryABomMappingDraftComparesEachDesignsBom(t *testing.T) {
 	}
 }
 
-// A library's draft that puts a BOM mapping is tried over the BOM of a design reading under the
-// library's mapping, since libraries still carry one (agni issue 2648).
-func TestTryALibraryDraftComparesTheBomItsMappingReads(t *testing.T) {
+// A draft of the BOM mapping push kept from the project is tried over the BOM of the pushed design,
+// which reads under that mapping (agni issues 2648, 2692).
+func TestTryAPushedMappingDraftComparesTheBomItReads(t *testing.T) {
 	project := gatewayWithBom(t)
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	pushProject(t, srv.URL, project)
 	pushGW(t, srv.URL, project)
-	try := tryDraft(t, srv.URL, "libraries/gateway", "qty", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty"}))
+	try := tryDraft(t, srv.URL, "bomMappings/gateway", "qty", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty"}))
 	want := []string{"U1|quantity||3", "U2|quantity||1"}
 	if got := bomRows(t, try); !slices.Equal(got, want) {
 		t.Errorf("bom rows = %q, want %q", got, want)
 	}
 }
 
-// A design that names its own bom_mapping reads its BOM under that one, so a draft of its library's
+// A design that names its own bom_mapping reads its BOM under that one, so a draft of its project's
 // mapping changes nothing it reads (agni issue 2648).
 func TestTryABomMappingDraftPassesOverADesignsOwnMapping(t *testing.T) {
 	project := gatewayWithBom(t)
@@ -186,7 +186,7 @@ func TestTryABomMappingDraftPassesOverADesignsOwnMapping(t *testing.T) {
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	pushProject(t, srv.URL, project)
 	pushGW(t, srv.URL, project)
-	try := tryDraft(t, srv.URL, "libraries/gateway", "qty", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty"}))
+	try := tryDraft(t, srv.URL, "bomMappings/gateway", "qty", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "MPN", QuantityColumn: "Qty"}))
 	if got := bomRows(t, try); len(got) != 0 {
 		t.Errorf("bom rows = %q, want none", got)
 	}
@@ -199,7 +199,7 @@ func TestTryABomMappingDraftReportsAMappingThatDoesNotRead(t *testing.T) {
 	srv := designServer(t, t.TempDir(), t.TempDir())
 	pushProject(t, srv.URL, project)
 	pushGW(t, srv.URL, project)
-	try := tryDraft(t, srv.URL, "libraries/gateway", "typo", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "Part"}))
+	try := tryDraft(t, srv.URL, "bomMappings/gateway", "typo", putBom(&configpb.BomMapping{RefDesColumn: "Ref", MpnColumn: "Part"}))
 	got := bomRows(t, try)
 	if len(got) != 1 || !strings.HasPrefix(got[0], "|read||") || !strings.Contains(got[0], `no mpn column "Part"`) {
 		t.Errorf("bom rows = %q, want one read row naming the missing Part column", got)

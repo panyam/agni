@@ -214,7 +214,7 @@ func TestAPushIntoAProjectThatDoesNotApplyItsRuleSetIsRefused(t *testing.T) {
 	if d, s := countDesignsAndSeries(t, url); d != 1 || s != 1 {
 		t.Errorf("after the push into projects/gateway the server keeps %d designs and %d series; want one of each", d, s)
 	}
-	if !regexp.MustCompile(`note: the design reads under libraries/gateway, and a check of it applies rulesets/gateway through projects/gateway, the project series/\w+ sits in`).MatchString(out) {
+	if !regexp.MustCompile(`note: the design reads under lexicons/gateway, and a check of it applies rulesets/gateway through projects/gateway, the project series/\w+ sits in`).MatchString(out) {
 		t.Errorf("push --project gateway printed\n%s\nwant a note that rulesets/gateway applies through projects/gateway", out)
 	}
 	if strings.Contains(out, "through its project with no --rule-set") {

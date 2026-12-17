@@ -1,12 +1,11 @@
-// The kinds of record a server keeps, and the store's pages show. A library says how to read a design
-// and a rule set what to check it for (agni issue 2451), and both come from a project folder. A
-// lexicon, a BOM mapping and a part list are each one section of how a design reads, kept on their own
-// and edited only here (agni issue 2677). A symbol pack and a module are kept the same way, and a
+// The kinds of record a server keeps, and the store's pages show. A rule set says what to check a
+// design for (agni issue 2451), and comes from a project folder. A lexicon, a BOM mapping and a part
+// list are each one section of how a design reads, kept on their own and edited only here (agni
+// issues 2677, 2692). A symbol pack and a module are kept the same way, and a
 // design names them in its read config and its check config (agni issue 2683). The pages for every
 // kind are one set of panels, and a KeptKind says which kind a page shows: its names, its sections
 // and its calls.
 import type { ArtifactSource } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
-import type { Library } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import type { Lexicon } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
 import type { SymbolPack } from "@panyam/agni-client/gen/agni/v1/webapi/symbol_packs_pb";
@@ -14,7 +13,7 @@ import type { Module } from "@panyam/agni-client/gen/agni/v1/webapi/modules_pb";
 import type { RuleSet } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import type { SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { bomMappingClient, lexiconClient, libraryClient, moduleClient, partListClient, ruleSetClient, symbolPackClient } from "./api.js";
+import { bomMappingClient, lexiconClient, moduleClient, partListClient, ruleSetClient, symbolPackClient } from "./api.js";
 
 // Kept is what every kind shares, all the panels read beyond their sections. A kind kept from a
 // project folder has files and may have a source, and the others have neither.
@@ -41,14 +40,14 @@ export interface KeptCalls {
 }
 
 // StoreSpace is one of the store's URL spaces, the list page of a kind, "/lexicons/".
-export type StoreSpace = "designs" | "projects" | "libraries" | "rulesets" | "lexicons" | "bomMappings" | "partLists" | "symbolPacks" | "modules";
+export type StoreSpace = "designs" | "projects" | "rulesets" | "lexicons" | "bomMappings" | "partLists" | "symbolPacks" | "modules";
 
 // KeptKind is one kind as the pages show it.
 export interface KeptKind {
   // list and one are the route kinds of its list page and of one record's page.
   list: Exclude<StoreSpace, "designs" | "projects">;
-  one: "library" | "ruleset" | "lexicon" | "bomMapping" | "partList" | "symbolPack" | "module";
-  // prefix starts a record's name, "libraries/", and page is its pages' URL space, "/libraries/".
+  one: "ruleset" | "lexicon" | "bomMapping" | "partList" | "symbolPack" | "module";
+  // prefix starts a record's name, "lexicons/", and page is its pages' URL space, "/lexicons/".
   prefix: string;
   page: string;
   noun: string;
@@ -58,16 +57,6 @@ export interface KeptKind {
   calls(): KeptCalls;
   // sections are the record's config, one labelled row each, for its page.
   sections(k: Kept): { label: string; value: string }[];
-}
-
-function libraryRows(l: Library): { label: string; value: string }[] {
-  const c = l.config;
-  const rows: { label: string; value: string }[] = [];
-  if (c?.lexicon) rows.push({ label: "Lexicon", value: `declared${c.lexicon.assign.length ? `, ${c.lexicon.assign.length} assignments` : ""}` });
-  if (c?.bom) rows.push({ label: "BOM mapping", value: "declared" });
-  if (c?.symbolPathUris.length) rows.push({ label: "Symbols", value: c.symbolPathUris.join(", ") });
-  if (c?.libraryUris.length) rows.push({ label: "Part libraries", value: c.libraryUris.join(", ") });
-  return rows;
 }
 
 function ruleSetRows(r: RuleSet): { label: string; value: string }[] {
@@ -84,37 +73,6 @@ function ruleSetRows(r: RuleSet): { label: string; value: string }[] {
   if (c?.ruleUris.length) rows.push({ label: "Rules", value: c.ruleUris.join(", ") });
   return rows;
 }
-
-export const LIBRARIES: KeptKind = {
-  list: "libraries",
-  one: "library",
-  prefix: "libraries/",
-  page: "/libraries/",
-  noun: "library",
-  nouns: "libraries",
-  tagline: "A library says how to read a design: its symbols, part libraries, BOM mapping and naming lexicon. A design names the libraries it reads under, and its next revision keeps them.",
-  sections: (k) => libraryRows(k as Library),
-  calls: () => {
-    const c = libraryClient();
-    return {
-      list: async (pageToken) => {
-        const r = await c.listLibraries({ pageToken });
-        return { items: r.libraries, next: r.nextPageToken };
-      },
-      get: (name) => c.getLibrary({ name }),
-      importFiles: (req) => c.importLibraryFiles({ libraryId: req.id, title: req.title, files: req.files }),
-      link: (req) => c.linkLibrary({ libraryId: req.id, title: req.title, source: req.source }),
-      unlink: (name) => c.unlinkLibrary({ name }),
-      sync: async (name) => {
-        const r = await c.syncLibrary({ name });
-        return { kept: r.library, changed: r.changed, toVersion: r.toVersion };
-      },
-      remove: async (name) => {
-        await c.deleteLibrary({ name });
-      },
-    };
-  },
-};
 
 export const RULE_SETS: KeptKind = {
   list: "rulesets",

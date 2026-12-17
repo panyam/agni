@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
@@ -24,13 +25,13 @@ func TestTheTourKeepsTwoRevisionsAndRefusesTheMountedDesign(t *testing.T) {
 	if _, asked, err := tr.keep(ctx, "mixer-rev-b", "Mixer rev B", "../common/boards/rev-b.edn"); err != nil || asked != 1 {
 		t.Fatalf("keep rev B = asked %d, %v; want its netlist's contents asked for", asked, err)
 	}
-	before, after, err := tr.keepLibrary(ctx)
+	before, after, err := tr.keepLexicon(ctx)
 	if err != nil || before.GetHash() == "" || before.GetHash() == after.GetHash() {
-		t.Errorf("keepLibrary = %v, %v, %v; want a hash that moves when the rail pattern changes", before, after, err)
+		t.Errorf("keepLexicon = %v, %v, %v; want a hash that moves when the rail pattern changes", before, after, err)
 	}
 	kept, read, err := tr.report(ctx)
-	if err != nil || kept.GetDesignChanged() || !read.GetDesignChanged() || len(kept.GetLibraries()) != 1 {
-		t.Errorf("report = %v, then %v, %v; want it read under libraries/house, current when kept and run on earlier files after the netlist changed", kept, read, err)
+	if err != nil || kept.GetDesignChanged() || !read.GetDesignChanged() || !strings.HasPrefix(kept.GetReadConfig().GetLexicon(), "lexicons/house") {
+		t.Errorf("report = %v, then %v, %v; want it read under lexicons/house, current when kept and run on earlier files after the netlist changed", kept, read, err)
 	}
 	if _, err := tr.projects.CreateProject(ctx, &webapi.CreateProjectRequest{ProjectId: "lab"}); err != nil {
 		t.Fatal(err)
@@ -120,7 +121,7 @@ func TestTheTourKeepsDesignsInSqlite(t *testing.T) {
 	if _, _, err := tr.keep(ctx, "mixer-rev-b", "Mixer rev B", "../common/boards/rev-b.edn"); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := tr.keepLibrary(ctx); err != nil {
+	if _, _, err := tr.keepLexicon(ctx); err != nil {
 		t.Fatal(err)
 	}
 	kept, read, err := tr.report(ctx)
@@ -131,7 +132,7 @@ func TestTheTourKeepsDesignsInSqlite(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "libraries/house.json": true, "series/mixer.json": true}
+	want := map[string]bool{"designs/mixer-rev-a.yaml": true, "designs/mixer-rev-b.yaml": true, "lexicons/house.json": true, "series/mixer.json": true}
 	for _, k := range ks {
 		delete(want, k)
 	}

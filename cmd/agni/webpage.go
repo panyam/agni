@@ -259,8 +259,6 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 	switch {
 	case strings.HasPrefix(r.URL.Path, projectsPrefix):
 		p.Title = p.BrandName + " projects"
-	case strings.HasPrefix(r.URL.Path, librariesPrefix):
-		p.Title = p.BrandName + " libraries"
 	case strings.HasPrefix(r.URL.Path, ruleSetsPrefix):
 		p.Title = p.BrandName + " rule sets"
 	case strings.HasPrefix(r.URL.Path, lexiconsPrefix):
@@ -287,14 +285,13 @@ func (p *LibraryPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App
 // out of /designs/.
 const designsPrefix = "/designs/"
 
-// projectsPrefix, librariesPrefix and ruleSetsPrefix are the store's other URL spaces (agni issues
-// 1697, 2451), the mirrors of PROJECTS_PREFIX, LIBRARIES_PREFIX and RULESETS_PREFIX in
+// projectsPrefix and ruleSetsPrefix are the store's other URL spaces (agni issues 1697, 2451), the
+// mirrors of PROJECTS_PREFIX and RULESETS_PREFIX in
 // web/src/storepages.ts. Each lists its resources and shows one by id, through the designs page's
 // shell.
 const (
-	projectsPrefix  = "/projects/"
-	librariesPrefix = "/libraries/"
-	ruleSetsPrefix  = "/rulesets/"
+	projectsPrefix = "/projects/"
+	ruleSetsPrefix = "/rulesets/"
 	// lexiconsPrefix, bomMappingsPrefix and partListsPrefix show the kinds a read config names (agni
 	// issue 2677), each at its resources' name. The mirrors are in web/src/storepages.ts.
 	lexiconsPrefix    = "/lexicons/"
@@ -466,7 +463,6 @@ func registerPages(app *goal.App[*serveApp], mux *http.ServeMux) {
 	mux.Handle(mountsPrefix, mountsRouter(pageHandler[*BrowsePage](app), pageHandler[*ViewerPage](app), pageHandler[*LoadPage](app), app.Context.designs))
 	mux.Handle(designsPrefix, designsSpace(pageHandler[*LibraryPage](app), app.Context.designs))
 	mux.Handle(projectsPrefix, pageHandler[*LibraryPage](app))
-	mux.Handle(librariesPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(ruleSetsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(lexiconsPrefix, pageHandler[*LibraryPage](app))
 	mux.Handle(bomMappingsPrefix, pageHandler[*LibraryPage](app))

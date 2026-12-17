@@ -4,7 +4,6 @@ import (
 	"context"
 	"net/http"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -96,16 +95,16 @@ func TestAnImportOpensForEveryoneAndKeepsEachCommit(t *testing.T) {
 	}
 }
 
-// A design whose design.yaml extends the repo's project imports with the project kept as a library
+// A design whose design.yaml extends the repo's project imports with the project kept as a lexicon
 // and a rule set, and bob, with no GitHub connection, opens and checks it under them (agni issues
-// 2071, 2451).
+// 2071, 2451, 2692).
 func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 	old := authgate.CacheTTL
 	authgate.CacheTTL = time.Millisecond
 	t.Cleanup(func() { authgate.CacheTTL = old })
 	gh := githubtest.New(t)
 	repo := gh.AddRepo("acme", "boards", true, map[string]string{
-		"project.yaml":            "name: acme\ntitle: Acme boards\n",
+		"project.yaml":            "name: acme\ntitle: Acme boards\nconventions:\n  lexicon:\n    net:\n      rail:\n        patterns: [\"^PWR_\"]\n",
 		"designs/bb/design.yaml":  "name: bb\nextends: ../../project.yaml\ntitle: Baseboard\nentry: bb.kicad_sch\n",
 		"designs/bb/bb.kicad_sch": "(kicad_sch)",
 	})
@@ -142,8 +141,8 @@ func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 
 	t.Setenv(envToken, tokens["bob"])
 	d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url, bearer(tokens["bob"])).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/bb"})
-	if err != nil || !slices.Equal(d.GetLibraries(), []string{"libraries/acme"}) || len(d.GetAccessSources()) != 0 {
-		t.Errorf("bob's GetDesign bb = %v, %v; want the design under libraries/acme, guarded by nothing", d, err)
+	if err != nil || d.GetReadConfig().GetLexicon() != "lexicons/acme" || len(d.GetAccessSources()) != 0 {
+		t.Errorf("bob's GetDesign bb = %v, %v; want the design under lexicons/acme, guarded by nothing", d, err)
 	}
 	if out, err := runCobra(t, ruleSetsCmd(), "get", "acme", "--remote", url); err != nil || strings.Contains(out, "opens for who can read") {
 		t.Errorf("bob's rulesets get acme = %q, %v; want the project's rule set, open to him", out, err)
@@ -151,7 +150,7 @@ func TestAnImportKeepsTheProjectItsDesignExtends(t *testing.T) {
 	must(runAgni(t, "check", "designs/bb", "--remote", url))
 
 	// A commit that changes only the project leaves the design's files as they were, and a re-import
-	// still moves the library and the rule set to it (agni issues 2076, 2451).
+	// still moves the rule set to it (agni issues 2076, 2451).
 	repo.Commit("main", map[string]string{"project.yaml": "name: acme\ntitle: Acme boards, rev 2\nconventions:\n  name: acme-rev2\n"}, nil)
 	t.Setenv(envToken, tokens["alice"])
 	if out := must(runDesigns(t, url, "import", "bb", "acme/boards", "--folder", "designs/bb")); !strings.HasPrefix(out, "designs/bb\tunchanged\n") {

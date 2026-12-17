@@ -177,7 +177,7 @@ func manifestEntry(m *webapi.PartsManifest, producer, variant string) *webapi.Pa
 func partInputs(s *DesignViewService, snap Snap, p partProducer, variant string, rec *webapi.Design, arts []*webapi.Artifact) string {
 	h := sha256.New()
 	fmt.Fprintf(h, "%s\x00%s\x00%s\x00%s\x00", p.name(), p.version(), variant, styleKey(s.styleOrDefault()))
-	conf, _ := proto.MarshalOptions{Deterministic: true}.Marshal(&webapi.Design{Config: rec.GetConfig(), FlattenHierarchy: rec.GetFlattenHierarchy(), Libraries: rec.GetLibraries()})
+	conf, _ := proto.MarshalOptions{Deterministic: true}.Marshal(&webapi.Design{Config: rec.GetConfig(), FlattenHierarchy: rec.GetFlattenHierarchy(), ReadConfig: rec.GetReadConfig()})
 	h.Write(conf)
 	// A pack keeps its name when its files change, so each pack's content hash goes in too (agni issue
 	// 2259). Without it a manifest called parts done that a read would make again under the new pack.

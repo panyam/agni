@@ -57,7 +57,7 @@ func (r *DirProjects) Get(ctx context.Context, id string) (*webapi.Project, erro
 	if err != nil {
 		return nil, err
 	}
-	out, _, err := decodeProject(b)
+	out, _, _, err := decodeProject(b)
 	if err != nil {
 		return nil, fmt.Errorf("project %s: %w", id, err)
 	}
@@ -65,28 +65,82 @@ func (r *DirProjects) Get(ctx context.Context, id string) (*webapi.Project, erro
 }
 
 // decodeProject reads a record. A record written before agni issue 2441 lists its designs under
-// "designs", a field Project no longer has, and decodeProject returns that list beside the project.
-func decodeProject(b []byte) (*webapi.Project, []string, error) {
+// "designs", and one written before agni issue 2692 names its default libraries under
+// "defaultLibraries". Project has neither field now, so decodeProject returns both lists beside the
+// project.
+func decodeProject(b []byte) (*webapi.Project, []string, []string, error) {
 	var fields map[string]json.RawMessage
 	if err := json.Unmarshal(b, &fields); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	var listed []string
-	if raw, ok := fields["designs"]; ok {
-		if err := json.Unmarshal(raw, &listed); err != nil {
-			return nil, nil, fmt.Errorf("designs: %w", err)
+	take := func(key string) ([]string, error) {
+		raw, ok := fields[key]
+		if !ok {
+			return nil, nil
 		}
-		delete(fields, "designs")
-		var err error
+		var out []string
+		if err := json.Unmarshal(raw, &out); err != nil {
+			return nil, fmt.Errorf("%s: %w", key, err)
+		}
+		delete(fields, key)
+		return out, nil
+	}
+	listed, err := take("designs")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	libs, err := take("defaultLibraries")
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	if listed != nil || libs != nil {
 		if b, err = json.Marshal(fields); err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
 	out := &webapi.Project{}
 	if err := protojson.Unmarshal(b, out); err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return out, listed, nil
+	return out, listed, libs, nil
+}
+
+// LegacyDefaultLibraries maps each project's name to the default libraries its record named before
+// agni issue 2692, for service.ConvertLibraries. A project that named none is left out, and a write
+// of the project drops the list.
+func (r *DirProjects) LegacyDefaultLibraries(ctx context.Context) (map[string][]string, error) {
+	out := map[string][]string{}
+	err := r.eachRecord(ctx, func(p *webapi.Project, _, libs []string) {
+		if len(libs) > 0 {
+			out[p.GetName()] = libs
+		}
+	})
+	return out, err
+}
+
+// eachRecord decodes every record, ordered by name.
+func (r *DirProjects) eachRecord(ctx context.Context, each func(p *webapi.Project, listed, libs []string)) error {
+	entries, err := r.recs.List(ctx, "")
+	if err != nil {
+		return err
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].Name < entries[j].Name })
+	for _, e := range entries {
+		id, ok := strings.CutSuffix(e.Name, ".json")
+		if !ok || e.Dir || !idPattern.MatchString(id) {
+			continue
+		}
+		b, err := r.recs.Get(ctx, e.Name)
+		if err != nil {
+			return err
+		}
+		p, listed, libs, err := decodeProject(b)
+		if err != nil {
+			return fmt.Errorf("project %s: %w", id, err)
+		}
+		each(p, listed, libs)
+	}
+	return nil
 }
 
 // ListedDesigns maps each design name to the projects whose records list it, ordered by project
@@ -108,7 +162,7 @@ func (r *DirProjects) ListedDesigns(ctx context.Context) (map[string][]string, e
 		if err != nil {
 			return nil, err
 		}
-		p, listed, err := decodeProject(b)
+		p, listed, _, err := decodeProject(b)
 		if err != nil {
 			return nil, fmt.Errorf("project %s: %w", id, err)
 		}
@@ -185,7 +239,7 @@ func (r *DirProjects) Update(ctx context.Context, id string, update func(*webapi
 			return nil, fmt.Errorf("%w: no project %s", service.ErrNotFound, service.ProjectName(id))
 		}
 		var err error
-		if out, _, err = decodeProject(old); err != nil {
+		if out, _, _, err = decodeProject(old); err != nil {
 			return nil, fmt.Errorf("project %s: %w", id, err)
 		}
 		if err := update(out); err != nil {

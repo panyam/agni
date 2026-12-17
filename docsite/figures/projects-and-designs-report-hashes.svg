@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 250" role="img" aria-labelledby="projects-and-designs-report-hashes-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="projects-and-designs-report-hashes-title">How a report tells its reader it is out of date. When CreateReport runs, the report records the design's content hash, which covers its intent and every artifact's files by path and hash, and the hash of each library and rule set it read. Every GetReport and ListReports compares those with the hashes now. The design's hash sets design_changed, a changed library is named in libraries_changed, and a changed rule set is named in rule_sets_changed. The report itself is never updated.</title>
+  <title id="projects-and-designs-report-hashes-title">How a report tells its reader it is out of date. When CreateReport runs, the report records the design's content hash, which covers its intent and every artifact's files by path and hash. It records its read config and its modules, each at the version it read, and the hash of each rule set. Every GetReport and ListReports compares those with the versions now. The design's hash sets design_changed, a moved read config record is named in read_config_changed, a moved module in modules_changed, and a changed rule set in rule_sets_changed. The report itself is never updated.</title>
   <defs>
     <marker id="pad-report-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
@@ -7,40 +7,46 @@
   </defs>
   <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
     <text x="20" y="22">RECORDED AT CreateReport</text>
-    <text x="236" y="22">HASHES NOW</text>
+    <text x="236" y="22">VERSIONS NOW</text>
     <text x="436" y="22">SET ON EVERY READ</text>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.3">
-    <rect x="16" y="32" width="196" height="150" rx="4"/>
-    <rect x="232" y="32" width="176" height="150" rx="4"/>
+    <rect x="16" y="32" width="196" height="166" rx="4"/>
+    <rect x="232" y="32" width="176" height="166" rx="4"/>
   </g>
-  <rect x="432" y="32" width="192" height="150" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
+  <rect x="432" y="32" width="192" height="166" rx="4" fill="none" stroke="var(--accent-color)" stroke-width="1.4"/>
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="currentColor" opacity="0.85">
-    <text x="28" y="62">design 9f2a…</text>
-    <text x="28" y="112">libraries/team 41c0…</text>
-    <text x="28" y="158">rulesets/jetson 77d1…</text>
-    <text x="244" y="62">design 03be…</text>
-    <text x="244" y="112">libraries/team 41c0…</text>
-    <text x="244" y="158">rulesets/jetson 8e05…</text>
+    <text x="28" y="58">design 9f2a…</text>
+    <text x="28" y="104">lexicons/team@41c0…</text>
+    <text x="28" y="138">modules/house@5b7e…</text>
+    <text x="28" y="172">rulesets/jetson 77d1…</text>
+    <text x="244" y="58">design 03be…</text>
+    <text x="244" y="104">lexicons/team@41c0…</text>
+    <text x="244" y="138">modules/house@5b7e…</text>
+    <text x="244" y="172">rulesets/jetson 8e05…</text>
   </g>
   <g font-size="9.5" fill="currentColor" opacity="0.55">
-    <text x="28" y="78">intent, and each file by path</text>
+    <text x="28" y="74">intent, and each file by path</text>
+    <text x="28" y="88">read_config, each at its version</text>
   </g>
   <g font-size="10.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" fill="var(--accent-color)">
-    <text x="444" y="62">design_changed</text>
-    <text x="444" y="112">libraries_changed</text>
-    <text x="444" y="158">rule_sets_changed</text>
+    <text x="444" y="58">design_changed</text>
+    <text x="444" y="104">read_config_changed</text>
+    <text x="444" y="138">modules_changed</text>
+    <text x="444" y="172">rule_sets_changed</text>
   </g>
   <g font-size="10" fill="currentColor" opacity="0.65">
-    <text x="444" y="78">true</text>
-    <text x="444" y="128">empty</text>
-    <text x="444" y="174">[rulesets/jetson]</text>
+    <text x="444" y="74">true</text>
+    <text x="444" y="120">empty</text>
+    <text x="444" y="154">empty</text>
+    <text x="444" y="188">[rulesets/jetson]</text>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" marker-end="url(#pad-report-arrow)">
-    <path d="M 408 58 L 430 58"/>
-    <path d="M 408 108 L 430 108"/>
-    <path d="M 408 154 L 430 154"/>
+    <path d="M 408 54 L 430 54"/>
+    <path d="M 408 100 L 430 100"/>
+    <path d="M 408 134 L 430 134"/>
+    <path d="M 408 168 L 430 168"/>
   </g>
-  <text x="320" y="210" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">GetReport and ListReports compare the two columns on every read</text>
-  <text x="320" y="226" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and the report itself is never updated, since it is what the run found</text>
+  <text x="320" y="222" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">GetReport and ListReports compare the two columns on every read</text>
+  <text x="320" y="238" text-anchor="middle" fill="currentColor" font-size="11" opacity="0.65">and the report itself is never updated, since it is what the run found</text>
 </svg>

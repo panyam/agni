@@ -26,7 +26,7 @@ issues or `NEXTSTEPS.md`.
 | Net solving, hierarchy | `architecture/net-solving.md` |
 | Rules, datalog, profiles | `architecture/rules-and-checks.md`, `build/check-rule.md`, `architecture/checks-contract.md`, proposed `architecture/names-intent-and-properties.md` |
 | Pin maps, comparing identifiers | `guide/design-intent.md`, `core/ident`'s package comment |
-| Project and design config, series | `architecture/projects-and-designs.md`, `architecture/series-and-revisions.md` |
+| Project and design config, read config, series | `architecture/projects-and-designs.md`, `architecture/read-config.md`, `architecture/series-and-revisions.md` |
 | Semantic diff | `architecture/semantic-diff.md` |
 | Datasheets | `architecture/datasheet-layer.md` |
 | Extending, other languages | `build/extending.md`, `build/other-languages.md` |

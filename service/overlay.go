@@ -217,9 +217,8 @@ func (o Overlay) explainCollision(err error) error {
 	if !strings.Contains(err.Error(), "duplicate rule source") {
 		return err
 	}
-	return fmt.Errorf("%w (a source of that name is already composed into this server's catalog, "+
-		"from --conventions or --profile-path; rename the convention, or name it exactly as the "+
-		"server's --conventions to replace it)", err)
+	return fmt.Errorf("%w (a source of that name is already in the catalog, from the design's "+
+		"project or one of its rule sets; rename the convention)", err)
 }
 
 // ProfileIndex returns the interface profiles this run's rules came from, keyed by name. It starts

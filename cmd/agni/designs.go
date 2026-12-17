@@ -23,7 +23,6 @@ import (
 	"gopkg.in/yaml.v3"
 
 	configpb "github.com/panyam/agni/gen/go/agni/v1/config"
-	"github.com/panyam/agni/gen/go/agni/v1/store"
 	webapi "github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 	"github.com/panyam/agni/service"
@@ -62,7 +61,7 @@ A command names a design by its id, as designs/<id>, or as series/<id>@<n>, the 
 		return &designsClient{
 			designs:  webapiconnect.NewDesignServiceClient(r.http, r.url),
 			snaps:    webapiconnect.NewSnapshotServiceClient(r.http, r.url),
-			libs:     webapiconnect.NewLibraryServiceClient(r.http, r.url),
+			remote:   r,
 			sets:     webapiconnect.NewRuleSetServiceClient(r.http, r.url),
 			ws:       webapiconnect.NewWorkspaceServiceClient(r.http, r.url),
 			ops:      webapiconnect.NewOperationServiceClient(r.http, r.url),
@@ -360,10 +359,12 @@ it needs --append or --new-series.
 The revision's id is --id, else design.yaml's name while no design holds it, else one the server
 assigns. Its predecessor is --predecessor or design.yaml's predecessor, else the series' latest.
 
-When the design.yaml extends a project.yaml, push keeps that project as a library and a rule set,
-the way agni libraries push and agni rulesets push do, under the project's name (agni issue 2451).
-One the server already holds with the same hash is left alone. The design then reads under the
-library, so its symbols, bom_mapping and lexicon apply. A check of the design applies the rule set
+When the design.yaml extends a project.yaml, push keeps that project's sections the way agni config
+push does, and its checking sections as a rule set the way agni rulesets push does, under the
+project's name (agni issues 2451, 2692). One the server already holds unchanged is left alone. The
+design's read config then names the lexicon, BOM mapping, part list and symbol packs push kept,
+where the design names none of its own, and its check config names the modules. A check of the
+design applies the rule set
 when the project its series sits in lists it among its default rule sets. A project a mounted
 folder's project.yaml declares lists the rule sets linked from that folder (agni issue 2599).
 
@@ -392,7 +393,7 @@ part the design has, ready or failed (agni issue 2318).`,
 				if err != nil {
 					return err
 				}
-				o.library, o.ruleSet, o.projectID, o.projectTitle, o.keep = x.library, x.ruleSet, x.id, x.title, x.keep
+				o.sections, o.ruleSet, o.projectID, o.projectTitle, o.keep = x.sections, x.ruleSet, x.id, x.title, x.keep
 			}
 			o.in = cmd.InOrStdin()
 			o.tty = isTerminal(o.in)
@@ -400,7 +401,7 @@ part the design has, ready or failed (agni issue 2318).`,
 			return c.push(cmd.Context(), cmd.OutOrStdout(), args[0], o)
 		},
 	}
-	push.Flags().BoolVar(&noProject, "no-project", false, "do not keep the project.yaml the design.yaml extends as a library and a rule set")
+	push.Flags().BoolVar(&noProject, "no-project", false, "do not keep the sections and the rule set of the project.yaml the design.yaml extends")
 	push.Flags().StringVar(&po.id, "id", "", "the new revision's id; design.yaml's name while no design holds it, else one the server assigns")
 	push.Flags().StringVar(&po.title, "title", "", "the new revision's title; design.yaml's when empty")
 	push.Flags().StringVar(&po.series, "series", "", "the series to append to, by name, id or title; design.yaml's when empty")
@@ -781,12 +782,14 @@ empty one clears it, so the design reads its project's again. With no flags it p
 type designsClient struct {
 	designs webapiconnect.DesignServiceClient
 	snaps   webapiconnect.SnapshotServiceClient
-	libs    webapiconnect.LibraryServiceClient
 	sets    webapiconnect.RuleSetServiceClient
 	ws      webapiconnect.WorkspaceServiceClient
 	ops     webapiconnect.OperationServiceClient
 	// projects resolves a series or a project named by its title (agni issue 2432).
 	projects webapiconnect.ProjectServiceClient
+	// remote is the server, for pushing a project's sections as agni config push does (agni issue
+	// 2692).
+	remote *remoteServer
 }
 
 // seriesName returns the name of the series arg names by name, id or title, or "" for "".
@@ -815,72 +818,67 @@ func (c *designsClient) artifactName(ctx context.Context, arg, artifact string) 
 	return service.ArtifactName(designID(name), artifact), nil
 }
 
-// extended is what dir's design.yaml extends: the library and rule set push keeps from its
-// project.yaml, under the project's name, and the project's id and title. keep keeps the two.
+// extended is what dir's design.yaml extends: the rule set push keeps from its project.yaml, under
+// the project's name, and the project's id and title. keep keeps the project's sections and the rule
+// set, and fills sections with what it kept.
 type extended struct {
-	library, ruleSet, id, title string
-	keep                        func() error
+	ruleSet, id, title string
+	keep               func() error
+	sections           *pushedSections
 }
 
 // pushExtends reads the project.yaml that dir's design.yaml extends, and returns what keep would keep
-// from it as a library and a rule set (agni issues 1746, 2451). It writes nothing, so push can refuse
-// before keep runs (agni issue 2599). A design.yaml extending nothing returns a zero extended. One the
-// server holds with the same hash is not written again. An extends naming a mount:// URI names a
-// project this machine cannot read, so it is noted and skipped.
+// from it: its sections, as agni config push keeps them, and a rule set (agni issues 1746, 2451,
+// 2692). It writes nothing, so push can refuse before keep runs (agni issue 2599). A design.yaml
+// extending nothing returns a zero extended. A rule set the server holds with the same hash is not
+// written again. An extends naming a mount:// URI names a project this machine cannot read, so it is
+// noted and skipped.
 func (c *designsClient) pushExtends(ctx context.Context, w io.Writer, dir string) (extended, error) {
 	extends := readLocalDescriptor(filepath.Join(dir, service.DesignDescriptorName)).Extends
 	if extends == "" {
 		return extended{}, nil
 	}
 	if strings.Contains(extends, "://") {
-		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni libraries push and agni rulesets push\n", extends)
+		fmt.Fprintf(w, "note: the design extends %s, which push cannot read; keep it with agni config push\n", extends)
 		return extended{}, nil
 	}
 	p, err := readLocalProject(filepath.Join(dir, filepath.FromSlash(extends)))
 	if err != nil {
 		return extended{}, fmt.Errorf("the design's extends: %w (pass --no-project to push the design alone)", err)
 	}
-	lib, set, err := service.ProjectParts(p.id, p.record)
+	_, set, err := service.ProjectParts(p.id, p.record)
 	if err != nil {
 		return extended{}, fmt.Errorf("%s: %w", p.descriptor, err)
 	}
-	// keep sends the folder for one part unless the server holds it with the same hash.
-	keep := func(want *storepb.KeptRecord, have func() (keptView, error), put func() (keptView, error)) error {
-		h, err := have()
+	kept := &pushedSections{}
+	both := func() error {
+		if c.remote == nil {
+			return fmt.Errorf("%s: no server to keep its sections on", p.descriptor)
+		}
+		got, err := newConfigPusher(c.remote, w).sections(ctx, p, filepath.Dir(p.descriptor), p.id)
+		if err != nil {
+			return fmt.Errorf("%s: %w", p.descriptor, err)
+		}
+		*kept = got
+		h, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
 		switch {
-		case err == nil && h.hash == service.KeptHash(want):
-			fmt.Fprintf(w, "%s\tunchanged\n", want.GetName())
+		case err == nil && h.GetHash() == service.KeptHash(set):
+			fmt.Fprintf(w, "%s\tunchanged\n", set.GetName())
 			return nil
 		case err != nil && connect.CodeOf(err) != connect.CodeNotFound:
 			return err
 		}
-		v, err := retryUpload(ctx, c, p.files, put)
+		v, err := retryUpload(ctx, c, p.files, func() (keptView, error) {
+			s, err := c.sets.ImportRuleSetFiles(ctx, &webapi.ImportRuleSetFilesRequest{RuleSetId: p.id, Title: p.title, Files: p.files.files})
+			return ruleSetView(s), err
+		})
 		if err != nil {
 			return fmt.Errorf("%s: %w", p.descriptor, err)
 		}
 		printKept(w, v)
 		return nil
 	}
-	both := func() error {
-		err := keep(lib, func() (keptView, error) {
-			l, err := c.libs.GetLibrary(ctx, &webapi.GetLibraryRequest{Name: lib.GetName()})
-			return libraryView(l), err
-		}, func() (keptView, error) {
-			l, err := c.libs.ImportLibraryFiles(ctx, &webapi.ImportLibraryFilesRequest{LibraryId: p.id, Title: p.title, Files: p.files.files})
-			return libraryView(l), err
-		})
-		if err != nil {
-			return err
-		}
-		return keep(set, func() (keptView, error) {
-			s, err := c.sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: set.GetName()})
-			return ruleSetView(s), err
-		}, func() (keptView, error) {
-			s, err := c.sets.ImportRuleSetFiles(ctx, &webapi.ImportRuleSetFilesRequest{RuleSetId: p.id, Title: p.title, Files: p.files.files})
-			return ruleSetView(s), err
-		})
-	}
-	return extended{library: lib.GetName(), ruleSet: set.GetName(), id: p.id, title: orDefault(p.title, p.id), keep: both}, nil
+	return extended{ruleSet: set.GetName(), id: p.id, title: orDefault(p.title, p.id), keep: both, sections: kept}, nil
 }
 
 // projectApplying returns the project a new series of a design checked under ruleSet goes in:

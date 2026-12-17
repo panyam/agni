@@ -49,8 +49,6 @@ private static final long serialVersionUID = 0L;
     removedRelated_ = java.util.Collections.emptyList();
     artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-    libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
     accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     onSourceChange_ = 0;
@@ -812,47 +810,6 @@ private static final long serialVersionUID = 0L;
     return removedRelated_.get(index);
   }
 
-  public static final int LIBRARIES_UPDATE_TIME_FIELD_NUMBER = 29;
-  private com.google.protobuf.Timestamp librariesUpdateTime_;
-  /**
-   * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   * @return Whether the librariesUpdateTime field is set.
-   */
-  @java.lang.Override
-  public boolean hasLibrariesUpdateTime() {
-    return ((bitField0_ & 0x00000008) != 0);
-  }
-  /**
-   * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   * @return The librariesUpdateTime.
-   */
-  @java.lang.Override
-  public com.google.protobuf.Timestamp getLibrariesUpdateTime() {
-    return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
-  }
-  /**
-   * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   */
-  @java.lang.Override
-  public com.google.protobuf.TimestampOrBuilder getLibrariesUpdateTimeOrBuilder() {
-    return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
-  }
-
   public static final int FLATTEN_HIERARCHY_FIELD_NUMBER = 9;
   private boolean flattenHierarchy_ = false;
   /**
@@ -884,7 +841,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasUpdateTime() {
-    return ((bitField0_ & 0x00000010) != 0);
+    return ((bitField0_ & 0x00000008) != 0);
   }
   /**
    * <pre>
@@ -987,75 +944,6 @@ private static final long serialVersionUID = 0L;
   @java.lang.Override
   public boolean getReadOnly() {
     return readOnly_;
-  }
-
-  public static final int LIBRARIES_FIELD_NUMBER = 28;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList libraries_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @return A list containing the libraries.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getLibrariesList() {
-    return libraries_;
-  }
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @return The count of libraries.
-   */
-  public int getLibrariesCount() {
-    return libraries_.size();
-  }
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @param index The index of the element to return.
-   * @return The libraries at the given index.
-   */
-  public java.lang.String getLibraries(int index) {
-    return libraries_.get(index);
-  }
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraries at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getLibrariesBytes(int index) {
-    return libraries_.getByteString(index);
   }
 
   public static final int ACCESS_SOURCES_FIELD_NUMBER = 16;
@@ -1217,8 +1105,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * ship_report is the report FreezeDesign kept as this revision's ship report,
    * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-   * Output only.
+   * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
    * </pre>
    *
    * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -1241,8 +1128,7 @@ private static final long serialVersionUID = 0L;
    * <pre>
    * ship_report is the report FreezeDesign kept as this revision's ship report,
    * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-   * Output only.
+   * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
    * </pre>
    *
    * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -1275,7 +1161,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasFreezeTime() {
-    return ((bitField0_ & 0x00000020) != 0);
+    return ((bitField0_ & 0x00000010) != 0);
   }
   /**
    * <pre>
@@ -1371,7 +1257,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasReadConfig() {
-    return ((bitField0_ & 0x00000040) != 0);
+    return ((bitField0_ & 0x00000020) != 0);
   }
   /**
    * <pre>
@@ -1407,7 +1293,7 @@ private static final long serialVersionUID = 0L;
    */
   @java.lang.Override
   public boolean hasCheckConfig() {
-    return ((bitField0_ & 0x00000080) != 0);
+    return ((bitField0_ & 0x00000040) != 0);
   }
   /**
    * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
@@ -1463,7 +1349,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 10, series_);
     }
-    if (((bitField0_ & 0x00000010) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       output.writeMessage(11, getUpdateTime());
     }
     for (int i = 0; i < artifacts_.size(); i++) {
@@ -1505,25 +1391,19 @@ private static final long serialVersionUID = 0L;
     for (int i = 0; i < removedRelated_.size(); i++) {
       output.writeMessage(26, removedRelated_.get(i));
     }
-    for (int i = 0; i < libraries_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 28, libraries_.getRaw(i));
-    }
-    if (((bitField0_ & 0x00000008) != 0)) {
-      output.writeMessage(29, getLibrariesUpdateTime());
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shipReport_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 40, shipReport_);
     }
-    if (((bitField0_ & 0x00000020) != 0)) {
+    if (((bitField0_ & 0x00000010) != 0)) {
       output.writeMessage(41, getFreezeTime());
     }
     for (int i = 0; i < pinnedRuleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 42, pinnedRuleSets_.getRaw(i));
     }
-    if (((bitField0_ & 0x00000040) != 0)) {
+    if (((bitField0_ & 0x00000020) != 0)) {
       output.writeMessage(43, getReadConfig());
     }
-    if (((bitField0_ & 0x00000080) != 0)) {
+    if (((bitField0_ & 0x00000040) != 0)) {
       output.writeMessage(44, getCheckConfig());
     }
     getUnknownFields().writeTo(output);
@@ -1561,7 +1441,7 @@ private static final long serialVersionUID = 0L;
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(series_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(10, series_);
     }
-    if (((bitField0_ & 0x00000010) != 0)) {
+    if (((bitField0_ & 0x00000008) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(11, getUpdateTime());
     }
@@ -1632,22 +1512,10 @@ private static final long serialVersionUID = 0L;
           }
           size += 2 * count;
         }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < libraries_.size(); i++) {
-        dataSize += computeStringSizeNoTag(libraries_.getRaw(i));
-      }
-      size += dataSize;
-      size += 2 * getLibrariesList().size();
-    }
-    if (((bitField0_ & 0x00000008) != 0)) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeMessageSize(29, getLibrariesUpdateTime());
-    }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(shipReport_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(40, shipReport_);
     }
-    if (((bitField0_ & 0x00000020) != 0)) {
+    if (((bitField0_ & 0x00000010) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(41, getFreezeTime());
     }
@@ -1659,11 +1527,11 @@ private static final long serialVersionUID = 0L;
       size += dataSize;
       size += 2 * getPinnedRuleSetsList().size();
     }
-    if (((bitField0_ & 0x00000040) != 0)) {
+    if (((bitField0_ & 0x00000020) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(43, getReadConfig());
     }
-    if (((bitField0_ & 0x00000080) != 0)) {
+    if (((bitField0_ & 0x00000040) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(44, getCheckConfig());
     }
@@ -1730,11 +1598,6 @@ private static final long serialVersionUID = 0L;
     }
     if (!getRemovedRelatedList()
         .equals(other.getRemovedRelatedList())) return false;
-    if (hasLibrariesUpdateTime() != other.hasLibrariesUpdateTime()) return false;
-    if (hasLibrariesUpdateTime()) {
-      if (!getLibrariesUpdateTime()
-          .equals(other.getLibrariesUpdateTime())) return false;
-    }
     if (getFlattenHierarchy()
         != other.getFlattenHierarchy()) return false;
     if (hasUpdateTime() != other.hasUpdateTime()) return false;
@@ -1746,8 +1609,6 @@ private static final long serialVersionUID = 0L;
         .equals(other.getArtifactsList())) return false;
     if (getReadOnly()
         != other.getReadOnly()) return false;
-    if (!getLibrariesList()
-        .equals(other.getLibrariesList())) return false;
     if (!getAccessSourcesList()
         .equals(other.getAccessSourcesList())) return false;
     if (onSourceChange_ != other.onSourceChange_) return false;
@@ -1826,10 +1687,6 @@ private static final long serialVersionUID = 0L;
       hash = (37 * hash) + REMOVED_RELATED_FIELD_NUMBER;
       hash = (53 * hash) + getRemovedRelatedList().hashCode();
     }
-    if (hasLibrariesUpdateTime()) {
-      hash = (37 * hash) + LIBRARIES_UPDATE_TIME_FIELD_NUMBER;
-      hash = (53 * hash) + getLibrariesUpdateTime().hashCode();
-    }
     hash = (37 * hash) + FLATTEN_HIERARCHY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getFlattenHierarchy());
@@ -1844,10 +1701,6 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + READ_ONLY_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getReadOnly());
-    if (getLibrariesCount() > 0) {
-      hash = (37 * hash) + LIBRARIES_FIELD_NUMBER;
-      hash = (53 * hash) + getLibrariesList().hashCode();
-    }
     if (getAccessSourcesCount() > 0) {
       hash = (37 * hash) + ACCESS_SOURCES_FIELD_NUMBER;
       hash = (53 * hash) + getAccessSourcesList().hashCode();
@@ -2017,7 +1870,6 @@ private static final long serialVersionUID = 0L;
         internalGetArchiveTimeFieldBuilder();
         internalGetRemovedPredecessorFieldBuilder();
         internalGetRemovedRelatedFieldBuilder();
-        internalGetLibrariesUpdateTimeFieldBuilder();
         internalGetUpdateTimeFieldBuilder();
         internalGetFreezeTimeFieldBuilder();
         internalGetReadConfigFieldBuilder();
@@ -2068,11 +1920,6 @@ private static final long serialVersionUID = 0L;
         removedRelatedBuilder_.clear();
       }
       bitField0_ = (bitField0_ & ~0x00004000);
-      librariesUpdateTime_ = null;
-      if (librariesUpdateTimeBuilder_ != null) {
-        librariesUpdateTimeBuilder_.dispose();
-        librariesUpdateTimeBuilder_ = null;
-      }
       flattenHierarchy_ = false;
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
@@ -2082,8 +1929,6 @@ private static final long serialVersionUID = 0L;
       artifacts_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       readOnly_ = false;
-      libraries_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
       accessSources_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       onSourceChange_ = 0;
@@ -2212,65 +2057,55 @@ private static final long serialVersionUID = 0L;
         to_bitField0_ |= 0x00000004;
       }
       if (((from_bitField0_ & 0x00008000) != 0)) {
-        result.librariesUpdateTime_ = librariesUpdateTimeBuilder_ == null
-            ? librariesUpdateTime_
-            : librariesUpdateTimeBuilder_.build();
-        to_bitField0_ |= 0x00000008;
-      }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.flattenHierarchy_ = flattenHierarchy_;
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00010000) != 0)) {
         result.updateTime_ = updateTimeBuilder_ == null
             ? updateTime_
             : updateTimeBuilder_.build();
-        to_bitField0_ |= 0x00000010;
+        to_bitField0_ |= 0x00000008;
       }
-      if (((from_bitField0_ & 0x00040000) != 0)) {
+      if (((from_bitField0_ & 0x00020000) != 0)) {
         artifacts_.makeImmutable();
         result.artifacts_ = artifacts_;
       }
-      if (((from_bitField0_ & 0x00080000) != 0)) {
+      if (((from_bitField0_ & 0x00040000) != 0)) {
         result.readOnly_ = readOnly_;
       }
-      if (((from_bitField0_ & 0x00100000) != 0)) {
-        libraries_.makeImmutable();
-        result.libraries_ = libraries_;
-      }
-      if (((from_bitField0_ & 0x00200000) != 0)) {
+      if (((from_bitField0_ & 0x00080000) != 0)) {
         accessSources_.makeImmutable();
         result.accessSources_ = accessSources_;
       }
-      if (((from_bitField0_ & 0x00400000) != 0)) {
+      if (((from_bitField0_ & 0x00100000) != 0)) {
         result.onSourceChange_ = onSourceChange_;
       }
-      if (((from_bitField0_ & 0x00800000) != 0)) {
+      if (((from_bitField0_ & 0x00200000) != 0)) {
         result.routingKey_ = routingKey_;
       }
-      if (((from_bitField0_ & 0x01000000) != 0)) {
+      if (((from_bitField0_ & 0x00400000) != 0)) {
         result.shipReport_ = shipReport_;
       }
-      if (((from_bitField0_ & 0x02000000) != 0)) {
+      if (((from_bitField0_ & 0x00800000) != 0)) {
         result.freezeTime_ = freezeTimeBuilder_ == null
             ? freezeTime_
             : freezeTimeBuilder_.build();
-        to_bitField0_ |= 0x00000020;
+        to_bitField0_ |= 0x00000010;
       }
-      if (((from_bitField0_ & 0x04000000) != 0)) {
+      if (((from_bitField0_ & 0x01000000) != 0)) {
         pinnedRuleSets_.makeImmutable();
         result.pinnedRuleSets_ = pinnedRuleSets_;
       }
-      if (((from_bitField0_ & 0x08000000) != 0)) {
+      if (((from_bitField0_ & 0x02000000) != 0)) {
         result.readConfig_ = readConfigBuilder_ == null
             ? readConfig_
             : readConfigBuilder_.build();
-        to_bitField0_ |= 0x00000040;
+        to_bitField0_ |= 0x00000020;
       }
-      if (((from_bitField0_ & 0x10000000) != 0)) {
+      if (((from_bitField0_ & 0x04000000) != 0)) {
         result.checkConfig_ = checkConfigBuilder_ == null
             ? checkConfig_
             : checkConfigBuilder_.build();
-        to_bitField0_ |= 0x00000080;
+        to_bitField0_ |= 0x00000040;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -2399,9 +2234,6 @@ private static final long serialVersionUID = 0L;
           }
         }
       }
-      if (other.hasLibrariesUpdateTime()) {
-        mergeLibrariesUpdateTime(other.getLibrariesUpdateTime());
-      }
       if (other.getFlattenHierarchy() != false) {
         setFlattenHierarchy(other.getFlattenHierarchy());
       }
@@ -2411,7 +2243,7 @@ private static final long serialVersionUID = 0L;
       if (!other.artifacts_.isEmpty()) {
         if (artifacts_.isEmpty()) {
           artifacts_ = other.artifacts_;
-          bitField0_ |= 0x00040000;
+          bitField0_ |= 0x00020000;
         } else {
           ensureArtifactsIsMutable();
           artifacts_.addAll(other.artifacts_);
@@ -2421,20 +2253,10 @@ private static final long serialVersionUID = 0L;
       if (other.getReadOnly() != false) {
         setReadOnly(other.getReadOnly());
       }
-      if (!other.libraries_.isEmpty()) {
-        if (libraries_.isEmpty()) {
-          libraries_ = other.libraries_;
-          bitField0_ |= 0x00100000;
-        } else {
-          ensureLibrariesIsMutable();
-          libraries_.addAll(other.libraries_);
-        }
-        onChanged();
-      }
       if (!other.accessSources_.isEmpty()) {
         if (accessSources_.isEmpty()) {
           accessSources_ = other.accessSources_;
-          bitField0_ |= 0x00200000;
+          bitField0_ |= 0x00080000;
         } else {
           ensureAccessSourcesIsMutable();
           accessSources_.addAll(other.accessSources_);
@@ -2446,12 +2268,12 @@ private static final long serialVersionUID = 0L;
       }
       if (!other.getRoutingKey().isEmpty()) {
         routingKey_ = other.routingKey_;
-        bitField0_ |= 0x00800000;
+        bitField0_ |= 0x00200000;
         onChanged();
       }
       if (!other.getShipReport().isEmpty()) {
         shipReport_ = other.shipReport_;
-        bitField0_ |= 0x01000000;
+        bitField0_ |= 0x00400000;
         onChanged();
       }
       if (other.hasFreezeTime()) {
@@ -2460,7 +2282,7 @@ private static final long serialVersionUID = 0L;
       if (!other.pinnedRuleSets_.isEmpty()) {
         if (pinnedRuleSets_.isEmpty()) {
           pinnedRuleSets_ = other.pinnedRuleSets_;
-          bitField0_ |= 0x04000000;
+          bitField0_ |= 0x01000000;
         } else {
           ensurePinnedRuleSetsIsMutable();
           pinnedRuleSets_.addAll(other.pinnedRuleSets_);
@@ -2531,7 +2353,7 @@ private static final long serialVersionUID = 0L;
             } // case 58
             case 72: {
               flattenHierarchy_ = input.readBool();
-              bitField0_ |= 0x00010000;
+              bitField0_ |= 0x00008000;
               break;
             } // case 72
             case 82: {
@@ -2543,7 +2365,7 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetUpdateTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00020000;
+              bitField0_ |= 0x00010000;
               break;
             } // case 90
             case 106: {
@@ -2553,7 +2375,7 @@ private static final long serialVersionUID = 0L;
             } // case 106
             case 112: {
               readOnly_ = input.readBool();
-              bitField0_ |= 0x00080000;
+              bitField0_ |= 0x00040000;
               break;
             } // case 112
             case 130: {
@@ -2563,7 +2385,7 @@ private static final long serialVersionUID = 0L;
             } // case 130
             case 136: {
               onSourceChange_ = input.readEnum();
-              bitField0_ |= 0x00400000;
+              bitField0_ |= 0x00100000;
               break;
             } // case 136
             case 146: {
@@ -2573,7 +2395,7 @@ private static final long serialVersionUID = 0L;
             } // case 146
             case 154: {
               routingKey_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00800000;
+              bitField0_ |= 0x00200000;
               break;
             } // case 154
             case 160: {
@@ -2631,28 +2453,16 @@ private static final long serialVersionUID = 0L;
               }
               break;
             } // case 210
-            case 226: {
-              ensureLibrariesIsMutable();
-              libraries_.add(input.readStringRequireUtf8());
-              break;
-            } // case 226
-            case 234: {
-              input.readMessage(
-                  internalGetLibrariesUpdateTimeFieldBuilder().getBuilder(),
-                  extensionRegistry);
-              bitField0_ |= 0x00008000;
-              break;
-            } // case 234
             case 322: {
               shipReport_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x01000000;
+              bitField0_ |= 0x00400000;
               break;
             } // case 322
             case 330: {
               input.readMessage(
                   internalGetFreezeTimeFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x02000000;
+              bitField0_ |= 0x00800000;
               break;
             } // case 330
             case 338: {
@@ -2664,14 +2474,14 @@ private static final long serialVersionUID = 0L;
               input.readMessage(
                   internalGetReadConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x08000000;
+              bitField0_ |= 0x02000000;
               break;
             } // case 346
             case 354: {
               input.readMessage(
                   internalGetCheckConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x10000000;
+              bitField0_ |= 0x04000000;
               break;
             } // case 354
             default: {
@@ -4868,170 +4678,6 @@ private static final long serialVersionUID = 0L;
       return removedRelatedBuilder_;
     }
 
-    private com.google.protobuf.Timestamp librariesUpdateTime_;
-    private com.google.protobuf.SingleFieldBuilder<
-        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> librariesUpdateTimeBuilder_;
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     * @return Whether the librariesUpdateTime field is set.
-     */
-    public boolean hasLibrariesUpdateTime() {
-      return ((bitField0_ & 0x00008000) != 0);
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     * @return The librariesUpdateTime.
-     */
-    public com.google.protobuf.Timestamp getLibrariesUpdateTime() {
-      if (librariesUpdateTimeBuilder_ == null) {
-        return librariesUpdateTime_ == null ? com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
-      } else {
-        return librariesUpdateTimeBuilder_.getMessage();
-      }
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public Builder setLibrariesUpdateTime(com.google.protobuf.Timestamp value) {
-      if (librariesUpdateTimeBuilder_ == null) {
-        java.util.Objects.requireNonNull(value);
-        librariesUpdateTime_ = value;
-      } else {
-        librariesUpdateTimeBuilder_.setMessage(value);
-      }
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public Builder setLibrariesUpdateTime(
-        com.google.protobuf.Timestamp.Builder builderForValue) {
-      if (librariesUpdateTimeBuilder_ == null) {
-        librariesUpdateTime_ = builderForValue.build();
-      } else {
-        librariesUpdateTimeBuilder_.setMessage(builderForValue.build());
-      }
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public Builder mergeLibrariesUpdateTime(com.google.protobuf.Timestamp value) {
-      if (librariesUpdateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00008000) != 0) &&
-          librariesUpdateTime_ != null &&
-          librariesUpdateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
-          getLibrariesUpdateTimeBuilder().mergeFrom(value);
-        } else {
-          librariesUpdateTime_ = value;
-        }
-      } else {
-        librariesUpdateTimeBuilder_.mergeFrom(value);
-      }
-      if (librariesUpdateTime_ != null) {
-        bitField0_ |= 0x00008000;
-        onChanged();
-      }
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public Builder clearLibrariesUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00008000);
-      librariesUpdateTime_ = null;
-      if (librariesUpdateTimeBuilder_ != null) {
-        librariesUpdateTimeBuilder_.dispose();
-        librariesUpdateTimeBuilder_ = null;
-      }
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public com.google.protobuf.Timestamp.Builder getLibrariesUpdateTimeBuilder() {
-      bitField0_ |= 0x00008000;
-      onChanged();
-      return internalGetLibrariesUpdateTimeFieldBuilder().getBuilder();
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    public com.google.protobuf.TimestampOrBuilder getLibrariesUpdateTimeOrBuilder() {
-      if (librariesUpdateTimeBuilder_ != null) {
-        return librariesUpdateTimeBuilder_.getMessageOrBuilder();
-      } else {
-        return librariesUpdateTime_ == null ?
-            com.google.protobuf.Timestamp.getDefaultInstance() : librariesUpdateTime_;
-      }
-    }
-    /**
-     * <pre>
-     * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-     * from its predecessor, or an update. Output only.
-     * </pre>
-     *
-     * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-     */
-    private com.google.protobuf.SingleFieldBuilder<
-        com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder> 
-        internalGetLibrariesUpdateTimeFieldBuilder() {
-      if (librariesUpdateTimeBuilder_ == null) {
-        librariesUpdateTimeBuilder_ = new com.google.protobuf.SingleFieldBuilder<
-            com.google.protobuf.Timestamp, com.google.protobuf.Timestamp.Builder, com.google.protobuf.TimestampOrBuilder>(
-                getLibrariesUpdateTime(),
-                getParentForChildren(),
-                isClean());
-        librariesUpdateTime_ = null;
-      }
-      return librariesUpdateTimeBuilder_;
-    }
-
     private boolean flattenHierarchy_ ;
     /**
      * <pre>
@@ -5063,7 +4709,7 @@ private static final long serialVersionUID = 0L;
     public Builder setFlattenHierarchy(boolean value) {
 
       flattenHierarchy_ = value;
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00008000;
       onChanged();
       return this;
     }
@@ -5079,7 +4725,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearFlattenHierarchy() {
-      bitField0_ = (bitField0_ & ~0x00010000);
+      bitField0_ = (bitField0_ & ~0x00008000);
       flattenHierarchy_ = false;
       onChanged();
       return this;
@@ -5098,7 +4744,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the updateTime field is set.
      */
     public boolean hasUpdateTime() {
-      return ((bitField0_ & 0x00020000) != 0);
+      return ((bitField0_ & 0x00010000) != 0);
     }
     /**
      * <pre>
@@ -5131,7 +4777,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -5150,7 +4796,7 @@ private static final long serialVersionUID = 0L;
       } else {
         updateTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return this;
     }
@@ -5164,7 +4810,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeUpdateTime(com.google.protobuf.Timestamp value) {
       if (updateTimeBuilder_ == null) {
-        if (((bitField0_ & 0x00020000) != 0) &&
+        if (((bitField0_ & 0x00010000) != 0) &&
           updateTime_ != null &&
           updateTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getUpdateTimeBuilder().mergeFrom(value);
@@ -5175,7 +4821,7 @@ private static final long serialVersionUID = 0L;
         updateTimeBuilder_.mergeFrom(value);
       }
       if (updateTime_ != null) {
-        bitField0_ |= 0x00020000;
+        bitField0_ |= 0x00010000;
         onChanged();
       }
       return this;
@@ -5189,7 +4835,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public Builder clearUpdateTime() {
-      bitField0_ = (bitField0_ & ~0x00020000);
+      bitField0_ = (bitField0_ & ~0x00010000);
       updateTime_ = null;
       if (updateTimeBuilder_ != null) {
         updateTimeBuilder_.dispose();
@@ -5207,7 +4853,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp update_time = 11 [json_name = "updateTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getUpdateTimeBuilder() {
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00010000;
       onChanged();
       return internalGetUpdateTimeFieldBuilder().getBuilder();
     }
@@ -5255,7 +4901,7 @@ private static final long serialVersionUID = 0L;
       if (!artifacts_.isModifiable()) {
         artifacts_ = new com.google.protobuf.LazyStringArrayList(artifacts_);
       }
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
     }
     /**
      * <pre>
@@ -5331,7 +4977,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.set(index, value);
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5351,7 +4997,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5371,7 +5017,7 @@ private static final long serialVersionUID = 0L;
       ensureArtifactsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, artifacts_);
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5388,7 +5034,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearArtifacts() {
       artifacts_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00040000);;
+      bitField0_ = (bitField0_ & ~0x00020000);;
       onChanged();
       return this;
     }
@@ -5409,7 +5055,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureArtifactsIsMutable();
       artifacts_.add(value);
-      bitField0_ |= 0x00040000;
+      bitField0_ |= 0x00020000;
       onChanged();
       return this;
     }
@@ -5441,7 +5087,7 @@ private static final long serialVersionUID = 0L;
     public Builder setReadOnly(boolean value) {
 
       readOnly_ = value;
-      bitField0_ |= 0x00080000;
+      bitField0_ |= 0x00040000;
       onChanged();
       return this;
     }
@@ -5455,191 +5101,8 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearReadOnly() {
-      bitField0_ = (bitField0_ & ~0x00080000);
+      bitField0_ = (bitField0_ & ~0x00040000);
       readOnly_ = false;
-      onChanged();
-      return this;
-    }
-
-    private com.google.protobuf.LazyStringArrayList libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureLibrariesIsMutable() {
-      if (!libraries_.isModifiable()) {
-        libraries_ = new com.google.protobuf.LazyStringArrayList(libraries_);
-      }
-      bitField0_ |= 0x00100000;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @return A list containing the libraries.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getLibrariesList() {
-      libraries_.makeImmutable();
-      return libraries_;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @return The count of libraries.
-     */
-    public int getLibrariesCount() {
-      return libraries_.size();
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param index The index of the element to return.
-     * @return The libraries at the given index.
-     */
-    public java.lang.String getLibraries(int index) {
-      return libraries_.get(index);
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the libraries at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getLibrariesBytes(int index) {
-      return libraries_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param index The index to set the value at.
-     * @param value The libraries to set.
-     * @return This builder for chaining.
-     */
-    public Builder setLibraries(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesIsMutable();
-      libraries_.set(index, value);
-      bitField0_ |= 0x00100000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param value The libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibraries(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesIsMutable();
-      libraries_.add(value);
-      bitField0_ |= 0x00100000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param values The libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllLibraries(
-        java.lang.Iterable<java.lang.String> values) {
-      ensureLibrariesIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, libraries_);
-      bitField0_ |= 0x00100000;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearLibraries() {
-      libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00100000);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-     * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-     * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-     * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-     * mounted folder has none.
-     * </pre>
-     *
-     * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-     * @param value The bytes of the libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibrariesBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensureLibrariesIsMutable();
-      libraries_.add(value);
-      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5650,7 +5113,7 @@ private static final long serialVersionUID = 0L;
       if (!accessSources_.isModifiable()) {
         accessSources_ = new com.google.protobuf.LazyStringArrayList(accessSources_);
       }
-      bitField0_ |= 0x00200000;
+      bitField0_ |= 0x00080000;
     }
     /**
      * <pre>
@@ -5731,7 +5194,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.set(index, value);
-      bitField0_ |= 0x00200000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5752,7 +5215,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00200000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5773,7 +5236,7 @@ private static final long serialVersionUID = 0L;
       ensureAccessSourcesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, accessSources_);
-      bitField0_ |= 0x00200000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5791,7 +5254,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearAccessSources() {
       accessSources_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00200000);;
+      bitField0_ = (bitField0_ & ~0x00080000);;
       onChanged();
       return this;
     }
@@ -5813,7 +5276,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensureAccessSourcesIsMutable();
       accessSources_.add(value);
-      bitField0_ |= 0x00200000;
+      bitField0_ |= 0x00080000;
       onChanged();
       return this;
     }
@@ -5845,7 +5308,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChangeValue(int value) {
       onSourceChange_ = value;
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onChanged();
       return this;
     }
@@ -5878,7 +5341,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder setOnSourceChange(io.github.panyam.agni.v1.webapi.SourceChange value) {
       java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x00400000;
+      bitField0_ |= 0x00100000;
       onSourceChange_ = value.getNumber();
       onChanged();
       return this;
@@ -5894,7 +5357,7 @@ private static final long serialVersionUID = 0L;
      * @return This builder for chaining.
      */
     public Builder clearOnSourceChange() {
-      bitField0_ = (bitField0_ & ~0x00400000);
+      bitField0_ = (bitField0_ & ~0x00100000);
       onSourceChange_ = 0;
       onChanged();
       return this;
@@ -5970,7 +5433,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       routingKey_ = value;
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -5989,7 +5452,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearRoutingKey() {
       routingKey_ = getDefaultInstance().getRoutingKey();
-      bitField0_ = (bitField0_ & ~0x00800000);
+      bitField0_ = (bitField0_ & ~0x00200000);
       onChanged();
       return this;
     }
@@ -6012,7 +5475,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       routingKey_ = value;
-      bitField0_ |= 0x00800000;
+      bitField0_ |= 0x00200000;
       onChanged();
       return this;
     }
@@ -6022,8 +5485,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * ship_report is the report FreezeDesign kept as this revision's ship report,
      * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-     * Output only.
+     * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
      * </pre>
      *
      * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -6045,8 +5507,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * ship_report is the report FreezeDesign kept as this revision's ship report,
      * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-     * Output only.
+     * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
      * </pre>
      *
      * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -6069,8 +5530,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * ship_report is the report FreezeDesign kept as this revision's ship report,
      * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-     * Output only.
+     * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
      * </pre>
      *
      * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -6081,7 +5541,7 @@ private static final long serialVersionUID = 0L;
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       shipReport_ = value;
-      bitField0_ |= 0x01000000;
+      bitField0_ |= 0x00400000;
       onChanged();
       return this;
     }
@@ -6089,8 +5549,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * ship_report is the report FreezeDesign kept as this revision's ship report,
      * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-     * Output only.
+     * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
      * </pre>
      *
      * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -6098,7 +5557,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder clearShipReport() {
       shipReport_ = getDefaultInstance().getShipReport();
-      bitField0_ = (bitField0_ & ~0x01000000);
+      bitField0_ = (bitField0_ & ~0x00400000);
       onChanged();
       return this;
     }
@@ -6106,8 +5565,7 @@ private static final long serialVersionUID = 0L;
      * <pre>
      * ship_report is the report FreezeDesign kept as this revision's ship report,
      * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-     * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-     * Output only.
+     * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
      * </pre>
      *
      * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -6119,7 +5577,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       shipReport_ = value;
-      bitField0_ |= 0x01000000;
+      bitField0_ |= 0x00400000;
       onChanged();
       return this;
     }
@@ -6136,7 +5594,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the freezeTime field is set.
      */
     public boolean hasFreezeTime() {
-      return ((bitField0_ & 0x02000000) != 0);
+      return ((bitField0_ & 0x00800000) != 0);
     }
     /**
      * <pre>
@@ -6167,7 +5625,7 @@ private static final long serialVersionUID = 0L;
       } else {
         freezeTimeBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x02000000;
+      bitField0_ |= 0x00800000;
       onChanged();
       return this;
     }
@@ -6185,7 +5643,7 @@ private static final long serialVersionUID = 0L;
       } else {
         freezeTimeBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x02000000;
+      bitField0_ |= 0x00800000;
       onChanged();
       return this;
     }
@@ -6198,7 +5656,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeFreezeTime(com.google.protobuf.Timestamp value) {
       if (freezeTimeBuilder_ == null) {
-        if (((bitField0_ & 0x02000000) != 0) &&
+        if (((bitField0_ & 0x00800000) != 0) &&
           freezeTime_ != null &&
           freezeTime_ != com.google.protobuf.Timestamp.getDefaultInstance()) {
           getFreezeTimeBuilder().mergeFrom(value);
@@ -6209,7 +5667,7 @@ private static final long serialVersionUID = 0L;
         freezeTimeBuilder_.mergeFrom(value);
       }
       if (freezeTime_ != null) {
-        bitField0_ |= 0x02000000;
+        bitField0_ |= 0x00800000;
         onChanged();
       }
       return this;
@@ -6222,7 +5680,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
      */
     public Builder clearFreezeTime() {
-      bitField0_ = (bitField0_ & ~0x02000000);
+      bitField0_ = (bitField0_ & ~0x00800000);
       freezeTime_ = null;
       if (freezeTimeBuilder_ != null) {
         freezeTimeBuilder_.dispose();
@@ -6239,7 +5697,7 @@ private static final long serialVersionUID = 0L;
      * <code>.google.protobuf.Timestamp freeze_time = 41 [json_name = "freezeTime"];</code>
      */
     public com.google.protobuf.Timestamp.Builder getFreezeTimeBuilder() {
-      bitField0_ |= 0x02000000;
+      bitField0_ |= 0x00800000;
       onChanged();
       return internalGetFreezeTimeFieldBuilder().getBuilder();
     }
@@ -6285,7 +5743,7 @@ private static final long serialVersionUID = 0L;
       if (!pinnedRuleSets_.isModifiable()) {
         pinnedRuleSets_ = new com.google.protobuf.LazyStringArrayList(pinnedRuleSets_);
       }
-      bitField0_ |= 0x04000000;
+      bitField0_ |= 0x01000000;
     }
     /**
      * <pre>
@@ -6356,7 +5814,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePinnedRuleSetsIsMutable();
       pinnedRuleSets_.set(index, value);
-      bitField0_ |= 0x04000000;
+      bitField0_ |= 0x01000000;
       onChanged();
       return this;
     }
@@ -6375,7 +5833,7 @@ private static final long serialVersionUID = 0L;
       java.util.Objects.requireNonNull(value);
       ensurePinnedRuleSetsIsMutable();
       pinnedRuleSets_.add(value);
-      bitField0_ |= 0x04000000;
+      bitField0_ |= 0x01000000;
       onChanged();
       return this;
     }
@@ -6394,7 +5852,7 @@ private static final long serialVersionUID = 0L;
       ensurePinnedRuleSetsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, pinnedRuleSets_);
-      bitField0_ |= 0x04000000;
+      bitField0_ |= 0x01000000;
       onChanged();
       return this;
     }
@@ -6410,7 +5868,7 @@ private static final long serialVersionUID = 0L;
     public Builder clearPinnedRuleSets() {
       pinnedRuleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x04000000);;
+      bitField0_ = (bitField0_ & ~0x01000000);;
       onChanged();
       return this;
     }
@@ -6430,7 +5888,7 @@ private static final long serialVersionUID = 0L;
       checkByteStringIsUtf8(value);
       ensurePinnedRuleSetsIsMutable();
       pinnedRuleSets_.add(value);
-      bitField0_ |= 0x04000000;
+      bitField0_ |= 0x01000000;
       onChanged();
       return this;
     }
@@ -6448,7 +5906,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the readConfig field is set.
      */
     public boolean hasReadConfig() {
-      return ((bitField0_ & 0x08000000) != 0);
+      return ((bitField0_ & 0x02000000) != 0);
     }
     /**
      * <pre>
@@ -6481,7 +5939,7 @@ private static final long serialVersionUID = 0L;
       } else {
         readConfigBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x08000000;
+      bitField0_ |= 0x02000000;
       onChanged();
       return this;
     }
@@ -6500,7 +5958,7 @@ private static final long serialVersionUID = 0L;
       } else {
         readConfigBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x08000000;
+      bitField0_ |= 0x02000000;
       onChanged();
       return this;
     }
@@ -6514,7 +5972,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
       if (readConfigBuilder_ == null) {
-        if (((bitField0_ & 0x08000000) != 0) &&
+        if (((bitField0_ & 0x02000000) != 0) &&
           readConfig_ != null &&
           readConfig_ != io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance()) {
           getReadConfigBuilder().mergeFrom(value);
@@ -6525,7 +5983,7 @@ private static final long serialVersionUID = 0L;
         readConfigBuilder_.mergeFrom(value);
       }
       if (readConfig_ != null) {
-        bitField0_ |= 0x08000000;
+        bitField0_ |= 0x02000000;
         onChanged();
       }
       return this;
@@ -6539,7 +5997,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
      */
     public Builder clearReadConfig() {
-      bitField0_ = (bitField0_ & ~0x08000000);
+      bitField0_ = (bitField0_ & ~0x02000000);
       readConfig_ = null;
       if (readConfigBuilder_ != null) {
         readConfigBuilder_.dispose();
@@ -6557,7 +6015,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.ReadConfig read_config = 43 [json_name = "readConfig"];</code>
      */
     public io.github.panyam.agni.v1.webapi.ReadConfig.Builder getReadConfigBuilder() {
-      bitField0_ |= 0x08000000;
+      bitField0_ |= 0x02000000;
       onChanged();
       return internalGetReadConfigFieldBuilder().getBuilder();
     }
@@ -6607,7 +6065,7 @@ private static final long serialVersionUID = 0L;
      * @return Whether the checkConfig field is set.
      */
     public boolean hasCheckConfig() {
-      return ((bitField0_ & 0x10000000) != 0);
+      return ((bitField0_ & 0x04000000) != 0);
     }
     /**
      * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
@@ -6630,7 +6088,7 @@ private static final long serialVersionUID = 0L;
       } else {
         checkConfigBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x10000000;
+      bitField0_ |= 0x04000000;
       onChanged();
       return this;
     }
@@ -6644,7 +6102,7 @@ private static final long serialVersionUID = 0L;
       } else {
         checkConfigBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x10000000;
+      bitField0_ |= 0x04000000;
       onChanged();
       return this;
     }
@@ -6653,7 +6111,7 @@ private static final long serialVersionUID = 0L;
      */
     public Builder mergeCheckConfig(io.github.panyam.agni.v1.webapi.CheckConfig value) {
       if (checkConfigBuilder_ == null) {
-        if (((bitField0_ & 0x10000000) != 0) &&
+        if (((bitField0_ & 0x04000000) != 0) &&
           checkConfig_ != null &&
           checkConfig_ != io.github.panyam.agni.v1.webapi.CheckConfig.getDefaultInstance()) {
           getCheckConfigBuilder().mergeFrom(value);
@@ -6664,7 +6122,7 @@ private static final long serialVersionUID = 0L;
         checkConfigBuilder_.mergeFrom(value);
       }
       if (checkConfig_ != null) {
-        bitField0_ |= 0x10000000;
+        bitField0_ |= 0x04000000;
         onChanged();
       }
       return this;
@@ -6673,7 +6131,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
      */
     public Builder clearCheckConfig() {
-      bitField0_ = (bitField0_ & ~0x10000000);
+      bitField0_ = (bitField0_ & ~0x04000000);
       checkConfig_ = null;
       if (checkConfigBuilder_ != null) {
         checkConfigBuilder_.dispose();
@@ -6686,7 +6144,7 @@ private static final long serialVersionUID = 0L;
      * <code>.agni.v1.webapi.CheckConfig check_config = 44 [json_name = "checkConfig"];</code>
      */
     public io.github.panyam.agni.v1.webapi.CheckConfig.Builder getCheckConfigBuilder() {
-      bitField0_ |= 0x10000000;
+      bitField0_ |= 0x04000000;
       onChanged();
       return internalGetCheckConfigFieldBuilder().getBuilder();
     }

@@ -33,11 +33,24 @@ type DesignProposer interface {
 // view.
 type ProjectPacker func(ctx context.Context, project mounts.URI, files ProjectFiles) (ProjectPack, error)
 
-// ProjectPack is what a ProjectPacker kept from a project.yaml. Library and RuleSet are their names,
-// "libraries/{library}" and "rulesets/{rule_set}". ID is the id the project.yaml declares, and Title
-// is its title.
+// ProjectPack is what a ProjectPacker kept from a project.yaml (agni issues 2451, 2692). ReadConfig
+// names the records its reading sections became, and Modules the modules its lib folders became.
+// RuleSet names the rule set its checking sections became, "rulesets/{rule_set}". ID is the id the
+// project.yaml declares, and Title is its title.
 type ProjectPack struct {
-	Library, RuleSet, ID, Title string
+	ReadConfig         *webapi.ReadConfig
+	Modules            []string
+	RuleSet, ID, Title string
+}
+
+// pointAt sets rec to read under what pack kept, and reports whether that changed it. A field the
+// design's own read config sets keeps its value.
+func (pack ProjectPack) pointAt(rec *DesignRecord) bool {
+	rc := nilIfEmptyRead(layerReadConfig(pack.ReadConfig, rec.ReadConfig))
+	cc := withModules(rec.CheckConfig, pack.Modules)
+	changed := !proto.Equal(rc, rec.ReadConfig) || !proto.Equal(cc, rec.CheckConfig)
+	rec.ReadConfig, rec.CheckConfig = rc, cc
+	return changed
 }
 
 // ProjectFiles reads a design's folders from somewhere other than its mount's own view, such as a
@@ -239,14 +252,14 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 			plans[i].add.seriesProject, err = s.projects.ProjectApplying(ctx, pack.RuleSet, pack.ID, pack.Title)
 		}
 		if err != nil {
-			err = fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", StandaloneDesignName(p.add.id), p.add.project, err)
+			err = fmt.Errorf("%s: keeping its project %s as resources and a rule set: %w", StandaloneDesignName(p.add.id), p.add.project, err)
 			if !req.GetAllowPartial() {
 				return nil, err
 			}
 			p.result.Outcome, p.result.Reason = webapi.AddOutcome_ADD_OUTCOME_REFUSED, err.Error()
 			continue
 		}
-		plans[i].add.record.Libraries = []string{pack.Library}
+		pack.pointAt(&plans[i].add.record)
 	}
 	var written []planned
 	for _, p := range plans {
@@ -282,9 +295,9 @@ func (s *DesignService) addDesigns(ctx context.Context, req *webapi.AddDesignsRe
 	return resp, nil
 }
 
-// refreshPack keeps the project a's design.yaml extends as a library and a rule set again, and
-// points the design at the library when it names another, so a re-import reads the project as the
-// commit holds it (agni issues 2076, 2451). A design that extends no project, or a service with no
+// refreshPack keeps the project a's design.yaml extends as resources and a rule set again, and
+// points the design's read config at them, so a re-import reads the project as the commit holds it
+// (agni issues 2076, 2451, 2692). A design that extends no project, or a service with no
 // packer, is left alone.
 func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 	if a.project.IsZero() || s.packer == nil {
@@ -293,14 +306,18 @@ func (s *DesignService) refreshPack(ctx context.Context, a *addedDesign) error {
 	name := StandaloneDesignName(a.id)
 	pack, err := s.packer(ctx, a.project, a.projectFiles)
 	if err != nil {
-		return fmt.Errorf("%s: keeping its project %s as a library and a rule set: %w", name, a.project, err)
+		return fmt.Errorf("%s: keeping its project %s as resources and a rule set: %w", name, a.project, err)
 	}
-	a.record.Libraries = []string{pack.Library}
+	pack.pointAt(&a.record)
 	d, err := s.catalog.Design(ctx, name)
-	if err != nil || slices.Equal(d.GetLibraries(), a.record.Libraries) {
+	if err != nil {
 		return err
 	}
-	_, err = s.catalog.UpdateDesign(ctx, name, func(r *DesignRecord) { r.Libraries = a.record.Libraries })
+	probe := DesignRecord{ReadConfig: d.GetReadConfig(), CheckConfig: d.GetCheckConfig()}
+	if !pack.pointAt(&probe) {
+		return nil
+	}
+	_, err = s.catalog.UpdateDesign(ctx, name, func(r *DesignRecord) { pack.pointAt(r) })
 	return err
 }
 

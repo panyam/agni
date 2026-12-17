@@ -16,9 +16,9 @@ import (
 )
 
 // Adding the tutorial's rev B copies the symbol folder its design.yaml names, ../gateway/symbols,
-// as an artifact of its own, and keeps the project it extends as a library it reads under and a rule
-// set its project checks under (agni issues 1756, 2451).
-func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsLibrary(t *testing.T) {
+// as an artifact of its own, keeps the project it extends as the lexicon and modules it reads and is
+// checked under, and as a rule set its project checks under (agni issues 1756, 2451, 2692).
+func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsSections(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
 	srv := designServer(t, filepath.Join(dir, "store"), filepath.Join(dir, "uploads"), mountset.Folder("tut", "../../examples/tutorial-project"))
@@ -28,8 +28,11 @@ func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsLibrary(t *testing
 		t.Fatal(err)
 	}
 	d := added.GetDesigns()[0]
-	if !slices.Equal(d.GetLibraries(), []string{"libraries/gateway"}) {
-		t.Errorf("rev-b's libraries = %v; want the project it extends, libraries/gateway", d.GetLibraries())
+	if got := d.GetReadConfig().GetLexicon(); got != "lexicons/gateway" {
+		t.Errorf("rev-b's read config = %v; want the lexicon of the project it extends, lexicons/gateway", d.GetReadConfig())
+	}
+	if !slices.Contains(d.GetCheckConfig().GetModules(), "modules/house") {
+		t.Errorf("rev-b's check config = %v; want the module the project's lib holds, modules/house", d.GetCheckConfig())
 	}
 	if syms := d.GetConfig().GetSymbolPathUris(); len(syms) != 1 || !strings.HasSuffix(syms[0], "/symbols") {
 		t.Errorf("rev-b's symbol folders = %v; want the view's symbols artifact", syms)
@@ -57,7 +60,7 @@ func TestAnAddedDesignCopiesItsSymbolsAndReadsUnderItsProjectsLibrary(t *testing
 		t.Errorf("rev-b's view design.yaml = %q, %v; want symbols: naming the symbols artifact", b, err)
 	}
 
-	// A check by name with no --rule-set reads under the design's library and its project's rule set:
+	// A check by name with no --rule-set reads under the design's read config and its project's rule set:
 	// it answers as --rule-set gateway does.
 	implicit, err := runAgni(t, "check", "designs/rev-b", "--remote", srv.URL, "--format", "json")
 	if err != nil {

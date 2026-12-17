@@ -245,196 +245,6 @@ java.lang.String defaultValue);
 
   /**
    * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @return A list containing the libraries.
-   */
-  java.util.List<java.lang.String>
-      getLibrariesList();
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @return The count of libraries.
-   */
-  int getLibrariesCount();
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @param index The index of the element to return.
-   * @return The libraries at the given index.
-   */
-  java.lang.String getLibraries(int index);
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraries at the given index.
-   */
-  com.google.protobuf.ByteString
-      getLibrariesBytes(int index);
-
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @return A list containing the libraryHashes.
-   */
-  java.util.List<java.lang.String>
-      getLibraryHashesList();
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @return The count of libraryHashes.
-   */
-  int getLibraryHashesCount();
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @param index The index of the element to return.
-   * @return The libraryHashes at the given index.
-   */
-  java.lang.String getLibraryHashes(int index);
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraryHashes at the given index.
-   */
-  com.google.protobuf.ByteString
-      getLibraryHashesBytes(int index);
-
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @return A list containing the librariesChanged.
-   */
-  java.util.List<java.lang.String>
-      getLibrariesChangedList();
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @return The count of librariesChanged.
-   */
-  int getLibrariesChangedCount();
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @param index The index of the element to return.
-   * @return The librariesChanged at the given index.
-   */
-  java.lang.String getLibrariesChanged(int index);
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the librariesChanged at the given index.
-   */
-  com.google.protobuf.ByteString
-      getLibrariesChangedBytes(int index);
-
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  int getLibraryVersionsCount();
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  boolean containsLibraryVersions(
-      java.lang.String key);
-  /**
-   * Use {@link #getLibraryVersionsMap()} instead.
-   */
-  @java.lang.Deprecated
-  java.util.Map<java.lang.String, java.lang.String>
-  getLibraryVersions();
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  java.util.Map<java.lang.String, java.lang.String>
-  getLibraryVersionsMap();
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  /* nullable */
-java.lang.String getLibraryVersionsOrDefault(
-      java.lang.String key,
-      /* nullable */
-java.lang.String defaultValue);
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  java.lang.String getLibraryVersionsOrThrow(
-      java.lang.String key);
-
-  /**
-   * <pre>
    * rule_sets are the rule sets the run applied, each "rulesets/{rule_set}", in the order they
    * layered: the project's default rule sets, then the ones the request named. CreateReport reads the
    * request's from here.
@@ -660,4 +470,143 @@ java.lang.String defaultValue);
    * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
    */
   io.github.panyam.agni.v1.webapi.ReadConfigOrBuilder getReadConfigOrBuilder();
+
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @return A list containing the readConfigChanged.
+   */
+  java.util.List<java.lang.String>
+      getReadConfigChangedList();
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @return The count of readConfigChanged.
+   */
+  int getReadConfigChangedCount();
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The readConfigChanged at the given index.
+   */
+  java.lang.String getReadConfigChanged(int index);
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the readConfigChanged at the given index.
+   */
+  com.google.protobuf.ByteString
+      getReadConfigChangedBytes(int index);
+
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @return A list containing the modules.
+   */
+  java.util.List<java.lang.String>
+      getModulesList();
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @return The count of modules.
+   */
+  int getModulesCount();
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @param index The index of the element to return.
+   * @return The modules at the given index.
+   */
+  java.lang.String getModules(int index);
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the modules at the given index.
+   */
+  com.google.protobuf.ByteString
+      getModulesBytes(int index);
+
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @return A list containing the modulesChanged.
+   */
+  java.util.List<java.lang.String>
+      getModulesChangedList();
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @return The count of modulesChanged.
+   */
+  int getModulesChangedCount();
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The modulesChanged at the given index.
+   */
+  java.lang.String getModulesChanged(int index);
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the modulesChanged at the given index.
+   */
+  com.google.protobuf.ByteString
+      getModulesChangedBytes(int index);
 }

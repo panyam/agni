@@ -23,7 +23,7 @@ func approvedPartID(ap *ir.ApprovedPart) string {
 	return url.PathEscape(ap.GetPartNumber())
 }
 
-func findApprovedPart(cfg *webapi.LibraryConfig, id string) *ir.ApprovedPart {
+func findApprovedPart(cfg *webapi.SectionConfig, id string) *ir.ApprovedPart {
 	for _, ap := range cfg.GetApprovedParts() {
 		if approvedPartID(ap) == id {
 			return ap
@@ -167,7 +167,7 @@ func (a *PartListService) CreateApprovedPart(ctx context.Context, req *webapi.Cr
 	}
 	in.Id = id
 	name := req.GetParent() + "/approvedParts/" + id
-	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if findApprovedPart(cfg, id) != nil {
 			return nil, fmt.Errorf("%w: %s exists", ErrAlreadyExists, name)
 		}
@@ -185,7 +185,7 @@ func (a *PartListService) CreateApprovedPart(ctx context.Context, req *webapi.Cr
 }
 
 // approvedPartOp is the operation one UpdateApprovedPartRequest makes on cfg, checked against it.
-func approvedPartOp(cfg *webapi.LibraryConfig, req *webapi.UpdateApprovedPartRequest) (*webapi.PackOperation, string, error) {
+func approvedPartOp(cfg *webapi.SectionConfig, req *webapi.UpdateApprovedPartRequest) (*webapi.PackOperation, string, error) {
 	lib, id, err := childOf(req.GetApprovedPart().GetName(), "partLists/", "parts")
 	if err != nil {
 		return nil, "", err
@@ -234,7 +234,7 @@ func (a *PartListService) DeleteApprovedPart(ctx context.Context, req *webapi.De
 	if err != nil {
 		return nil, err
 	}
-	_, err = a.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	_, err = a.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if findApprovedPart(cfg, id) == nil {
 			return nil, fmt.Errorf("%w: %s approves no part %s", ErrNotFound, lib, id)
 		}
@@ -246,7 +246,7 @@ func (a *PartListService) DeleteApprovedPart(ctx context.Context, req *webapi.De
 // BatchUpdateApprovedParts applies several updates to one draft, in order, as one write.
 func (a *PartListService) BatchUpdateApprovedParts(ctx context.Context, req *webapi.BatchUpdateApprovedPartsRequest) (*webapi.BatchUpdateApprovedPartsResponse, error) {
 	var ids []string
-	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		var ops []*webapi.PackOperation
 		for _, r := range req.GetRequests() {
 			if err := sameBatch(req.GetParent(), req.GetDraft(), r.GetApprovedPart().GetName(), r.GetDraft()); err != nil {

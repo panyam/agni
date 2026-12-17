@@ -6,8 +6,8 @@
 # of DV0 @3 and archives it, force-deletes DV0 @2, freezes DV0 @4 with a ship report, changes the rules it shipped against, and
 # reads everything back after a restart. Step 9 opens a store written before series existed.
 #
-# Steps 1 to 6 and 9, and step 7's libraries and rule sets, use the calls agni issues 2429, 2430,
-# 2431, 2433, 2435 and 2451 built. The rest are proposals
+# Steps 1 to 6 and 9, and step 7's read config and rule sets, use the calls agni issues 2429, 2430,
+# 2431, 2433, 2435, 2451 and 2678 built. The rest are proposals
 # from docsite/content/architecture/series-and-revisions.md, and each ticket settles its own calls
 # and changes its step here in the same PR.
 #
@@ -265,35 +265,32 @@ rpc DesignService/DeleteDesign "{\"name\":\"$d2\",\"force\":true}" || true
 check 2431 "a forced delete of DV0 @2 deletes it, and @3 records the removed id" \
   eval '! rpc DesignService/GetDesign "{\"name\":\"$d2\"}" && rpc DesignService/GetDesign "{\"name\":\"$d3\"}" && [ -z "$(get predecessor)" ] && is "$(get removedPredecessor.design)" "$d2"'
 
-step "7. read DV0 @4 under a library, check it against a rule set, freeze it, then change the rules"
-# A design reads under the libraries it holds, such as one with the board's symbols, and its next
-# revision holds them too. Rules are chosen per check: a report names rule sets (agni issues 2433,
-# 2451).
-pack=; lib=; ship=
-mkdir -p "$out/lib" "$out/pack"
-printf 'name: mb\ntitle: MotherBoard libraries\n' >"$out/lib/project.yaml"
+step "7. read DV0 @4 under a lexicon, check it against a rule set, freeze it, then change the rules"
+# A design names the lexicon it reads under in its read_config, and its next revision names it too.
+# Rules are chosen per check: a report names rule sets (agni issues 2433, 2451, 2678).
+pack=; lex=; ship=
+mkdir -p "$out/pack"
 # The team's one rule allows every net name, until step 7 narrows it.
 team_rules() { printf 'name: team\ntitle: Team rules\nconventions:\n  name: team\n  rules:\n    - name: net-prefix\n      allow: ["%s"]\n' "$1" >"$out/pack/project.yaml"; }
 team_rules '.*'
-llist=$(files "$out/lib" || true)
 plist=$(files "$out/pack" || true)
-check - "ImportLibraryFiles keeps a library, and ImportRuleSetFiles a rule set" \
-  eval 'rpc LibraryService/ImportLibraryFiles "{\"libraryId\":\"mb\",\"files\":$llist}" && rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$plist}"'
-lib=libraries/mb; pack=rulesets/team
-rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"libraries\":[\"$lib\"]},\"updateMask\":\"libraries\"}" || true
+check - "CreateLexicon keeps a lexicon, and ImportRuleSetFiles a rule set" \
+  eval 'rpc LexiconService/CreateLexicon "{\"lexiconId\":\"mb\",\"lexicon\":{\"title\":\"MotherBoard names\",\"lexicon\":{\"net\":{\"rail\":{\"patterns\":[\"^VCC_\"]}}}}}" && rpc RuleSetService/ImportRuleSetFiles "{\"ruleSetId\":\"team\",\"files\":$plist}"'
+lex=lexicons/mb; pack=rulesets/team
+rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"readConfig\":{\"lexicon\":\"$lex\"}},\"updateMask\":\"readConfig\"}" || true
 d5=$(save "$dv0" 5 || true)
-check 2433 "DV0 @5 reads under @4's library" eval 'rpc DesignService/GetDesign "{\"name\":\"$d5\"}" && grep -q -F "$lib" <<<"$(get libraries)"'
-check 2451 "a report on DV0 @4 names the team's rule set, and reads @4 under its library" \
-  eval 'rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$pack\"]}}" && is "$(get libraries.0)" "$lib" && is "$(get ruleSets.0)" "$pack"'
-check 2451 "a library named as a rule set is refused" \
-  eval '! rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$lib\"]}}"'
+check 2433 "DV0 @5 reads under @4's lexicon" eval 'rpc DesignService/GetDesign "{\"name\":\"$d5\"}" && is "$(get readConfig.lexicon)" "$lex"'
+check 2451 "a report on DV0 @4 names the team's rule set, and reads @4 under its lexicon" \
+  eval 'rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$pack\"]}}" && [[ $(get readConfig.lexicon) == "$lex@"* ]] && is "$(get ruleSets.0)" "$pack"'
+check 2451 "a lexicon named as a rule set is refused" \
+  eval '! rpc DesignService/CreateReport "{\"parent\":\"$d4\",\"report\":{\"ruleSets\":[\"$lex\"]}}"'
 rpc DesignService/FreezeDesign "{\"name\":\"$d4\",\"ruleSets\":[\"$pack\"]}" && ship=$(get shipReport)
 echo "ship report: ${ship:-none}"
 check 2434 "freezing DV0 @4 keeps a ship report" eval 'set_ "$ship" && rpc DesignService/GetReport "{\"name\":\"$ship\"}"'
-check 2434 "frozen DV0 @4 reads under the version of its library it shipped with" \
-  eval 'rpc DesignService/GetDesign "{\"name\":\"$d4\"}" && [[ $(get libraries.0) == "$lib@"* ]]'
-check 2434 "frozen DV0 @4 takes no change to its libraries" \
-  eval '! rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"libraries\":[\"$lib\"]},\"updateMask\":\"libraries\"}"'
+check 2434 "frozen DV0 @4 reads under the version of its lexicon it shipped with" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d4\"}" && [[ $(get readConfig.lexicon) == "$lex@"* ]]'
+check 2434 "frozen DV0 @4 takes no change to its read config" \
+  eval '! rpc DesignService/UpdateDesign "{\"design\":{\"name\":\"$d4\",\"readConfig\":{\"lexicon\":\"$lex\"}},\"updateMask\":\"readConfig\"}"'
 # The team narrows its rule after DV0 @4 shipped, so every net @4 has is a new finding.
 team_rules '^MB_'
 plist=$(files "$out/pack" || true)
@@ -302,8 +299,8 @@ check 2434 "after the rule set changed, DV0 @4 reports what changed since its sh
   eval 'rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && grep -q -F "$pack" <<<"$(get ruleSetChanges)" && grep -q -F "from $pack changes" <<<"$(get summary)" && is "$(get newFindings.0.ruleSets.0)" "$pack"'
 rpc DesignService/GetShipDelta "{\"name\":\"$d4\"}" && echo "since shipped: $(get summary)"
 d6=$(save "$dv0" 6 "$d4" || true)
-check 2434 "DV0 @6, saved after frozen @4, follows the library's latest version" \
-  eval 'rpc DesignService/GetDesign "{\"name\":\"$d6\"}" && is "$(get libraries.0)" "$lib" && [ -z "$(get shipReport)" ]'
+check 2434 "DV0 @6, saved after frozen @4, follows the lexicon's latest version" \
+  eval 'rpc DesignService/GetDesign "{\"name\":\"$d6\"}" && is "$(get readConfig.lexicon)" "$lex" && [ -z "$(get shipReport)" ]'
 
 step "8. restart the server and read everything back"
 stop

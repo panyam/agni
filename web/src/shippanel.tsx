@@ -6,6 +6,7 @@ import { createSignal, For, Show } from "solid-js";
 import type { Design } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import type { ShipDelta } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import { designClient } from "./api.js";
+import { resolvedConfig } from "./storepages.js";
 import { ConnectError } from "@connectrpc/connect";
 
 // shipReportId is the report's own id, "r1" for "designs/d1/reports/r1".
@@ -49,7 +50,7 @@ export function ShipPanel(props: { design: Design }) {
       <section class="lb-ship" data-testid="ship-panel" data-design={props.design.name}>
         <p class="lb-note">
           Shipped {shippedWhen(props.design)} with ship report {shipReportId(props.design.shipReport)}. It reads under{" "}
-          {props.design.libraries.join(", ") || "no libraries"}, as it shipped.{" "}
+          {resolvedConfig({ readConfig: props.design.readConfig }).map((r) => r.ref).join(", ") || "no read config of its own"}, as it shipped.{" "}
           <button type="button" data-testid="ship-delta" onClick={() => void ask()}>
             What changed since it shipped
           </button>

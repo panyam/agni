@@ -1,4 +1,4 @@
-// What a library's page and a rule set's page share (agni issues 2646, 2647). Each kind of pack is one
+// What a read config kind's page and a rule set's page share (agni issues 2646, 2647, 2677). Each kind of pack is one
 // versioned unit, so every part's edit goes into one draft of it. PackFrame lays out the page: the
 // entity's heading, a menu of its sections with each one's count of changes, and the draft bar that
 // tries, commits or discards the draft. DraftSection lists the draft's operations with Undo, and

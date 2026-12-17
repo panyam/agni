@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # The design-store mission's exercise (agni issues 1691, 1696, 1739, 1746). It starts its own agni
 # serve over a fresh --store and --uploads in separate folders. It pushes Jetson 1.1.2 and 1.1.3 from
-# examples/jetson-project as the first two revisions of the series jetson, and the push keeps the project they extend as
-# the library and the rule set jetson (agni issue 2451). It makes a project holding both with that
+# examples/jetson-project as the first two revisions of the series jetson. The push keeps the project
+# they extend as the lexicon and the rule set jetson, and the designs read under the lexicon (agni
+# issues 2451, 2692). It makes a project holding both with that
 # rule set as its default, and keeps a report on 1.1.3 through the project. It checks and diffs the stored designs by name (agni issue 1695) and
 # compares each answer with the same command on the folders. Then it replaces 1.1.3's schematic,
 # restarts the server over the same store, and lists everything again. It checks that the report says
@@ -60,7 +61,7 @@ trap stop EXIT
 step() { printf '\n== %s\n' "$*"; }
 
 serve
-step "make the series jetson, then push 1.1.2 and 1.1.3 as its first two revisions, and their project as the library and rule set jetson"
+step "make the series jetson, then push 1.1.2 and 1.1.3 as its first two revisions, and their project as the lexicon and rule set jetson"
 # The CLI makes no series yet, so the series comes from the API (agni issues 2429, 2432).
 curl -fsS -H 'Content-Type: application/json' -d '{"seriesId":"jetson","series":{"title":"Jetson"}}' \
   "$url/agni.v1.webapi.ProjectService/CreateSeries" >"$out/series.json"
@@ -142,10 +143,10 @@ else
   echo "FAIL: the report through projects/bench holds ${reported:-no} findings, and the folder $folder" >&2
   fail=1
 fi
-if grep -q "via-bench.*libraries/jetson,rulesets/jetson.*run on earlier design files" "$out/reports-after-restart.txt" &&
-  grep -q "design	designs/bb-1.1.2" "$out/project-after-restart.txt" && grep -q "design	designs/bb-1.1.3" "$out/project-after-restart.txt" &&
-  grep -q "rule set	rulesets/jetson" "$out/project-after-restart.txt"; then
-  echo "PASS: after the schematic was replaced and the server restarted, the report says it ran on earlier files, and bench still holds both designs and rulesets/jetson"
+if grep -q "via-bench.*lexicons/jetson,rulesets/jetson.*run on earlier design files" "$out/reports-after-restart.txt" &&
+  grep -q "series	series/jetson" "$out/project-after-restart.txt" && grep -q "designs/bb-1.1.2" "$out/series-after-restart.txt" &&
+  grep -q "designs/bb-1.1.3" "$out/series-after-restart.txt" && grep -q "rule set	rulesets/jetson" "$out/project-after-restart.txt"; then
+  echo "PASS: after the schematic was replaced and the server restarted, the report says it ran on earlier files, and bench still holds series/jetson with both designs, and rulesets/jetson"
 else
   echo "FAIL: after the restart, the report or the project differs; see $out/reports-after-restart.txt and $out/project-after-restart.txt" >&2
   fail=1
@@ -170,9 +171,9 @@ elif [ "$kind" = sqlite ]; then
   strays=$((strays + $(cat "$store"/agni.db* | LC_ALL=C grep -a -c -F '(kicad_' || true)))
   records=$(wc -l <"$out/series-after-restart.txt" | tr -d ' ')
 else
-  # An operation's or a lease's record has no extension (agni issues 2318, 2435), and holds no
-  # design's bytes either.
-  strays=$(find "$store" -type f ! -name '*.yaml' ! -name '*.json' ! -path "$store/operations/*" ! -path "$store/leases/*" | wc -l | tr -d ' ')
+  # An operation's, a lease's or a datasheet work list's record has no extension (agni issues 2318,
+  # 2435, 2578), and holds no design's bytes either.
+  strays=$(find "$store" -type f ! -name '*.yaml' ! -name '*.json' ! -path "$store/operations/*" ! -path "$store/leases/*" ! -path "$store/worklist/*" | wc -l | tr -d ' ')
   records=$(find "$store/designs" -name '*.yaml' | wc -l | tr -d ' ')
 fi
 if [ "$strays" -eq 0 ] && [ "$records" -eq 2 ] && [ "$blobs" -gt 0 ]; then

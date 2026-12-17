@@ -14,9 +14,8 @@ import { ArtifactSourceSchema, ArtifactType, type Artifact, type ArtifactSource,
 import type { Project } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
 import { uriMount } from "@agni/web-shared/uri.js";
 import { designClient, projectClient, uploadsClient } from "./api.js";
-import { LIBRARIES, listKept, RULE_SETS, type Kept, type StoreSpace } from "./keptkinds.js";
+import { listKept, RULE_SETS, type Kept, type StoreSpace } from "./keptkinds.js";
 import { ConfirmRemove, EntityModal } from "./entity.jsx";
-import { KeptOrder } from "./keptorder.jsx";
 import { designViewUrl, diffUrl, filterDesigns, findingUrl, KEPT_HERE, keptPageOf, resolvedConfig, type ConfigRow, lastSegment, projectUrl, reportState, seriesUrl, wheres } from "./storepages.js";
 import { ImportFromGitHub } from "./importform.js";
 import { addArtifact, ARTIFACT_KINDS, designId, DESIGNS_PREFIX, extendsWords, groupBySeries, importFolder, kindChoice, leftOutOf, libraryRoute, libraryUrl, nextArtifactId, pickedFolder, pickWords, replaceArtifact, SLOT_KINDS, slotArtifact, slotId, summarize, unreadWords, type ArtifactKind, type DesignsClient, type Picked, type UploadsClient } from "./libraryupload.js";
@@ -166,7 +165,6 @@ export function StoreNav(props: { here: StoreSpace }) {
     <nav class="lb-nav" data-testid="store-nav">
       {link("designs", "Designs")}
       {link("projects", "Projects")}
-      {link("libraries", "Libraries")}
       {link("rulesets", "Rule sets")}
       {link("lexicons", "Lexicons")}
       {link("bomMappings", "BOM mappings")}
@@ -728,15 +726,10 @@ function DesignLife(props: { design: Design; onChanged: (d: Design) => void; onD
   );
 }
 
-// DesignModal edits a design's title and the libraries it reads under, after its project's defaults,
-// in one save (agni issue 2660). A file is replaced on its own row.
+// DesignModal edits a design's title (agni issue 2660). A file is replaced on its own row, and agni
+// designs config sets what it reads under (agni issue 2692).
 function DesignModal(props: { design: Design; onClose: () => void; onSaved: (d: Design) => void }) {
   const [title, setTitle] = createSignal(props.design.title);
-  const [libs, setLibs] = createSignal<string[]>(props.design.libraries);
-  const [libraries, setLibraries] = createSignal<Kept[]>([]);
-  void listKept(LIBRARIES)
-    .then(setLibraries)
-    .catch(() => setLibraries([]));
   return (
     <EntityModal
       title={`Edit ${props.design.title || designId(props.design.name)}`}
@@ -744,7 +737,7 @@ function DesignModal(props: { design: Design; onClose: () => void; onSaved: (d: 
       saveLabel="Save"
       onClose={props.onClose}
       onSave={async () => {
-        const d = await designClient().updateDesign({ design: { name: props.design.name, title: title().trim(), libraries: libs() }, updateMask: { paths: ["title", "libraries"] } });
+        const d = await designClient().updateDesign({ design: { name: props.design.name, title: title().trim() }, updateMask: { paths: ["title"] } });
         props.onSaved(d);
         return undefined;
       }}
@@ -753,17 +746,14 @@ function DesignModal(props: { design: Design; onClose: () => void; onSaved: (d: 
         <label>
           Title <input name="title" value={title()} onInput={(e) => setTitle(e.currentTarget.value)} />
         </label>
-        <h3>Libraries it reads under, after its project's defaults</h3>
-        <KeptOrder names={libs()} kept={libraries()} testid="design-libraries" attr="data-library" add="Add a library" addTestid="add-design-library" empty="None of its own." onChange={setLibs} />
         <p class="lb-note">Files are replaced on their own rows.</p>
       </div>
     </EntityModal>
   );
 }
 
-// ReadsUnder says which libraries a design reads under: its project's defaults first, through its
-// series, then its own (agni issue 2660). Then it lists what the design reads and is checked under by
-// kind, each from the design or its project (agni issue 2678).
+// ReadsUnder lists what a design reads and is checked under by kind, each from the design or from its
+// project, which it finds through its series (agni issues 2660, 2678).
 function ReadsUnder(props: { design: Design }) {
   const [project, setProject] = createSignal("");
   const [rows, setRows] = createSignal<ConfigRow[]>(resolvedConfig(props.design));
@@ -812,20 +802,9 @@ function ReadsUnder(props: { design: Design }) {
       <Show when={project()}>
         {(p) => (
           <p class="lb-note">
-            First, the default libraries of <a href={projectUrl(lastSegment(p()))}>{lastSegment(p())}</a>.
+            Its project is <a href={projectUrl(lastSegment(p()))}>{lastSegment(p())}</a>.
           </p>
         )}
-      </Show>
-      <Show when={props.design.libraries.length} fallback={<p class="lb-note" data-testid="reads-under-own">No libraries of its own.</p>}>
-        <ol class="lb-packs" data-testid="reads-under-own">
-          <For each={props.design.libraries}>
-            {(l) => (
-              <li data-library={l}>
-                <a href={keptPageOf(l)}>{l}</a>
-              </li>
-            )}
-          </For>
-        </ol>
       </Show>
     </section>
   );
@@ -893,12 +872,12 @@ function ReportView(props: { report: Report; onDelete: () => void }) {
   const findings = () => props.report.results?.findings ?? [];
   const groups = createMemo(() => findingsByRule(findings()));
   const design = () => props.report.name.replace(/\/reports\/.*$/, "");
-  // read is what the run read under: the design's libraries, then the rule sets it applied.
-  const read = () => [...props.report.libraries, ...props.report.ruleSets];
+  // read is what the run read under: its read config by kind, then the rule sets it applied.
+  const read = () => [...resolvedConfig({ readConfig: props.report.readConfig }).map((r) => r.ref), ...props.report.ruleSets];
   return (
     <div class="lb-report" data-testid="report" data-report={props.report.name} data-total={props.report.findingCount}>
       <p class="lb-meta">
-        {read().length ? "Read under " : "No library or rule set"}
+        {read().length ? "Read under " : "No read config or rule set"}
         <For each={read()}>
           {(k, i) => (
             <>
@@ -975,7 +954,7 @@ export function findingsByRule(findings: Finding[]): { rule: string; severity: s
 }
 
 // Validate picks rule sets, and a project whose default rule sets apply first, and keeps a new report.
-// The design reads under its own libraries either way.
+// The design reads under its own read config either way.
 function Validate(props: { design: string; onMade: (r: Report) => void }) {
   const [packs, setPacks] = createSignal<Kept[]>([]);
   const [projects, setProjects] = createSignal<Project[]>([]);

@@ -155,11 +155,11 @@ func TestOverrideOnlyDropsTheNamedBaseConvention(t *testing.T) {
 	}
 }
 
-// TestDuplicateSourceErrorNamesTheServerFlag is worth keeping regardless of the override decision.
+// TestDuplicateSourceErrorSaysWhereTheOtherCameFrom is worth keeping regardless of the override decision.
 // Some collisions CAN still happen, such as a request convention colliding with an overlay profile
 // source. Such a collision must tell the caller where the other source came from. `duplicate rule
 // source "house"` with no other context is a bad five minutes.
-func TestDuplicateSourceErrorNamesTheServerFlag(t *testing.T) {
+func TestDuplicateSourceErrorSaysWhereTheOtherCameFrom(t *testing.T) {
 	src, err := naming.Source(&configpb.NamingConvention{
 		Name:  "house",
 		Rules: []*configpb.NamingRule{{Name: "r", Severity: "warning", Allow: []string{"^X"}}},
@@ -180,7 +180,7 @@ func TestDuplicateSourceErrorNamesTheServerFlag(t *testing.T) {
 	if err == nil {
 		t.Fatal("want a collision error when the base convention is not named for replacement")
 	}
-	for _, want := range []string{"house", "--conventions"} {
+	for _, want := range []string{"house", "project", "rename"} {
 		if !strings.Contains(err.Error(), want) {
 			t.Errorf("collision error %q does not mention %q; the caller cannot tell where the other source came from", err, want)
 		}

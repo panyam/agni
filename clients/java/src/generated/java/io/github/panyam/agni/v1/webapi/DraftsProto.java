@@ -97,6 +97,11 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_CommitPackDraftRequest_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_RenderPackRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_RenderPackRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_webapi_CommitPackDraftResponse_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -182,31 +187,34 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
       "R\nupdateMask\",\n\026DeletePackDraftRequest\022\022" +
       "\n\004name\030\001 \001(\tR\004name\")\n\023TryPackDraftReques" +
       "t\022\022\n\004name\030\001 \001(\tR\004name\",\n\026CommitPackDraft" +
-      "Request\022\022\n\004name\030\001 \001(\tR\004name\"{\n\027CommitPac" +
-      "kDraftResponse\022\022\n\004pack\030\001 \001(\tR\004pack\022\022\n\004ha" +
-      "sh\030\002 \001(\tR\004hash\0228\n\010rendered\030\003 \001(\0132\034.agni." +
-      "v1.webapi.RenderedPackR\010rendered2\366\004\n\020Pac" +
-      "kDraftService\022T\n\017CreatePackDraft\022&.agni." +
-      "v1.webapi.CreatePackDraftRequest\032\031.agni." +
-      "v1.webapi.PackDraft\022N\n\014GetPackDraft\022#.ag" +
-      "ni.v1.webapi.GetPackDraftRequest\032\031.agni." +
-      "v1.webapi.PackDraft\022_\n\016ListPackDrafts\022%." +
-      "agni.v1.webapi.ListPackDraftsRequest\032&.a" +
-      "gni.v1.webapi.ListPackDraftsResponse\022T\n\017" +
-      "UpdatePackDraft\022&.agni.v1.webapi.UpdateP" +
+      "Request\022\022\n\004name\030\001 \001(\tR\004name\"=\n\021RenderPac" +
+      "kRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 " +
+      "\001(\tR\005draft\"{\n\027CommitPackDraftResponse\022\022\n" +
+      "\004pack\030\001 \001(\tR\004pack\022\022\n\004hash\030\002 \001(\tR\004hash\0228\n" +
+      "\010rendered\030\003 \001(\0132\034.agni.v1.webapi.Rendere" +
+      "dPackR\010rendered2\305\005\n\020PackDraftService\022T\n\017" +
+      "CreatePackDraft\022&.agni.v1.webapi.CreateP" +
       "ackDraftRequest\032\031.agni.v1.webapi.PackDra" +
-      "ft\022Q\n\017DeletePackDraft\022&.agni.v1.webapi.D" +
-      "eletePackDraftRequest\032\026.google.protobuf." +
-      "Empty\022N\n\014TryPackDraft\022#.agni.v1.webapi.T" +
-      "ryPackDraftRequest\032\031.agni.v1.webapi.Oper" +
-      "ation\022b\n\017CommitPackDraft\022&.agni.v1.webap" +
-      "i.CommitPackDraftRequest\032\'.agni.v1.webap" +
-      "i.CommitPackDraftResponseB\266\001\n\037io.github." +
-      "panyam.agni.v1.webapiB\013DraftsProtoP\001Z,gi" +
-      "thub.com/panyam/agni/gen/go/agni/v1/weba" +
-      "pi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Weba" +
-      "pi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::" +
-      "V1::Webapib\006proto3"
+      "ft\022N\n\014GetPackDraft\022#.agni.v1.webapi.GetP" +
+      "ackDraftRequest\032\031.agni.v1.webapi.PackDra" +
+      "ft\022_\n\016ListPackDrafts\022%.agni.v1.webapi.Li" +
+      "stPackDraftsRequest\032&.agni.v1.webapi.Lis" +
+      "tPackDraftsResponse\022T\n\017UpdatePackDraft\022&" +
+      ".agni.v1.webapi.UpdatePackDraftRequest\032\031" +
+      ".agni.v1.webapi.PackDraft\022Q\n\017DeletePackD" +
+      "raft\022&.agni.v1.webapi.DeletePackDraftReq" +
+      "uest\032\026.google.protobuf.Empty\022N\n\014TryPackD" +
+      "raft\022#.agni.v1.webapi.TryPackDraftReques" +
+      "t\032\031.agni.v1.webapi.Operation\022b\n\017CommitPa" +
+      "ckDraft\022&.agni.v1.webapi.CommitPackDraft" +
+      "Request\032\'.agni.v1.webapi.CommitPackDraft" +
+      "Response\022M\n\nRenderPack\022!.agni.v1.webapi." +
+      "RenderPackRequest\032\034.agni.v1.webapi.Rende" +
+      "redPackB\266\001\n\037io.github.panyam.agni.v1.web" +
+      "apiB\013DraftsProtoP\001Z,github.com/panyam/ag" +
+      "ni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1" +
+      ".Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webap" +
+      "i\\GPBMetadata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -308,8 +316,14 @@ public final class DraftsProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CommitPackDraftRequest_descriptor,
         new java.lang.String[] { "Name", });
-    internal_static_agni_v1_webapi_CommitPackDraftResponse_descriptor =
+    internal_static_agni_v1_webapi_RenderPackRequest_descriptor =
       getDescriptor().getMessageType(14);
+    internal_static_agni_v1_webapi_RenderPackRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_RenderPackRequest_descriptor,
+        new java.lang.String[] { "Name", "Draft", });
+    internal_static_agni_v1_webapi_CommitPackDraftResponse_descriptor =
+      getDescriptor().getMessageType(15);
     internal_static_agni_v1_webapi_CommitPackDraftResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CommitPackDraftResponse_descriptor,

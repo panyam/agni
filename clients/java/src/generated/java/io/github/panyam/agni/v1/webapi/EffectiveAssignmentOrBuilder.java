@@ -83,8 +83,8 @@ public interface EffectiveAssignmentOrBuilder extends
 
   /**
    * <pre>
-   * library is the stored library the convention came from, "libraries/{library}", when it came
-   * from one, so a client opens it in the Pack panel. It is "" otherwise.
+   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
    * <code>string library = 4 [json_name = "library"];</code>
@@ -93,8 +93,8 @@ public interface EffectiveAssignmentOrBuilder extends
   java.lang.String getLibrary();
   /**
    * <pre>
-   * library is the stored library the convention came from, "libraries/{library}", when it came
-   * from one, so a client opens it in the Pack panel. It is "" otherwise.
+   * library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+   * one, so a client opens its page. It is "" otherwise.
    * </pre>
    *
    * <code>string library = 4 [json_name = "library"];</code>

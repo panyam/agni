@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 220" role="img" aria-labelledby="projects-and-designs-push-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="projects-and-designs-push-title">What agni designs push does with a folder whose design.yaml extends a project.yaml, left to right. Push reads the design.yaml and its extends. It keeps the project.yaml as a library and a rule set under the project's name, and leaves one the server holds with the same hash alone. It puts a new series in the stored project whose default rule sets list that rule set, preferring the one whose id the project.yaml declares, and makes a project only when none lists it. The design then sits in that series and reads under the library, so a check of it by name runs the project's rules. --no-project skips all of it.</title>
+  <title id="projects-and-designs-push-title">What agni designs push does with a folder whose design.yaml extends a project.yaml, left to right. Push reads the design.yaml and its extends. It keeps the project.yaml's reading sections as resources and a rule set under the project's name, and leaves one the server holds with the same hash alone. It puts a new series in the stored project whose default rule sets list that rule set, preferring the one whose id the project.yaml declares, and makes a project only when none lists it. The design then sits in that series, and its read config names those resources, so a check of it by name runs the project's rules. --no-project skips all of it.</title>
   <defs>
     <marker id="pad-push-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0,0 L8,4 L0,8 z" fill="currentColor" opacity="0.6"/>
@@ -21,9 +21,9 @@
     <text x="26" y="66">reads the folder's</text>
     <text x="26" y="80">design.yaml and</text>
     <text x="26" y="94">follows its extends</text>
-    <text x="180" y="66">kept as a library</text>
-    <text x="180" y="80">and a rule set under</text>
-    <text x="180" y="94">the project's name</text>
+    <text x="180" y="66">sections kept as</text>
+    <text x="180" y="80">resources and a rule</text>
+    <text x="180" y="94">set, under its name</text>
     <text x="180" y="116">same hash on the</text>
     <text x="180" y="130">server, left alone</text>
     <text x="334" y="66">the stored project</text>
@@ -34,8 +34,8 @@
     <text x="334" y="144">list it too</text>
     <text x="488" y="66">a new series in</text>
     <text x="488" y="80">that project</text>
-    <text x="488" y="102">reads under the</text>
-    <text x="488" y="116">library, checked</text>
+    <text x="488" y="102">its read config</text>
+    <text x="488" y="116">names them, checked</text>
     <text x="488" y="130">under the rule set</text>
   </g>
   <g fill="none" stroke="currentColor" stroke-width="1" opacity="0.5" marker-end="url(#pad-push-arrow)">

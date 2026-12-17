@@ -12,7 +12,7 @@ actors:
 
 Most rules never look at a net's name. They ask whether a net is a rail, a ground, an I2C line, and the answer was settled once, when the design was read, by matching each name against a vocabulary of patterns. Suppose a rail is spelled in a way the vocabulary does not know. Then it is not a rail to any rule, and the rules that depend on rails go quiet or go wrong about it without saying why.
 
-The vocabulary is built-in patterns with at most one convention laid over them. The convention can come from the server's `--conventions`, the design's project, the design's own `design.yaml`, or the request, and the nearest one wins.
+The vocabulary is built-in patterns with at most one convention laid over them. The convention can come from the design's project, the design's own `design.yaml`, or the request, and the nearest one wins.
 
 ## Pick a design {#design}
 

@@ -31,19 +31,19 @@ func approvedText(aps []*ir.ApprovedPart) string {
 	return strings.Join(out, " ")
 }
 
-// A design read under a project and its libraries carries the parts they approve (agni issue 2503).
-// The project's entry wins over its library's for one part number, a library adds the part numbers
-// the project leaves, and a request's entry wins over both. A host's read stamps the list on the
+// A design read under a project and the part list its read config names carries the parts they
+// approve (agni issues 2503, 2692). The project's entry wins over the part list's for one part
+// number, the part list adds the part numbers the project leaves, and a request's entry wins over both. A host's read stamps the list on the
 // design, with or without a BOM.
 func TestADesignReadCarriesItsApprovedParts(t *testing.T) {
 	ctx := context.Background()
 	p := &webapi.Project{Name: "projects/team", Config: &webapi.AnalysisConfig{ApprovedParts: []*ir.ApprovedPart{
 		approved("GRM155R61H104KE14D", "GRM155R61H104KE14D@Murata", "CL05B104KB5NNNC@Samsung"),
 	}}}
-	lib := toLibraryRecord(&webapi.Library{Name: "libraries/house", Config: &webapi.LibraryConfig{ApprovedParts: []*ir.ApprovedPart{
+	lib := partListsKind.record("partLists/house", "", &webapi.SectionConfig{ApprovedParts: []*ir.ApprovedPart{
 		approved("grm155r61h104ke14d", "GRM155R61H104KE14D@Murata"),
 		approved("CAP-10U-0603", "CL10A106KP8NNNC@Samsung"),
-	}}})
+	}})
 	o, err := overlayFor(ctx, digestResolver{digest: "sha256:cfg"}, nil, p, &webapi.Design{Name: "designs/dv0"}, []*storepb.KeptRecord{lib}, &webapi.OverlayConfig{}, "house")
 	if err != nil {
 		t.Fatal(err)

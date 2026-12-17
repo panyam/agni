@@ -416,7 +416,7 @@ func (r *remoteServer) properties() propertyAPI {
 // when check or review names one, designs/<id>, on a server and passes no --rule-set (agni issues
 // 1756, 2451). A design added from a mounted project sits in the project that checks under that
 // project's rule set, so its rules apply with no flag. It notes the rule sets and the design's
-// libraries on stderr, since rules nobody typed decide the run. Anything else returns none.
+// read config on stderr, since rules nobody typed decide the run. Anything else returns none.
 func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, error) {
 	if remoteURL == "" || !storedDesignArg(arg) {
 		return nil, nil
@@ -430,24 +430,24 @@ func storedDesignRuleSets(cmd *cobra.Command, remoteURL, arg string) ([]string, 
 	if err != nil {
 		return nil, rpcFailed(err)
 	}
-	var sets, projectLibs []string
+	var sets, projectReads []string
 	if s := d.GetSeries(); s != "" {
 		projects := webapiconnect.NewProjectServiceClient(r.http, r.url)
 		series, err := projects.GetSeries(ctx, &webapi.GetSeriesRequest{Name: s})
 		if err == nil && series.GetProject() != "" {
 			p, perr := projects.GetProject(ctx, &webapi.GetProjectRequest{Name: series.GetProject()})
 			err = perr
-			sets, projectLibs = p.GetDefaultRuleSets(), p.GetDefaultLibraries()
+			sets, projectReads = p.GetDefaultRuleSets(), readConfigRefs(p.GetReadConfig())
 		}
 		if err != nil && connect.CodeOf(err) != connect.CodeNotFound {
 			return nil, rpcFailed(err)
 		}
 	}
-	if len(projectLibs) > 0 && d.GetShipReport() == "" {
-		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its project's libraries %s\n", arg, strings.Join(projectLibs, ", "))
+	if len(projectReads) > 0 && d.GetShipReport() == "" {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its project's read config %s\n", arg, strings.Join(projectReads, ", "))
 	}
-	if libs := d.GetLibraries(); len(libs) > 0 {
-		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its libraries %s\n", arg, strings.Join(libs, ", "))
+	if reads := readConfigRefs(d.GetReadConfig()); len(reads) > 0 {
+		fmt.Fprintf(cmd.ErrOrStderr(), "note: reading %s under its read config %s\n", arg, strings.Join(reads, ", "))
 	}
 	if len(sets) > 0 {
 		fmt.Fprintf(cmd.ErrOrStderr(), "note: checking %s under its project's rule sets %s; pass --rule-set to name more\n", arg, strings.Join(sets, ", "))

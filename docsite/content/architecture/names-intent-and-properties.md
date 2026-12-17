@@ -30,8 +30,8 @@ property(entity, key, value, source)
 
 | entity | key | value | source |
 |---|---|---|---|
-| net `PMC_IO_3V3` | `volts` | 3.3 | name, pattern `rail-volts` group `volts`, `libraries/team` |
-| net `PMC_IO_3V3` | `domain` | `pmc` | name, pattern `rail-volts` group `domain`, `libraries/team` |
+| net `PMC_IO_3V3` | `volts` | 3.3 | name, pattern `rail-volts` group `volts`, `lexicons/team` |
+| net `PMC_IO_3V3` | `domain` | `pmc` | name, pattern `rail-volts` group `domain`, `lexicons/team` |
 | net `PMC_IO_3V3` | `volts` | 1.8 | declared, `designs/d81c` intent |
 | net `PMC_IO_3V3` | `volts` | 3.0 | derived, U7's output voltage from its datasheet |
 

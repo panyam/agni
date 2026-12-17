@@ -4477,6 +4477,29 @@ pub mod pack_draft_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn render_pack(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RenderPackRequest>,
+        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PackDraftService/RenderPack",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PackDraftService", "RenderPack"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.
@@ -4709,6 +4732,32 @@ pub mod lexicon_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("agni.v1.webapi.LexiconService", "DeleteLexicon"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
+        pub async fn reset_default_lexicon(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ResetDefaultLexiconRequest>,
+        ) -> std::result::Result<tonic::Response<super::Lexicon>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LexiconService/ResetDefaultLexicon",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.LexiconService",
+                        "ResetDefaultLexicon",
+                    ),
                 );
             self.inner.unary(req, path, codec).await
         }
@@ -5190,332 +5239,6 @@ pub mod lexicon_service_client {
             req.extensions_mut()
                 .insert(
                     GrpcMethod::new("agni.v1.webapi.LexiconService", "RenderConvention"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-    }
-}
-/// Generated client implementations.
-pub mod library_service_client {
-    #![allow(
-        unused_variables,
-        dead_code,
-        missing_docs,
-        clippy::wildcard_imports,
-        clippy::let_unit_value,
-    )]
-    use tonic::codegen::*;
-    use tonic::codegen::http::Uri;
-    #[derive(Debug, Clone)]
-    pub struct LibraryServiceClient<T> {
-        inner: tonic::client::Grpc<T>,
-    }
-    impl LibraryServiceClient<tonic::transport::Channel> {
-        /// Attempt to create a new client by connecting to a given endpoint.
-        pub async fn connect<D>(dst: D) -> Result<Self, tonic::transport::Error>
-        where
-            D: TryInto<tonic::transport::Endpoint>,
-            D::Error: Into<StdError>,
-        {
-            let conn = tonic::transport::Endpoint::new(dst)?.connect().await?;
-            Ok(Self::new(conn))
-        }
-    }
-    impl<T> LibraryServiceClient<T>
-    where
-        T: tonic::client::GrpcService<tonic::body::Body>,
-        T::Error: Into<StdError>,
-        T::ResponseBody: Body<Data = Bytes> + std::marker::Send + 'static,
-        <T::ResponseBody as Body>::Error: Into<StdError> + std::marker::Send,
-    {
-        pub fn new(inner: T) -> Self {
-            let inner = tonic::client::Grpc::new(inner);
-            Self { inner }
-        }
-        pub fn with_origin(inner: T, origin: Uri) -> Self {
-            let inner = tonic::client::Grpc::with_origin(inner, origin);
-            Self { inner }
-        }
-        pub fn with_interceptor<F>(
-            inner: T,
-            interceptor: F,
-        ) -> LibraryServiceClient<InterceptedService<T, F>>
-        where
-            F: tonic::service::Interceptor,
-            T::ResponseBody: Default,
-            T: tonic::codegen::Service<
-                http::Request<tonic::body::Body>,
-                Response = http::Response<
-                    <T as tonic::client::GrpcService<tonic::body::Body>>::ResponseBody,
-                >,
-            >,
-            <T as tonic::codegen::Service<
-                http::Request<tonic::body::Body>,
-            >>::Error: Into<StdError> + std::marker::Send + std::marker::Sync,
-        {
-            LibraryServiceClient::new(InterceptedService::new(inner, interceptor))
-        }
-        /// Compress requests with the given encoding.
-        ///
-        /// This requires the server to support it otherwise it might respond with an
-        /// error.
-        #[must_use]
-        pub fn send_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.send_compressed(encoding);
-            self
-        }
-        /// Enable decompressing responses.
-        #[must_use]
-        pub fn accept_compressed(mut self, encoding: CompressionEncoding) -> Self {
-            self.inner = self.inner.accept_compressed(encoding);
-            self
-        }
-        /// Limits the maximum size of a decoded message.
-        ///
-        /// Default: `4MB`
-        #[must_use]
-        pub fn max_decoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_decoding_message_size(limit);
-            self
-        }
-        /// Limits the maximum size of an encoded message.
-        ///
-        /// Default: `usize::MAX`
-        #[must_use]
-        pub fn max_encoding_message_size(mut self, limit: usize) -> Self {
-            self.inner = self.inner.max_encoding_message_size(limit);
-            self
-        }
-        pub async fn create_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::CreateLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/CreateLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "CreateLibrary"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn get_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::GetLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/GetLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("agni.v1.webapi.LibraryService", "GetLibrary"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn list_libraries(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ListLibrariesRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::ListLibrariesResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/ListLibraries",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "ListLibraries"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn update_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UpdateLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/UpdateLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "UpdateLibrary"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn delete_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::DeleteLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<::pbjson_types::Empty>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/DeleteLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "DeleteLibrary"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn import_library_files(
-            &mut self,
-            request: impl tonic::IntoRequest<super::ImportLibraryFilesRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/ImportLibraryFiles",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new(
-                        "agni.v1.webapi.LibraryService",
-                        "ImportLibraryFiles",
-                    ),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn link_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::LinkLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/LinkLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("agni.v1.webapi.LibraryService", "LinkLibrary"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn unlink_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::UnlinkLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::Library>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/UnlinkLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "UnlinkLibrary"),
-                );
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn sync_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::SyncLibraryRequest>,
-        ) -> std::result::Result<
-            tonic::Response<super::SyncLibraryResponse>,
-            tonic::Status,
-        > {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/SyncLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(GrpcMethod::new("agni.v1.webapi.LibraryService", "SyncLibrary"));
-            self.inner.unary(req, path, codec).await
-        }
-        pub async fn render_library(
-            &mut self,
-            request: impl tonic::IntoRequest<super::RenderLibraryRequest>,
-        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
-            self.inner
-                .ready()
-                .await
-                .map_err(|e| {
-                    tonic::Status::unknown(
-                        format!("Service was not ready: {}", e.into()),
-                    )
-                })?;
-            let codec = tonic_prost::ProstCodec::default();
-            let path = http::uri::PathAndQuery::from_static(
-                "/agni.v1.webapi.LibraryService/RenderLibrary",
-            );
-            let mut req = request.into_request();
-            req.extensions_mut()
-                .insert(
-                    GrpcMethod::new("agni.v1.webapi.LibraryService", "RenderLibrary"),
                 );
             self.inner.unary(req, path, codec).await
         }

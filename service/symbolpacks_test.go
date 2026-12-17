@@ -72,8 +72,8 @@ func resourcesOver(t *testing.T, b blobs, mount map[string]string) (*service.Sym
 		}
 		return symbolMount{files: mount, b: b}, nil
 	}
-	libs, sets := libraryAndRuleSets(t, b)
-	drafts := service.NewPackDraftService(nil, libs, sets)
+	sets := ruleSets(t, b)
+	drafts := service.NewPackDraftService(nil, sets)
 	packs := service.NewSymbolPackService(service.NewSymbolPackKeeper(keep("symbolpacks", "symbolPacks/", "@symbolpacks"), source).WithLinks(readers, "uploads", nil, nil), drafts)
 	mods := service.NewModuleService(service.NewModuleKeeper(keep("modules", "modules/", "@modules"), source), drafts)
 	return packs, mods, drafts
@@ -171,6 +171,18 @@ func TestASymbolPackReadsAMountFolder(t *testing.T) {
 	}
 	if _, err := packs.CreateSymbol(ctx, &webapi.CreateSymbolRequest{Parent: "symbolPacks/kicad-stock", Symbol: &webapi.Symbol{Key: "x.sym"}, Draft: "symbolPacks/kicad-stock/drafts/d"}); !errors.Is(err, service.ErrFailedPrecondition) {
 		t.Errorf("a symbol write to a mount pack = %v, want FAILED_PRECONDITION", err)
+	}
+}
+
+// A refusal names the line and column jaala's parser stopped at, so the module page can point at it
+// (agni issue 2683).
+func TestAModuleRefusalNamesItsLine(t *testing.T) {
+	ctx := context.Background()
+	_, mods, _ := resourcesOver(t, blobs{}, nil)
+	text := "a(?n: net) :- net.rail(?n);\nb(?n: net) :- net.rail(?n"
+	_, err := mods.CreateModule(ctx, &webapi.CreateModuleRequest{Module: &webapi.Module{Config: &webapi.ModuleConfig{Path: "house", Text: text}}})
+	if !errors.Is(err, service.ErrInvalidArgument) || !strings.Contains(err.Error(), "modules/house does not load at line 2, column ") {
+		t.Errorf("refusal = %v, want INVALID_ARGUMENT naming line 2", err)
 	}
 }
 

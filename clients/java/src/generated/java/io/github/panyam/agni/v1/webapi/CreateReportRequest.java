@@ -242,7 +242,7 @@ private static final long serialVersionUID = 0L;
   /**
    * <pre>
    * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
-   * ones. The design's libraries still apply.
+   * ones. The design's read config still applies.
    * </pre>
    *
    * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
@@ -1116,7 +1116,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
-     * ones. The design's libraries still apply.
+     * ones. The design's read config still applies.
      * </pre>
      *
      * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
@@ -1129,7 +1129,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
-     * ones. The design's libraries still apply.
+     * ones. The design's read config still applies.
      * </pre>
      *
      * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>
@@ -1146,7 +1146,7 @@ private static final long serialVersionUID = 0L;
     /**
      * <pre>
      * ignore_default_rule_sets applies the report's rule sets alone, leaving out the project's default
-     * ones. The design's libraries still apply.
+     * ones. The design's read config still applies.
      * </pre>
      *
      * <code>bool ignore_default_rule_sets = 6 [json_name = "ignoreDefaultRuleSets"];</code>

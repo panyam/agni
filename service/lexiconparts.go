@@ -18,7 +18,7 @@ import (
 
 // read returns the config of a lexicon, a BOM mapping or a part list, as draft leaves it when draft
 // is set. It holds that resource's section alone.
-func (s *sections) read(ctx context.Context, library, draft string) (*webapi.LibraryConfig, error) {
+func (s *sections) read(ctx context.Context, library, draft string) (*webapi.SectionConfig, error) {
 	if sectionKindOf(library) == nil {
 		return nil, fmt.Errorf("%w: %q is not lexicons/{lexicon}, bomMappings/{mapping} or partLists/{list}", ErrInvalidArgument, library)
 	}
@@ -30,9 +30,9 @@ func (s *sections) read(ctx context.Context, library, draft string) (*webapi.Lib
 }
 
 // write adds the operations edit makes to one of the resource's drafts, as writePack does.
-func (s *sections) write(ctx context.Context, library, draft string, edit func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error)) (*webapi.LibraryConfig, error) {
+func (s *sections) write(ctx context.Context, library, draft string, edit func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error)) (*webapi.SectionConfig, error) {
 	p, err := s.writePack(ctx, library, draft, func(p packConfig) ([]*webapi.PackOperation, error) {
-		return edit(proto.Clone(orLibrary(p.library)).(*webapi.LibraryConfig))
+		return edit(proto.Clone(orLibrary(p.library)).(*webapi.SectionConfig))
 	})
 	if err != nil {
 		return nil, err
@@ -42,7 +42,7 @@ func (s *sections) write(ctx context.Context, library, draft string, edit func(c
 
 // A lexicon's assignments, "lexicons/{lexicon}/assignments/{assignment}", in the lexicon's order.
 
-func findAssignment(cfg *webapi.LibraryConfig, id string) *configpb.Assignment {
+func findAssignment(cfg *webapi.SectionConfig, id string) *configpb.Assignment {
 	for _, a := range cfg.GetLexicon().GetAssign() {
 		if a.GetName() == id {
 			return a
@@ -119,7 +119,7 @@ func (a *LexiconService) CreateLexiconAssignment(ctx context.Context, req *webap
 	}
 	in.Name = id
 	name := req.GetParent() + "/assignments/" + id
-	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if findAssignment(cfg, id) != nil {
 			return nil, fmt.Errorf("%w: %s exists", ErrAlreadyExists, name)
 		}
@@ -132,7 +132,7 @@ func (a *LexiconService) CreateLexiconAssignment(ctx context.Context, req *webap
 }
 
 // assignmentOp is the operation one UpdateLexiconAssignmentRequest makes on cfg, checked against it.
-func assignmentOp(cfg *webapi.LibraryConfig, req *webapi.UpdateLexiconAssignmentRequest) (*webapi.PackOperation, string, error) {
+func assignmentOp(cfg *webapi.SectionConfig, req *webapi.UpdateLexiconAssignmentRequest) (*webapi.PackOperation, string, error) {
 	_, id, err := childOf(req.GetAssignment().GetName(), "lexicons/", "assignments")
 	if err != nil {
 		return nil, "", err
@@ -178,7 +178,7 @@ func (a *LexiconService) DeleteLexiconAssignment(ctx context.Context, req *webap
 	if err != nil {
 		return nil, err
 	}
-	_, err = a.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	_, err = a.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if findAssignment(cfg, id) == nil {
 			return nil, fmt.Errorf("%w: %s has no assignment %s", ErrNotFound, lib, id)
 		}
@@ -190,7 +190,7 @@ func (a *LexiconService) DeleteLexiconAssignment(ctx context.Context, req *webap
 // BatchUpdateLexiconAssignments applies several updates to one draft, in order, as one write.
 func (a *LexiconService) BatchUpdateLexiconAssignments(ctx context.Context, req *webapi.BatchUpdateLexiconAssignmentsRequest) (*webapi.BatchUpdateLexiconAssignmentsResponse, error) {
 	var ids []string
-	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := a.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		var ops []*webapi.PackOperation
 		for _, r := range req.GetRequests() {
 			if err := sameBatch(req.GetParent(), req.GetDraft(), r.GetAssignment().GetName(), r.GetDraft()); err != nil {
@@ -286,7 +286,7 @@ func (k *LexiconService) CreateLexiconKey(ctx context.Context, req *webapi.Creat
 	if spec == nil {
 		spec = &configpb.KeySpec{}
 	}
-	cfg, err := k.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := k.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if _, ok := cfg.GetLexicon().GetKeys()[id]; ok {
 			return nil, fmt.Errorf("%w: %s exists", ErrAlreadyExists, name)
 		}
@@ -299,7 +299,7 @@ func (k *LexiconService) CreateLexiconKey(ctx context.Context, req *webapi.Creat
 }
 
 // keyOp is the operation one UpdateLexiconKeyRequest makes on cfg, checked against it.
-func keyOp(cfg *webapi.LibraryConfig, req *webapi.UpdateLexiconKeyRequest) (*webapi.PackOperation, string, error) {
+func keyOp(cfg *webapi.SectionConfig, req *webapi.UpdateLexiconKeyRequest) (*webapi.PackOperation, string, error) {
 	lib, id, err := childOf(req.GetKey().GetName(), "lexicons/", "keys")
 	if err != nil {
 		return nil, "", err
@@ -341,7 +341,7 @@ func (k *LexiconService) DeleteLexiconKey(ctx context.Context, req *webapi.Delet
 	if err != nil {
 		return nil, err
 	}
-	_, err = k.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	_, err = k.s.write(ctx, lib, req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		if _, ok := cfg.GetLexicon().GetKeys()[id]; !ok {
 			return nil, fmt.Errorf("%w: %s declares no key %s", ErrNotFound, lib, id)
 		}
@@ -353,7 +353,7 @@ func (k *LexiconService) DeleteLexiconKey(ctx context.Context, req *webapi.Delet
 // BatchUpdateLexiconKeys applies several updates to one draft, in order, as one write.
 func (k *LexiconService) BatchUpdateLexiconKeys(ctx context.Context, req *webapi.BatchUpdateLexiconKeysRequest) (*webapi.BatchUpdateLexiconKeysResponse, error) {
 	var ids []string
-	cfg, err := k.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := k.s.write(ctx, req.GetParent(), req.GetDraft(), func(cfg *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		var ops []*webapi.PackOperation
 		for _, r := range req.GetRequests() {
 			if err := sameBatch(req.GetParent(), req.GetDraft(), r.GetKey().GetName(), r.GetDraft()); err != nil {

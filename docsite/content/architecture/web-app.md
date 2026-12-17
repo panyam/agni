@@ -53,16 +53,16 @@ Each server-rendered shell has its own bundle, so a page downloads only what it 
 | `/mounts/<mount>/<path>/view` | `ViewerPage` | `app.js` | The canvas in SVG or WebGL, sheet views, checks, query, diff |
 | `/mounts/<mount>/<path>/load`, `/mounts/local/load/` | `LoadPage` | `load.js` | Reads a design into the engine's store step by step, then opens the viewer (agni issue 1072). The browser mount's page takes dropped files |
 | `/designs/`, `/designs/<id>` | `LibraryPage` | `library.js` | Every stored and mounted design by series (agni issue 1719), and one design's page (agni issues 1697, 2568) |
-| `/projects/`, `/series/`, `/libraries/`, `/rulesets/`, each with `<id>` | `LibraryPage` | `library.js` | Projects, one series and its revisions (agni issue 2442), and the kept libraries and rule sets (agni issues 1697, 2451) |
+| `/projects/`, `/series/`, `/rulesets/`, each with `<id>` | `LibraryPage` | `library.js` | Projects, one series and its revisions (agni issue 2442), and the kept rule sets (agni issues 1697, 2451) |
 | `/lexicons/`, `/bomMappings/`, `/partLists/`, `/symbolPacks/`, `/modules/`, each with `<id>` | `LibraryPage` | `library.js` | The kinds a read config and a check config name, each edited through its draft (agni issues 2677, 2683) |
 
 `/designs/<id>/view` redirects to the viewer on the design's current entry. It adds `design=` and
-keeps `ruleset=`, and the viewer reads the design by name under its libraries and rule sets (agni
-issues 1697, 1753, 2451). A longer `/designs/...` path and any `/files/...` path are old links, and
+keeps `ruleset=`, and the viewer reads the design by name under its read config and rule sets (agni
+issues 1697, 1753, 2451, 2678). A longer `/designs/...` path and any `/files/...` path are old links, and
 both redirect to `/mounts/...`.
 
 <details>
-<summary>What the library pages hold</summary>
+<summary>What the store pages hold</summary>
 
 - The designs list groups designs by series and marks each series' latest. It filters by text and
   by where a design is kept, and a form makes a design from a dropped folder. Each row has a View
@@ -73,13 +73,12 @@ both redirect to `/mounts/...`.
   tab links to `/designs/<id>/view`, and so does each finding, naming its verdict.
 - The server groups a dropped folder into artifacts and keeps its `design.yaml` intent
   (`ImportDesignFiles`).
-- The projects list has a form that makes a project. One project's page shows its series and its
-  default packs in order. Each series row opens its latest revision and folds the earlier ones, each
+- The projects list has a form that makes a project. One project's page shows its series, its read
+  config and its default rule sets in order. Each series row opens its latest revision and folds the earlier ones, each
   with its own button (agni issue 2568).
-- The libraries and rule sets pages keep one from a dropped project folder or link one from a
-  mount. One entry's page shows what it holds, and syncs, unlinks, replaces or deletes it. The server
-  reads the folder's `project.yaml` and asks only for the files that kind names
-  (`ImportLibraryFiles`, `ImportRuleSetFiles`). One set of panels shows both kinds.
+- The rule sets pages keep one from a dropped project folder or link one from a mount. One rule
+  set's page shows what it holds, and syncs, unlinks, replaces or deletes it. The server reads the
+  folder's `project.yaml` and asks only for the files a rule set names (`ImportRuleSetFiles`).
 - Each kind a read config or a check config names has a page per record on `packpage.tsx`'s frame:
   a menu of sections, a draft bar that tries, commits or discards, and a Draft section with Undo.
   Every New and Edit opens a modal that writes into the draft. The symbol pack and module list

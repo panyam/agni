@@ -807,8 +807,8 @@ type Design struct {
 	Attributes map[string]string   `protobuf:"bytes,14,rep,name=attributes,proto3" json:"attributes,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"` // un-promoted named properties (escape hatch)
 	Fidelity   []*FidelityFragment `protobuf:"bytes,15,rep,name=fidelity,proto3" json:"fidelity,omitempty"`                                                                               // format-fidelity layer
 	Prov       *Provenance         `protobuf:"bytes,16,opt,name=prov,proto3" json:"prov,omitempty"`
-	// approved_parts are the parts the design's libraries approve, each with every maker part it may
-	// be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+	// approved_parts are the parts the design's part list approves, each with every maker part it may
+	// be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
 	// a placement against each approved source.
 	ApprovedParts []*ApprovedPart `protobuf:"bytes,19,rep,name=approved_parts,json=approvedParts,proto3" json:"approved_parts,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -3658,7 +3658,7 @@ type ApprovedPart struct {
 	state      protoimpl.MessageState `protogen:"open.v1"`
 	PartNumber string                 `protobuf:"bytes,1,opt,name=part_number,json=partNumber,proto3" json:"part_number,omitempty"`
 	Sources    []*PartSource          `protobuf:"bytes,2,rep,name=sources,proto3" json:"sources,omitempty"`
-	// id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+	// id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
 	// 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
 	Id            string `protobuf:"bytes,3,opt,name=id,proto3" json:"id,omitempty"`
 	unknownFields protoimpl.UnknownFields

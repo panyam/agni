@@ -24,8 +24,9 @@ projects/gateway                      a set of designs that share configuration
 
 A **project** owns the naming vocabulary, interface profiles, seeded parameters and review
 checklists that its designs share. A **design** owns which file analysis reads, which files are
-views of it, its design intent and the project it belongs to. A server that stores designs adds a
-**library**, a **rule set** and a **report** (agni issues 1704, 2451). The sections from "Mounted is
+views of it, its design intent and the project it belongs to. A server that stores designs adds the
+resources a **read config** and a **check config** name, and a **report** (agni issues 1704, 2677,
+2678). The sections from "Mounted is
 read-only" on cover them.
 
 {{ includeFile "figures/projects-and-designs-nouns.svg" }}
@@ -318,12 +319,12 @@ carries over as the figure shows.
   one alone.
 - The symbols artifact lets the stored design read its pins alone (agni issue 1756).
   `AddDesignsRequest.no_symbol_copy` leaves it out. Symbols the project names are shared through
-  the library.
+  the project's symbol packs.
 - A design stored with an `ARTIFACT_TYPE_PARAMS` artifact is refused by name (agni issue 2523).
   `TestVerdictAuditServerParity` holds a stored design's verdicts on Glasgow and Jetson to the CLI's.
 - A CSV has no format that marks it as a BOM, so only `bom:` types the artifact (agni issue 2106).
-  With no `bom_mapping:`, the BOM reads under the last of its libraries that maps one, and a BOM
-  that fails to read under it names that library (agni issue 2646).
+  With no `bom_mapping:`, the BOM reads under the mapping its read config names, and a BOM that
+  fails to read under it names that mapping (agni issue 2646).
 
 `agni check <folder>` still reads a folder by its path. The browser engine and the static demo have
 no store, so they list their seeded boards.
@@ -393,9 +394,10 @@ for parts a dead writer left.
 the other's artifact. `records.Update` reads the record with its version and writes only if the
 version has not moved. The loser reads the newer record and makes its change again. The version is a
 hash under a lock file in a folder, a `rev` column in SQL, and a `rev` field checked in a Datastore
-transaction. Designs, revisions, libraries, rule sets and projects change this way.
+transaction. Designs, revisions, the read config kinds, rule sets and projects change this way.
 
-- The project, library, rule set, report, snapshot and review stores sit on the same port.
+- The project, lexicon, BOM mapping, part list, symbol pack, module, rule set, report, snapshot and
+  review stores sit on the same port.
 - The views are folders on the server's disk for every backend, because the engine reads a design
   through a folder.
 - Runtime mounts, connections and tokens use goapplib's and oneauth's own stores, in the same
@@ -405,33 +407,41 @@ A snapshot names its design in `Snapshot.design`, and the server looks the name 
 (agni issue 1695). A snapshot rebuilt after a restart reads the design's files as they are then.
 `DesignSnapshotID` derives one snapshot id from the name, so every client shares one snapshot.
 
-## A library says how to read a design, and a rule set what to check it for
+## A read config says how to read a design, and a check config what to check it for
 
 A pushed board without its `project.yaml` has no convention, profiles or params, so Jetson rev 1.1.3
-gave 476 findings stored and 87 on its folder. Libraries and rule sets carry that config to a server as two lists (agni issues 1704,
-2451). A new revision copies how to read a design without copying a team's rules.
+gave 476 findings stored and 87 on its folder. A server carries that config as resources, and a
+project, a design and a request name them by kind (agni issues 2677, 2678, [What a design reads
+under](../read-config/)).
 
-| Kind | Says | Holds | Named on |
+| Record | Says | Names | Resources |
 |---|---|---|---|
-| **library**, `libraries/{library}` | how to read a design | `symbols:`, `lib:`, `bom_mapping:`, the naming lexicon, `approved_parts:` | `Design.libraries`, `Project.default_libraries` |
-| **rule set**, `rulesets/{rule_set}` | what to check it for | rules, query sets, profiles, datasheet params, checklists, naming rules | `Project.default_rule_sets`, a check, snapshot, review or report |
+| **read config**, `ReadConfig` | how to read a design | a lexicon, a BOM mapping, a part list, symbol packs | `lexicons/`, `bomMappings/`, `partLists/`, `symbolPacks/` |
+| **check config**, `CheckConfig` | what to check it for | rule sets and Datalog modules | `rulesets/`, `modules/` |
 
-- A design reads wrong without its libraries. It reads fine with no rule set, so a design names none.
+- A design reads wrong without its read config. It reads fine with no rule set.
 - `lib:` members register under a module path such as `house.<member>`.
 - The lexicon says which nets are rails or grounds, which attributes hold a part number, and which
   maker names are one maker. Its assignments stamp properties on nets at ingestion (C20).
-- `approved_parts:` lists each team part number with the maker parts it may be built with, so a
-  check judges a placement against each one (agni issue 2503).
-- A new revision copies `Design.libraries` from its predecessor. A project with no default
-  libraries, and a design in no project, read under `agni serve --default-library` (agni issue 2607).
-- Neither kind holds intent. A `project.yaml` that declares `intent:` is refused.
+- A part list holds each team part number with the maker parts it may be built with, so a check
+  judges a placement against each one (agni issue 2503).
+- A read resolves each field from the request, then the design, then its project, then the server's
+  default read config, whose lexicon is `lexicons/default` (agni issue 2679).
+- A new revision that names no read config copies its predecessor's.
+- No resource holds intent. A `project.yaml` that declares `intent:` is refused.
+
+**The server holds a design's lexicon, BOM mapping, part list, symbol packs and modules.** A team
+edits each one on the server, through its service or its page. Yaml is only an import and export
+format. `agni config push` writes a `project.yaml`'s sections into their resources, and
+`PackDraftService.RenderPack` writes a lexicon, a BOM mapping, a part list or a rule set back out as
+the `project.yaml` that holds it.
 
 {{ includeFile "figures/projects-and-designs-read-layers.svg" }}
 
-A snapshot looks each library and rule set up again on every read.
+A snapshot looks each resource up again on every read.
 
-- A design that names one of its project's libraries, at any version, reads it at its own place.
-- A frozen design's next revision reads the project's libraries from the project again.
+- A frozen design names each resource at the version its ship report read, in its own read config.
+  Its next revision copies the references without the versions, so it follows each one's latest.
 - A rule set's profiles register as `<id>-profiles`, as a project of that id names them. A rule set
   pushed under its project's name reports the same rule names as a run on the folder.
 - `DesignSnapshotID` adds the rule set names in order, so one design under two lists is two
@@ -439,9 +449,9 @@ A snapshot looks each library and rule set up again on every read.
 
 ### The server keeps each artifact, and a team edits it there
 
-A library's lexicon, BOM mapping and approved parts are each a resource of their own:
-`lexicons/{lexicon}` with its assignments and keys, `bomMappings/{mapping}`, and `partLists/{list}`
-with its parts (agni issue 2677). Every write to one names a draft of it, and `PackDraftService`
+A lexicon, a BOM mapping and a part list are each a resource of their own: `lexicons/{lexicon}`
+with its assignments and keys, `bomMappings/{mapping}`, and `partLists/{list}` with its parts (agni
+issue 2677). Every write to one names a draft of it, and `PackDraftService`
 tries the draft and commits it as the resource's next version. [What a design reads
 under](../read-config/) says how a design names them.
 
@@ -456,23 +466,27 @@ every write goes into a draft of the rule set, and a write the rule set would no
 an assert over a kind the draft lacks, is refused where it is made. The rule set's page,
 `/rulesets/<id>`, edits each part through them.
 
-Both kinds share one store and service kernel, `service/keptservice.go`. A `KeptRecord`
+Every kind shares one store and service kernel, `service/keptservice.go`. A `KeptRecord`
 (`protos/agni/v1/store/kept.proto`) holds only its kind's sections of an `AnalysisConfig`, plus the
-files they name, so a changed profile leaves the library's hash alone.
-`DirKept` keeps each record as `<id>.json` and links its files into a view in the uploads mount,
-`@libraries/<id>/<rev>/` or `@rulesets/<id>/<rev>/`. A built view never changes. The startup sweep
+files they name, so a changed profile leaves a symbol pack's hash alone.
+`DirKept` keeps each record as `<id>.json` and links its files into a view in the uploads mount, such
+as `@rulesets/<id>/<rev>/`. A built view never changes. The startup sweep
 removes a view no record reads once it is an hour old (agni issue 1746). A replica builds a view it
 lacks from the bucket on first read (agni issues 1827, 2390).
 
-`ImportLibraryFiles` and `ImportRuleSetFiles` read a folder through `projects.KeptFromFiles` (agni
-issue 1697). The server asks for `project.yaml` first, then for the files its sections name, so a
-folder's designs are never uploaded. A linked library or rule set reads through
+`ImportRuleSetFiles` reads a folder through `projects.KeptFromFiles` (agni issue 1697). The server
+asks for `project.yaml` first, then for the files its sections name, so a folder's designs are never
+uploaded. A linked rule set reads through
 `projects.KeptFromFolder`, which fetches those paths one at a time and never lists the boards (agni
 issue 1871). Its hash covers only the files it read, and a sync whose files hash the same keeps it.
 
 {{ includeFile "figures/projects-and-designs-push.svg" }}
 
-`agni designs push` keeps the project its `design.yaml` extends, as the figure shows. A `--project`
+`agni designs push` keeps the project its `design.yaml` extends, as the figure shows. The project's
+reading sections become resources under the project's id, as `agni config push` makes them, and the
+design's read config names each one its own read config leaves empty. `AddDesigns` and a bootstrap
+plan keep a project folder's sections the same way, and replace a resource whose content differs on
+the next run. A `--project`
 whose default rule sets leave the rule set out is refused for a new series before push writes
 anything, and an append to a series in such a project warns (agni issue 2599). `AddDesigns` takes a
 new series' project from the stored projects alone.
@@ -482,8 +496,8 @@ sends the `design.yaml`'s `intent:`, and `ImportDesignFiles` keeps it from a dro
 issue 1697). The store writes it into each view's `design.yaml`. The server never generates intent,
 because writing it is a judgment step with a confidentiality boundary.
 
-`agni projects rulesets lab b200` and `agni projects libraries lab team` set a stored project's
-defaults. `agni check` and `agni review` on `designs/<d>` take `--rule-set <k>` to add rule sets. Review takes its checklist from the first rule
+`agni projects rulesets lab b200` sets a stored project's default rule sets, and `agni projects
+config lab --lexicon team` sets its read config. `agni check` and `agni review` on `designs/<d>` take `--rule-set <k>` to add rule sets. Review takes its checklist from the first rule
 set unless `--checklist` names another, and a later rule set's checklist replaces an earlier one of
 the same name.
 
@@ -494,7 +508,7 @@ ran on the earlier files (agni issue 1704).
 
 `CreateReport` on `designs/{design}` runs a full check of the catalog its rule sets compose, as
 `agni check` with no `--rule` does. It keeps the run as `designs/{design}/reports/{report}`. The
-design reads under its libraries. The request's project's default rule sets come first, else those
+design reads under its resolved read config. The request's project's default rule sets come first, else those
 of the series' project, then the request's own. A rule set in both applies once, where the project
 put it. `DeleteDesign` removes a design's reports with it.
 
@@ -520,7 +534,7 @@ put it. `DeleteDesign` removes a design's reports with it.
 | project, mounted | a mounted folder | `Get`, `List` |
 | project, stored | the store | every standard method |
 | design | the store, the only home on `agni serve` | every standard method |
-| library, rule set | the store | every standard method, as full resources |
+| lexicon, BOM mapping, part list, symbol pack, module, rule set | the store | every standard method, as full resources |
 | report | nested under its design | created by a check, never updated |
 
 ## Every surface has to HOLD the resolver, and a missing one is silent

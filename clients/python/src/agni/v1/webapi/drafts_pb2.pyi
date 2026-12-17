@@ -176,6 +176,14 @@ class CommitPackDraftRequest(_message.Message):
     name: str
     def __init__(self, name: _Optional[str] = ...) -> None: ...
 
+class RenderPackRequest(_message.Message):
+    __slots__ = ("name", "draft")
+    NAME_FIELD_NUMBER: _ClassVar[int]
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    name: str
+    draft: str
+    def __init__(self, name: _Optional[str] = ..., draft: _Optional[str] = ...) -> None: ...
+
 class CommitPackDraftResponse(_message.Message):
     __slots__ = ("pack", "hash", "rendered")
     PACK_FIELD_NUMBER: _ClassVar[int]

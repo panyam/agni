@@ -34,7 +34,6 @@ vi.mock("./api.js", () => {
       },
     }),
     operationsClient: () => ({}),
-    libraryClient: () => ({}),
     projectClient: () => ({ listProjects: async () => ({ projects: [], nextPageToken: "" }) }),
     uploadsClient: () => ({}),
     designClient: () => ({}),
@@ -65,8 +64,7 @@ beforeEach(() => {
   fake.approvedInDraft = undefined;
 });
 
-// A part list's page edits its parts through one draft (agni issue 2677). These came from a
-// library's page, which held approved parts before.
+// A part list's page edits its parts through one draft (agni issue 2677).
 describe("a part list's parts (agni issues 2665, 2677)", () => {
   it("lists each part with its sources", async () => {
     const el = mount("");

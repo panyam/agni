@@ -53,12 +53,13 @@ Last pruned 2026-12-16, at `639117a68`.
   BOM mapping and a part list are each a resource with drafts. A project, a design and a request
   name what a read uses in a `ReadConfig` and a `CheckConfig`, and reports record each at its
   version. `agni config push`, `agni projects config` and `agni designs config` write and set them,
-  and each kind has a page. `make -C exercises libraries` passes 38 of 38 at 046ca7d2. Libraries
-  still work beside them, and a read layers read config refs after them. Next ready: #2683
-  (agni-workbench, the symbol pack and module pages), then #2692 (convert stored libraries and
-  remove `libraries/`, a linked library becomes an unlinked copy), then #2648 (another session) and
-  #2679. `buf.yaml` ignores the library section protos' move until a tag no longer ships
-  `library_sections.proto`; v0.19.9 still does.
+  and each kind has a page. `make -C exercises libraries` passes 38 of 38 at 046ca7d2. #2683 and
+  #2648 are closed. PR 2711 (branch `libraries/remove-2692`, open) carries #2692, #2679 and #456:
+  libraries are gone, a server converts stored ones at start and logs what it could not carry over,
+  `lexicons/default` holds the built-in vocabulary, `agni config reset-lexicon` writes a draft of it,
+  and serve takes no conventions, profiles or default libraries. `RELEASES/v0.20.0.md` says what
+  changes for an existing install. `buf.yaml` ignores the library section protos' move until a tag
+  no longer ships `library_sections.proto`; v0.19.9 still does.
 - PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
   unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
   `web-services.md` to the webapi protos.

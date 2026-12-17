@@ -8,7 +8,6 @@ import { FileKind, MountKind, MountSchema } from "@panyam/agni-client/gen/agni/v
 import { artifactUri } from "@agni/web-shared/uri.js";
 import { artifactFor } from "./linkform.jsx";
 import { RuleSetSchema } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
-import { LibrarySchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import { OperationSchema, OperationState } from "@panyam/agni-client/gen/agni/v1/webapi/operations_pb";
 import { createAndUpload, designIsland, explain, findingsByRule, forgetFeatures, libraryIsland, noFiles, noImport, noStore, offersFiles } from "./librarypanels.jsx";
 
@@ -42,7 +41,6 @@ const fake = vi.hoisted(() => ({
   listedArchived: [] as boolean[],
   refuseDelete: "",
   archivedUpdates: [] as unknown[],
-  libs: [] as unknown[],
   removedArtifacts: [] as string[],
   seriesProject: "",
   project: undefined as unknown,
@@ -106,7 +104,6 @@ vi.mock("./api.js", () => ({
     },
   }),
   ruleSetClient: () => ({ listRuleSets: async () => ({ ruleSets: fake.packs, nextPageToken: "" }) }),
-  libraryClient: () => ({ listLibraries: async () => ({ libraries: fake.libs, nextPageToken: "" }) }),
   projectClient: () => ({
     listProjects: async () => ({ projects: [], nextPageToken: "" }),
     listSeries: async () => ({ series: fake.series, nextPageToken: "" }),
@@ -165,7 +162,6 @@ beforeEach(() => {
   fake.dirs = {};
   fake.features = ["design_files", "design_import", "design_store", "grpc"];
   fake.updated = [];
-  fake.libs = [];
   fake.removedArtifacts = [];
   fake.seriesProject = "";
   fake.project = undefined;
@@ -558,15 +554,15 @@ describe("a design's revisions on its page", () => {
   });
 });
 
-// agni issue 2660: a design's page shows what it reads under, and edits its title and libraries in a
-// modal. A file's Remove asks first.
+// agni issue 2660: a design's page shows what it reads under, and edits its title in a modal. A file's
+// Remove asks first.
 describe("a design's page, read-only with Edit design", () => {
-  it("says which libraries it reads under, its project's defaults first", async () => {
+  it("links the project it reads under through its series", async () => {
     fake.seriesProject = "projects/jetson";
-    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", series: "series/sdv0", revision: 1, libraries: ["libraries/house"] });
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", series: "series/sdv0", revision: 1 });
     const el = mount((e) => designIsland(e, null, "d1"));
     await vi.waitFor(() => expect(el.querySelector("[data-testid=reads-under] a[href='/projects/jetson']")).not.toBeNull());
-    expect([...el.querySelectorAll("[data-testid=reads-under-own] li")].map((li) => (li as HTMLElement).dataset.library)).toEqual(["libraries/house"]);
+    expect(el.querySelector("[data-testid=reads-under-config]")?.textContent).toContain("No lexicon, BOM mapping, part list");
   });
 
   // agni issue 2678: it lists what the design reads under by kind, each from the design or its project.
@@ -581,21 +577,17 @@ describe("a design's page, read-only with Edit design", () => {
     expect(el.querySelector("[data-testid=reads-under-config] a")?.getAttribute("href")).toBe("/lexicons/board");
   });
 
-  it("saves its title and libraries together from Edit design", async () => {
-    fake.libs = [create(LibrarySchema, { name: "libraries/house" }), create(LibrarySchema, { name: "libraries/esd", title: "ESD" })];
-    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1", libraries: ["libraries/house"] });
+  it("saves its title from Edit design", async () => {
+    fake.design = create(DesignSchema, { name: "designs/d1", title: "DV0 r1" });
     const el = mount((e) => designIsland(e, null, "d1"));
     await vi.waitFor(() => expect(el.querySelector("[data-action=edit-design]")).not.toBeNull());
     expect(el.querySelector("[data-testid=design-info]")).toBeNull();
     (el.querySelector("[data-action=edit-design]") as HTMLButtonElement).click();
     const modal = el.querySelector("[data-testid=design-info]")!;
     set(modal.querySelector("[name=title]"), "DV0 bring-up");
-    await vi.waitFor(() => expect(modal.querySelector("[data-testid=add-design-library] select")).not.toBeNull());
-    set(modal.querySelector("[data-testid=add-design-library] select"), "libraries/esd", "change");
-    (modal.querySelector("[data-testid=add-design-library] button") as HTMLButtonElement).click();
     (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(fake.archivedUpdates.length).toBe(1));
-    expect(fake.archivedUpdates[0]).toEqual({ design: { name: "designs/d1", title: "DV0 bring-up", libraries: ["libraries/house", "libraries/esd"] }, updateMask: { paths: ["title", "libraries"] } });
+    expect(fake.archivedUpdates[0]).toEqual({ design: { name: "designs/d1", title: "DV0 bring-up" }, updateMask: { paths: ["title"] } });
   });
 
   it("asks before it removes a file", async () => {
@@ -769,7 +761,7 @@ describe("a design's reports", () => {
     fake.reports = [
       create(ReportSchema, {
         name: "designs/bb/reports/older",
-        libraries: ["libraries/mb"],
+        readConfig: { lexicon: "lexicons/mb" },
         ruleSets: ["rulesets/house"],
         designChanged: true,
         findingCount: 2,
@@ -788,6 +780,7 @@ describe("a design's reports", () => {
     expect(el.querySelector('[data-rule="bulk-cap"] li a')?.getAttribute("href")).toBe("/designs/bb/view?ruleset=house&verdict=bulk-cap%3A%28net%3AVCC%29&rule=bulk-cap");
     expect(el.querySelector('[data-rule="house/naming"] li a')).toBeNull();
     expect(el.querySelector('[data-testid="report"]')?.getAttribute("data-total")).toBe("2");
+    expect([...el.querySelectorAll('[data-testid="report"] .lb-meta a')].map((a) => a.getAttribute("href"))).toEqual(["/lexicons/mb", "/rulesets/house"]);
     const details = el.querySelector('[data-testid="validate"]') as HTMLDetailsElement;
     details.open = true;
     details.dispatchEvent(new Event("toggle"));

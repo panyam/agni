@@ -67,7 +67,7 @@ invented. They are exempt automatically, so a convention flags only names a pers
 A pattern matches the **leaf** of a hierarchical name, so `/amp2/CTRL` is tested as `CTRL`, and one
 convention works on every sheet.
 
-## A server default, and how a request replaces it
+## How a request replaces a convention
 
 A run uses the built-in vocabulary and rules, plus exactly one convention, the first of these that
 exists:
@@ -76,16 +76,17 @@ exists:
 flowchart LR
   R["the request's --conventions"] -->|"none? then"| D["the design's own"]
   D -->|"none? then"| P["the project's conventions:"]
-  P -->|"none? then"| S["agni serve --conventions"]
+  P -->|"none? then"| S["the built-in vocabulary"]
 ```
+
+A server has no convention of its own (agni issue 456). A design it holds reads under the lexicon
+its read config names, and `lexicons/default` when nothing names one.
 
 - **Replacing is not adding.** A request carries the whole convention it wants. If it wants the house
   rules plus its own, it sends both. That way a request can ask "what does this board look like
   under my vocabulary", and get exactly that.
 - **A finding can disappear because its rule stopped running**, not because the design improved.
   The vocabulary bar says which convention the answers on screen came from.
-- **Reusing the server's name is fine.** A `house` convention sent to a server whose default is
-  `house` replaces it.
 - Only the convention is replaced. The built-in rules and `--profile-path` profiles stay. A
   request's `--intent-path` replaces the design's intent the same way.
 
@@ -95,7 +96,7 @@ flowchart LR
   Picking one applies it to checks, the report and a review, and clears the findings on screen. A
   design whose project declares conventions offers none, since they're already in every run.
 - The **Pack** panel, beside Rules, shows the open design's assignments, each with the layer that
-  defines it, or a stored library's or rule set's parts (agni issue 2423). Edits go into a draft that
+  defines it, or a stored lexicon's or rule set's parts (agni issue 2423). Edits go into a draft that
   survives a reload. **Try here** runs the draft on the open design, **Try on every design** runs it on
   every stored design that uses the pack, and each changed claim, role or finding is a row that
   selects its entity. **Commit** writes a stored pack's next version, or downloads a linked pack's

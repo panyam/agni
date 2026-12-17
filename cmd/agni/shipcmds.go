@@ -20,8 +20,8 @@ func shipCommands(client func(*cobra.Command) (*designsClient, error)) []*cobra.
 		Use:   "freeze <design>",
 		Short: "Mark a revision as shipped, keeping a report as its ship report",
 		Long: `freeze marks a stored revision as shipped (agni issue 2434). It runs a report under the project's
-rule sets and each --rule-set, or keeps the --report already run on the design, and pins each library
-the report read the design under. The design then reads as it shipped and takes no artifact write.
+rule sets and each --rule-set, or keeps the --report already run on the design, and pins each record
+of the read config the report read the design under. The design then reads as it shipped and takes no artifact write.
 It keeps following its rule sets, so a rule added later reaches it: agni designs since-shipped says
 what changed. --pin-rule-sets keeps the rule sets' versions too, so a check can name them again as
 rulesets/<id>@<version>. Save a change as the next revision.`,
@@ -43,7 +43,9 @@ rulesets/<id>@<version>. Save a change as the next revision.`,
 				return err
 			}
 			printDesign(cmd.OutOrStdout(), d)
-			fmt.Fprintf(cmd.OutOrStdout(), "reads under %s\n", strings.Join(d.GetLibraries(), ", "))
+			if reads := readConfigRefs(d.GetReadConfig()); len(reads) > 0 {
+				fmt.Fprintf(cmd.OutOrStdout(), "reads under %s\n", strings.Join(reads, ", "))
+			}
 			return nil
 		},
 	}

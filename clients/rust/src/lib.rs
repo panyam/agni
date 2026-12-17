@@ -45,7 +45,6 @@ use agni::v1::webapi::check_service_client::CheckServiceClient;
 use agni::v1::webapi::connection_service_client::ConnectionServiceClient;
 use agni::v1::webapi::design_service_client::DesignServiceClient;
 use agni::v1::webapi::design_view_service_client::DesignViewServiceClient;
-use agni::v1::webapi::library_service_client::LibraryServiceClient;
 use agni::v1::webapi::pack_draft_service_client::PackDraftServiceClient;
 use agni::v1::webapi::part_list_service_client::PartListServiceClient;
 use agni::v1::webapi::query_service_client::QueryServiceClient;
@@ -232,11 +231,6 @@ impl Client {
         ConnectionServiceClient::new(self.transport())
     }
 
-    /// `agni.v1.webapi.LibraryService`, how to read a design (agni issue 2451).
-    pub fn libraries(&self) -> LibraryServiceClient<Transport> {
-        LibraryServiceClient::new(self.transport())
-    }
-
     /// `agni.v1.webapi.BomMappingService`, BOM mappings, edited through their drafts (agni issue
     /// 2677).
     pub fn bom_mappings(&self) -> BomMappingServiceClient<Transport> {
@@ -272,8 +266,8 @@ impl Client {
         RuleSetAssertServiceClient::new(self.transport())
     }
 
-    /// `agni.v1.webapi.PackDraftService`, a library's or rule set's change before it is committed
-    /// (agni issue 2422).
+    /// `agni.v1.webapi.PackDraftService`, a pack's change before it is committed (agni issue
+    /// 2422).
     pub fn pack_drafts(&self) -> PackDraftServiceClient<Transport> {
         PackDraftServiceClient::new(self.transport())
     }

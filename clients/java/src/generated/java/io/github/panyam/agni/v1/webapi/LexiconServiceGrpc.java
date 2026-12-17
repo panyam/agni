@@ -202,6 +202,37 @@ public final class LexiconServiceGrpc {
     return getDeleteLexiconMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getResetDefaultLexiconMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "ResetDefaultLexicon",
+      requestType = io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.Lexicon.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest,
+      io.github.panyam.agni.v1.webapi.Lexicon> getResetDefaultLexiconMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon> getResetDefaultLexiconMethod;
+    if ((getResetDefaultLexiconMethod = LexiconServiceGrpc.getResetDefaultLexiconMethod) == null) {
+      synchronized (LexiconServiceGrpc.class) {
+        if ((getResetDefaultLexiconMethod = LexiconServiceGrpc.getResetDefaultLexiconMethod) == null) {
+          LexiconServiceGrpc.getResetDefaultLexiconMethod = getResetDefaultLexiconMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest, io.github.panyam.agni.v1.webapi.Lexicon>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "ResetDefaultLexicon"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.Lexicon.getDefaultInstance()))
+              .setSchemaDescriptor(new LexiconServiceMethodDescriptorSupplier("ResetDefaultLexicon"))
+              .build();
+        }
+      }
+    }
+    return getResetDefaultLexiconMethod;
+  }
+
   private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest,
       io.github.panyam.agni.v1.webapi.LexiconAssignment> getGetLexiconAssignmentMethod;
 
@@ -893,6 +924,19 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
+     * ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+     * (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+     * committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+     * is not lexicons/default's own is INVALID_ARGUMENT.
+     * </pre>
+     */
+    default void resetDefaultLexicon(io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getResetDefaultLexiconMethod(), responseObserver);
+    }
+
+    /**
+     * <pre>
      * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
      * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
      * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
@@ -1159,6 +1203,20 @@ public final class LexiconServiceGrpc {
         io.grpc.stub.StreamObserver<com.google.protobuf.Empty> responseObserver) {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getDeleteLexiconMethod(), getCallOptions()), request, responseObserver);
+    }
+
+    /**
+     * <pre>
+     * ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+     * (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+     * committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+     * is not lexicons/default's own is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public void resetDefaultLexicon(io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getResetDefaultLexiconMethod(), getCallOptions()), request, responseObserver);
     }
 
     /**
@@ -1430,6 +1488,19 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
+     * ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+     * (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+     * committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+     * is not lexicons/default's own is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon resetDefaultLexicon(io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getResetDefaultLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
      * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
      * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
      * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
@@ -1675,6 +1746,19 @@ public final class LexiconServiceGrpc {
     public com.google.protobuf.Empty deleteLexicon(io.github.panyam.agni.v1.webapi.DeleteLexiconRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getDeleteLexiconMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+     * (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+     * committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+     * is not lexicons/default's own is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.Lexicon resetDefaultLexicon(io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getResetDefaultLexiconMethod(), getCallOptions(), request);
     }
 
     /**
@@ -1934,6 +2018,20 @@ public final class LexiconServiceGrpc {
 
     /**
      * <pre>
+     * ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+     * (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+     * committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+     * is not lexicons/default's own is INVALID_ARGUMENT.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Lexicon> resetDefaultLexicon(
+        io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getResetDefaultLexiconMethod(), getCallOptions()), request);
+    }
+
+    /**
+     * <pre>
      * A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
      * ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
      * and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
@@ -2121,24 +2219,25 @@ public final class LexiconServiceGrpc {
   private static final int METHODID_BATCH_GET_LEXICONS = 3;
   private static final int METHODID_UPDATE_LEXICON = 4;
   private static final int METHODID_DELETE_LEXICON = 5;
-  private static final int METHODID_GET_LEXICON_ASSIGNMENT = 6;
-  private static final int METHODID_LIST_LEXICON_ASSIGNMENTS = 7;
-  private static final int METHODID_BATCH_GET_LEXICON_ASSIGNMENTS = 8;
-  private static final int METHODID_CREATE_LEXICON_ASSIGNMENT = 9;
-  private static final int METHODID_UPDATE_LEXICON_ASSIGNMENT = 10;
-  private static final int METHODID_DELETE_LEXICON_ASSIGNMENT = 11;
-  private static final int METHODID_BATCH_UPDATE_LEXICON_ASSIGNMENTS = 12;
-  private static final int METHODID_GET_LEXICON_KEY = 13;
-  private static final int METHODID_LIST_LEXICON_KEYS = 14;
-  private static final int METHODID_BATCH_GET_LEXICON_KEYS = 15;
-  private static final int METHODID_CREATE_LEXICON_KEY = 16;
-  private static final int METHODID_UPDATE_LEXICON_KEY = 17;
-  private static final int METHODID_DELETE_LEXICON_KEY = 18;
-  private static final int METHODID_BATCH_UPDATE_LEXICON_KEYS = 19;
-  private static final int METHODID_GET_EFFECTIVE_LEXICON = 20;
-  private static final int METHODID_EXPLAIN_NET = 21;
-  private static final int METHODID_COMPARE_LEXICONS = 22;
-  private static final int METHODID_RENDER_CONVENTION = 23;
+  private static final int METHODID_RESET_DEFAULT_LEXICON = 6;
+  private static final int METHODID_GET_LEXICON_ASSIGNMENT = 7;
+  private static final int METHODID_LIST_LEXICON_ASSIGNMENTS = 8;
+  private static final int METHODID_BATCH_GET_LEXICON_ASSIGNMENTS = 9;
+  private static final int METHODID_CREATE_LEXICON_ASSIGNMENT = 10;
+  private static final int METHODID_UPDATE_LEXICON_ASSIGNMENT = 11;
+  private static final int METHODID_DELETE_LEXICON_ASSIGNMENT = 12;
+  private static final int METHODID_BATCH_UPDATE_LEXICON_ASSIGNMENTS = 13;
+  private static final int METHODID_GET_LEXICON_KEY = 14;
+  private static final int METHODID_LIST_LEXICON_KEYS = 15;
+  private static final int METHODID_BATCH_GET_LEXICON_KEYS = 16;
+  private static final int METHODID_CREATE_LEXICON_KEY = 17;
+  private static final int METHODID_UPDATE_LEXICON_KEY = 18;
+  private static final int METHODID_DELETE_LEXICON_KEY = 19;
+  private static final int METHODID_BATCH_UPDATE_LEXICON_KEYS = 20;
+  private static final int METHODID_GET_EFFECTIVE_LEXICON = 21;
+  private static final int METHODID_EXPLAIN_NET = 22;
+  private static final int METHODID_COMPARE_LEXICONS = 23;
+  private static final int METHODID_RENDER_CONVENTION = 24;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -2180,6 +2279,10 @@ public final class LexiconServiceGrpc {
         case METHODID_DELETE_LEXICON:
           serviceImpl.deleteLexicon((io.github.panyam.agni.v1.webapi.DeleteLexiconRequest) request,
               (io.grpc.stub.StreamObserver<com.google.protobuf.Empty>) responseObserver);
+          break;
+        case METHODID_RESET_DEFAULT_LEXICON:
+          serviceImpl.resetDefaultLexicon((io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.Lexicon>) responseObserver);
           break;
         case METHODID_GET_LEXICON_ASSIGNMENT:
           serviceImpl.getLexiconAssignment((io.github.panyam.agni.v1.webapi.GetLexiconAssignmentRequest) request,
@@ -2313,6 +2416,13 @@ public final class LexiconServiceGrpc {
               io.github.panyam.agni.v1.webapi.DeleteLexiconRequest,
               com.google.protobuf.Empty>(
                 service, METHODID_DELETE_LEXICON)))
+        .addMethod(
+          getResetDefaultLexiconMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.ResetDefaultLexiconRequest,
+              io.github.panyam.agni.v1.webapi.Lexicon>(
+                service, METHODID_RESET_DEFAULT_LEXICON)))
         .addMethod(
           getGetLexiconAssignmentMethod(),
           io.grpc.stub.ServerCalls.asyncUnaryCall(
@@ -2493,6 +2603,7 @@ public final class LexiconServiceGrpc {
               .addMethod(getBatchGetLexiconsMethod())
               .addMethod(getUpdateLexiconMethod())
               .addMethod(getDeleteLexiconMethod())
+              .addMethod(getResetDefaultLexiconMethod())
               .addMethod(getGetLexiconAssignmentMethod())
               .addMethod(getListLexiconAssignmentsMethod())
               .addMethod(getBatchGetLexiconAssignmentsMethod())

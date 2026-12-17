@@ -64,6 +64,23 @@ func TestADesignReadsEachKindFromTheNearestPlaceThatNamesIt(t *testing.T) {
 	}
 }
 
+// A field that neither the design nor its project names comes from the server's default read
+// config, so a design in no project reads under lexicons/default (agni issue 2679). A lexicon the
+// design names still wins.
+func TestAReadFallsBackToTheServersDefaultReadConfig(t *testing.T) {
+	svc, _, _, _ := seriesDesigns(t)
+	svc.WithDefaultReadConfig(service.DefaultReadConfig())
+	ctx := context.Background()
+	alone := save(t, svc, &webapi.Design{})
+	own := save(t, svc, &webapi.Design{ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/board", BomMapping: "bomMappings/team"}})
+	if got, err := svc.AttachedPacks(ctx, alone.GetName(), false); err != nil || !slices.Equal(got, []string{"lexicons/default"}) {
+		t.Errorf("a design in no project: AttachedPacks = %v, %v; want [lexicons/default]", got, err)
+	}
+	if got, err := svc.AttachedPacks(ctx, own.GetName(), false); err != nil || !slices.Equal(got, []string{"lexicons/board", "bomMappings/team"}) {
+		t.Errorf("a design naming its lexicon: AttachedPacks = %v, %v; want its own", got, err)
+	}
+}
+
 // A reference must name its field's kind, at any version, wherever it is written.
 func TestAReadConfigRefusesAReferenceToAnotherKind(t *testing.T) {
 	svc, projects, dv0, _ := seriesDesigns(t)
@@ -112,7 +129,7 @@ func TestANewRevisionCopiesItsPredecessorsReadConfig(t *testing.T) {
 	if _, err := svc.UpdateDesign(ctx, &webapi.UpdateDesignRequest{Design: &webapi.Design{Name: d2.GetName(), ReadConfig: pinned}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"read_config"}}}); err != nil {
 		t.Fatal(err)
 	}
-	if err := service.MarkFrozen(ctx, svc, d2.GetName(), d2.GetName()+"/reports/ship", nil); err != nil {
+	if err := service.MarkFrozen(ctx, svc, d2.GetName(), d2.GetName()+"/reports/ship"); err != nil {
 		t.Fatal(err)
 	}
 	if got, _ := svc.AttachedPacks(ctx, d2.GetName(), false); !slices.Equal(got, []string{"lexicons/board@3f2a9c1b7d0e", "bomMappings/team@0123456789ab"}) {

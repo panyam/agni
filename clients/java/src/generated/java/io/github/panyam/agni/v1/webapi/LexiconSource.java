@@ -29,7 +29,7 @@ public enum LexiconSource
   LEXICON_SOURCE_BUILTIN(1),
   /**
    * <pre>
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    * </pre>
    *
    * <code>LEXICON_SOURCE_SERVER = 2;</code>
@@ -61,8 +61,8 @@ public enum LexiconSource
   LEXICON_SOURCE_REQUEST(5),
   /**
    * <pre>
-   * A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
-   * library's lexicon replaces an earlier one's, and the request's replaces a library's.
+   * The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
+   * request's replaces it. The value's name is from when a library held the lexicon.
    * </pre>
    *
    * <code>LEXICON_SOURCE_LIBRARY = 6;</code>
@@ -94,7 +94,7 @@ public enum LexiconSource
   public static final int LEXICON_SOURCE_BUILTIN_VALUE = 1;
   /**
    * <pre>
-   * The server's startup convention, `agni serve --conventions`.
+   * The server's startup convention. A server has none since agni issue 456, so nothing sets it.
    * </pre>
    *
    * <code>LEXICON_SOURCE_SERVER = 2;</code>
@@ -126,8 +126,8 @@ public enum LexiconSource
   public static final int LEXICON_SOURCE_REQUEST_VALUE = 5;
   /**
    * <pre>
-   * A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
-   * library's lexicon replaces an earlier one's, and the request's replaces a library's.
+   * The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
+   * request's replaces it. The value's name is from when a library held the lexicon.
    * </pre>
    *
    * <code>LEXICON_SOURCE_LIBRARY = 6;</code>

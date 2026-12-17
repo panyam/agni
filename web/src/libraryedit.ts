@@ -1,34 +1,24 @@
-// The library page's presenter (agni issues 2638, 2646). A library is one versioned unit, and every
-// section's edit goes into one draft of it. These functions say what a draft's operations change, in
+// What the lexicon, BOM mapping and part list pages share (agni issues 2638, 2646, 2677). Each page's
+// edits go into one draft of its record. These functions say what a draft's operations change, in
 // the page's words, and turn a form's text into the messages the section services take. They read no
-// DOM, so librarypage.tsx renders them and the tests call them directly.
+// DOM, so the pages render them and the tests call them directly.
 
 import type { Assignment, KeySpec } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import type { ApprovedPart } from "@panyam/agni-client/gen/agni/v1/ir/ir_pb";
 import type { PackOperation } from "@panyam/agni-client/gen/agni/v1/webapi/drafts_pb";
-import type { LibraryConfig } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
+import type { SectionConfig } from "@panyam/agni-client/gen/agni/v1/webapi/sections_pb";
 import { summaryOf } from "./pack.js";
 import { lines, type OpRow } from "./packedit.js";
 
 export { commaList, lines, marked, type RowMark } from "./packedit.js";
 
-// Section is one page of a library. overview leads, and draft lists the draft's operations.
+// Section is the part of a record an operation changes, as a draft's list groups it.
 export type Section = "overview" | "bom-mapping" | "assignments" | "keys" | "approved-parts" | "draft";
-
-// A library's lexicon, BOM mapping and approved parts are resources of their own since agni issue
-// 2677, each with its own page, so a library's page is its overview alone.
-export const SECTIONS: { id: Section; label: string }[] = [{ id: "overview", label: "Overview" }];
-
-// sectionOf reads a library page's section from the path after its id, "" or "keys", and answers
-// overview for one it does not know.
-export function sectionOf(rest: string): Section {
-  return SECTIONS.find((s) => s.id === rest)?.id ?? "overview";
-}
 
 // opRow says what one operation does. A put of an entry base already holds changes it, and one base
 // lacks adds it. Without base, a put reads as changed.
-export function opRow(op: PackOperation, base?: LibraryConfig): OpRow & { section: Section } {
+export function opRow(op: PackOperation, base?: SectionConfig): OpRow & { section: Section } {
   switch (op.op.case) {
     case "putAssignment": {
       const name = op.op.value.name;
@@ -100,11 +90,6 @@ export function bomSummary(m: BomMapping): string {
     .join(", ");
 }
 
-// mappedColumns counts the columns a mapping reads.
-export function mappedColumns(m: BomMapping | undefined): number {
-  return m ? BOM_FIELDS.filter((f) => m[f.field]).length : 0;
-}
-
 // keySummary says a key's type and what it allows, "enum (rail, ground)" or "voltage, tolerance 0.05".
 export function keySummary(k: KeySpec): string {
   const parts = [k.type || "string"];
@@ -116,31 +101,6 @@ export function keySummary(k: KeySpec): string {
 // setBy names the assignments that set key, as the keys table's Set by column shows it.
 export function setBy(key: string, assignments: Assignment[]): string[] {
   return assignments.filter((a) => key in a.sets).map((a) => a.name);
-}
-
-// Overview is one row of the library's overview: a section, what it holds, and whether it has a page
-// that edits it yet.
-export interface OverviewRow {
-  section: string;
-  page?: Section;
-  holds: string;
-  changes: number;
-}
-
-// overviewRows describes each section of cfg, counting the draft's changes to each.
-export function overviewRows(cfg: LibraryConfig | undefined, ops: PackOperation[]): OverviewRow[] {
-  const changes = changesBySection(ops);
-  const n = (count: number, one: string, many: string) => (count === 0 ? "none" : count === 1 ? `1 ${one}` : `${count} ${many}`);
-  const cols = mappedColumns(cfg?.bom);
-  const parts = cfg?.approvedParts ?? [];
-  return [
-    { section: "BOM mapping", page: "bom-mapping", holds: cols ? n(cols, "column mapped", "columns mapped") : "maps no BOM", changes: changes.get("bom-mapping") ?? 0 },
-    { section: "Assignments", page: "assignments", holds: n(cfg?.lexicon?.assign.length ?? 0, "assignment", "assignments"), changes: changes.get("assignments") ?? 0 },
-    { section: "Keys", page: "keys", holds: n(Object.keys(cfg?.lexicon?.keys ?? {}).length, "key", "keys"), changes: changes.get("keys") ?? 0 },
-    { section: "Approved parts", page: "approved-parts", holds: n(parts.length, "part", "parts"), changes: changes.get("approved-parts") ?? 0 },
-    { section: "Symbol paths", holds: n(cfg?.symbolPathUris.length ?? 0, "path", "paths"), changes: 0 },
-    { section: "Datalog modules", holds: n((cfg?.libraryUris.length ?? 0) + (cfg?.libraryModules.length ?? 0), "module", "modules"), changes: 0 },
-  ];
 }
 
 // parseSets reads one key=value per line into a map. A line with no "=" is an error naming it.

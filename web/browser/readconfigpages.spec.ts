@@ -4,8 +4,7 @@
 // assignments, sees each marked while the lexicon is unchanged, is refused a removal of zone naming
 // the assignment that sets it, undoes one change on the draft page and commits the rest. On the
 // mapping it sets the quantity column and commits it. On the part list it approves an alternate maker
-// for a part and commits it. SCREENSHOT_DIR keeps a screenshot of each page it reaches. These pages
-// took over the library page's sections in agni issue 2677.
+// for a part and commits it. SCREENSHOT_DIR keeps a screenshot of each page it reaches.
 
 import { afterAll, beforeAll, describe, expect, it, inject } from "vitest";
 import type { Browser, Page } from "playwright-core";

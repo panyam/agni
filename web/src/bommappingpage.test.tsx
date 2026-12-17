@@ -20,7 +20,6 @@ vi.mock("./api.js", () => ({
   }),
   packDraftClient: () => ({ listPackDrafts: async () => ({ drafts: fake.drafts, nextPageToken: "" }) }),
   operationsClient: () => ({}),
-  libraryClient: () => ({}),
   projectClient: () => ({}),
   uploadsClient: () => ({}),
   designClient: () => ({}),

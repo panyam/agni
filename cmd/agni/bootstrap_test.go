@@ -1,6 +1,7 @@
 package main
 
 import (
+	"context"
 	"io"
 	"net/http"
 	"os"
@@ -8,6 +9,9 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/panyam/agni/gen/go/agni/v1/webapi"
+	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
 )
 
 // readyz is /readyz's status and body.
@@ -37,8 +41,8 @@ func waitReadyz(t *testing.T, url string, code int) string {
 	return ""
 }
 
-// A server started with --bootstrap makes the connection, mounts, library, rule set, design and
-// project its file names. It answers /readyz with 503 naming the entry that fails while the connection's token is
+// A server started with --bootstrap makes the connection, mounts, rule set, design and project its
+// file names, and keeps the plan's library as the records the design reads under (agni issue 2692). It answers /readyz with 503 naming the entry that fails while the connection's token is
 // missing, and 200 once a retry applies everything. A restart over the same store is ready again
 // with nothing changed (agni issue 1808).
 func TestBootstrapBuildsTheServerFromItsFileAndIsReadyOnceEveryEntryApplies(t *testing.T) {
@@ -120,8 +124,8 @@ projects:
 		if out := must(runRuleSets(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
 			t.Errorf("rulesets get house =\n%s\nwant it linked from rules on main", out)
 		}
-		if out := must(runLibraries(t, url, "get", "house")); !strings.Contains(out, "from rules@main at "+rules.Head("main")+", followed") {
-			t.Errorf("libraries get house =\n%s\nwant it linked from rules on main", out)
+		if d, err := webapiconnect.NewDesignServiceClient(http.DefaultClient, url).GetDesign(context.Background(), &webapi.GetDesignRequest{Name: "designs/bb"}); err != nil || d.GetReadConfig().GetLexicon() != "lexicons/house" {
+			t.Errorf("GetDesign bb = %v, %v; want it reading under lexicons/house, the plan's library house", d, err)
 		}
 		if out := must(runProjects(t, url, "get", "team")); !strings.Contains(out, "  series\tseries/") || !strings.Contains(out, `"Baseboard"`) || !strings.Contains(out, "rulesets/house") {
 			t.Errorf("projects get team =\n%s\nwant bb's series, Baseboard, under rulesets/house", out)

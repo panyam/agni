@@ -46,6 +46,11 @@ service LexiconService {
   // DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
   // naming the lexicon.
   rpc DeleteLexicon(DeleteLexiconRequest) returns (google.protobuf.Empty);
+  // ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+  // (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+  // committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+  // is not lexicons/default's own is INVALID_ARGUMENT.
+  rpc ResetDefaultLexicon(ResetDefaultLexiconRequest) returns (Lexicon);
 
   // A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
   // ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
@@ -104,7 +109,7 @@ enum LexiconSource {
   LEXICON_SOURCE_UNSPECIFIED = 0;
   // Built into the engine (classify's defaultLexicon and class tables).
   LEXICON_SOURCE_BUILTIN = 1;
-  // The server's startup convention, `agni serve --conventions`.
+  // The server's startup convention. A server has none since agni issue 456, so nothing sets it.
   LEXICON_SOURCE_SERVER = 2;
   // The design's project, or a project it extends.
   LEXICON_SOURCE_PROJECT = 3;
@@ -112,8 +117,8 @@ enum LexiconSource {
   LEXICON_SOURCE_DESIGN = 4;
   // The request. The CLI sends its --conventions file this way.
   LEXICON_SOURCE_REQUEST = 5;
-  // A library the design reads under, libraries/{library} (agni issues 1704, 2451). A later
-  // library's lexicon replaces an earlier one's, and the request's replaces a library's.
+  // The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
+  // request's replaces it. The value's name is from when a library held the lexicon.
   LEXICON_SOURCE_LIBRARY = 6;
 }
 
@@ -275,6 +280,10 @@ message UpdateLexiconRequest {
 
 message DeleteLexiconRequest {
   string name = 1; // "lexicons/{lexicon}"
+}
+
+message ResetDefaultLexiconRequest {
+  string draft = 1; // "lexicons/default/drafts/{draft}"
 }
 
 // LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.

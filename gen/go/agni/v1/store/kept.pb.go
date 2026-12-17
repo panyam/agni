@@ -23,14 +23,15 @@ const (
 	_ = protoimpl.EnforceVersion(protoimpl.MaxVersion - 20)
 )
 
-// KeptRecord is how a server keeps a library or a rule set (agni issue 2451): its config in the shape
+// KeptRecord is how a server keeps a rule set or a record a read config names (agni issues 2451, 2692): its config in the shape
 // a `project.yaml` binds to, holding only that kind's sections, and the files they name. The overlay
 // layers it as it layers a project's config. It sits in its own package because no RPC carries it:
-// LibraryService and RuleSetService answer with Library and RuleSet, a folder store keeps one as
+// each kind's service answers with its own message, a folder store keeps one as
 // `<id>.json`, and the client generators skip this package.
 type KeptRecord struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// name is "libraries/{library}" or "rulesets/{rule_set}".
+	// name is "rulesets/{rule_set}", "lexicons/{lexicon}" or another kind's name. The libraries/ store
+	// holds records only until the server converts them at start (agni issue 2692).
 	Name  string `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
 	Title string `protobuf:"bytes,2,opt,name=title,proto3" json:"title,omitempty"`
 	// config holds the kind's sections. Its file tiers are each a `mount://` URI or a path among files.

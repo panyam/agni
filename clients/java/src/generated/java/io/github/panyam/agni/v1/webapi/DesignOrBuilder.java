@@ -467,36 +467,6 @@ public interface DesignOrBuilder extends
 
   /**
    * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   * @return Whether the librariesUpdateTime field is set.
-   */
-  boolean hasLibrariesUpdateTime();
-  /**
-   * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   * @return The librariesUpdateTime.
-   */
-  com.google.protobuf.Timestamp getLibrariesUpdateTime();
-  /**
-   * <pre>
-   * libraries_update_time is when this design's libraries last changed, by a create, a copy forward
-   * from its predecessor, or an update. Output only.
-   * </pre>
-   *
-   * <code>.google.protobuf.Timestamp libraries_update_time = 29 [json_name = "librariesUpdateTime"];</code>
-   */
-  com.google.protobuf.TimestampOrBuilder getLibrariesUpdateTimeOrBuilder();
-
-  /**
-   * <pre>
    * flatten_hierarchy says to read this design's netlist whole, walking into every hierarchical block
    * that its top level places. Snapshot.flatten_hierarchy asks the same for one read (agni issues
    * 718, 1102). It is `flatten_hierarchy: true` in design.yaml. Either one asking is enough, so a
@@ -597,63 +567,6 @@ public interface DesignOrBuilder extends
    * @return The readOnly.
    */
   boolean getReadOnly();
-
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @return A list containing the libraries.
-   */
-  java.util.List<java.lang.String>
-      getLibrariesList();
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @return The count of libraries.
-   */
-  int getLibrariesCount();
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @param index The index of the element to return.
-   * @return The libraries at the given index.
-   */
-  java.lang.String getLibraries(int index);
-  /**
-   * <pre>
-   * libraries are the libraries this stored design reads under, each "libraries/{library}", in order
-   * (agni issue 2451). Every read of the design applies them, before any rule set, and a new revision
-   * copies them from its predecessor. AddDesigns sets them to the library it keeps from the project
-   * the design's folder extends. UpdateDesign changes them with update_mask "libraries". A design in a
-   * mounted folder has none.
-   * </pre>
-   *
-   * <code>repeated string libraries = 28 [json_name = "libraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraries at the given index.
-   */
-  com.google.protobuf.ByteString
-      getLibrariesBytes(int index);
 
   /**
    * <pre>
@@ -765,8 +678,7 @@ public interface DesignOrBuilder extends
    * <pre>
    * ship_report is the report FreezeDesign kept as this revision's ship report,
    * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-   * Output only.
+   * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
    * </pre>
    *
    * <code>string ship_report = 40 [json_name = "shipReport"];</code>
@@ -777,8 +689,7 @@ public interface DesignOrBuilder extends
    * <pre>
    * ship_report is the report FreezeDesign kept as this revision's ship report,
    * "designs/{design}/reports/{report}", and empty on a design not frozen (agni issue 2434). A frozen
-   * design's libraries name the versions it was frozen with, each "libraries/{library}&#64;{version}".
-   * Output only.
+   * design's read_config names the versions it was frozen with, each "{name}&#64;{version}". Output only.
    * </pre>
    *
    * <code>string ship_report = 40 [json_name = "shipReport"];</code>

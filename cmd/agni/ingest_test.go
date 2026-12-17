@@ -259,20 +259,20 @@ func TestADropBringsItsProjectAndSymbolsAfterItsMountIsMade(t *testing.T) {
 
 	var design *webapi.Design
 	deadline := time.Now().Add(60 * time.Second)
-	for design == nil || len(design.GetLibraries()) == 0 {
+	for design == nil || design.GetReadConfig().GetLexicon() == "" {
 		if time.Now().After(deadline) {
-			t.Fatalf("the dropped design did not become a design under its project's library within 60s; last %v", design)
+			t.Fatalf("the dropped design did not become a design under its project's lexicon within 60s; last %v", design)
 		}
 		time.Sleep(50 * time.Millisecond)
 		if got, err := designs.GetDesign(ctx, &webapi.GetDesignRequest{Name: "designs/gateway"}); err == nil {
 			design = got
 		}
 	}
-	// The project's rule set takes the library's id, as both come from the one project.yaml.
-	ruleSet := "rulesets/" + strings.TrimPrefix(design.GetLibraries()[0], "libraries/")
+	// The project's rule set takes the lexicon's id, as both come from the one project.yaml.
+	ruleSet := "rulesets/" + strings.TrimPrefix(design.GetReadConfig().GetLexicon(), "lexicons/")
 	pack, err := sets.GetRuleSet(ctx, &webapi.GetRuleSetRequest{Name: ruleSet})
 	if err != nil {
-		t.Fatalf("the server doesn't hold the rule set %s beside the design's library: %v", ruleSet, err)
+		t.Fatalf("the server doesn't hold the rule set %s beside the design's lexicon: %v", ruleSet, err)
 	}
 	var packFiles []string
 	for _, f := range pack.GetFiles() {

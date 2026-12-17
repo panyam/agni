@@ -1,6 +1,5 @@
 // A BOM mapping's page (agni issue 2677). A team keeps a BOM mapping on the server,
-// bomMappings/{id}, and edits it here through a draft, as a lexicon's page does. The form came from a
-// library's page, which held a BOM mapping until agni issue 2677.
+// bomMappings/{id}, and edits it here through a draft, as a lexicon's page does.
 
 import { createResource, createSignal, For, Show, type JSX } from "solid-js";
 import { create, type MessageInitShape } from "@bufbuild/protobuf";
@@ -8,8 +7,8 @@ import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { BomMapping as BomColumns, BomMappingSchema } from "@panyam/agni-client/gen/agni/v1/config/bom_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
-import { LibraryConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
-import { bomMappingClient, libraryClient } from "./api.js";
+import { SectionConfigSchema } from "@panyam/agni-client/gen/agni/v1/webapi/sections_pb";
+import { bomMappingClient, packDraftClient } from "./api.js";
 import { EntityModal } from "./entity.jsx";
 import { BOM_FIELDS, bomSummary, changesBySection, opRow } from "./libraryedit.js";
 import { DraftSection, Mark, PackFrame, packPage, PackSource, SectionHead, type PackPage } from "./packpage.jsx";
@@ -35,7 +34,7 @@ function BomMappingPage(props: { id: string; section: string }) {
       sections={SECTIONS}
       changes={changes}
       current={props.section}
-      render={() => libraryClient().renderLibrary({ config: { bom: page.pack()?.mapping }, title: page.pack()?.title || page.id })}
+      render={() => packDraftClient().renderPack({ name: page.name })}
     >
       {sectionView(props.section, page)}
     </PackFrame>
@@ -47,7 +46,7 @@ function sectionView(s: string, page: Page): JSX.Element {
     return (
       <DraftSection
         page={page}
-        rowOf={(op) => ({ ...opRow(op, create(LibraryConfigSchema, { bom: page.pack()?.mapping })), section: "overview" })}
+        rowOf={(op) => ({ ...opRow(op, create(SectionConfigSchema, { bom: page.pack()?.mapping })), section: "overview" })}
         labelOf={() => "Columns"}
         tryNote="It compares each design's BOM lines, read under the mapping and under the draft."
       />

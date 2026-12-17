@@ -10,6 +10,7 @@ Keep a project.yaml's sections on a server, each as a resource of its kind
 | Subcommand | What it does |
 |---|---|
 | [push](#agni-config-push) | Write each section of a project.yaml into its resource on the server |
+| [reset-lexicon](#agni-config-reset-lexicon) | Write the server's built-in vocabulary into a draft of lexicons/default |
 
 ## agni config push
 
@@ -21,5 +22,16 @@ push reads a project.yaml and writes each section into a resource named after th
 |---|---|---|
 | `--id` string |  | the id each resource is named by; the project.yaml's name when empty |
 | `--remote` string |  | the agni serve that keeps the resources, such as http://localhost:8080 (required) |
+
+## agni config reset-lexicon
+
+reset-lexicon writes the server's own built-in vocabulary into a draft of lexicons/default. A release can ship a newer vocabulary, and a team may have edited lexicons/default. The draft lets someone try the release's vocabulary on every design on the lexicon's page, then commit or discard it. A server that holds no lexicons/default makes it at once, with no draft.
+
+`agni config reset-lexicon [flags]`
+
+| Flag | Default | What it does |
+|---|---|---|
+| `--draft` string | `builtin` | the draft's id under lexicons/default/drafts/ |
+| `--remote` string |  | the agni serve that keeps lexicons/default, such as http://localhost:8080 (required) |
 
 Every command also takes the [global flags]({{.Site.PathPrefix}}/guide/cli-reference/#global-flags).

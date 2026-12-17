@@ -801,13 +801,6 @@ PDF2DOC_FLAG = $(if $(strip $(PDF2DOC)),--pdf2doc '$(PDF2DOC)')
 # empty means components + net names + placeholder boxes (see docs/GETTING_STARTED.md).
 SYMBOL_PATH ?=
 SYMBOL_FLAGS := $(foreach p,$(SYMBOL_PATH),--symbol-path $(p))
-# OVERLAY_FLAGS carries the catalog overlay a deployment serves with: --profile-path,
-# --intent-path, --conventions. Separate from EXTRA_MOUNTS because these are not mounts but CATALOG
-# inputs, and since WS3-109 they compose into every rule-running surface the server exposes. E.g.
-#   make serve OVERLAY_FLAGS="--profile-path /path/to/profiles --conventions /path/to/conventions.yaml"
-# An overlay is per-DEPLOYMENT config: a profile named after a built-in supersedes it for every
-# design this server reads, so point it at an overlay that suits the whole mounted set.
-OVERLAY_FLAGS ?=
 # STORE is the WRITABLE directory the server keeps its records in (--store file://<dir>), created if
 # absent: stored review runs, snapshot definitions, designs and projects (agni issue 1732). It is what
 # the viewer's Review panel reads: without it the review resource methods answer "no review store
@@ -829,7 +822,7 @@ STORE_FLAGS := $(if $(strip $(STORE)),--store file://$(abspath $(STORE)))
 DATASHEETS_URL ?=
 DATASHEETS_FLAG := $(if $(strip $(DATASHEETS_URL)),--workbench-url $(DATASHEETS_URL))
 serve: ui
-	$(GO) run ./cmd/agni serve --addr $(ADDR) $(MOUNTS) $(EXTRA_MOUNTS) $(NATIVE_FLAGS) $(SYMBOL_FLAGS) $(OVERLAY_FLAGS) $(STORE_FLAGS) $(DATASHEETS_FLAG)
+	$(GO) run ./cmd/agni serve --addr $(ADDR) $(MOUNTS) $(EXTRA_MOUNTS) $(NATIVE_FLAGS) $(SYMBOL_FLAGS) $(STORE_FLAGS) $(DATASHEETS_FLAG)
 
 # The datasheets workbench is agnids, built from the datasheet module (agni issue 744), so it serves
 # separately from the viewer. It mounts DATASHEET_DIR as `ds`, reads the workbench assets out of this
@@ -991,22 +984,18 @@ dsimage:
 # parameters cannot cross into a container, and why refusing one the caller typed but dropping one
 # the environment supplied is the same rule rather than two.
 DESIGNS ?=
-# The overlay catalog (profiles/, conventions.yaml) as a single host DIRECTORY, mounted read-only.
-# serve takes assembled flags; the container needs the folder, since it has to cross the boundary.
-OVERLAY_DIR ?=
 # Escape hatch for anything else the run needs: extra -v, --user, -e, a different --network.
 DOCKER_FLAGS ?=
 DOCKER_NAME ?= agni-dockserve
 
-# The names the CALLER typed on this command line, out of the two the script may have to refuse.
+# The names the CALLER typed on this command line, out of the ones the script may have to refuse.
 # $(origin) is the only thing that can tell a typed argument from ambient config, and it exists only
 # here, so the answer is computed in make and passed down.
-DOCKSERVE_CLI_SET = $(foreach v,NATIVE_TOOLS OVERLAY_FLAGS,$(if $(filter command line,$(origin $(v))),$(v)))
+DOCKSERVE_CLI_SET = $(foreach v,NATIVE_TOOLS,$(if $(filter command line,$(origin $(v))),$(v)))
 
 dockserve:
 	@MAKE='$(MAKE)' IMAGE='$(IMAGE)' ADDR='$(ADDR)' \
 	  MOUNTS='$(MOUNTS)' EXTRA_MOUNTS='$(EXTRA_MOUNTS)' DESIGNS='$(strip $(DESIGNS))' \
-	  OVERLAY_DIR='$(strip $(OVERLAY_DIR))' OVERLAY_FLAGS='$(strip $(OVERLAY_FLAGS))' \
 	  STORE='$(strip $(STORE))' NATIVE_TOOLS='$(strip $(NATIVE_TOOLS))' \
 	  SYMBOL_PATH='$(strip $(SYMBOL_PATH))' \
 	  DOCKER_FLAGS='$(DOCKER_FLAGS)' DOCKER_NAME='$(DOCKER_NAME)' \

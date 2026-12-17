@@ -122,6 +122,11 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_DeleteLexiconRequest_fieldAccessorTable;
   static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_ResetDefaultLexiconRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_ResetDefaultLexiconRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
     internal_static_agni_v1_webapi_LexiconAssignment_descriptor;
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
@@ -303,144 +308,148 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
       "bapi.LexiconR\007lexicon\022;\n\013update_mask\030\002 \001" +
       "(\0132\032.google.protobuf.FieldMaskR\nupdateMa" +
       "sk\022\024\n\005draft\030\003 \001(\tR\005draft\"*\n\024DeleteLexico" +
-      "nRequest\022\022\n\004name\030\001 \001(\tR\004name\"c\n\021LexiconA" +
-      "ssignment\022\022\n\004name\030\001 \001(\tR\004name\022:\n\nassignm" +
-      "ent\030\002 \001(\0132\032.agni.v1.config.AssignmentR\na" +
-      "ssignment\"M\n\nLexiconKey\022\022\n\004name\030\001 \001(\tR\004n" +
-      "ame\022+\n\004spec\030\002 \001(\0132\027.agni.v1.config.KeySp" +
-      "ecR\004spec\"\211\001\n\035ListLexiconAssignmentsReque" +
-      "st\022\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_size\030" +
-      "\002 \001(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tpag" +
-      "eToken\022\024\n\005draft\030\004 \001(\tR\005draft\"\215\001\n\036ListLex" +
-      "iconAssignmentsResponse\022C\n\013assignments\030\001" +
-      " \003(\0132!.agni.v1.webapi.LexiconAssignmentR" +
-      "\013assignments\022&\n\017next_page_token\030\002 \001(\tR\rn" +
-      "extPageToken\"G\n\033GetLexiconAssignmentRequ" +
-      "est\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005" +
-      "draft\"\202\001\n\026ListLexiconKeysRequest\022\026\n\006pare" +
-      "nt\030\001 \001(\tR\006parent\022\033\n\tpage_size\030\002 \001(\005R\010pag" +
-      "eSize\022\035\n\npage_token\030\003 \001(\tR\tpageToken\022\024\n\005" +
-      "draft\030\004 \001(\tR\005draft\"q\n\027ListLexiconKeysRes" +
-      "ponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.webapi.Lex" +
-      "iconKeyR\004keys\022&\n\017next_page_token\030\002 \001(\tR\r" +
-      "nextPageToken\"@\n\024GetLexiconKeyRequest\022\022\n" +
-      "\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draft\"" +
-      "g\n!BatchGetLexiconAssignmentsRequest\022\026\n\006" +
-      "parent\030\001 \001(\tR\006parent\022\024\n\005names\030\002 \003(\tR\005nam" +
-      "es\022\024\n\005draft\030\003 \001(\tR\005draft\"i\n\"BatchGetLexi" +
-      "conAssignmentsResponse\022C\n\013assignments\030\001 " +
-      "\003(\0132!.agni.v1.webapi.LexiconAssignmentR\013" +
-      "assignments\"\266\001\n\036CreateLexiconAssignmentR" +
-      "equest\022\026\n\006parent\030\001 \001(\tR\006parent\022#\n\rassign" +
-      "ment_id\030\002 \001(\tR\014assignmentId\022A\n\nassignmen" +
-      "t\030\003 \001(\0132!.agni.v1.webapi.LexiconAssignme" +
-      "ntR\nassignment\022\024\n\005draft\030\004 \001(\tR\005draft\"\333\001\n" +
-      "\036UpdateLexiconAssignmentRequest\022A\n\nassig" +
-      "nment\030\001 \001(\0132!.agni.v1.webapi.LexiconAssi" +
-      "gnmentR\nassignment\022;\n\013update_mask\030\002 \001(\0132" +
-      "\032.google.protobuf.FieldMaskR\nupdateMask\022" +
-      "\024\n\005draft\030\003 \001(\tR\005draft\022#\n\rallow_missing\030\004" +
-      " \001(\010R\014allowMissing\"J\n\036DeleteLexiconAssig" +
-      "nmentRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draf" +
-      "t\030\002 \001(\tR\005draft\"\240\001\n$BatchUpdateLexiconAss" +
-      "ignmentsRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022" +
-      "\024\n\005draft\030\002 \001(\tR\005draft\022J\n\010requests\030\003 \003(\0132" +
-      "..agni.v1.webapi.UpdateLexiconAssignment" +
-      "RequestR\010requests\"l\n%BatchUpdateLexiconA" +
-      "ssignmentsResponse\022C\n\013assignments\030\001 \003(\0132" +
-      "!.agni.v1.webapi.LexiconAssignmentR\013assi" +
-      "gnments\"`\n\032BatchGetLexiconKeysRequest\022\026\n" +
-      "\006parent\030\001 \001(\tR\006parent\022\024\n\005names\030\002 \003(\tR\005na" +
-      "mes\022\024\n\005draft\030\003 \001(\tR\005draft\"M\n\033BatchGetLex" +
-      "iconKeysResponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1" +
-      ".webapi.LexiconKeyR\004keys\"\214\001\n\027CreateLexic" +
-      "onKeyRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\025\n\006" +
-      "key_id\030\002 \001(\tR\005keyId\022,\n\003key\030\003 \001(\0132\032.agni." +
-      "v1.webapi.LexiconKeyR\003key\022\024\n\005draft\030\004 \001(\t" +
-      "R\005draft\"\277\001\n\027UpdateLexiconKeyRequest\022,\n\003k" +
-      "ey\030\001 \001(\0132\032.agni.v1.webapi.LexiconKeyR\003ke" +
-      "y\022;\n\013update_mask\030\002 \001(\0132\032.google.protobuf" +
-      ".FieldMaskR\nupdateMask\022\024\n\005draft\030\003 \001(\tR\005d" +
-      "raft\022#\n\rallow_missing\030\004 \001(\010R\014allowMissin" +
-      "g\"C\n\027DeleteLexiconKeyRequest\022\022\n\004name\030\001 \001" +
-      "(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005draft\"\222\001\n\035Batch" +
-      "UpdateLexiconKeysRequest\022\026\n\006parent\030\001 \001(\t" +
-      "R\006parent\022\024\n\005draft\030\002 \001(\tR\005draft\022C\n\010reques" +
-      "ts\030\003 \003(\0132\'.agni.v1.webapi.UpdateLexiconK" +
-      "eyRequestR\010requests\"P\n\036BatchUpdateLexico" +
-      "nKeysResponse\022.\n\004keys\030\001 \003(\0132\032.agni.v1.we" +
-      "bapi.LexiconKeyR\004keys*\325\001\n\rLexiconSource\022" +
-      "\036\n\032LEXICON_SOURCE_UNSPECIFIED\020\000\022\032\n\026LEXIC" +
-      "ON_SOURCE_BUILTIN\020\001\022\031\n\025LEXICON_SOURCE_SE" +
-      "RVER\020\002\022\032\n\026LEXICON_SOURCE_PROJECT\020\003\022\031\n\025LE" +
-      "XICON_SOURCE_DESIGN\020\004\022\032\n\026LEXICON_SOURCE_" +
-      "REQUEST\020\005\022\032\n\026LEXICON_SOURCE_LIBRARY\020\0062\367\022" +
-      "\n\016LexiconService\022N\n\rCreateLexicon\022$.agni" +
-      ".v1.webapi.CreateLexiconRequest\032\027.agni.v" +
-      "1.webapi.Lexicon\022H\n\nGetLexicon\022!.agni.v1" +
-      ".webapi.GetLexiconRequest\032\027.agni.v1.weba" +
-      "pi.Lexicon\022Y\n\014ListLexicons\022#.agni.v1.web" +
-      "api.ListLexiconsRequest\032$.agni.v1.webapi" +
-      ".ListLexiconsResponse\022e\n\020BatchGetLexicon" +
-      "s\022\'.agni.v1.webapi.BatchGetLexiconsReque" +
-      "st\032(.agni.v1.webapi.BatchGetLexiconsResp" +
-      "onse\022N\n\rUpdateLexicon\022$.agni.v1.webapi.U" +
-      "pdateLexiconRequest\032\027.agni.v1.webapi.Lex" +
-      "icon\022M\n\rDeleteLexicon\022$.agni.v1.webapi.D" +
-      "eleteLexiconRequest\032\026.google.protobuf.Em" +
-      "pty\022f\n\024GetLexiconAssignment\022+.agni.v1.we" +
-      "bapi.GetLexiconAssignmentRequest\032!.agni." +
-      "v1.webapi.LexiconAssignment\022w\n\026ListLexic" +
-      "onAssignments\022-.agni.v1.webapi.ListLexic" +
-      "onAssignmentsRequest\032..agni.v1.webapi.Li" +
-      "stLexiconAssignmentsResponse\022\203\001\n\032BatchGe" +
-      "tLexiconAssignments\0221.agni.v1.webapi.Bat" +
-      "chGetLexiconAssignmentsRequest\0322.agni.v1" +
-      ".webapi.BatchGetLexiconAssignmentsRespon" +
-      "se\022l\n\027CreateLexiconAssignment\022..agni.v1." +
-      "webapi.CreateLexiconAssignmentRequest\032!." +
-      "agni.v1.webapi.LexiconAssignment\022l\n\027Upda" +
-      "teLexiconAssignment\022..agni.v1.webapi.Upd" +
-      "ateLexiconAssignmentRequest\032!.agni.v1.we" +
-      "bapi.LexiconAssignment\022a\n\027DeleteLexiconA" +
-      "ssignment\022..agni.v1.webapi.DeleteLexicon" +
-      "AssignmentRequest\032\026.google.protobuf.Empt" +
-      "y\022\214\001\n\035BatchUpdateLexiconAssignments\0224.ag" +
-      "ni.v1.webapi.BatchUpdateLexiconAssignmen" +
-      "tsRequest\0325.agni.v1.webapi.BatchUpdateLe" +
-      "xiconAssignmentsResponse\022Q\n\rGetLexiconKe" +
-      "y\022$.agni.v1.webapi.GetLexiconKeyRequest\032" +
-      "\032.agni.v1.webapi.LexiconKey\022b\n\017ListLexic" +
-      "onKeys\022&.agni.v1.webapi.ListLexiconKeysR" +
-      "equest\032\'.agni.v1.webapi.ListLexiconKeysR" +
-      "esponse\022n\n\023BatchGetLexiconKeys\022*.agni.v1" +
-      ".webapi.BatchGetLexiconKeysRequest\032+.agn" +
-      "i.v1.webapi.BatchGetLexiconKeysResponse\022" +
-      "W\n\020CreateLexiconKey\022\'.agni.v1.webapi.Cre" +
-      "ateLexiconKeyRequest\032\032.agni.v1.webapi.Le" +
-      "xiconKey\022W\n\020UpdateLexiconKey\022\'.agni.v1.w" +
-      "ebapi.UpdateLexiconKeyRequest\032\032.agni.v1." +
-      "webapi.LexiconKey\022S\n\020DeleteLexiconKey\022\'." +
-      "agni.v1.webapi.DeleteLexiconKeyRequest\032\026" +
-      ".google.protobuf.Empty\022w\n\026BatchUpdateLex" +
-      "iconKeys\022-.agni.v1.webapi.BatchUpdateLex" +
-      "iconKeysRequest\032..agni.v1.webapi.BatchUp" +
-      "dateLexiconKeysResponse\022n\n\023GetEffectiveL" +
-      "exicon\022*.agni.v1.webapi.GetEffectiveLexi" +
-      "conRequest\032+.agni.v1.webapi.GetEffective" +
-      "LexiconResponse\022S\n\nExplainNet\022!.agni.v1." +
-      "webapi.ExplainNetRequest\032\".agni.v1.webap" +
-      "i.ExplainNetResponse\022b\n\017CompareLexicons\022" +
-      "&.agni.v1.webapi.CompareLexiconsRequest\032" +
-      "\'.agni.v1.webapi.CompareLexiconsResponse" +
-      "\022e\n\020RenderConvention\022\'.agni.v1.webapi.Re" +
-      "nderConventionRequest\032(.agni.v1.webapi.R" +
-      "enderConventionResponseB\267\001\n\037io.github.pa" +
-      "nyam.agni.v1.webapiB\014LexiconProtoP\001Z,git" +
-      "hub.com/panyam/agni/gen/go/agni/v1/webap" +
-      "i\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1\\Webap" +
-      "i\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020Agni::V" +
-      "1::Webapib\006proto3"
+      "nRequest\022\022\n\004name\030\001 \001(\tR\004name\"2\n\032ResetDef" +
+      "aultLexiconRequest\022\024\n\005draft\030\001 \001(\tR\005draft" +
+      "\"c\n\021LexiconAssignment\022\022\n\004name\030\001 \001(\tR\004nam" +
+      "e\022:\n\nassignment\030\002 \001(\0132\032.agni.v1.config.A" +
+      "ssignmentR\nassignment\"M\n\nLexiconKey\022\022\n\004n" +
+      "ame\030\001 \001(\tR\004name\022+\n\004spec\030\002 \001(\0132\027.agni.v1." +
+      "config.KeySpecR\004spec\"\211\001\n\035ListLexiconAssi" +
+      "gnmentsRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\033" +
+      "\n\tpage_size\030\002 \001(\005R\010pageSize\022\035\n\npage_toke" +
+      "n\030\003 \001(\tR\tpageToken\022\024\n\005draft\030\004 \001(\tR\005draft" +
+      "\"\215\001\n\036ListLexiconAssignmentsResponse\022C\n\013a" +
+      "ssignments\030\001 \003(\0132!.agni.v1.webapi.Lexico" +
+      "nAssignmentR\013assignments\022&\n\017next_page_to" +
+      "ken\030\002 \001(\tR\rnextPageToken\"G\n\033GetLexiconAs" +
+      "signmentRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005d" +
+      "raft\030\002 \001(\tR\005draft\"\202\001\n\026ListLexiconKeysReq" +
+      "uest\022\026\n\006parent\030\001 \001(\tR\006parent\022\033\n\tpage_siz" +
+      "e\030\002 \001(\005R\010pageSize\022\035\n\npage_token\030\003 \001(\tR\tp" +
+      "ageToken\022\024\n\005draft\030\004 \001(\tR\005draft\"q\n\027ListLe" +
+      "xiconKeysResponse\022.\n\004keys\030\001 \003(\0132\032.agni.v" +
+      "1.webapi.LexiconKeyR\004keys\022&\n\017next_page_t" +
+      "oken\030\002 \001(\tR\rnextPageToken\"@\n\024GetLexiconK" +
+      "eyRequest\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002" +
+      " \001(\tR\005draft\"g\n!BatchGetLexiconAssignment" +
+      "sRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005name" +
+      "s\030\002 \003(\tR\005names\022\024\n\005draft\030\003 \001(\tR\005draft\"i\n\"" +
+      "BatchGetLexiconAssignmentsResponse\022C\n\013as" +
+      "signments\030\001 \003(\0132!.agni.v1.webapi.Lexicon" +
+      "AssignmentR\013assignments\"\266\001\n\036CreateLexico" +
+      "nAssignmentRequest\022\026\n\006parent\030\001 \001(\tR\006pare" +
+      "nt\022#\n\rassignment_id\030\002 \001(\tR\014assignmentId\022" +
+      "A\n\nassignment\030\003 \001(\0132!.agni.v1.webapi.Lex" +
+      "iconAssignmentR\nassignment\022\024\n\005draft\030\004 \001(" +
+      "\tR\005draft\"\333\001\n\036UpdateLexiconAssignmentRequ" +
+      "est\022A\n\nassignment\030\001 \001(\0132!.agni.v1.webapi" +
+      ".LexiconAssignmentR\nassignment\022;\n\013update" +
+      "_mask\030\002 \001(\0132\032.google.protobuf.FieldMaskR" +
+      "\nupdateMask\022\024\n\005draft\030\003 \001(\tR\005draft\022#\n\rall" +
+      "ow_missing\030\004 \001(\010R\014allowMissing\"J\n\036Delete" +
+      "LexiconAssignmentRequest\022\022\n\004name\030\001 \001(\tR\004" +
+      "name\022\024\n\005draft\030\002 \001(\tR\005draft\"\240\001\n$BatchUpda" +
+      "teLexiconAssignmentsRequest\022\026\n\006parent\030\001 " +
+      "\001(\tR\006parent\022\024\n\005draft\030\002 \001(\tR\005draft\022J\n\010req" +
+      "uests\030\003 \003(\0132..agni.v1.webapi.UpdateLexic" +
+      "onAssignmentRequestR\010requests\"l\n%BatchUp" +
+      "dateLexiconAssignmentsResponse\022C\n\013assign" +
+      "ments\030\001 \003(\0132!.agni.v1.webapi.LexiconAssi" +
+      "gnmentR\013assignments\"`\n\032BatchGetLexiconKe" +
+      "ysRequest\022\026\n\006parent\030\001 \001(\tR\006parent\022\024\n\005nam" +
+      "es\030\002 \003(\tR\005names\022\024\n\005draft\030\003 \001(\tR\005draft\"M\n" +
+      "\033BatchGetLexiconKeysResponse\022.\n\004keys\030\001 \003" +
+      "(\0132\032.agni.v1.webapi.LexiconKeyR\004keys\"\214\001\n" +
+      "\027CreateLexiconKeyRequest\022\026\n\006parent\030\001 \001(\t" +
+      "R\006parent\022\025\n\006key_id\030\002 \001(\tR\005keyId\022,\n\003key\030\003" +
+      " \001(\0132\032.agni.v1.webapi.LexiconKeyR\003key\022\024\n" +
+      "\005draft\030\004 \001(\tR\005draft\"\277\001\n\027UpdateLexiconKey" +
+      "Request\022,\n\003key\030\001 \001(\0132\032.agni.v1.webapi.Le" +
+      "xiconKeyR\003key\022;\n\013update_mask\030\002 \001(\0132\032.goo" +
+      "gle.protobuf.FieldMaskR\nupdateMask\022\024\n\005dr" +
+      "aft\030\003 \001(\tR\005draft\022#\n\rallow_missing\030\004 \001(\010R" +
+      "\014allowMissing\"C\n\027DeleteLexiconKeyRequest" +
+      "\022\022\n\004name\030\001 \001(\tR\004name\022\024\n\005draft\030\002 \001(\tR\005dra" +
+      "ft\"\222\001\n\035BatchUpdateLexiconKeysRequest\022\026\n\006" +
+      "parent\030\001 \001(\tR\006parent\022\024\n\005draft\030\002 \001(\tR\005dra" +
+      "ft\022C\n\010requests\030\003 \003(\0132\'.agni.v1.webapi.Up" +
+      "dateLexiconKeyRequestR\010requests\"P\n\036Batch" +
+      "UpdateLexiconKeysResponse\022.\n\004keys\030\001 \003(\0132" +
+      "\032.agni.v1.webapi.LexiconKeyR\004keys*\325\001\n\rLe" +
+      "xiconSource\022\036\n\032LEXICON_SOURCE_UNSPECIFIE" +
+      "D\020\000\022\032\n\026LEXICON_SOURCE_BUILTIN\020\001\022\031\n\025LEXIC" +
+      "ON_SOURCE_SERVER\020\002\022\032\n\026LEXICON_SOURCE_PRO" +
+      "JECT\020\003\022\031\n\025LEXICON_SOURCE_DESIGN\020\004\022\032\n\026LEX" +
+      "ICON_SOURCE_REQUEST\020\005\022\032\n\026LEXICON_SOURCE_" +
+      "LIBRARY\020\0062\323\023\n\016LexiconService\022N\n\rCreateLe" +
+      "xicon\022$.agni.v1.webapi.CreateLexiconRequ" +
+      "est\032\027.agni.v1.webapi.Lexicon\022H\n\nGetLexic" +
+      "on\022!.agni.v1.webapi.GetLexiconRequest\032\027." +
+      "agni.v1.webapi.Lexicon\022Y\n\014ListLexicons\022#" +
+      ".agni.v1.webapi.ListLexiconsRequest\032$.ag" +
+      "ni.v1.webapi.ListLexiconsResponse\022e\n\020Bat" +
+      "chGetLexicons\022\'.agni.v1.webapi.BatchGetL" +
+      "exiconsRequest\032(.agni.v1.webapi.BatchGet" +
+      "LexiconsResponse\022N\n\rUpdateLexicon\022$.agni" +
+      ".v1.webapi.UpdateLexiconRequest\032\027.agni.v" +
+      "1.webapi.Lexicon\022M\n\rDeleteLexicon\022$.agni" +
+      ".v1.webapi.DeleteLexiconRequest\032\026.google" +
+      ".protobuf.Empty\022Z\n\023ResetDefaultLexicon\022*" +
+      ".agni.v1.webapi.ResetDefaultLexiconReque" +
+      "st\032\027.agni.v1.webapi.Lexicon\022f\n\024GetLexico" +
+      "nAssignment\022+.agni.v1.webapi.GetLexiconA" +
+      "ssignmentRequest\032!.agni.v1.webapi.Lexico" +
+      "nAssignment\022w\n\026ListLexiconAssignments\022-." +
+      "agni.v1.webapi.ListLexiconAssignmentsReq" +
+      "uest\032..agni.v1.webapi.ListLexiconAssignm" +
+      "entsResponse\022\203\001\n\032BatchGetLexiconAssignme" +
+      "nts\0221.agni.v1.webapi.BatchGetLexiconAssi" +
+      "gnmentsRequest\0322.agni.v1.webapi.BatchGet" +
+      "LexiconAssignmentsResponse\022l\n\027CreateLexi" +
+      "conAssignment\022..agni.v1.webapi.CreateLex" +
+      "iconAssignmentRequest\032!.agni.v1.webapi.L" +
+      "exiconAssignment\022l\n\027UpdateLexiconAssignm" +
+      "ent\022..agni.v1.webapi.UpdateLexiconAssign" +
+      "mentRequest\032!.agni.v1.webapi.LexiconAssi" +
+      "gnment\022a\n\027DeleteLexiconAssignment\022..agni" +
+      ".v1.webapi.DeleteLexiconAssignmentReques" +
+      "t\032\026.google.protobuf.Empty\022\214\001\n\035BatchUpdat" +
+      "eLexiconAssignments\0224.agni.v1.webapi.Bat" +
+      "chUpdateLexiconAssignmentsRequest\0325.agni" +
+      ".v1.webapi.BatchUpdateLexiconAssignments" +
+      "Response\022Q\n\rGetLexiconKey\022$.agni.v1.weba" +
+      "pi.GetLexiconKeyRequest\032\032.agni.v1.webapi" +
+      ".LexiconKey\022b\n\017ListLexiconKeys\022&.agni.v1" +
+      ".webapi.ListLexiconKeysRequest\032\'.agni.v1" +
+      ".webapi.ListLexiconKeysResponse\022n\n\023Batch" +
+      "GetLexiconKeys\022*.agni.v1.webapi.BatchGet" +
+      "LexiconKeysRequest\032+.agni.v1.webapi.Batc" +
+      "hGetLexiconKeysResponse\022W\n\020CreateLexicon" +
+      "Key\022\'.agni.v1.webapi.CreateLexiconKeyReq" +
+      "uest\032\032.agni.v1.webapi.LexiconKey\022W\n\020Upda" +
+      "teLexiconKey\022\'.agni.v1.webapi.UpdateLexi" +
+      "conKeyRequest\032\032.agni.v1.webapi.LexiconKe" +
+      "y\022S\n\020DeleteLexiconKey\022\'.agni.v1.webapi.D" +
+      "eleteLexiconKeyRequest\032\026.google.protobuf" +
+      ".Empty\022w\n\026BatchUpdateLexiconKeys\022-.agni." +
+      "v1.webapi.BatchUpdateLexiconKeysRequest\032" +
+      "..agni.v1.webapi.BatchUpdateLexiconKeysR" +
+      "esponse\022n\n\023GetEffectiveLexicon\022*.agni.v1" +
+      ".webapi.GetEffectiveLexiconRequest\032+.agn" +
+      "i.v1.webapi.GetEffectiveLexiconResponse\022" +
+      "S\n\nExplainNet\022!.agni.v1.webapi.ExplainNe" +
+      "tRequest\032\".agni.v1.webapi.ExplainNetResp" +
+      "onse\022b\n\017CompareLexicons\022&.agni.v1.webapi" +
+      ".CompareLexiconsRequest\032\'.agni.v1.webapi" +
+      ".CompareLexiconsResponse\022e\n\020RenderConven" +
+      "tion\022\'.agni.v1.webapi.RenderConventionRe" +
+      "quest\032(.agni.v1.webapi.RenderConventionR" +
+      "esponseB\267\001\n\037io.github.panyam.agni.v1.web" +
+      "apiB\014LexiconProtoP\001Z,github.com/panyam/a" +
+      "gni/gen/go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V" +
+      "1.Webapi\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Weba" +
+      "pi\\GPBMetadata\352\002\020Agni::V1::Webapib\006proto" +
+      "3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -566,134 +575,140 @@ public final class LexiconProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_DeleteLexiconRequest_descriptor,
         new java.lang.String[] { "Name", });
-    internal_static_agni_v1_webapi_LexiconAssignment_descriptor =
+    internal_static_agni_v1_webapi_ResetDefaultLexiconRequest_descriptor =
       getDescriptor().getMessageType(19);
+    internal_static_agni_v1_webapi_ResetDefaultLexiconRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_ResetDefaultLexiconRequest_descriptor,
+        new java.lang.String[] { "Draft", });
+    internal_static_agni_v1_webapi_LexiconAssignment_descriptor =
+      getDescriptor().getMessageType(20);
     internal_static_agni_v1_webapi_LexiconAssignment_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_LexiconAssignment_descriptor,
         new java.lang.String[] { "Name", "Assignment", });
     internal_static_agni_v1_webapi_LexiconKey_descriptor =
-      getDescriptor().getMessageType(20);
+      getDescriptor().getMessageType(21);
     internal_static_agni_v1_webapi_LexiconKey_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_LexiconKey_descriptor,
         new java.lang.String[] { "Name", "Spec", });
     internal_static_agni_v1_webapi_ListLexiconAssignmentsRequest_descriptor =
-      getDescriptor().getMessageType(21);
+      getDescriptor().getMessageType(22);
     internal_static_agni_v1_webapi_ListLexiconAssignmentsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListLexiconAssignmentsRequest_descriptor,
         new java.lang.String[] { "Parent", "PageSize", "PageToken", "Draft", });
     internal_static_agni_v1_webapi_ListLexiconAssignmentsResponse_descriptor =
-      getDescriptor().getMessageType(22);
+      getDescriptor().getMessageType(23);
     internal_static_agni_v1_webapi_ListLexiconAssignmentsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListLexiconAssignmentsResponse_descriptor,
         new java.lang.String[] { "Assignments", "NextPageToken", });
     internal_static_agni_v1_webapi_GetLexiconAssignmentRequest_descriptor =
-      getDescriptor().getMessageType(23);
+      getDescriptor().getMessageType(24);
     internal_static_agni_v1_webapi_GetLexiconAssignmentRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetLexiconAssignmentRequest_descriptor,
         new java.lang.String[] { "Name", "Draft", });
     internal_static_agni_v1_webapi_ListLexiconKeysRequest_descriptor =
-      getDescriptor().getMessageType(24);
+      getDescriptor().getMessageType(25);
     internal_static_agni_v1_webapi_ListLexiconKeysRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListLexiconKeysRequest_descriptor,
         new java.lang.String[] { "Parent", "PageSize", "PageToken", "Draft", });
     internal_static_agni_v1_webapi_ListLexiconKeysResponse_descriptor =
-      getDescriptor().getMessageType(25);
+      getDescriptor().getMessageType(26);
     internal_static_agni_v1_webapi_ListLexiconKeysResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_ListLexiconKeysResponse_descriptor,
         new java.lang.String[] { "Keys", "NextPageToken", });
     internal_static_agni_v1_webapi_GetLexiconKeyRequest_descriptor =
-      getDescriptor().getMessageType(26);
+      getDescriptor().getMessageType(27);
     internal_static_agni_v1_webapi_GetLexiconKeyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_GetLexiconKeyRequest_descriptor,
         new java.lang.String[] { "Name", "Draft", });
     internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsRequest_descriptor =
-      getDescriptor().getMessageType(27);
+      getDescriptor().getMessageType(28);
     internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsRequest_descriptor,
         new java.lang.String[] { "Parent", "Names", "Draft", });
     internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsResponse_descriptor =
-      getDescriptor().getMessageType(28);
+      getDescriptor().getMessageType(29);
     internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchGetLexiconAssignmentsResponse_descriptor,
         new java.lang.String[] { "Assignments", });
     internal_static_agni_v1_webapi_CreateLexiconAssignmentRequest_descriptor =
-      getDescriptor().getMessageType(29);
+      getDescriptor().getMessageType(30);
     internal_static_agni_v1_webapi_CreateLexiconAssignmentRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CreateLexiconAssignmentRequest_descriptor,
         new java.lang.String[] { "Parent", "AssignmentId", "Assignment", "Draft", });
     internal_static_agni_v1_webapi_UpdateLexiconAssignmentRequest_descriptor =
-      getDescriptor().getMessageType(30);
+      getDescriptor().getMessageType(31);
     internal_static_agni_v1_webapi_UpdateLexiconAssignmentRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_UpdateLexiconAssignmentRequest_descriptor,
         new java.lang.String[] { "Assignment", "UpdateMask", "Draft", "AllowMissing", });
     internal_static_agni_v1_webapi_DeleteLexiconAssignmentRequest_descriptor =
-      getDescriptor().getMessageType(31);
+      getDescriptor().getMessageType(32);
     internal_static_agni_v1_webapi_DeleteLexiconAssignmentRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_DeleteLexiconAssignmentRequest_descriptor,
         new java.lang.String[] { "Name", "Draft", });
     internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsRequest_descriptor =
-      getDescriptor().getMessageType(32);
+      getDescriptor().getMessageType(33);
     internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsRequest_descriptor,
         new java.lang.String[] { "Parent", "Draft", "Requests", });
     internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsResponse_descriptor =
-      getDescriptor().getMessageType(33);
+      getDescriptor().getMessageType(34);
     internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchUpdateLexiconAssignmentsResponse_descriptor,
         new java.lang.String[] { "Assignments", });
     internal_static_agni_v1_webapi_BatchGetLexiconKeysRequest_descriptor =
-      getDescriptor().getMessageType(34);
+      getDescriptor().getMessageType(35);
     internal_static_agni_v1_webapi_BatchGetLexiconKeysRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchGetLexiconKeysRequest_descriptor,
         new java.lang.String[] { "Parent", "Names", "Draft", });
     internal_static_agni_v1_webapi_BatchGetLexiconKeysResponse_descriptor =
-      getDescriptor().getMessageType(35);
+      getDescriptor().getMessageType(36);
     internal_static_agni_v1_webapi_BatchGetLexiconKeysResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchGetLexiconKeysResponse_descriptor,
         new java.lang.String[] { "Keys", });
     internal_static_agni_v1_webapi_CreateLexiconKeyRequest_descriptor =
-      getDescriptor().getMessageType(36);
+      getDescriptor().getMessageType(37);
     internal_static_agni_v1_webapi_CreateLexiconKeyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_CreateLexiconKeyRequest_descriptor,
         new java.lang.String[] { "Parent", "KeyId", "Key", "Draft", });
     internal_static_agni_v1_webapi_UpdateLexiconKeyRequest_descriptor =
-      getDescriptor().getMessageType(37);
+      getDescriptor().getMessageType(38);
     internal_static_agni_v1_webapi_UpdateLexiconKeyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_UpdateLexiconKeyRequest_descriptor,
         new java.lang.String[] { "Key", "UpdateMask", "Draft", "AllowMissing", });
     internal_static_agni_v1_webapi_DeleteLexiconKeyRequest_descriptor =
-      getDescriptor().getMessageType(38);
+      getDescriptor().getMessageType(39);
     internal_static_agni_v1_webapi_DeleteLexiconKeyRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_DeleteLexiconKeyRequest_descriptor,
         new java.lang.String[] { "Name", "Draft", });
     internal_static_agni_v1_webapi_BatchUpdateLexiconKeysRequest_descriptor =
-      getDescriptor().getMessageType(39);
+      getDescriptor().getMessageType(40);
     internal_static_agni_v1_webapi_BatchUpdateLexiconKeysRequest_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchUpdateLexiconKeysRequest_descriptor,
         new java.lang.String[] { "Parent", "Draft", "Requests", });
     internal_static_agni_v1_webapi_BatchUpdateLexiconKeysResponse_descriptor =
-      getDescriptor().getMessageType(40);
+      getDescriptor().getMessageType(41);
     internal_static_agni_v1_webapi_BatchUpdateLexiconKeysResponse_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_BatchUpdateLexiconKeysResponse_descriptor,

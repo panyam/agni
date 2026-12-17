@@ -221,34 +221,6 @@ type ProjectService struct {
 	designs *DesignService
 	// ruleSets lists the rule sets the server keeps, set by WithFolderRuleSets (agni issue 2599).
 	ruleSets func(context.Context) ([]*storepb.KeptRecord, error)
-	// defaultLibraries are the server's default libraries, set by WithDefaultLibraries (agni issue
-	// 2607).
-	defaultLibraries []string
-}
-
-// WithDefaultLibraries names the libraries a design reads under when its project names none, or when
-// it is in no project, each "libraries/{library}" (agni issue 2607). A name that is not a library's
-// is INVALID_ARGUMENT. A library need not exist yet, as a project's need not.
-func (s *ProjectService) WithDefaultLibraries(names []string) (*ProjectService, error) {
-	libs, err := keptNames(librariesKind, names)
-	if err != nil {
-		return nil, fmt.Errorf("the server's default libraries: %w", err)
-	}
-	s.defaultLibraries = libs
-	return s, nil
-}
-
-// DefaultLibraries returns the server's default libraries, in order.
-func (s *ProjectService) DefaultLibraries() []string { return slices.Clone(s.defaultLibraries) }
-
-// LibrariesFor returns the libraries a design in p reads under before its own: p's default libraries,
-// or the server's when p names none. A nil p is a design in no project, which reads under the
-// server's.
-func (s *ProjectService) LibrariesFor(p *webapi.Project) []string {
-	if libs := p.GetDefaultLibraries(); len(libs) > 0 {
-		return slices.Clone(libs)
-	}
-	return slices.Clone(s.defaultLibraries)
 }
 
 // ProjectRecords keeps the projects a server stores, each a title and its default packs (agni issue
@@ -445,10 +417,6 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 	if err != nil {
 		return nil, err
 	}
-	libs, err := keptNames(librariesKind, req.GetProject().GetDefaultLibraries())
-	if err != nil {
-		return nil, err
-	}
 	if err := checkReadConfig(req.GetProject().GetReadConfig()); err != nil {
 		return nil, err
 	}
@@ -463,7 +431,7 @@ func (s *ProjectService) CreateProject(ctx context.Context, req *webapi.CreatePr
 		} else if !errors.Is(err, ErrNotFound) {
 			return err
 		}
-		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), DefaultRuleSets: packs, DefaultLibraries: libs,
+		p = &webapi.Project{Name: name, Title: orID(req.GetProject().GetTitle(), id), DefaultRuleSets: packs,
 			ReadConfig: nilIfEmptyRead(req.GetProject().GetReadConfig()), CheckConfig: nilIfEmptyCheck(req.GetProject().GetCheckConfig())}
 		return s.records.Create(ctx, id, p)
 	})
@@ -482,7 +450,7 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 	}
 	paths := req.GetUpdateMask().GetPaths()
 	if len(paths) == 0 {
-		paths = []string{"title", "default_rule_sets", "default_libraries"}
+		paths = []string{"title", "default_rule_sets"}
 	}
 	return s.records.Update(ctx, id, func(p *webapi.Project) error {
 		var err error
@@ -492,10 +460,6 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 				p.Title = orID(req.GetProject().GetTitle(), id)
 			case "default_rule_sets":
 				if p.DefaultRuleSets, err = keptNames(ruleSetsKind, req.GetProject().GetDefaultRuleSets()); err != nil {
-					return err
-				}
-			case "default_libraries":
-				if p.DefaultLibraries, err = keptNames(librariesKind, req.GetProject().GetDefaultLibraries()); err != nil {
 					return err
 				}
 			case "read_config":
@@ -509,7 +473,7 @@ func (s *ProjectService) UpdateProject(ctx context.Context, req *webapi.UpdatePr
 				}
 				p.CheckConfig = nilIfEmptyCheck(req.GetProject().GetCheckConfig())
 			default:
-				return fmt.Errorf("%w: update_mask names %q; a stored project's title, default_rule_sets, default_libraries, read_config and check_config can change", ErrInvalidArgument, f)
+				return fmt.Errorf("%w: update_mask names %q; a stored project's title, default_rule_sets, read_config and check_config can change", ErrInvalidArgument, f)
 			}
 		}
 		return nil

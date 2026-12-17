@@ -3,22 +3,22 @@ title: "What a design reads under"
 description: "How a design names each artifact it reads under by kind, and how a read resolves each one from the request, the design or its project."
 ---
 
-This page sets out mission #2637's model. It replaces the library as a stored container with typed
-references, one per kind of artifact. Its questions are decided, under "Decided" at the end. agni
-issues 2677 and 2678 built the resources, `ReadConfig` and `CheckConfig`, their resolution, `agni
-config push`, and a page per resource. Libraries still work beside them, and a read layers what a
-`ReadConfig` names after its libraries. Converting stored libraries and removing `libraries/` is
-agni issue 2692, and `lexicons/default` is agni issue 2679. "What exists today" says what changes.
+A design names each artifact it reads under by kind. A project, a design and a request each carry a
+`ReadConfig` for the kinds that change the model, and a `CheckConfig` for the kinds that calculate
+over it. agni issues 2677 and 2678 built the resources, their resolution, `agni config push`, and a
+page per resource. agni issue 2692 removed libraries, and a server converts any it still keeps when
+it starts. "What exists today" lists the rest.
 
 ## Two libraries, one BOM
 
-Picture a board that reads under two libraries, `lab` and `erp-bom`, and both map a BOM. The board
-reads its BOM under `erp-bom`'s mapping, because that library comes later in the list. Nothing on
-the design says so. When `erp-bom` names a column the BOM lacks, the check fails, and until agni
-issue 2646 the error named neither library.
+Picture a board that read under two libraries, `lab` and `erp-bom`, where both mapped a BOM. The
+board read its BOM under `erp-bom`'s mapping, because that library came later in the list. Nothing
+on the design said so. When `erp-bom` named a column the BOM lacked, the check failed, and until
+agni issue 2646 the error named neither library.
 
-A library holds every model-changing kind in one record, and a design lists several libraries. Two
-libraries can then each hold a BOM mapping, and the list's order decides which one applies.
+A library held every model-changing kind in one record, and a design listed several libraries. Two
+libraries could each hold a BOM mapping, and the list's order decided which one applied. A
+`ReadConfig` names one BOM mapping, so the question has one answer.
 
 ## Two kinds of artifact
 
@@ -79,7 +79,7 @@ the mapping the design reads under now and under the draft's. The draft's `bom` 
 designator whose line changed, as `R1 quantity "" → 3`. A design that takes its mapping from its own
 descriptor or from another resource adds no rows, since the draft changes nothing it reads. A draft
 mapping that names a column the BOM lacks gives one `read` row with the error, and the try goes on
-with the other designs. A library's draft that puts a mapping gets the same table (agni 2648).
+with the other designs.
 
 A lexicon's assignments set only keys it declares, and both sit in one resource. Approved parts look
 up a BOM line by the mapping's `part_number_column`, which crosses two resources. A read with an
@@ -125,33 +125,41 @@ layering files on a file system.
 The read records each resolved reference at its version. A snapshot's identity is the design's
 content and those versions. A check's results are keyed by the snapshot and the versions of its
 rule sets and modules. A report records both, so a later read can say what changed since. Freezing a
-design pins every resolved reference at its version, as freezing pins libraries today.
+design pins every resolved reference at its version, in the design's own `ReadConfig`.
 
 A change to a project's lexicon reaches every design that does not set its own. Nothing is copied
 into the design on first use.
 
 ## What exists today
 
-| Today | Proposed |
-|---|---|
-| `libraries/{library}` holds symbols, modules, BOM mapping, lexicon and approved parts | each is a resource of its own |
-| `Design.libraries` and `Project.default_libraries`, in order | `ReadConfig` on each, one field per kind |
-| a later library's single-valued section silently replaces an earlier one's | one reference per single-valued kind, so no conflict can arise |
-| `rulesets/{rule_set}`, named by `Project.default_rule_sets` and a request | the same resource, named by `CheckConfig` |
-| `lib:` modules live in a library | `modules/{module}`, named by `CheckConfig` |
-| a library's draft spans its sections | a draft belongs to one resource |
+| Kind | Resource | Named by |
+|---|---|---|
+| lexicon | `lexicons/{lexicon}` | `ReadConfig.lexicon` |
+| BOM mapping | `bomMappings/{mapping}` | `ReadConfig.bom_mapping` |
+| approved parts | `partLists/{list}` | `ReadConfig.part_list` |
+| symbol packs | `symbolPacks/{pack}` | `ReadConfig.symbol_packs` |
+| rule sets | `rulesets/{rule_set}` | `CheckConfig.rule_sets`, `Project.default_rule_sets` and a request |
+| Datalog modules | `modules/{module}` | `CheckConfig.modules` |
 
-agni has no public clients, so the change takes no deprecation release.
-- Each library becomes one resource per section it holds, named after the library: `lab`'s
-  lexicon becomes `lexicons/lab`.
-- A design's `libraries` become its `ReadConfig`. Where two libraries held one single-valued
-  section, the later one's reference is kept, which is what the read uses today, and the migration
-  lists each such design.
-- A `project.yaml` keeps its sections. A push or an import writes each section into its resource.
+- `libraries/{library}`, `LibraryService`, `Design.libraries` and `Project.default_libraries` are
+  gone (agni issue 2692). A report names what it read in `read_config`, and `read_config_changed`
+  lists each record whose version has moved since.
+- A server converts each library it still keeps when it starts. `lab` becomes `lexicons/lab`,
+  `bomMappings/lab`, `partLists/lab`, `symbolPacks/lab` and on for each symbol folder, and a module
+  per `lib:` module. Each design and project that named `lab` reads under them in its `ReadConfig`.
+  Where two libraries held one single-valued kind, the later one's reference is kept, as the read
+  used it. Then the server deletes the library, so the next start finds none.
+- `lexicons/default` holds the built-in vocabulary, and the server's default `ReadConfig` names it
+  (agni issue 2679). The server makes it at start when it is missing. `agni config reset-lexicon`
+  writes the release's built-in vocabulary into a draft of it, to try and commit on its page.
+- `agni serve` takes no conventions, profiles or default libraries at start (agni issue 456). A
+  server reads every design under its read config, and `lexicons/default` when nothing names one.
+- A `project.yaml` keeps its sections. `agni config push` writes each one into its resource, and
+  `PackDraftService.RenderPack` writes a lexicon, a BOM mapping, a part list or a rule set back out as
+  yaml.
 
-The library page's sections become one page per resource, on the same `packpage.tsx` frame. The
-design page's "Reads under" section shows the resolved `ReadConfig`, with where each field came
-from.
+Each resource has a page on the `packpage.tsx` frame. The design page's "Reads under" section shows
+the resolved `ReadConfig`, with where each field came from.
 
 ## Decided
 

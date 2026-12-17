@@ -485,8 +485,8 @@ java.lang.String defaultValue);
 
   /**
    * <pre>
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    * </pre>
    *
@@ -496,8 +496,8 @@ java.lang.String defaultValue);
       getApprovedPartsList();
   /**
    * <pre>
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    * </pre>
    *
@@ -506,8 +506,8 @@ java.lang.String defaultValue);
   io.github.panyam.agni.v1.ir.ApprovedPart getApprovedParts(int index);
   /**
    * <pre>
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    * </pre>
    *
@@ -516,8 +516,8 @@ java.lang.String defaultValue);
   int getApprovedPartsCount();
   /**
    * <pre>
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    * </pre>
    *
@@ -527,8 +527,8 @@ java.lang.String defaultValue);
       getApprovedPartsOrBuilderList();
   /**
    * <pre>
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    * </pre>
    *

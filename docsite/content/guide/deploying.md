@@ -535,8 +535,9 @@ or is revoked.
 
 An import is a copy, and the importer decides that everyone on the server may read it.
 
-- A design whose `design.yaml` extends a `project.yaml` brings the project along as a library and a
-  rule set, open to everyone too. Each re-import moves both to the commit's project.
+- A design whose `design.yaml` extends a `project.yaml` brings the project's sections along as
+  resources and a rule set, open to everyone too. Each re-import replaces them with the commit's
+  project.
 - An operator's grant lets someone read a repo's mounts, but holds no token. Their import still asks
   them to connect GitHub.
 - A design imported from a branch, or from no ref, notices a push through the App's webhook (agni
@@ -625,6 +626,12 @@ projects:
 
 Each entry does what the matching command does.
 
+- A `libraries:` entry reads the `project.yaml` in its linked folder. It keeps the reading sections
+  as resources under the entry's id, `lexicons/house`, `bomMappings/house`, `partLists/house`,
+  `symbolPacks/house` and a module per `lib:` module, as `agni config push` makes them (agni issue
+  2692). A start after the folder changed replaces each resource whose content differs.
+- A design's `libraries:` names the plan's entries in order. The design's read config names what
+  they keep, and a later entry's lexicon, BOM mapping or part list replaces an earlier one's.
 - A connection names where its secret is, as `env:` or `file:`, and never holds one. The file can
   sit in a ConfigMap or in Git.
 - A connection's `kind` is `github-app` with `app_id`, `installation_id` and `key`, or
@@ -674,8 +681,8 @@ bootstrap: designs/alice-test, designs/psu are in the store but not in bootstrap
 
 With `prune: true` at the top of the file, the next start deletes them.
 
-- Prune covers designs, their artifacts, libraries, rule sets and projects. It never deletes a
-  connection or a mount.
+- Prune covers designs, their artifacts, rule sets and projects. It never deletes a connection, a
+  mount, or a resource a `libraries:` entry kept.
 - A companion that a named entry's link brought in counts as named, so a prune keeps it. Its source
   names that entry as `companion_of` (agni issue 1890).
 - Bootstrap makes no reports. `agni reports create` still makes one when someone asks.

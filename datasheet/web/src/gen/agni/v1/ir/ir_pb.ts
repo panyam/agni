@@ -229,8 +229,8 @@ export type Design = Message<"agni.v1.ir.Design"> & {
   prov?: Provenance | undefined;
 
   /**
-   * approved_parts are the parts the design's libraries approve, each with every maker part it may
-   * be built with (agni issue 2503). The read stamps them from its libraries, so every engine judges
+   * approved_parts are the parts the design's part list approves, each with every maker part it may
+   * be built with (agni issue 2503). The read stamps them from its part list, so every engine judges
    * a placement against each approved source.
    *
    * @generated from field: repeated agni.v1.ir.ApprovedPart approved_parts = 19;
@@ -1890,7 +1890,7 @@ export type ApprovedPart = Message<"agni.v1.ir.ApprovedPart"> & {
   sources: PartSource[];
 
   /**
-   * id names the part within its library, "libraries/{library}/approvedParts/{id}" (agni issue
+   * id names the part within its part list, "partLists/{list}/parts/{id}" (agni issue
    * 2645). Empty means part_number, path-escaped, so a "/" in a part number reads as "%2F".
    *
    * @generated from field: string id = 3;

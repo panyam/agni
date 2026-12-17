@@ -20,6 +20,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/lib"
 )
 
@@ -30,7 +31,45 @@ func configCmd() *cobra.Command {
 		Use:   "config",
 		Short: "Keep a project.yaml's sections on a server, each as a resource of its kind",
 	}
-	cmd.AddCommand(configPushCmd())
+	cmd.AddCommand(configPushCmd(), configResetLexiconCmd())
+	return cmd
+}
+
+// configResetLexiconCmd is `agni config reset-lexicon`, which writes the server's built-in vocabulary
+// into a draft of lexicons/default (agni issue 2679).
+func configResetLexiconCmd() *cobra.Command {
+	var remoteURL, draft string
+	cmd := &cobra.Command{
+		Use:   "reset-lexicon",
+		Short: "Write the server's built-in vocabulary into a draft of lexicons/default",
+		Long: `reset-lexicon writes the server's own built-in vocabulary into a draft of lexicons/default. A
+release can ship a newer vocabulary, and a team may have edited lexicons/default. The draft lets
+someone try the release's vocabulary on every design on the lexicon's page, then commit or discard
+it. A server that holds no lexicons/default makes it at once, with no draft.`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if remoteURL == "" {
+				return errors.New("agni config reset-lexicon needs --remote, the URL of an agni serve started with --store")
+			}
+			r, err := dialRemote(cmd.Context(), remoteURL)
+			if err != nil {
+				return err
+			}
+			name := service.DefaultLexicon + "/drafts/" + draft
+			l, err := webapiconnect.NewLexiconServiceClient(r.http, r.url).ResetDefaultLexicon(cmd.Context(), &webapi.ResetDefaultLexiconRequest{Draft: name})
+			if err != nil {
+				return err
+			}
+			if l.GetHash() != "" {
+				fmt.Fprintf(cmd.OutOrStdout(), "made %s from the built-in vocabulary\n", service.DefaultLexicon)
+				return nil
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "wrote the built-in vocabulary into %s; try and commit it on %s's page\n", name, service.DefaultLexicon)
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps lexicons/default, such as http://localhost:8080 (required)")
+	cmd.Flags().StringVar(&draft, "draft", "builtin", "the draft's id under lexicons/default/drafts/")
 	return cmd
 }
 
@@ -98,31 +137,27 @@ func newConfigPusher(r *remoteServer, out io.Writer) *configPusher {
 	}
 }
 
+// pushedSections names what sections kept: the read config its reading sections became and the
+// modules its lib folders became.
+type pushedSections struct {
+	read    *webapi.ReadConfig
+	modules []string
+}
+
+// readConfig is the read config p kept, or nil for a nil p.
+func (p *pushedSections) readConfig() *webapi.ReadConfig {
+	if p == nil {
+		return nil
+	}
+	return p.read
+}
+
 // push writes each section p declares, in the order a read applies them, then its rule set.
 func (c *configPusher) push(ctx context.Context, p localProject, dir, id string) error {
-	cfg := p.record.GetConfig()
-	if err := c.symbolPackSections(ctx, p, id, cfg.GetSymbolPathUris()); err != nil {
+	if _, err := c.sections(ctx, p, dir, id); err != nil {
 		return err
 	}
-	if lex := cfg.GetConventions().GetLexicon(); lex != nil {
-		if err := c.lexicon(ctx, id, p.title, lex); err != nil {
-			return err
-		}
-	}
-	if m := cfg.GetBom(); m != nil {
-		if err := c.bomMapping(ctx, id, p.title, m); err != nil {
-			return err
-		}
-	}
-	if parts := cfg.GetApprovedParts(); len(parts) > 0 {
-		if err := c.partList(ctx, id, p.title, parts); err != nil {
-			return err
-		}
-	}
-	if err := c.moduleSections(ctx, dir, cfg.GetLibraryUris(), cfg.GetLibraryModules()); err != nil {
-		return err
-	}
-	if hasRuleSetPart(cfg) {
+	if hasRuleSetPart(p.record.GetConfig()) {
 		v, err := retryUpload(ctx, c.up, p.files, func() (keptView, error) {
 			return c.ruleSets.importFiles(ctx, id, p.title, p.files.files)
 		})
@@ -132,6 +167,46 @@ func (c *configPusher) push(ctx context.Context, p localProject, dir, id string)
 		c.say("rule set", v.name, "kept")
 	}
 	return nil
+}
+
+// sections writes each reading section and lib folder p declares, in the order a read applies them,
+// and returns what it kept (agni issue 2692).
+func (c *configPusher) sections(ctx context.Context, p localProject, dir, id string) (pushedSections, error) {
+	var out pushedSections
+	read := &webapi.ReadConfig{}
+	cfg := p.record.GetConfig()
+	packs, err := c.symbolPackSections(ctx, p, id, cfg.GetSymbolPathUris())
+	if err != nil {
+		return out, err
+	}
+	read.SymbolPacks = packs
+	if lex := cfg.GetConventions().GetLexicon(); lex != nil {
+		if err := c.lexicon(ctx, id, p.title, lex); err != nil {
+			return out, err
+		}
+		read.Lexicon = "lexicons/" + id
+	}
+	if m := cfg.GetBom(); m != nil {
+		if err := c.bomMapping(ctx, id, p.title, m); err != nil {
+			return out, err
+		}
+		read.BomMapping = "bomMappings/" + id
+	}
+	if parts := cfg.GetApprovedParts(); len(parts) > 0 {
+		if err := c.partList(ctx, id, p.title, parts); err != nil {
+			return out, err
+		}
+		read.PartList = "partLists/" + id
+	}
+	mods, err := c.moduleSections(ctx, dir, cfg.GetLibraryUris(), cfg.GetLibraryModules())
+	if err != nil {
+		return out, err
+	}
+	if !proto.Equal(read, &webapi.ReadConfig{}) {
+		out.read = read
+	}
+	out.modules = mods
+	return out, nil
 }
 
 func (c *configPusher) say(kind, name, what string) {
@@ -256,31 +331,33 @@ func sameParts(had []*webapi.ApprovedPart, want []*ir.ApprovedPart) bool {
 
 // symbolPackSections keeps each symbols folder as a symbol pack: a folder in the project as the pack's
 // own files, keyed by their path under it, and a mount:// folder as the pack's folder.
-func (c *configPusher) symbolPackSections(ctx context.Context, p localProject, id string, folders []string) error {
+func (c *configPusher) symbolPackSections(ctx context.Context, p localProject, id string, folders []string) ([]string, error) {
+	var names []string
 	for i, folder := range folders {
 		packID := id
 		if i > 0 {
 			packID = fmt.Sprintf("%s-%d", id, i+1)
 		}
 		name := "symbolPacks/" + packID
+		names = append(names, name)
 		if strings.Contains(folder, "://") {
 			_, err := c.symbolPacks.GetSymbolPack(ctx, &webapi.GetSymbolPackRequest{Name: name})
 			switch {
 			case isNotFound(err):
 				if _, err := c.symbolPacks.CreateSymbolPack(ctx, &webapi.CreateSymbolPackRequest{SymbolPackId: packID, SymbolPack: &webapi.SymbolPack{Title: p.title, Config: &webapi.SymbolPackConfig{Folder: folder}}}); err != nil {
-					return fmt.Errorf("%s: %w", name, err)
+					return nil, fmt.Errorf("%s: %w", name, err)
 				}
 				c.say("symbol pack", name, "created")
 				continue
 			case err != nil:
-				return fmt.Errorf("%s: %w", name, err)
+				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 			draft := draftName(name)
 			if _, err := c.symbolPacks.UpdateSymbolPack(ctx, &webapi.UpdateSymbolPackRequest{SymbolPack: &webapi.SymbolPack{Name: name, Config: &webapi.SymbolPackConfig{Folder: folder}}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}, Draft: draft}); err != nil {
-				return fmt.Errorf("%s: %w", name, err)
+				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 			if err := c.commitDraft(ctx, draft); err != nil {
-				return fmt.Errorf("%s: %w", name, err)
+				return nil, fmt.Errorf("%s: %w", name, err)
 			}
 			c.say("symbol pack", name, "updated")
 			continue
@@ -297,17 +374,17 @@ func (c *configPusher) symbolPackSections(ctx context.Context, p localProject, i
 		if _, err := retryUpload(ctx, c.up, files, func() (*webapi.SymbolPack, error) {
 			return c.symbolPacks.ImportSymbolPackFiles(ctx, &webapi.ImportSymbolPackFilesRequest{SymbolPackId: packID, Title: p.title, Files: files.files})
 		}); err != nil {
-			return fmt.Errorf("%s: %w", name, err)
+			return nil, fmt.Errorf("%s: %w", name, err)
 		}
 		c.say("symbol pack", name, fmt.Sprintf("kept, %d symbols", len(files.files)))
 	}
-	return nil
+	return names, nil
 }
 
 // moduleSections keeps each module the lib folders hold, and each module sent as a value, as
 // modules/{path}. A module's docs have no home on the server yet (agni issue 2692), so they are
-// noted and left out.
-func (c *configPusher) moduleSections(ctx context.Context, dir string, folders []string, values []*webapi.LibraryModule) error {
+// noted and left out. It returns each module's name.
+func (c *configPusher) moduleSections(ctx context.Context, dir string, folders []string, values []*webapi.LibraryModule) ([]string, error) {
 	mods := append([]*webapi.LibraryModule(nil), values...)
 	docs := 0
 	for _, folder := range folders {
@@ -317,7 +394,7 @@ func (c *configPusher) moduleSections(ctx context.Context, dir string, folders [
 		}
 		read, d, err := lib.Read(os.DirFS(filepath.Join(dir, filepath.FromSlash(folder))))
 		if err != nil {
-			return fmt.Errorf("lib %s: %w", folder, err)
+			return nil, fmt.Errorf("lib %s: %w", folder, err)
 		}
 		docs += len(d)
 		for _, m := range read {
@@ -327,12 +404,14 @@ func (c *configPusher) moduleSections(ctx context.Context, dir string, folders [
 	if docs > 0 {
 		fmt.Fprintf(os.Stderr, "note: the lib folders hold %d module docs, which a module on the server does not keep yet\n", docs)
 	}
+	var names []string
 	for _, m := range mods {
 		if err := c.module(ctx, m); err != nil {
-			return err
+			return nil, err
 		}
+		names = append(names, "modules/"+m.GetPath())
 	}
-	return nil
+	return names, nil
 }
 
 func (c *configPusher) module(ctx context.Context, m *webapi.LibraryModule) error {

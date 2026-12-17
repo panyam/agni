@@ -12,8 +12,7 @@ projects creates projects on an agni serve started with `--store`, and moves ser
 | [add](#agni-projects-add) | Move the series of each design into a project, each design as `<id>`, `designs/<id>` or `series/<id>@<n>` |
 | [config](#agni-projects-config) | Set what the project's designs read and are checked under, by kind |
 | [create](#agni-projects-create) | Make a project listing no designs; the server assigns its id when none is given |
-| [get](#agni-projects-get) | Print a project's series, default libraries and default rule sets, one per line |
-| [libraries](#agni-projects-libraries) | Set the libraries every design in the project reads under, in order |
+| [get](#agni-projects-get) | Print a project's series, default rule sets and configs, one per line |
 | [rulesets](#agni-projects-rulesets) | Set the rule sets a check of the project's designs applies first, in order |
 
 | Flag | Default | What it does |
@@ -59,7 +58,7 @@ Make a project listing no designs; the server assigns its id when none is given
 
 ## agni projects get
 
-Print a project's series, default libraries and default rule sets, one per line
+Print a project's series, default rule sets and configs, one per line
 
 `agni projects get <project>`
 
@@ -67,19 +66,9 @@ Print a project's series, default libraries and default rule sets, one per line
 |---|---|---|
 | `--remote` string |  | the agni serve that keeps the projects, such as http://localhost:8080 (required) |
 
-## agni projects libraries
-
-libraries replaces the project's default libraries with the ones named, each as `<id>` or `libraries/<id>`, in the order they layer (agni issue 2607). Every design in the project reads under them, before its own libraries, so a design's own library wins where the two set the same thing. Naming none clears the list, and the project's designs then read under the server's default libraries, agni serve `--default-library`.
-
-`agni projects libraries <project> [<library>...]`
-
-| Flag | Default | What it does |
-|---|---|---|
-| `--remote` string |  | the agni serve that keeps the projects, such as http://localhost:8080 (required) |
-
 ## agni projects rulesets
 
-rulesets replaces the project's default rule sets with the ones named, each as `<id>` or `rulesets/<id>`, in the order they layer (agni issues 1704, 2451). A check, a review or a report of one of the project's designs applies them after the design's libraries, before the rule sets it names. Naming none clears the list.
+rulesets replaces the project's default rule sets with the ones named, each as `<id>` or `rulesets/<id>`, in the order they layer (agni issues 1704, 2451). A check, a review or a report of one of the project's designs applies them before the rule sets it names. Naming none clears the list.
 
 `agni projects rulesets <project> [<rule set>...]`
 

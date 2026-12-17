@@ -8,8 +8,9 @@ package io.github.panyam.agni.v1.webapi;
 /**
  * <pre>
  * Report is one check of a stored design against rule sets, kept under the design (agni issues 1704,
- * 2451). It records the design's content hash and the hash of each library and rule set as they were
- * when it ran, so a later read can say the run is on earlier files or earlier rules.
+ * 2451). It records the design's content hash, the version of each record its read config named,
+ * and the hash of each rule set as they were when it ran, so a later read can say the run is on
+ * earlier files or earlier rules.
  * </pre>
  *
  * Protobuf type {@code agni.v1.webapi.Report}
@@ -38,17 +39,17 @@ private static final long serialVersionUID = 0L;
     project_ = "";
     designHash_ = "";
     revision_ = "";
-    libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    libraryHashes_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    librariesChanged_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
     ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     ruleSetHashes_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     ruleSetsChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    readConfigChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    modules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    modulesChanged_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
@@ -69,8 +70,6 @@ private static final long serialVersionUID = 0L;
     switch (number) {
       case 11:
         return internalGetSourceVersions();
-      case 17:
-        return internalGetLibraryVersions();
       case 21:
         return internalGetRuleSetVersions();
       default:
@@ -499,272 +498,6 @@ java.lang.String defaultValue) {
     }
   }
 
-  public static final int LIBRARIES_FIELD_NUMBER = 14;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList libraries_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @return A list containing the libraries.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getLibrariesList() {
-    return libraries_;
-  }
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @return The count of libraries.
-   */
-  public int getLibrariesCount() {
-    return libraries_.size();
-  }
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @param index The index of the element to return.
-   * @return The libraries at the given index.
-   */
-  public java.lang.String getLibraries(int index) {
-    return libraries_.get(index);
-  }
-  /**
-   * <pre>
-   * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-   * (agni issue 2451). Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraries at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getLibrariesBytes(int index) {
-    return libraries_.getByteString(index);
-  }
-
-  public static final int LIBRARY_HASHES_FIELD_NUMBER = 15;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList libraryHashes_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @return A list containing the libraryHashes.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getLibraryHashesList() {
-    return libraryHashes_;
-  }
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @return The count of libraryHashes.
-   */
-  public int getLibraryHashesCount() {
-    return libraryHashes_.size();
-  }
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @param index The index of the element to return.
-   * @return The libraryHashes at the given index.
-   */
-  public java.lang.String getLibraryHashes(int index) {
-    return libraryHashes_.get(index);
-  }
-  /**
-   * <pre>
-   * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-   * </pre>
-   *
-   * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the libraryHashes at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getLibraryHashesBytes(int index) {
-    return libraryHashes_.getByteString(index);
-  }
-
-  public static final int LIBRARIES_CHANGED_FIELD_NUMBER = 16;
-  @SuppressWarnings("serial")
-  private com.google.protobuf.LazyStringArrayList librariesChanged_ =
-      com.google.protobuf.LazyStringArrayList.emptyList();
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @return A list containing the librariesChanged.
-   */
-  public com.google.protobuf.ProtocolStringList
-      getLibrariesChangedList() {
-    return librariesChanged_;
-  }
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @return The count of librariesChanged.
-   */
-  public int getLibrariesChangedCount() {
-    return librariesChanged_.size();
-  }
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @param index The index of the element to return.
-   * @return The librariesChanged at the given index.
-   */
-  public java.lang.String getLibrariesChanged(int index) {
-    return librariesChanged_.get(index);
-  }
-  /**
-   * <pre>
-   * libraries_changed names each library whose hash differs now from what the run read, or which is
-   * gone. Computed on every read. Output only.
-   * </pre>
-   *
-   * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-   * @param index The index of the value to return.
-   * @return The bytes of the librariesChanged at the given index.
-   */
-  public com.google.protobuf.ByteString
-      getLibrariesChangedBytes(int index) {
-    return librariesChanged_.getByteString(index);
-  }
-
-  public static final int LIBRARY_VERSIONS_FIELD_NUMBER = 17;
-  private static final class LibraryVersionsDefaultEntryHolder {
-    static final com.google.protobuf.MapEntry<
-        java.lang.String, java.lang.String> defaultEntry =
-            com.google.protobuf.MapEntry
-            .<java.lang.String, java.lang.String>newDefaultInstance(
-                io.github.panyam.agni.v1.webapi.DesignsProto.internal_static_agni_v1_webapi_Report_LibraryVersionsEntry_descriptor, 
-                com.google.protobuf.WireFormat.FieldType.STRING,
-                "",
-                com.google.protobuf.WireFormat.FieldType.STRING,
-                "");
-  }
-  @SuppressWarnings("serial")
-  private com.google.protobuf.MapField<
-      java.lang.String, java.lang.String> libraryVersions_;
-  private com.google.protobuf.MapField<java.lang.String, java.lang.String>
-  internalGetLibraryVersions() {
-    if (libraryVersions_ == null) {
-      return com.google.protobuf.MapField.emptyMapField(
-          LibraryVersionsDefaultEntryHolder.defaultEntry);
-    }
-    return libraryVersions_;
-  }
-  public int getLibraryVersionsCount() {
-    return internalGetLibraryVersions().getMap().size();
-  }
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  @java.lang.Override
-  public boolean containsLibraryVersions(
-      java.lang.String key) {
-    java.util.Objects.requireNonNull(key, "map key");
-    return internalGetLibraryVersions().getMap().containsKey(key);
-  }
-  /**
-   * Use {@link #getLibraryVersionsMap()} instead.
-   */
-  @java.lang.Override
-  @java.lang.Deprecated
-  public java.util.Map<java.lang.String, java.lang.String> getLibraryVersions() {
-    return getLibraryVersionsMap();
-  }
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  @java.lang.Override
-  public java.util.Map<java.lang.String, java.lang.String> getLibraryVersionsMap() {
-    return internalGetLibraryVersions().getMap();
-  }
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  @java.lang.Override
-  public /* nullable */
-java.lang.String getLibraryVersionsOrDefault(
-      java.lang.String key,
-      /* nullable */
-java.lang.String defaultValue) {
-    java.util.Objects.requireNonNull(key, "map key");
-    java.util.Map<java.lang.String, java.lang.String> map =
-        internalGetLibraryVersions().getMap();
-    return map.containsKey(key) ? map.get(key) : defaultValue;
-  }
-  /**
-   * <pre>
-   * library_versions maps each linked library the run read to the source version it held then.
-   * Output only.
-   * </pre>
-   *
-   * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-   */
-  @java.lang.Override
-  public java.lang.String getLibraryVersionsOrThrow(
-      java.lang.String key) {
-    java.util.Objects.requireNonNull(key, "map key");
-    java.util.Map<java.lang.String, java.lang.String> map =
-        internalGetLibraryVersions().getMap();
-    if (!map.containsKey(key)) {
-      throw new java.lang.IllegalArgumentException();
-    }
-    return map.get(key);
-  }
-
   public static final int RULE_SETS_FIELD_NUMBER = 18;
   @SuppressWarnings("serial")
   private com.google.protobuf.LazyStringArrayList ruleSets_ =
@@ -1080,6 +813,181 @@ java.lang.String defaultValue) {
     return readConfig_ == null ? io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance() : readConfig_;
   }
 
+  public static final int READ_CONFIG_CHANGED_FIELD_NUMBER = 23;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList readConfigChanged_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @return A list containing the readConfigChanged.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getReadConfigChangedList() {
+    return readConfigChanged_;
+  }
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @return The count of readConfigChanged.
+   */
+  public int getReadConfigChangedCount() {
+    return readConfigChanged_.size();
+  }
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The readConfigChanged at the given index.
+   */
+  public java.lang.String getReadConfigChanged(int index) {
+    return readConfigChanged_.get(index);
+  }
+  /**
+   * <pre>
+   * read_config_changed names each record of read_config whose version differs now from what the
+   * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+   * Output only.
+   * </pre>
+   *
+   * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the readConfigChanged at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getReadConfigChangedBytes(int index) {
+    return readConfigChanged_.getByteString(index);
+  }
+
+  public static final int MODULES_FIELD_NUMBER = 24;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList modules_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @return A list containing the modules.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getModulesList() {
+    return modules_;
+  }
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @return The count of modules.
+   */
+  public int getModulesCount() {
+    return modules_.size();
+  }
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @param index The index of the element to return.
+   * @return The modules at the given index.
+   */
+  public java.lang.String getModules(int index) {
+    return modules_.get(index);
+  }
+  /**
+   * <pre>
+   * modules are the modules the run loaded, from the design's check config or its project's, each
+   * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+   * </pre>
+   *
+   * <code>repeated string modules = 24 [json_name = "modules"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the modules at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getModulesBytes(int index) {
+    return modules_.getByteString(index);
+  }
+
+  public static final int MODULES_CHANGED_FIELD_NUMBER = 25;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList modulesChanged_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @return A list containing the modulesChanged.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getModulesChangedList() {
+    return modulesChanged_;
+  }
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @return The count of modulesChanged.
+   */
+  public int getModulesChangedCount() {
+    return modulesChanged_.size();
+  }
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @param index The index of the element to return.
+   * @return The modulesChanged at the given index.
+   */
+  public java.lang.String getModulesChanged(int index) {
+    return modulesChanged_.get(index);
+  }
+  /**
+   * <pre>
+   * modules_changed names each of modules whose version differs now, or which is gone, without its
+   * version. Computed on every read. Output only.
+   * </pre>
+   *
+   * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the modulesChanged at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getModulesChangedBytes(int index) {
+    return modulesChanged_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -1124,21 +1032,6 @@ java.lang.String defaultValue) {
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(revision_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 12, revision_);
     }
-    for (int i = 0; i < libraries_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 14, libraries_.getRaw(i));
-    }
-    for (int i = 0; i < libraryHashes_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 15, libraryHashes_.getRaw(i));
-    }
-    for (int i = 0; i < librariesChanged_.size(); i++) {
-      com.google.protobuf.GeneratedMessage.writeString(output, 16, librariesChanged_.getRaw(i));
-    }
-    com.google.protobuf.GeneratedMessage
-      .serializeStringMapTo(
-        output,
-        internalGetLibraryVersions(),
-        LibraryVersionsDefaultEntryHolder.defaultEntry,
-        17);
     for (int i = 0; i < ruleSets_.size(); i++) {
       com.google.protobuf.GeneratedMessage.writeString(output, 18, ruleSets_.getRaw(i));
     }
@@ -1156,6 +1049,15 @@ java.lang.String defaultValue) {
         21);
     if (((bitField0_ & 0x00000004) != 0)) {
       output.writeMessage(22, getReadConfig());
+    }
+    for (int i = 0; i < readConfigChanged_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 23, readConfigChanged_.getRaw(i));
+    }
+    for (int i = 0; i < modules_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 24, modules_.getRaw(i));
+    }
+    for (int i = 0; i < modulesChanged_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 25, modulesChanged_.getRaw(i));
     }
     getUnknownFields().writeTo(output);
   }
@@ -1201,40 +1103,6 @@ java.lang.String defaultValue) {
     }
     {
       int dataSize = 0;
-      for (int i = 0; i < libraries_.size(); i++) {
-        dataSize += computeStringSizeNoTag(libraries_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getLibrariesList().size();
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < libraryHashes_.size(); i++) {
-        dataSize += computeStringSizeNoTag(libraryHashes_.getRaw(i));
-      }
-      size += dataSize;
-      size += 1 * getLibraryHashesList().size();
-    }
-    {
-      int dataSize = 0;
-      for (int i = 0; i < librariesChanged_.size(); i++) {
-        dataSize += computeStringSizeNoTag(librariesChanged_.getRaw(i));
-      }
-      size += dataSize;
-      size += 2 * getLibrariesChangedList().size();
-    }
-    for (java.util.Map.Entry<java.lang.String, java.lang.String> entry
-         : internalGetLibraryVersions().getMap().entrySet()) {
-      com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
-      libraryVersions__ = LibraryVersionsDefaultEntryHolder.defaultEntry.newBuilderForType()
-          .setKey(entry.getKey())
-          .setValue(entry.getValue())
-          .buildPartial();
-      size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(17, libraryVersions__);
-    }
-    {
-      int dataSize = 0;
       for (int i = 0; i < ruleSets_.size(); i++) {
         dataSize += computeStringSizeNoTag(ruleSets_.getRaw(i));
       }
@@ -1270,6 +1138,30 @@ java.lang.String defaultValue) {
     if (((bitField0_ & 0x00000004) != 0)) {
       size += com.google.protobuf.CodedOutputStream
         .computeMessageSize(22, getReadConfig());
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < readConfigChanged_.size(); i++) {
+        dataSize += computeStringSizeNoTag(readConfigChanged_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getReadConfigChangedList().size();
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < modules_.size(); i++) {
+        dataSize += computeStringSizeNoTag(modules_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getModulesList().size();
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < modulesChanged_.size(); i++) {
+        dataSize += computeStringSizeNoTag(modulesChanged_.getRaw(i));
+      }
+      size += dataSize;
+      size += 2 * getModulesChangedList().size();
     }
     return size;
   }
@@ -1319,14 +1211,6 @@ java.lang.String defaultValue) {
         other.internalGetSourceVersions())) return false;
     if (!getRevision()
         .equals(other.getRevision())) return false;
-    if (!getLibrariesList()
-        .equals(other.getLibrariesList())) return false;
-    if (!getLibraryHashesList()
-        .equals(other.getLibraryHashesList())) return false;
-    if (!getLibrariesChangedList()
-        .equals(other.getLibrariesChangedList())) return false;
-    if (!internalGetLibraryVersions().equals(
-        other.internalGetLibraryVersions())) return false;
     if (!getRuleSetsList()
         .equals(other.getRuleSetsList())) return false;
     if (!getRuleSetHashesList()
@@ -1340,6 +1224,12 @@ java.lang.String defaultValue) {
       if (!getReadConfig()
           .equals(other.getReadConfig())) return false;
     }
+    if (!getReadConfigChangedList()
+        .equals(other.getReadConfigChangedList())) return false;
+    if (!getModulesList()
+        .equals(other.getModulesList())) return false;
+    if (!getModulesChangedList()
+        .equals(other.getModulesChangedList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -1376,22 +1266,6 @@ java.lang.String defaultValue) {
     }
     hash = (37 * hash) + REVISION_FIELD_NUMBER;
     hash = (53 * hash) + getRevision().hashCode();
-    if (getLibrariesCount() > 0) {
-      hash = (37 * hash) + LIBRARIES_FIELD_NUMBER;
-      hash = (53 * hash) + getLibrariesList().hashCode();
-    }
-    if (getLibraryHashesCount() > 0) {
-      hash = (37 * hash) + LIBRARY_HASHES_FIELD_NUMBER;
-      hash = (53 * hash) + getLibraryHashesList().hashCode();
-    }
-    if (getLibrariesChangedCount() > 0) {
-      hash = (37 * hash) + LIBRARIES_CHANGED_FIELD_NUMBER;
-      hash = (53 * hash) + getLibrariesChangedList().hashCode();
-    }
-    if (!internalGetLibraryVersions().getMap().isEmpty()) {
-      hash = (37 * hash) + LIBRARY_VERSIONS_FIELD_NUMBER;
-      hash = (53 * hash) + internalGetLibraryVersions().hashCode();
-    }
     if (getRuleSetsCount() > 0) {
       hash = (37 * hash) + RULE_SETS_FIELD_NUMBER;
       hash = (53 * hash) + getRuleSetsList().hashCode();
@@ -1411,6 +1285,18 @@ java.lang.String defaultValue) {
     if (hasReadConfig()) {
       hash = (37 * hash) + READ_CONFIG_FIELD_NUMBER;
       hash = (53 * hash) + getReadConfig().hashCode();
+    }
+    if (getReadConfigChangedCount() > 0) {
+      hash = (37 * hash) + READ_CONFIG_CHANGED_FIELD_NUMBER;
+      hash = (53 * hash) + getReadConfigChangedList().hashCode();
+    }
+    if (getModulesCount() > 0) {
+      hash = (37 * hash) + MODULES_FIELD_NUMBER;
+      hash = (53 * hash) + getModulesList().hashCode();
+    }
+    if (getModulesChangedCount() > 0) {
+      hash = (37 * hash) + MODULES_CHANGED_FIELD_NUMBER;
+      hash = (53 * hash) + getModulesChangedList().hashCode();
     }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
@@ -1512,8 +1398,9 @@ java.lang.String defaultValue) {
   /**
    * <pre>
    * Report is one check of a stored design against rule sets, kept under the design (agni issues 1704,
-   * 2451). It records the design's content hash and the hash of each library and rule set as they were
-   * when it ran, so a later read can say the run is on earlier files or earlier rules.
+   * 2451). It records the design's content hash, the version of each record its read config named,
+   * and the hash of each rule set as they were when it ran, so a later read can say the run is on
+   * earlier files or earlier rules.
    * </pre>
    *
    * Protobuf type {@code agni.v1.webapi.Report}
@@ -1533,8 +1420,6 @@ java.lang.String defaultValue) {
       switch (number) {
         case 11:
           return internalGetSourceVersions();
-        case 17:
-          return internalGetLibraryVersions();
         case 21:
           return internalGetRuleSetVersions();
         default:
@@ -1548,8 +1433,6 @@ java.lang.String defaultValue) {
       switch (number) {
         case 11:
           return internalGetMutableSourceVersions();
-        case 17:
-          return internalGetMutableLibraryVersions();
         case 21:
           return internalGetMutableRuleSetVersions();
         default:
@@ -1604,13 +1487,6 @@ java.lang.String defaultValue) {
       findingCount_ = 0;
       internalGetMutableSourceVersions().clear();
       revision_ = "";
-      libraries_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
-      libraryHashes_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
-      librariesChanged_ =
-          com.google.protobuf.LazyStringArrayList.emptyList();
-      internalGetMutableLibraryVersions().clear();
       ruleSets_ =
           com.google.protobuf.LazyStringArrayList.emptyList();
       ruleSetHashes_ =
@@ -1623,6 +1499,12 @@ java.lang.String defaultValue) {
         readConfigBuilder_.dispose();
         readConfigBuilder_ = null;
       }
+      readConfigChanged_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      modules_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
+      modulesChanged_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -1692,42 +1574,38 @@ java.lang.String defaultValue) {
         result.revision_ = revision_;
       }
       if (((from_bitField0_ & 0x00000200) != 0)) {
-        libraries_.makeImmutable();
-        result.libraries_ = libraries_;
-      }
-      if (((from_bitField0_ & 0x00000400) != 0)) {
-        libraryHashes_.makeImmutable();
-        result.libraryHashes_ = libraryHashes_;
-      }
-      if (((from_bitField0_ & 0x00000800) != 0)) {
-        librariesChanged_.makeImmutable();
-        result.librariesChanged_ = librariesChanged_;
-      }
-      if (((from_bitField0_ & 0x00001000) != 0)) {
-        result.libraryVersions_ = internalGetLibraryVersions();
-        result.libraryVersions_.makeImmutable();
-      }
-      if (((from_bitField0_ & 0x00002000) != 0)) {
         ruleSets_.makeImmutable();
         result.ruleSets_ = ruleSets_;
       }
-      if (((from_bitField0_ & 0x00004000) != 0)) {
+      if (((from_bitField0_ & 0x00000400) != 0)) {
         ruleSetHashes_.makeImmutable();
         result.ruleSetHashes_ = ruleSetHashes_;
       }
-      if (((from_bitField0_ & 0x00008000) != 0)) {
+      if (((from_bitField0_ & 0x00000800) != 0)) {
         ruleSetsChanged_.makeImmutable();
         result.ruleSetsChanged_ = ruleSetsChanged_;
       }
-      if (((from_bitField0_ & 0x00010000) != 0)) {
+      if (((from_bitField0_ & 0x00001000) != 0)) {
         result.ruleSetVersions_ = internalGetRuleSetVersions();
         result.ruleSetVersions_.makeImmutable();
       }
-      if (((from_bitField0_ & 0x00020000) != 0)) {
+      if (((from_bitField0_ & 0x00002000) != 0)) {
         result.readConfig_ = readConfigBuilder_ == null
             ? readConfig_
             : readConfigBuilder_.build();
         to_bitField0_ |= 0x00000004;
+      }
+      if (((from_bitField0_ & 0x00004000) != 0)) {
+        readConfigChanged_.makeImmutable();
+        result.readConfigChanged_ = readConfigChanged_;
+      }
+      if (((from_bitField0_ & 0x00008000) != 0)) {
+        modules_.makeImmutable();
+        result.modules_ = modules_;
+      }
+      if (((from_bitField0_ & 0x00010000) != 0)) {
+        modulesChanged_.makeImmutable();
+        result.modulesChanged_ = modulesChanged_;
       }
       result.bitField0_ |= to_bitField0_;
     }
@@ -1779,43 +1657,10 @@ java.lang.String defaultValue) {
         bitField0_ |= 0x00000100;
         onChanged();
       }
-      if (!other.libraries_.isEmpty()) {
-        if (libraries_.isEmpty()) {
-          libraries_ = other.libraries_;
-          bitField0_ |= 0x00000200;
-        } else {
-          ensureLibrariesIsMutable();
-          libraries_.addAll(other.libraries_);
-        }
-        onChanged();
-      }
-      if (!other.libraryHashes_.isEmpty()) {
-        if (libraryHashes_.isEmpty()) {
-          libraryHashes_ = other.libraryHashes_;
-          bitField0_ |= 0x00000400;
-        } else {
-          ensureLibraryHashesIsMutable();
-          libraryHashes_.addAll(other.libraryHashes_);
-        }
-        onChanged();
-      }
-      if (!other.librariesChanged_.isEmpty()) {
-        if (librariesChanged_.isEmpty()) {
-          librariesChanged_ = other.librariesChanged_;
-          bitField0_ |= 0x00000800;
-        } else {
-          ensureLibrariesChangedIsMutable();
-          librariesChanged_.addAll(other.librariesChanged_);
-        }
-        onChanged();
-      }
-      internalGetMutableLibraryVersions().mergeFrom(
-          other.internalGetLibraryVersions());
-      bitField0_ |= 0x00001000;
       if (!other.ruleSets_.isEmpty()) {
         if (ruleSets_.isEmpty()) {
           ruleSets_ = other.ruleSets_;
-          bitField0_ |= 0x00002000;
+          bitField0_ |= 0x00000200;
         } else {
           ensureRuleSetsIsMutable();
           ruleSets_.addAll(other.ruleSets_);
@@ -1825,7 +1670,7 @@ java.lang.String defaultValue) {
       if (!other.ruleSetHashes_.isEmpty()) {
         if (ruleSetHashes_.isEmpty()) {
           ruleSetHashes_ = other.ruleSetHashes_;
-          bitField0_ |= 0x00004000;
+          bitField0_ |= 0x00000400;
         } else {
           ensureRuleSetHashesIsMutable();
           ruleSetHashes_.addAll(other.ruleSetHashes_);
@@ -1835,7 +1680,7 @@ java.lang.String defaultValue) {
       if (!other.ruleSetsChanged_.isEmpty()) {
         if (ruleSetsChanged_.isEmpty()) {
           ruleSetsChanged_ = other.ruleSetsChanged_;
-          bitField0_ |= 0x00008000;
+          bitField0_ |= 0x00000800;
         } else {
           ensureRuleSetsChangedIsMutable();
           ruleSetsChanged_.addAll(other.ruleSetsChanged_);
@@ -1844,9 +1689,39 @@ java.lang.String defaultValue) {
       }
       internalGetMutableRuleSetVersions().mergeFrom(
           other.internalGetRuleSetVersions());
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00001000;
       if (other.hasReadConfig()) {
         mergeReadConfig(other.getReadConfig());
+      }
+      if (!other.readConfigChanged_.isEmpty()) {
+        if (readConfigChanged_.isEmpty()) {
+          readConfigChanged_ = other.readConfigChanged_;
+          bitField0_ |= 0x00004000;
+        } else {
+          ensureReadConfigChangedIsMutable();
+          readConfigChanged_.addAll(other.readConfigChanged_);
+        }
+        onChanged();
+      }
+      if (!other.modules_.isEmpty()) {
+        if (modules_.isEmpty()) {
+          modules_ = other.modules_;
+          bitField0_ |= 0x00008000;
+        } else {
+          ensureModulesIsMutable();
+          modules_.addAll(other.modules_);
+        }
+        onChanged();
+      }
+      if (!other.modulesChanged_.isEmpty()) {
+        if (modulesChanged_.isEmpty()) {
+          modulesChanged_ = other.modulesChanged_;
+          bitField0_ |= 0x00010000;
+        } else {
+          ensureModulesChangedIsMutable();
+          modulesChanged_.addAll(other.modulesChanged_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -1925,30 +1800,6 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000100;
               break;
             } // case 98
-            case 114: {
-              ensureLibrariesIsMutable();
-              libraries_.add(input.readStringRequireUtf8());
-              break;
-            } // case 114
-            case 122: {
-              ensureLibraryHashesIsMutable();
-              libraryHashes_.add(input.readStringRequireUtf8());
-              break;
-            } // case 122
-            case 130: {
-              ensureLibrariesChangedIsMutable();
-              librariesChanged_.add(input.readStringRequireUtf8());
-              break;
-            } // case 130
-            case 138: {
-              com.google.protobuf.MapEntry<java.lang.String, java.lang.String>
-              libraryVersions__ = input.readMessage(
-                  LibraryVersionsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
-              internalGetMutableLibraryVersions().getMutableMap().put(
-                  libraryVersions__.getKey(), libraryVersions__.getValue());
-              bitField0_ |= 0x00001000;
-              break;
-            } // case 138
             case 146: {
               ensureRuleSetsIsMutable();
               ruleSets_.add(input.readStringRequireUtf8());
@@ -1970,16 +1821,31 @@ java.lang.String defaultValue) {
                   RuleSetVersionsDefaultEntryHolder.defaultEntry.getParserForType(), extensionRegistry);
               internalGetMutableRuleSetVersions().getMutableMap().put(
                   ruleSetVersions__.getKey(), ruleSetVersions__.getValue());
-              bitField0_ |= 0x00010000;
+              bitField0_ |= 0x00001000;
               break;
             } // case 170
             case 178: {
               input.readMessage(
                   internalGetReadConfigFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00020000;
+              bitField0_ |= 0x00002000;
               break;
             } // case 178
+            case 186: {
+              ensureReadConfigChangedIsMutable();
+              readConfigChanged_.add(input.readStringRequireUtf8());
+              break;
+            } // case 186
+            case 194: {
+              ensureModulesIsMutable();
+              modules_.add(input.readStringRequireUtf8());
+              break;
+            } // case 194
+            case 202: {
+              ensureModulesChangedIsMutable();
+              modulesChanged_.add(input.readStringRequireUtf8());
+              break;
+            } // case 202
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -2972,634 +2838,13 @@ java.lang.String defaultValue) {
       return this;
     }
 
-    private com.google.protobuf.LazyStringArrayList libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureLibrariesIsMutable() {
-      if (!libraries_.isModifiable()) {
-        libraries_ = new com.google.protobuf.LazyStringArrayList(libraries_);
-      }
-      bitField0_ |= 0x00000200;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @return A list containing the libraries.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getLibrariesList() {
-      libraries_.makeImmutable();
-      return libraries_;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @return The count of libraries.
-     */
-    public int getLibrariesCount() {
-      return libraries_.size();
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param index The index of the element to return.
-     * @return The libraries at the given index.
-     */
-    public java.lang.String getLibraries(int index) {
-      return libraries_.get(index);
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the libraries at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getLibrariesBytes(int index) {
-      return libraries_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param index The index to set the value at.
-     * @param value The libraries to set.
-     * @return This builder for chaining.
-     */
-    public Builder setLibraries(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesIsMutable();
-      libraries_.set(index, value);
-      bitField0_ |= 0x00000200;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param value The libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibraries(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesIsMutable();
-      libraries_.add(value);
-      bitField0_ |= 0x00000200;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param values The libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllLibraries(
-        java.lang.Iterable<java.lang.String> values) {
-      ensureLibrariesIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, libraries_);
-      bitField0_ |= 0x00000200;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearLibraries() {
-      libraries_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000200);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries are the libraries the run read the design under, each "libraries/{library}", in order
-     * (agni issue 2451). Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries = 14 [json_name = "libraries"];</code>
-     * @param value The bytes of the libraries to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibrariesBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensureLibrariesIsMutable();
-      libraries_.add(value);
-      bitField0_ |= 0x00000200;
-      onChanged();
-      return this;
-    }
-
-    private com.google.protobuf.LazyStringArrayList libraryHashes_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureLibraryHashesIsMutable() {
-      if (!libraryHashes_.isModifiable()) {
-        libraryHashes_ = new com.google.protobuf.LazyStringArrayList(libraryHashes_);
-      }
-      bitField0_ |= 0x00000400;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @return A list containing the libraryHashes.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getLibraryHashesList() {
-      libraryHashes_.makeImmutable();
-      return libraryHashes_;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @return The count of libraryHashes.
-     */
-    public int getLibraryHashesCount() {
-      return libraryHashes_.size();
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param index The index of the element to return.
-     * @return The libraryHashes at the given index.
-     */
-    public java.lang.String getLibraryHashes(int index) {
-      return libraryHashes_.get(index);
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the libraryHashes at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getLibraryHashesBytes(int index) {
-      return libraryHashes_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param index The index to set the value at.
-     * @param value The libraryHashes to set.
-     * @return This builder for chaining.
-     */
-    public Builder setLibraryHashes(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibraryHashesIsMutable();
-      libraryHashes_.set(index, value);
-      bitField0_ |= 0x00000400;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param value The libraryHashes to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibraryHashes(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibraryHashesIsMutable();
-      libraryHashes_.add(value);
-      bitField0_ |= 0x00000400;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param values The libraryHashes to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllLibraryHashes(
-        java.lang.Iterable<java.lang.String> values) {
-      ensureLibraryHashesIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, libraryHashes_);
-      bitField0_ |= 0x00000400;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearLibraryHashes() {
-      libraryHashes_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000400);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * library_hashes is each library's hash as the run read it, in the order of libraries. Output only.
-     * </pre>
-     *
-     * <code>repeated string library_hashes = 15 [json_name = "libraryHashes"];</code>
-     * @param value The bytes of the libraryHashes to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibraryHashesBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensureLibraryHashesIsMutable();
-      libraryHashes_.add(value);
-      bitField0_ |= 0x00000400;
-      onChanged();
-      return this;
-    }
-
-    private com.google.protobuf.LazyStringArrayList librariesChanged_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-    private void ensureLibrariesChangedIsMutable() {
-      if (!librariesChanged_.isModifiable()) {
-        librariesChanged_ = new com.google.protobuf.LazyStringArrayList(librariesChanged_);
-      }
-      bitField0_ |= 0x00000800;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @return A list containing the librariesChanged.
-     */
-    public com.google.protobuf.ProtocolStringList
-        getLibrariesChangedList() {
-      librariesChanged_.makeImmutable();
-      return librariesChanged_;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @return The count of librariesChanged.
-     */
-    public int getLibrariesChangedCount() {
-      return librariesChanged_.size();
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param index The index of the element to return.
-     * @return The librariesChanged at the given index.
-     */
-    public java.lang.String getLibrariesChanged(int index) {
-      return librariesChanged_.get(index);
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param index The index of the value to return.
-     * @return The bytes of the librariesChanged at the given index.
-     */
-    public com.google.protobuf.ByteString
-        getLibrariesChangedBytes(int index) {
-      return librariesChanged_.getByteString(index);
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param index The index to set the value at.
-     * @param value The librariesChanged to set.
-     * @return This builder for chaining.
-     */
-    public Builder setLibrariesChanged(
-        int index, java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesChangedIsMutable();
-      librariesChanged_.set(index, value);
-      bitField0_ |= 0x00000800;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param value The librariesChanged to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibrariesChanged(
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(value);
-      ensureLibrariesChangedIsMutable();
-      librariesChanged_.add(value);
-      bitField0_ |= 0x00000800;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param values The librariesChanged to add.
-     * @return This builder for chaining.
-     */
-    public Builder addAllLibrariesChanged(
-        java.lang.Iterable<java.lang.String> values) {
-      ensureLibrariesChangedIsMutable();
-      com.google.protobuf.AbstractMessageLite.Builder.addAll(
-          values, librariesChanged_);
-      bitField0_ |= 0x00000800;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearLibrariesChanged() {
-      librariesChanged_ =
-        com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00000800);;
-      onChanged();
-      return this;
-    }
-    /**
-     * <pre>
-     * libraries_changed names each library whose hash differs now from what the run read, or which is
-     * gone. Computed on every read. Output only.
-     * </pre>
-     *
-     * <code>repeated string libraries_changed = 16 [json_name = "librariesChanged"];</code>
-     * @param value The bytes of the librariesChanged to add.
-     * @return This builder for chaining.
-     */
-    public Builder addLibrariesChangedBytes(
-        com.google.protobuf.ByteString value) {
-      java.util.Objects.requireNonNull(value);
-      checkByteStringIsUtf8(value);
-      ensureLibrariesChangedIsMutable();
-      librariesChanged_.add(value);
-      bitField0_ |= 0x00000800;
-      onChanged();
-      return this;
-    }
-
-    private com.google.protobuf.MapField<
-        java.lang.String, java.lang.String> libraryVersions_;
-    private com.google.protobuf.MapField<java.lang.String, java.lang.String>
-        internalGetLibraryVersions() {
-      if (libraryVersions_ == null) {
-        return com.google.protobuf.MapField.emptyMapField(
-            LibraryVersionsDefaultEntryHolder.defaultEntry);
-      }
-      return libraryVersions_;
-    }
-    private com.google.protobuf.MapField<java.lang.String, java.lang.String>
-        internalGetMutableLibraryVersions() {
-      if (libraryVersions_ == null) {
-        libraryVersions_ = com.google.protobuf.MapField.newMapField(
-            LibraryVersionsDefaultEntryHolder.defaultEntry);
-      }
-      if (!libraryVersions_.isMutable()) {
-        libraryVersions_ = libraryVersions_.copy();
-      }
-      bitField0_ |= 0x00001000;
-      onChanged();
-      return libraryVersions_;
-    }
-    public int getLibraryVersionsCount() {
-      return internalGetLibraryVersions().getMap().size();
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    @java.lang.Override
-    public boolean containsLibraryVersions(
-        java.lang.String key) {
-      java.util.Objects.requireNonNull(key, "map key");
-      return internalGetLibraryVersions().getMap().containsKey(key);
-    }
-    /**
-     * Use {@link #getLibraryVersionsMap()} instead.
-     */
-    @java.lang.Override
-    @java.lang.Deprecated
-    public java.util.Map<java.lang.String, java.lang.String> getLibraryVersions() {
-      return getLibraryVersionsMap();
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    @java.lang.Override
-    public java.util.Map<java.lang.String, java.lang.String> getLibraryVersionsMap() {
-      return internalGetLibraryVersions().getMap();
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    @java.lang.Override
-    public /* nullable */
-java.lang.String getLibraryVersionsOrDefault(
-        java.lang.String key,
-        /* nullable */
-java.lang.String defaultValue) {
-      java.util.Objects.requireNonNull(key, "map key");
-      java.util.Map<java.lang.String, java.lang.String> map =
-          internalGetLibraryVersions().getMap();
-      return map.containsKey(key) ? map.get(key) : defaultValue;
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    @java.lang.Override
-    public java.lang.String getLibraryVersionsOrThrow(
-        java.lang.String key) {
-      java.util.Objects.requireNonNull(key, "map key");
-      java.util.Map<java.lang.String, java.lang.String> map =
-          internalGetLibraryVersions().getMap();
-      if (!map.containsKey(key)) {
-        throw new java.lang.IllegalArgumentException();
-      }
-      return map.get(key);
-    }
-    public Builder clearLibraryVersions() {
-      bitField0_ = (bitField0_ & ~0x00001000);
-      internalGetMutableLibraryVersions().getMutableMap()
-          .clear();
-      return this;
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    public Builder removeLibraryVersions(
-        java.lang.String key) {
-      java.util.Objects.requireNonNull(key, "map key");
-      internalGetMutableLibraryVersions().getMutableMap()
-          .remove(key);
-      return this;
-    }
-    /**
-     * Use alternate mutation accessors instead.
-     */
-    @java.lang.Deprecated
-    public java.util.Map<java.lang.String, java.lang.String>
-        getMutableLibraryVersions() {
-      bitField0_ |= 0x00001000;
-      return internalGetMutableLibraryVersions().getMutableMap();
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    public Builder putLibraryVersions(
-        java.lang.String key,
-        java.lang.String value) {
-      java.util.Objects.requireNonNull(key, "map key");
-      java.util.Objects.requireNonNull(value, "map value");
-      internalGetMutableLibraryVersions().getMutableMap()
-          .put(key, value);
-      bitField0_ |= 0x00001000;
-      return this;
-    }
-    /**
-     * <pre>
-     * library_versions maps each linked library the run read to the source version it held then.
-     * Output only.
-     * </pre>
-     *
-     * <code>map&lt;string, string&gt; library_versions = 17 [json_name = "libraryVersions"];</code>
-     */
-    public Builder putAllLibraryVersions(
-        java.util.Map<java.lang.String, java.lang.String> values) {
-      internalGetMutableLibraryVersions().getMutableMap()
-          .putAll(values);
-      bitField0_ |= 0x00001000;
-      return this;
-    }
-
     private com.google.protobuf.LazyStringArrayList ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
     private void ensureRuleSetsIsMutable() {
       if (!ruleSets_.isModifiable()) {
         ruleSets_ = new com.google.protobuf.LazyStringArrayList(ruleSets_);
       }
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00000200;
     }
     /**
      * <pre>
@@ -3675,7 +2920,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsIsMutable();
       ruleSets_.set(index, value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -3695,7 +2940,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsIsMutable();
       ruleSets_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -3715,7 +2960,7 @@ java.lang.String defaultValue) {
       ensureRuleSetsIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, ruleSets_);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -3732,7 +2977,7 @@ java.lang.String defaultValue) {
     public Builder clearRuleSets() {
       ruleSets_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00002000);;
+      bitField0_ = (bitField0_ & ~0x00000200);;
       onChanged();
       return this;
     }
@@ -3753,7 +2998,7 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       ensureRuleSetsIsMutable();
       ruleSets_.add(value);
-      bitField0_ |= 0x00002000;
+      bitField0_ |= 0x00000200;
       onChanged();
       return this;
     }
@@ -3764,7 +3009,7 @@ java.lang.String defaultValue) {
       if (!ruleSetHashes_.isModifiable()) {
         ruleSetHashes_ = new com.google.protobuf.LazyStringArrayList(ruleSetHashes_);
       }
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00000400;
     }
     /**
      * <pre>
@@ -3835,7 +3080,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetHashesIsMutable();
       ruleSetHashes_.set(index, value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3854,7 +3099,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetHashesIsMutable();
       ruleSetHashes_.add(value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3873,7 +3118,7 @@ java.lang.String defaultValue) {
       ensureRuleSetHashesIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, ruleSetHashes_);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3889,7 +3134,7 @@ java.lang.String defaultValue) {
     public Builder clearRuleSetHashes() {
       ruleSetHashes_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00004000);;
+      bitField0_ = (bitField0_ & ~0x00000400);;
       onChanged();
       return this;
     }
@@ -3909,7 +3154,7 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       ensureRuleSetHashesIsMutable();
       ruleSetHashes_.add(value);
-      bitField0_ |= 0x00004000;
+      bitField0_ |= 0x00000400;
       onChanged();
       return this;
     }
@@ -3920,7 +3165,7 @@ java.lang.String defaultValue) {
       if (!ruleSetsChanged_.isModifiable()) {
         ruleSetsChanged_ = new com.google.protobuf.LazyStringArrayList(ruleSetsChanged_);
       }
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00000800;
     }
     /**
      * <pre>
@@ -3991,7 +3236,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsChangedIsMutable();
       ruleSetsChanged_.set(index, value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -4010,7 +3255,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       ensureRuleSetsChangedIsMutable();
       ruleSetsChanged_.add(value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -4029,7 +3274,7 @@ java.lang.String defaultValue) {
       ensureRuleSetsChangedIsMutable();
       com.google.protobuf.AbstractMessageLite.Builder.addAll(
           values, ruleSetsChanged_);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -4045,7 +3290,7 @@ java.lang.String defaultValue) {
     public Builder clearRuleSetsChanged() {
       ruleSetsChanged_ =
         com.google.protobuf.LazyStringArrayList.emptyList();
-      bitField0_ = (bitField0_ & ~0x00008000);;
+      bitField0_ = (bitField0_ & ~0x00000800);;
       onChanged();
       return this;
     }
@@ -4065,7 +3310,7 @@ java.lang.String defaultValue) {
       checkByteStringIsUtf8(value);
       ensureRuleSetsChangedIsMutable();
       ruleSetsChanged_.add(value);
-      bitField0_ |= 0x00008000;
+      bitField0_ |= 0x00000800;
       onChanged();
       return this;
     }
@@ -4089,7 +3334,7 @@ java.lang.String defaultValue) {
       if (!ruleSetVersions_.isMutable()) {
         ruleSetVersions_ = ruleSetVersions_.copy();
       }
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00001000;
       onChanged();
       return ruleSetVersions_;
     }
@@ -4169,7 +3414,7 @@ java.lang.String defaultValue) {
       return map.get(key);
     }
     public Builder clearRuleSetVersions() {
-      bitField0_ = (bitField0_ & ~0x00010000);
+      bitField0_ = (bitField0_ & ~0x00001000);
       internalGetMutableRuleSetVersions().getMutableMap()
           .clear();
       return this;
@@ -4195,7 +3440,7 @@ java.lang.String defaultValue) {
     @java.lang.Deprecated
     public java.util.Map<java.lang.String, java.lang.String>
         getMutableRuleSetVersions() {
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00001000;
       return internalGetMutableRuleSetVersions().getMutableMap();
     }
     /**
@@ -4213,7 +3458,7 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value, "map value");
       internalGetMutableRuleSetVersions().getMutableMap()
           .put(key, value);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00001000;
       return this;
     }
     /**
@@ -4228,7 +3473,7 @@ java.lang.String defaultValue) {
         java.util.Map<java.lang.String, java.lang.String> values) {
       internalGetMutableRuleSetVersions().getMutableMap()
           .putAll(values);
-      bitField0_ |= 0x00010000;
+      bitField0_ |= 0x00001000;
       return this;
     }
 
@@ -4245,7 +3490,7 @@ java.lang.String defaultValue) {
      * @return Whether the readConfig field is set.
      */
     public boolean hasReadConfig() {
-      return ((bitField0_ & 0x00020000) != 0);
+      return ((bitField0_ & 0x00002000) != 0);
     }
     /**
      * <pre>
@@ -4278,7 +3523,7 @@ java.lang.String defaultValue) {
       } else {
         readConfigBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -4297,7 +3542,7 @@ java.lang.String defaultValue) {
       } else {
         readConfigBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return this;
     }
@@ -4311,7 +3556,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeReadConfig(io.github.panyam.agni.v1.webapi.ReadConfig value) {
       if (readConfigBuilder_ == null) {
-        if (((bitField0_ & 0x00020000) != 0) &&
+        if (((bitField0_ & 0x00002000) != 0) &&
           readConfig_ != null &&
           readConfig_ != io.github.panyam.agni.v1.webapi.ReadConfig.getDefaultInstance()) {
           getReadConfigBuilder().mergeFrom(value);
@@ -4322,7 +3567,7 @@ java.lang.String defaultValue) {
         readConfigBuilder_.mergeFrom(value);
       }
       if (readConfig_ != null) {
-        bitField0_ |= 0x00020000;
+        bitField0_ |= 0x00002000;
         onChanged();
       }
       return this;
@@ -4336,7 +3581,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
      */
     public Builder clearReadConfig() {
-      bitField0_ = (bitField0_ & ~0x00020000);
+      bitField0_ = (bitField0_ & ~0x00002000);
       readConfig_ = null;
       if (readConfigBuilder_ != null) {
         readConfigBuilder_.dispose();
@@ -4354,7 +3599,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.webapi.ReadConfig read_config = 22 [json_name = "readConfig"];</code>
      */
     public io.github.panyam.agni.v1.webapi.ReadConfig.Builder getReadConfigBuilder() {
-      bitField0_ |= 0x00020000;
+      bitField0_ |= 0x00002000;
       onChanged();
       return internalGetReadConfigFieldBuilder().getBuilder();
     }
@@ -4394,6 +3639,483 @@ java.lang.String defaultValue) {
         readConfig_ = null;
       }
       return readConfigBuilder_;
+    }
+
+    private com.google.protobuf.LazyStringArrayList readConfigChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureReadConfigChangedIsMutable() {
+      if (!readConfigChanged_.isModifiable()) {
+        readConfigChanged_ = new com.google.protobuf.LazyStringArrayList(readConfigChanged_);
+      }
+      bitField0_ |= 0x00004000;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @return A list containing the readConfigChanged.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getReadConfigChangedList() {
+      readConfigChanged_.makeImmutable();
+      return readConfigChanged_;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @return The count of readConfigChanged.
+     */
+    public int getReadConfigChangedCount() {
+      return readConfigChanged_.size();
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param index The index of the element to return.
+     * @return The readConfigChanged at the given index.
+     */
+    public java.lang.String getReadConfigChanged(int index) {
+      return readConfigChanged_.get(index);
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the readConfigChanged at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getReadConfigChangedBytes(int index) {
+      return readConfigChanged_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param index The index to set the value at.
+     * @param value The readConfigChanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setReadConfigChanged(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureReadConfigChangedIsMutable();
+      readConfigChanged_.set(index, value);
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param value The readConfigChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addReadConfigChanged(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureReadConfigChangedIsMutable();
+      readConfigChanged_.add(value);
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param values The readConfigChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllReadConfigChanged(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureReadConfigChangedIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, readConfigChanged_);
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearReadConfigChanged() {
+      readConfigChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00004000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * read_config_changed names each record of read_config whose version differs now from what the
+     * run read, or which is gone, without its version (agni issue 2692). Computed on every read.
+     * Output only.
+     * </pre>
+     *
+     * <code>repeated string read_config_changed = 23 [json_name = "readConfigChanged"];</code>
+     * @param value The bytes of the readConfigChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addReadConfigChangedBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureReadConfigChangedIsMutable();
+      readConfigChanged_.add(value);
+      bitField0_ |= 0x00004000;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList modules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureModulesIsMutable() {
+      if (!modules_.isModifiable()) {
+        modules_ = new com.google.protobuf.LazyStringArrayList(modules_);
+      }
+      bitField0_ |= 0x00008000;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @return A list containing the modules.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getModulesList() {
+      modules_.makeImmutable();
+      return modules_;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @return The count of modules.
+     */
+    public int getModulesCount() {
+      return modules_.size();
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param index The index of the element to return.
+     * @return The modules at the given index.
+     */
+    public java.lang.String getModules(int index) {
+      return modules_.get(index);
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the modules at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getModulesBytes(int index) {
+      return modules_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param index The index to set the value at.
+     * @param value The modules to set.
+     * @return This builder for chaining.
+     */
+    public Builder setModules(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureModulesIsMutable();
+      modules_.set(index, value);
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param value The modules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addModules(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureModulesIsMutable();
+      modules_.add(value);
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param values The modules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllModules(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureModulesIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, modules_);
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearModules() {
+      modules_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00008000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules are the modules the run loaded, from the design's check config or its project's, each
+     * "{name}&#64;{version}" at the version it read (agni issue 2692). Output only.
+     * </pre>
+     *
+     * <code>repeated string modules = 24 [json_name = "modules"];</code>
+     * @param value The bytes of the modules to add.
+     * @return This builder for chaining.
+     */
+    public Builder addModulesBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureModulesIsMutable();
+      modules_.add(value);
+      bitField0_ |= 0x00008000;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList modulesChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureModulesChangedIsMutable() {
+      if (!modulesChanged_.isModifiable()) {
+        modulesChanged_ = new com.google.protobuf.LazyStringArrayList(modulesChanged_);
+      }
+      bitField0_ |= 0x00010000;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @return A list containing the modulesChanged.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getModulesChangedList() {
+      modulesChanged_.makeImmutable();
+      return modulesChanged_;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @return The count of modulesChanged.
+     */
+    public int getModulesChangedCount() {
+      return modulesChanged_.size();
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param index The index of the element to return.
+     * @return The modulesChanged at the given index.
+     */
+    public java.lang.String getModulesChanged(int index) {
+      return modulesChanged_.get(index);
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the modulesChanged at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getModulesChangedBytes(int index) {
+      return modulesChanged_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param index The index to set the value at.
+     * @param value The modulesChanged to set.
+     * @return This builder for chaining.
+     */
+    public Builder setModulesChanged(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureModulesChangedIsMutable();
+      modulesChanged_.set(index, value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param value The modulesChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addModulesChanged(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureModulesChangedIsMutable();
+      modulesChanged_.add(value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param values The modulesChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllModulesChanged(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureModulesChangedIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, modulesChanged_);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearModulesChanged() {
+      modulesChanged_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00010000);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * modules_changed names each of modules whose version differs now, or which is gone, without its
+     * version. Computed on every read. Output only.
+     * </pre>
+     *
+     * <code>repeated string modules_changed = 25 [json_name = "modulesChanged"];</code>
+     * @param value The bytes of the modulesChanged to add.
+     * @return This builder for chaining.
+     */
+    public Builder addModulesChangedBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureModulesChangedIsMutable();
+      modulesChanged_.add(value);
+      bitField0_ |= 0x00010000;
+      onChanged();
+      return this;
     }
 
     // @@protoc_insertion_point(builder_scope:agni.v1.webapi.Report)

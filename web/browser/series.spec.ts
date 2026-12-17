@@ -125,7 +125,7 @@ describe("a board's revisions on the library pages", () => {
       const e1 = (await e1Row.getAttribute("data-design")) ?? "";
       expect(await e1Row.locator(".lb-after a").getAttribute("href")).toBe(`/designs/${d2.slice("designs/".length)}`);
 
-      // A design's page names what it reads under, and edits its title and libraries in a modal.
+      // A design's page names what it reads under, and edits its title in a modal.
       await page.goto(`${base}/designs/${d2.slice("designs/".length)}`);
       await page.getByTestId("reads-under").waitFor();
       await shot(page, "design.png");

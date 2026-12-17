@@ -77,7 +77,7 @@ func (r *DirReports) CreateReport(ctx context.Context, design, id string, in *we
 	out := proto.Clone(in).(*webapi.Report)
 	out.Name = service.ReportName(design, id)
 	out.CreateTime = timestamppb.New(now)
-	out.DesignChanged, out.LibrariesChanged, out.RuleSetsChanged = false, nil, nil
+	out.DesignChanged, out.ReadConfigChanged, out.ModulesChanged, out.RuleSetsChanged = false, nil, nil, nil
 	b, err := protojson.Marshal(out)
 	if err != nil {
 		return nil, err
@@ -107,7 +107,9 @@ func (r *DirReports) load(ctx context.Context, design, id string) (*webapi.Repor
 		return nil, err
 	}
 	out := &webapi.Report{}
-	if err := protojson.Unmarshal(b, out); err != nil {
+	// A report written before agni issue 2692 names the libraries the run read, which Report no
+	// longer has.
+	if err := (protojson.UnmarshalOptions{DiscardUnknown: true}).Unmarshal(b, out); err != nil {
 		return nil, fmt.Errorf("%s/%s.json: %w", design, id, err)
 	}
 	return out, nil

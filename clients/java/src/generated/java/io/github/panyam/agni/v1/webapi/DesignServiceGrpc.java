@@ -968,7 +968,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, read config, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1116,10 +1116,11 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
      * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
-     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
-     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
-     * symbol folders are shared rather than copied into each design, and a new series goes in the
-     * project that applies the rule set by default. With validate_only the server answers
+     * extends a project, the server keeps that project's sections as the records a read config names
+     * and its checking sections as a rule set, as `agni designs push` does (agni issues 2451, 2692). It
+     * sets the design's read config to name them, so the project's own symbol folders are shared rather
+     * than copied into each design, and a new series goes in the project that applies the rule set by
+     * default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -1218,8 +1219,8 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * CreateReport checks a stored design against rule sets and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
-     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its read
+     * config. The default rule sets of the project the request names apply first, else those of the
      * project its series names, then the rule sets the report names. The run is a full check of the
      * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
@@ -1233,8 +1234,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design, a library or a rule set changed since
-     * it ran.
+     * GetReport returns one report, and says whether the design, a record its read config named or a
+     * rule set changed since it ran.
      * </pre>
      */
     default void getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request,
@@ -1266,12 +1267,12 @@ public final class DesignServiceGrpc {
      * <pre>
      * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
      * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
-     * runs it. Freezing pins each library the ship report read the design under at the version it
-     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
-     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
-     * its title, its related designs and being archived. Its next revision follows each library's
-     * latest version again. A design already frozen or archived, a report on another design, and a
-     * library that changed after the report read it are FAILED_PRECONDITION.
+     * runs it. Freezing pins each record of the ship report's read config at the version it read, so
+     * the design reads the same from then on. Its rule sets stay followed, so GetShipDelta says what a
+     * later rule change finds. A frozen design takes no artifact write, and no change but its title, its
+     * related designs and being archived. Its next revision follows its project's read config again. A
+     * design already frozen or archived, a report on another design, and a read config record that
+     * changed after the report read it are FAILED_PRECONDITION.
      * </pre>
      */
     default void freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request,
@@ -1282,7 +1283,7 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
-     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * its read config pinned, and returns the findings changed since. Each new finding names the rule set
      * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
      * </pre>
      */
@@ -1295,7 +1296,7 @@ public final class DesignServiceGrpc {
      * <pre>
      * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
      * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
-     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * design, it runs the rules that read datasheet facts over it, under its read config and its
      * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
      * records across the designs the caller may read. Only the latest revision of each series counts,
      * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
@@ -1396,7 +1397,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, read config, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1554,10 +1555,11 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
      * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
-     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
-     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
-     * symbol folders are shared rather than copied into each design, and a new series goes in the
-     * project that applies the rule set by default. With validate_only the server answers
+     * extends a project, the server keeps that project's sections as the records a read config names
+     * and its checking sections as a rule set, as `agni designs push` does (agni issues 2451, 2692). It
+     * sets the design's read config to name them, so the project's own symbol folders are shared rather
+     * than copied into each design, and a new series goes in the project that applies the rule set by
+     * default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -1663,8 +1665,8 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * CreateReport checks a stored design against rule sets and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
-     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its read
+     * config. The default rule sets of the project the request names apply first, else those of the
      * project its series names, then the rule sets the report names. The run is a full check of the
      * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
@@ -1679,8 +1681,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design, a library or a rule set changed since
-     * it ran.
+     * GetReport returns one report, and says whether the design, a record its read config named or a
+     * rule set changed since it ran.
      * </pre>
      */
     public void getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request,
@@ -1715,12 +1717,12 @@ public final class DesignServiceGrpc {
      * <pre>
      * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
      * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
-     * runs it. Freezing pins each library the ship report read the design under at the version it
-     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
-     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
-     * its title, its related designs and being archived. Its next revision follows each library's
-     * latest version again. A design already frozen or archived, a report on another design, and a
-     * library that changed after the report read it are FAILED_PRECONDITION.
+     * runs it. Freezing pins each record of the ship report's read config at the version it read, so
+     * the design reads the same from then on. Its rule sets stay followed, so GetShipDelta says what a
+     * later rule change finds. A frozen design takes no artifact write, and no change but its title, its
+     * related designs and being archived. Its next revision follows its project's read config again. A
+     * design already frozen or archived, a report on another design, and a read config record that
+     * changed after the report read it are FAILED_PRECONDITION.
      * </pre>
      */
     public void freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request,
@@ -1732,7 +1734,7 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
-     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * its read config pinned, and returns the findings changed since. Each new finding names the rule set
      * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
      * </pre>
      */
@@ -1746,7 +1748,7 @@ public final class DesignServiceGrpc {
      * <pre>
      * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
      * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
-     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * design, it runs the rules that read datasheet facts over it, under its read config and its
      * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
      * records across the designs the caller may read. Only the latest revision of each series counts,
      * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
@@ -1824,7 +1826,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, read config, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -1972,10 +1974,11 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
      * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
-     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
-     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
-     * symbol folders are shared rather than copied into each design, and a new series goes in the
-     * project that applies the rule set by default. With validate_only the server answers
+     * extends a project, the server keeps that project's sections as the records a read config names
+     * and its checking sections as a rule set, as `agni designs push` does (agni issues 2451, 2692). It
+     * sets the design's read config to name them, so the project's own symbol folders are shared rather
+     * than copied into each design, and a new series goes in the project that applies the rule set by
+     * default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -2074,8 +2077,8 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * CreateReport checks a stored design against rule sets and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
-     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its read
+     * config. The default rule sets of the project the request names apply first, else those of the
      * project its series names, then the rule sets the report names. The run is a full check of the
      * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
@@ -2089,8 +2092,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design, a library or a rule set changed since
-     * it ran.
+     * GetReport returns one report, and says whether the design, a record its read config named or a
+     * rule set changed since it ran.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Report getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request) throws io.grpc.StatusException {
@@ -2122,12 +2125,12 @@ public final class DesignServiceGrpc {
      * <pre>
      * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
      * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
-     * runs it. Freezing pins each library the ship report read the design under at the version it
-     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
-     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
-     * its title, its related designs and being archived. Its next revision follows each library's
-     * latest version again. A design already frozen or archived, a report on another design, and a
-     * library that changed after the report read it are FAILED_PRECONDITION.
+     * runs it. Freezing pins each record of the ship report's read config at the version it read, so
+     * the design reads the same from then on. Its rule sets stay followed, so GetShipDelta says what a
+     * later rule change finds. A frozen design takes no artifact write, and no change but its title, its
+     * related designs and being archived. Its next revision follows its project's read config again. A
+     * design already frozen or archived, a report on another design, and a read config record that
+     * changed after the report read it are FAILED_PRECONDITION.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Design freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request) throws io.grpc.StatusException {
@@ -2138,7 +2141,7 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
-     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * its read config pinned, and returns the findings changed since. Each new finding names the rule set
      * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
      * </pre>
      */
@@ -2151,7 +2154,7 @@ public final class DesignServiceGrpc {
      * <pre>
      * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
      * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
-     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * design, it runs the rules that read datasheet facts over it, under its read config and its
      * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
      * records across the designs the caller may read. Only the latest revision of each series counts,
      * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
@@ -2228,7 +2231,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, read config, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -2376,10 +2379,11 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
      * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
-     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
-     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
-     * symbol folders are shared rather than copied into each design, and a new series goes in the
-     * project that applies the rule set by default. With validate_only the server answers
+     * extends a project, the server keeps that project's sections as the records a read config names
+     * and its checking sections as a rule set, as `agni designs push` does (agni issues 2451, 2692). It
+     * sets the design's read config to name them, so the project's own symbol folders are shared rather
+     * than copied into each design, and a new series goes in the project that applies the rule set by
+     * default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -2478,8 +2482,8 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * CreateReport checks a stored design against rule sets and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
-     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its read
+     * config. The default rule sets of the project the request names apply first, else those of the
      * project its series names, then the rule sets the report names. The run is a full check of the
      * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
@@ -2493,8 +2497,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design, a library or a rule set changed since
-     * it ran.
+     * GetReport returns one report, and says whether the design, a record its read config named or a
+     * rule set changed since it ran.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Report getReport(io.github.panyam.agni.v1.webapi.GetReportRequest request) {
@@ -2526,12 +2530,12 @@ public final class DesignServiceGrpc {
      * <pre>
      * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
      * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
-     * runs it. Freezing pins each library the ship report read the design under at the version it
-     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
-     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
-     * its title, its related designs and being archived. Its next revision follows each library's
-     * latest version again. A design already frozen or archived, a report on another design, and a
-     * library that changed after the report read it are FAILED_PRECONDITION.
+     * runs it. Freezing pins each record of the ship report's read config at the version it read, so
+     * the design reads the same from then on. Its rule sets stay followed, so GetShipDelta says what a
+     * later rule change finds. A frozen design takes no artifact write, and no change but its title, its
+     * related designs and being archived. Its next revision follows its project's read config again. A
+     * design already frozen or archived, a report on another design, and a read config record that
+     * changed after the report read it are FAILED_PRECONDITION.
      * </pre>
      */
     public io.github.panyam.agni.v1.webapi.Design freezeDesign(io.github.panyam.agni.v1.webapi.FreezeDesignRequest request) {
@@ -2542,7 +2546,7 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
-     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * its read config pinned, and returns the findings changed since. Each new finding names the rule set
      * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
      * </pre>
      */
@@ -2555,7 +2559,7 @@ public final class DesignServiceGrpc {
      * <pre>
      * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
      * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
-     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * design, it runs the rules that read datasheet facts over it, under its read config and its
      * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
      * records across the designs the caller may read. Only the latest revision of each series counts,
      * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now
@@ -2635,7 +2639,7 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, libraries, predecessor or
+     * UpdateDesign changes a stored design's title, flatten_hierarchy, intent, read config, predecessor or
      * related links, the fields update_mask names. A design declared in a mounted folder is read-only, and a write to it is
      * FAILED_PRECONDITION.
      * </pre>
@@ -2793,10 +2797,11 @@ public final class DesignServiceGrpc {
      * A design keeps the symbol folders its design.yaml names under `symbols:` as artifacts of type
      * ARTIFACT_TYPE_SYMBOLS, copied by hash, so it reads alone (agni issue 1756). A design.yaml naming a
      * `params:` folder is refused, and names `datasheets:` services instead (agni issue 2523). When its design.yaml
-     * extends a project, the server keeps that project as a library and a rule set, as `agni designs
-     * push` does (agni issue 2451). It sets the design's libraries to the library, so the project's own
-     * symbol folders are shared rather than copied into each design, and a new series goes in the
-     * project that applies the rule set by default. With validate_only the server answers
+     * extends a project, the server keeps that project's sections as the records a read config names
+     * and its checking sections as a rule set, as `agni designs push` does (agni issues 2451, 2692). It
+     * sets the design's read config to name them, so the project's own symbol folders are shared rather
+     * than copied into each design, and a new series goes in the project that applies the rule set by
+     * default. With validate_only the server answers
      * the designs it would make and writes nothing. A folder outside every mount is NOT_FOUND, an id a
      * design already holds is ALREADY_EXISTS, and a server with no --store or --uploads is
      * FAILED_PRECONDITION.
@@ -2902,8 +2907,8 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * CreateReport checks a stored design against rule sets and keeps the run as
-     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its own
-     * libraries. The default rule sets of the project the request names apply first, else those of the
+     * "designs/{design}/reports/{report}" (agni issues 1704, 2451). The design reads under its read
+     * config. The default rule sets of the project the request names apply first, else those of the
      * project its series names, then the rule sets the report names. The run is a full check of the
      * catalog they compose, as `agni check` with no --rule runs. A
      * report on a mounted design is FAILED_PRECONDITION, since only a stored design has the content
@@ -2918,8 +2923,8 @@ public final class DesignServiceGrpc {
 
     /**
      * <pre>
-     * GetReport returns one report, and says whether the design, a library or a rule set changed since
-     * it ran.
+     * GetReport returns one report, and says whether the design, a record its read config named or a
+     * rule set changed since it ran.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Report> getReport(
@@ -2954,12 +2959,12 @@ public final class DesignServiceGrpc {
      * <pre>
      * FreezeDesign marks a stored revision as shipped, and keeps a report on it as its ship report
      * (agni issue 2434). The report is the one the request names, or a new one run as CreateReport
-     * runs it. Freezing pins each library the ship report read the design under at the version it
-     * read, so the design reads the same from then on. Its rule sets stay followed, so GetShipDelta
-     * says what a later rule change finds. A frozen design takes no artifact write, and no change but
-     * its title, its related designs and being archived. Its next revision follows each library's
-     * latest version again. A design already frozen or archived, a report on another design, and a
-     * library that changed after the report read it are FAILED_PRECONDITION.
+     * runs it. Freezing pins each record of the ship report's read config at the version it read, so
+     * the design reads the same from then on. Its rule sets stay followed, so GetShipDelta says what a
+     * later rule change finds. A frozen design takes no artifact write, and no change but its title, its
+     * related designs and being archived. Its next revision follows its project's read config again. A
+     * design already frozen or archived, a report on another design, and a read config record that
+     * changed after the report read it are FAILED_PRECONDITION.
      * </pre>
      */
     public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.Design> freezeDesign(
@@ -2971,7 +2976,7 @@ public final class DesignServiceGrpc {
     /**
      * <pre>
      * GetShipDelta checks a frozen design again under its ship report's rule sets as they are now, with
-     * its libraries pinned, and returns the findings changed since. Each new finding names the rule set
+     * its read config pinned, and returns the findings changed since. Each new finding names the rule set
      * changes that can have brought it. A design that is not frozen is FAILED_PRECONDITION.
      * </pre>
      */
@@ -2985,7 +2990,7 @@ public final class DesignServiceGrpc {
      * <pre>
      * ListDatasheetWork lists the parts the stored designs need datasheet facts for (agni issue 2578),
      * so a person seeding the corpus starts with the parts the boards use. When the server prepares a
-     * design, it runs the rules that read datasheet facts over it, under its libraries and its
+     * design, it runs the rules that read datasheet facts over it, under its read config and its
      * project's rule sets, and keeps the facts they asked for and the corpus lacked. This merges those
      * records across the designs the caller may read. Only the latest revision of each series counts,
      * unless all_revisions is set, and an archived design never does. A part the server's datasheet services now

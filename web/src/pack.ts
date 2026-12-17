@@ -4,10 +4,12 @@
 // change, each a row that selects its net, as `agni explain` and CompareAssignments say them.
 //
 // A pack is read part by part: assignments and keys for the open design's conventions or a stored
-// library, and edge classes, group kinds and asserts for a stored rule set. An edit goes into a draft
+// lexicon, and edge classes, group kinds and asserts for a stored rule set. An edit goes into a draft
 // of operations, kept in local storage so a reload keeps it. Try runs the draft on the open design
 // through CompareAssignments, or on every stored design that attaches a stored pack through
-// TryPackDraft. Commit writes a stored pack's next version, and Save downloads the pack as YAML.
+// TryPackDraft. Commit writes a stored pack's next version. Save downloads a stored pack as YAML
+// through RenderPack (agni issue 2692), and the design's conventions with the draft applied through
+// RenderConvention.
 
 import { clone, create, fromJson, toJson, type JsonValue } from "@bufbuild/protobuf";
 import { AssignmentSchema, NamingConventionSchema, NamingLexiconSchema, type Assignment, type KeySpec, type NamingConvention } from "@panyam/agni-client/gen/agni/v1/config/naming_pb";
@@ -77,15 +79,11 @@ export interface PackClients {
     listAssignments(req: { snapshot: string }): Promise<ListAssignmentsResponse>;
     compareAssignments(req: { snapshots: string[]; operations: { op: { case: "put"; value: Assignment } | { case: "remove"; value: string } }[] }): Promise<CompareAssignmentsResponse>;
   };
-  library?: {
-    listLibraries(req: { pageSize?: number }): Promise<{ libraries: { name: string; title: string }[] }>;
-    renderLibrary(req: { name?: string; config?: { lexicon?: NamingConvention["lexicon"] }; title?: string }): Promise<RenderedPack>;
-  };
   lexicon?: {
     listLexicons(req: { pageSize?: number }): Promise<{ lexicons: { name: string; title: string; lexicon?: NamingConvention["lexicon"] }[] }>;
     listLexiconAssignments(req: { parent: string; pageSize?: number }): Promise<{ assignments: { name: string; assignment?: Assignment }[] }>;
     listLexiconKeys(req: { parent: string; pageSize?: number }): Promise<{ keys: { name: string; spec?: KeySpec }[] }>;
-    getLexicon(req: { name: string }): Promise<{ title: string; lexicon?: NamingConvention["lexicon"] }>;
+    renderConvention(req: { conventions: NamingConvention }): Promise<{ content: Uint8Array; contentType: string; filename: string }>;
   };
   ruleSet?: {
     listRuleSets(req: { pageSize?: number }): Promise<{ ruleSets: { name: string; title: string }[] }>;
@@ -106,6 +104,7 @@ export interface PackClients {
     getPackDraft(req: { name: string }): Promise<PackDraft>;
     tryPackDraft(req: { name: string }): Promise<Operation>;
     commitPackDraft(req: { name: string }): Promise<CommitPackDraftResponse>;
+    renderPack(req: { name: string }): Promise<RenderedPack>;
   };
   operations?: {
     waitOperation(req: { name: string }): Promise<Operation>;
@@ -289,7 +288,7 @@ export class PackPresenter {
     this.edit(create(PackOperationSchema, { op: { case: "putAssignment", value: create(AssignmentSchema, { name, match: [pattern], sets }) } }));
   }
 
-  // addKey declares a key in a library's or the conventions' draft.
+  // addKey declares a key in a lexicon's or the conventions' draft.
   addKey(name: string, type: string, values: string[]): void {
     this.edit(create(PackOperationSchema, { op: { case: "putKey", value: { name, spec: { type, values } } } }));
   }
@@ -406,21 +405,19 @@ export class PackPresenter {
     }
   }
 
-  // save downloads the pack with the draft applied, as the project.yaml that holds it.
+  // save downloads a stored pack as the project.yaml that holds it, and the design's conventions with
+  // the draft applied as a conventions file.
   async save(): Promise<void> {
     try {
       const pack = this.state.pack;
-      let file: RenderedPack | undefined;
+      let file: { filename: string; contentType: string; content: Uint8Array } | undefined;
       if (pack.kind === "conventions") {
         const conv = clone(NamingConventionSchema, (await this.ports.convention()) ?? create(NamingConventionSchema, {}));
         conv.lexicon ??= create(NamingLexiconSchema);
         for (const op of this.ops) applyToLexicon(conv, op);
-        file = await this.clients.library?.renderLibrary({ config: { lexicon: conv.lexicon }, title: conv.name });
-      } else if (pack.kind === "lexicon") {
-        const l = await this.clients.lexicon?.getLexicon({ name: pack.name });
-        file = await this.clients.library?.renderLibrary({ config: { lexicon: l?.lexicon }, title: l?.title });
+        file = await this.clients.lexicon?.renderConvention({ conventions: conv });
       } else {
-        file = await this.clients.ruleSet?.renderRuleSet({ name: pack.name });
+        file = pack.kind === "ruleset" ? await this.clients.ruleSet?.renderRuleSet({ name: pack.name }) : await this.clients.drafts?.renderPack({ name: pack.name });
       }
       if (file) this.ports.download({ filename: file.filename, contentType: file.contentType, content: file.content });
     } catch (e) {

@@ -3,6 +3,7 @@ package main
 import (
 	"fmt"
 	"io"
+	"slices"
 	"strings"
 
 	"github.com/spf13/cobra"
@@ -103,4 +104,16 @@ func printConfig(w io.Writer, name string, rc *webapi.ReadConfig, cc *webapi.Che
 	for _, r := range cc.GetModules() {
 		line("module", r)
 	}
+}
+
+// readConfigRefs lists rc's references in the order a read layers them: its symbol packs, then its
+// lexicon, its BOM mapping and its part list.
+func readConfigRefs(rc *webapi.ReadConfig) []string {
+	out := slices.Clone(rc.GetSymbolPacks())
+	for _, n := range []string{rc.GetLexicon(), rc.GetBomMapping(), rc.GetPartList()} {
+		if n != "" {
+			out = append(out, n)
+		}
+	}
+	return out
 }

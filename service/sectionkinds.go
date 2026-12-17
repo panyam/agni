@@ -18,7 +18,7 @@ import (
 // A lexicon, a BOM mapping and a part list each change the model a read builds, and each is a
 // resource of its own (agni issues 2677, 2678, docsite architecture/read-config.md). Each is kept as
 // a record holding one section of an AnalysisConfig, and its drafts read and apply that section as
-// a LibraryConfig holding nothing else, so a draft of any of them reuses applyLibrary's checks.
+// a SectionConfig holding nothing else, so a draft of any of them reuses applyLibrary's checks.
 
 // sectionKind is one of the three kinds.
 type sectionKind struct {
@@ -28,7 +28,7 @@ type sectionKind struct {
 	// owns says whether op changes this kind's section.
 	owns func(op *webapi.PackOperation) bool
 	// keep is cfg reduced to this kind's section.
-	keep func(cfg *webapi.LibraryConfig) *webapi.LibraryConfig
+	keep func(cfg *webapi.SectionConfig) *webapi.SectionConfig
 	// keeper is the KeptService the draft service holds for this kind.
 	keeper func(s *PackDraftService) *KeptService
 }
@@ -43,7 +43,7 @@ var lexiconsKind = &sectionKind{
 		}
 		return false
 	},
-	keep:   func(c *webapi.LibraryConfig) *webapi.LibraryConfig { return &webapi.LibraryConfig{Lexicon: c.GetLexicon()} },
+	keep:   func(c *webapi.SectionConfig) *webapi.SectionConfig { return &webapi.SectionConfig{Lexicon: c.GetLexicon()} },
 	keeper: func(s *PackDraftService) *KeptService { return s.lexicons },
 }
 
@@ -51,7 +51,7 @@ var bomMappingsKind = &sectionKind{
 	keptKind: keptKind{prefix: "bomMappings/", pattern: "bomMappings/{mapping}", noun: "BOM mapping", nouns: "BOM mappings", rpc: "BomMapping", viewsDir: "@bomMappings"},
 	what:     "its mapping",
 	owns:     func(op *webapi.PackOperation) bool { return op.GetPutBomMapping() != nil },
-	keep:     func(c *webapi.LibraryConfig) *webapi.LibraryConfig { return &webapi.LibraryConfig{Bom: c.GetBom()} },
+	keep:     func(c *webapi.SectionConfig) *webapi.SectionConfig { return &webapi.SectionConfig{Bom: c.GetBom()} },
 	keeper:   func(s *PackDraftService) *KeptService { return s.bomMappings },
 }
 
@@ -61,7 +61,7 @@ var partListsKind = &sectionKind{
 	owns: func(op *webapi.PackOperation) bool {
 		return op.GetPutApprovedPart() != nil || op.GetRemoveApprovedPart() != ""
 	},
-	keep:   func(c *webapi.LibraryConfig) *webapi.LibraryConfig { return &webapi.LibraryConfig{ApprovedParts: c.GetApprovedParts()} },
+	keep:   func(c *webapi.SectionConfig) *webapi.SectionConfig { return &webapi.SectionConfig{ApprovedParts: c.GetApprovedParts()} },
 	keeper: func(s *PackDraftService) *KeptService { return s.partLists },
 }
 
@@ -85,14 +85,14 @@ func sectionKindOf(name string) *sectionKind {
 }
 
 // record is cfg kept as this kind's record: its one section of an AnalysisConfig.
-func (k *sectionKind) record(name, title string, cfg *webapi.LibraryConfig) *storepb.KeptRecord {
+func (k *sectionKind) record(name, title string, cfg *webapi.SectionConfig) *storepb.KeptRecord {
 	r := libraryRecord(k.keep(cfg))
 	r.Name, r.Title = name, title
 	return r
 }
 
-// config reads a record of this kind as a LibraryConfig holding its section alone.
-func (k *sectionKind) config(p *storepb.KeptRecord) *webapi.LibraryConfig {
+// config reads a record of this kind as a SectionConfig holding its section alone.
+func (k *sectionKind) config(p *storepb.KeptRecord) *webapi.SectionConfig {
 	return k.keep(libraryConfigOf(p.GetConfig()))
 }
 
@@ -122,8 +122,9 @@ func (k *sectionKind) draftKind() *draftKind {
 			rec, err := k.keeper(s).update(ctx, k.record(name, "", next.library), []string{"config"})
 			return rec.GetHash(), err
 		},
-		render: func(context.Context, *PackDraftService, packConfig) (*webapi.RenderedPack, error) {
-			return nil, fmt.Errorf("%w: a %s is kept on the server and links to no repo", ErrFailedPrecondition, k.noun)
+		render: func(_ context.Context, _ *PackDraftService, p packConfig) (*webapi.RenderedPack, error) {
+			id, _ := k.id(p.name)
+			return renderSections(id, p.title, k.keep(p.library))
 		},
 		tries: true,
 	}
@@ -145,7 +146,7 @@ func NewPartListKeeper(store KeptStore, blobs BlobSource) *KeptService {
 }
 
 // checkSection refuses cfg when its section would not load, as a draft's apply would.
-func (k *sectionKind) checkSection(name string, cfg *webapi.LibraryConfig) error {
+func (k *sectionKind) checkSection(name string, cfg *webapi.SectionConfig) error {
 	_, err := applyLibrary(packConfig{name: name, library: cfg}, nil)
 	return err
 }
@@ -177,7 +178,7 @@ func (s *LexiconService) CreateLexicon(ctx context.Context, req *webapi.CreateLe
 	if err != nil {
 		return nil, err
 	}
-	cfg := &webapi.LibraryConfig{Lexicon: req.GetLexicon().GetLexicon()}
+	cfg := &webapi.SectionConfig{Lexicon: req.GetLexicon().GetLexicon()}
 	if err := lexiconsKind.checkSection(lexiconsKind.name(req.GetLexiconId()), cfg); err != nil {
 		return nil, err
 	}
@@ -245,7 +246,7 @@ func (s *LexiconService) UpdateLexicon(ctx context.Context, req *webapi.UpdateLe
 		return nil, err
 	}
 	name := req.GetLexicon().GetName()
-	cfg, err := s.s.write(ctx, name, req.GetDraft(), func(cur *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := s.s.write(ctx, name, req.GetDraft(), func(cur *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		in := req.GetLexicon().GetLexicon()
 		if in == nil {
 			in = &configpb.NamingLexicon{}
@@ -342,7 +343,7 @@ func bomMappingOf(p *storepb.KeptRecord) *webapi.BomMapping {
 
 // CreateBomMapping keeps a new mapping.
 func (b *BomMappingService) CreateBomMapping(ctx context.Context, req *webapi.CreateBomMappingRequest) (*webapi.BomMapping, error) {
-	p, err := b.k.create(ctx, req.GetBomMappingId(), bomMappingsKind.record("", req.GetBomMapping().GetTitle(), &webapi.LibraryConfig{Bom: req.GetBomMapping().GetMapping()}))
+	p, err := b.k.create(ctx, req.GetBomMappingId(), bomMappingsKind.record("", req.GetBomMapping().GetTitle(), &webapi.SectionConfig{Bom: req.GetBomMapping().GetMapping()}))
 	if err != nil {
 		return nil, err
 	}
@@ -398,7 +399,7 @@ func (b *BomMappingService) BatchGetBomMappings(ctx context.Context, req *webapi
 // UpdateBomMapping writes the fields update_mask names into the draft.
 func (b *BomMappingService) UpdateBomMapping(ctx context.Context, req *webapi.UpdateBomMappingRequest) (*webapi.BomMapping, error) {
 	name := req.GetBomMapping().GetName()
-	cfg, err := b.s.write(ctx, name, req.GetDraft(), func(cur *webapi.LibraryConfig) ([]*webapi.PackOperation, error) {
+	cfg, err := b.s.write(ctx, name, req.GetDraft(), func(cur *webapi.SectionConfig) ([]*webapi.PackOperation, error) {
 		in := req.GetBomMapping().GetMapping()
 		if in == nil {
 			in = &configpb.BomMapping{}
@@ -449,7 +450,7 @@ func partListOf(p *storepb.KeptRecord) *webapi.PartList {
 
 // CreatePartList keeps a new list with its first parts, refusing one whose parts would not load.
 func (a *PartListService) CreatePartList(ctx context.Context, req *webapi.CreatePartListRequest) (*webapi.PartList, error) {
-	cfg := &webapi.LibraryConfig{ApprovedParts: req.GetParts()}
+	cfg := &webapi.SectionConfig{ApprovedParts: req.GetParts()}
 	if _, err := applyApprovedPartOps(nil, putParts(req.GetParts())); err != nil {
 		return nil, err
 	}

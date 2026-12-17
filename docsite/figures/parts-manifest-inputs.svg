@@ -1,5 +1,5 @@
 <svg viewBox="0 0 640 262" role="img" aria-labelledby="parts-manifest-inputs-title" style="width:100%;height:auto;font-family:inherit">
-  <title id="parts-manifest-inputs-title">What decides whether the Preparer makes a producer's parts again. A manifest entry's inputs are a SHA-256 over the producer's version, the style, the design record's config, packs and flattening, each library's content hash, and the hash of each artifact file the producer's tiers read, by bytes and not by path. Rule sets are left out, since they change no drawing (agni issue 2501). boardclasses adds a second half after a plus sign, naming rule sets' params and the version of every corpus that can move. When a new board file is written, the board's inputs move and its parts are made again, the sheets' inputs are equal and the Preparer passes over them, and boardclasses' files half moves and it is made again. When a datasheet fact is published, Preparer.Recheck finds board and sheets unchanged and makes only the boardclasses class layer again.</title>
+  <title id="parts-manifest-inputs-title">What decides whether the Preparer makes a producer's parts again. A manifest entry's inputs are a SHA-256 over the producer's version, the style, the design record's config, read config and flattening, the content hash of each record its read config names, and the hash of each artifact file the producer's tiers read, by bytes and not by path. Rule sets are left out, since they change no drawing (agni issue 2501). boardclasses adds a second half after a plus sign, naming rule sets' params and the version of every corpus that can move. When a new board file is written, the board's inputs move and its parts are made again, the sheets' inputs are equal and the Preparer passes over them, and boardclasses' files half moves and it is made again. When a datasheet fact is published, Preparer.Recheck finds board and sheets unchanged and makes only the boardclasses class layer again.</title>
   <g fill="currentColor" font-size="9.5" letter-spacing="0.08em" opacity="0.45">
     <text x="14" y="18">INPUTS, A SHA-256 OVER</text>
     <text x="290" y="18">A NEW BOARD FILE IS WRITTEN</text>
@@ -20,8 +20,8 @@
     <text x="22" y="46">the producer's version</text>
     <text x="22" y="62">the style</text>
     <text x="22" y="78">the design record's config,</text>
-    <text x="22" y="92">packs and flattening</text>
-    <text x="22" y="108">each library's content hash</text>
+    <text x="22" y="92">read config and flattening</text>
+    <text x="22" y="108">each read config record's hash</text>
     <text x="22" y="124">each artifact file's hash,</text>
     <text x="22" y="138">by its bytes, not its path</text>
   </g>
