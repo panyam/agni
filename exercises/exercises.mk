@@ -239,7 +239,7 @@ exercise-cross-probe: ui wasm $(if $(filter jetson clay,$(WALK_DESIGN)),samples-
 #   make exercise-markup WALK_DESIGN=jetson HEADED=0
 # The walk defaults to the cut, where the root's WALK_DESIGN defaults to jetson, so it reads
 # WALK_DESIGN only when the command line or the environment sets it.
-MARKUP_DESIGN = $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
+MARKUP_DESIGN := $(if $(filter command line environment,$(origin WALK_DESIGN)),$(WALK_DESIGN),cut)
 exercise-markup: HEADED ?= 1
 # The suite's server mounts tools/samples (web/browser/serve.ts), so the cut needs them too.
 exercise-markup: ui wasm samples-oracle
