@@ -11,6 +11,7 @@ import { lexiconPageIsland } from "./lexiconpage.jsx";
 import { bomMappingPageIsland } from "./bommappingpage.jsx";
 import { partListPageIsland } from "./partlistpage.jsx";
 import { symbolPackPageIsland } from "./symbolpackpage.jsx";
+import { modulePageIsland } from "./modulepage.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { libraryPageIsland } from "./librarypage.jsx";
 import { ruleSetPageIsland } from "./rulesetpage.jsx";
@@ -74,6 +75,9 @@ class LibraryRoot extends BaseComponent {
       case "modules":
         document.title = `${brandName()} modules`;
         return [keptListIsland(el, this._eventBus, MODULES)];
+      case "module":
+        document.title = `${route.id} — ${brandName()} modules`;
+        return [modulePageIsland(el, this._eventBus, route.id, route.section)];
       default:
         return [libraryIsland(el, this._eventBus)];
     }
