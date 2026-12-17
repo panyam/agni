@@ -92,12 +92,30 @@ func TestAReadRebasesOnlyOntoTheSameFiles(t *testing.T) {
 	}
 }
 
-func TestAReadThroughAnFSDoesNotRebase(t *testing.T) {
-	_, l, rec := touchedOver(t)
+// A server and a browser engine name a file by its mount and its path in it, so a read through a
+// Loader's FS rebases under its own name onto a tree holding the same files (agni issue 864).
+func TestAReadThroughAnFSRebasesUnderItsOwnName(t *testing.T) {
+	dir, l, rec := touchedOver(t)
 	if _, err := l.ReadFile("a.txt"); err != nil {
 		t.Fatal(err)
 	}
-	if _, ok := rec.Rebase(fstest.MapFS{"a.txt": {Data: []byte("a")}}, func(n string) (string, bool) { return n, true }); ok {
-		t.Error("a read through a Loader's FS rebased, though Rebase takes only host reads")
+	engine := fstest.MapFS{"a.txt": {Data: []byte("a")}}
+	got, ok := rec.Rebase(engine, func(string) (string, bool) { return "", false })
+	if !ok || got.Len() != 1 || !got.Unchanged() {
+		t.Fatalf("the read rebased %v with %d names; want it rebased with 1, unchanged", ok, got.Len())
+	}
+	engine["a.txt"] = &fstest.MapFile{Data: []byte("ab")}
+	if got.Unchanged() {
+		t.Error("the engine's copy changed and the rebased read still checks unchanged")
+	}
+
+	if _, ok := rec.Rebase(fstest.MapFS{"b.txt": {Data: []byte("b")}}, func(n string) (string, bool) { return n, true }); ok {
+		t.Error("the read rebased onto a tree that lacks its file")
+	}
+	if err := os.WriteFile(filepath.Join(dir, "a.txt"), []byte("edited"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := rec.Rebase(fstest.MapFS{"a.txt": {Data: []byte("edited")}}, func(n string) (string, bool) { return n, true }); ok {
+		t.Error("the read rebased after its file changed since the read")
 	}
 }

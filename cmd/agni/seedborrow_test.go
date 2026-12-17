@@ -9,6 +9,7 @@ import (
 
 	"github.com/panyam/goapplib/storage/mounts"
 
+	"github.com/panyam/agni/fshost"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/service"
@@ -16,13 +17,13 @@ import (
 
 // countingBoards is the server's loader, counting the boards it parses.
 type countingBoards struct {
-	*osLoader
+	*fshost.Host
 	parsed atomic.Int32
 }
 
 func (c *countingBoards) Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error) {
 	c.parsed.Add(1)
-	return c.osLoader.Board(ctx, uri)
+	return c.Host.Board(ctx, uri)
 }
 
 // A server that opened a design parsed its board once for its viewers. The design's seed borrows that
@@ -45,7 +46,7 @@ func TestASeedBorrowsTheServersBoardAndBuildsTheSameSeed(t *testing.T) {
 		t.Fatalf("the seed from the bytes: %d bytes, %v", len(fromBytes), err)
 	}
 
-	host := &countingBoards{osLoader: &osLoader{mounts: tableOf(ms), loader: newLoader()}}
+	host := &countingBoards{Host: servedHost(tableOf(ms), nil)}
 	loader := service.NewCachingLoader(host, service.NewDesignCache(64))
 	if _, err := loader.Board(ctx, mounts.URI{Mount: "tut", Path: "boards/gateway/gateway.kicad_pcb"}); err != nil {
 		t.Fatal(err)
@@ -83,7 +84,7 @@ func TestASeedWithNoBoardToBorrowBuildsFromTheBytes(t *testing.T) {
 		t.Fatal(err)
 	}
 	// A loader with no cache keeps no board, so it has none to lend.
-	nothingKept := service.NewCachingLoader(&osLoader{mounts: tableOf(ms), loader: newLoader()}, nil)
+	nothingKept := service.NewCachingLoader(servedHost(tableOf(ms), nil), nil)
 	s := newSeeds(ws, tableOf(ms), version).lendingBoards(nothingKept)
 	seed, err := s.get(ctx, "tut", "boards/gateway", "v1")
 	if err != nil {

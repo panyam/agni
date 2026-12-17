@@ -57,9 +57,9 @@ func designServerOver(t *testing.T, store, uploads string, maxBytes int64, specs
 	if err != nil {
 		t.Fatal(err)
 	}
-	loader := service.NewCachingLoader(&osLoader{mounts: tableOf(ms), loader: newLoader()}, service.NewDesignCache(0))
+	loader := service.NewCachingLoader(servedHost(tableOf(ms), nil), service.NewDesignCache(0))
 	projectStore := projects.NewFSStore(projectTrees(ms)...)
-	resolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: tableOf(ms)}, Uploads: uploadedHost, UploadMaxBytes: maxBytes}
+	resolver := &service.ProjectResolver{Store: projectStore, Config: &osProjectConfig{mounts: tableOf(ms), served: true}, Uploads: uploadedHost, UploadMaxBytes: maxBytes}
 	st := testStore(t, store)
 	snaps, err := storeRecords(st, storeSnapshotsDir)
 	if err != nil {

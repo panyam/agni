@@ -74,16 +74,16 @@ func TestServedSourceFileIsRepoRelativeForAGitHubMount(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			p, err := s.table.Resolve(mounts.URI{Mount: "jetson", Path: "hw/board.kicad_sch"})
-			if err != nil {
-				t.Fatal(err)
-			}
 			other := filepath.Join(uploads, mountset.SnapshotsDir, "other")
 			if err := os.RemoveAll(other); err != nil {
 				t.Fatal(err)
 			}
-			if got := servedLoader(s.table).SourceName(p); got != "hw/board.kicad_sch" {
-				t.Errorf("SourceName(%s) = %q; want hw/board.kicad_sch", p, got)
+			d, err := servedHost(s.table, nil).Design(ctx, mounts.URI{Mount: "jetson", Path: "hw/board.kicad_sch"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := d.GetProv().GetSourceFile(); got != "hw/board.kicad_sch" {
+				t.Errorf("the design names its file %q; want hw/board.kicad_sch", got)
 			}
 			if _, err := os.Stat(other); !errors.Is(err, os.ErrNotExist) {
 				t.Errorf("naming a file in jetson built other's view: %v", err)

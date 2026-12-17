@@ -10,14 +10,13 @@ import (
 	"github.com/panyam/agni/core/graph"
 	geom "github.com/panyam/agni/gen/go/agni/v1/geom"
 	"github.com/panyam/agni/mountset"
-	"github.com/panyam/agni/readers/formats"
 )
 
-// TestOsLoaderCompanionGeometry checks that serving a netlist with a sibling .eds draws on the .eds
+// TestAServedHostDrawsACompanion checks that serving a netlist with a sibling .eds draws on the .eds
 // schematic (WS1-047), so GetSummary/GetSheet/HighlightSheet (all funneling through Geometry) show
 // the design's own drawing; a netlist without a sibling falls back to the auto-layout graph.
-func TestOsLoaderCompanionGeometry(t *testing.T) {
-	l := &osLoader{mounts: tableOf([]mounts.Mount{mountset.Folder("m", filepath.Join("testdata", "review"))}), loader: &formats.Loader{}}
+func TestAServedHostDrawsACompanion(t *testing.T) {
+	l := servedHost(tableOf([]mounts.Mount{mountset.Folder("m", filepath.Join("testdata", "review"))}), nil)
 
 	// With a sibling .eds -> the companion schematic (its page sheet "P1", its named wire SIGA).
 	g, err := l.Geometry(context.Background(), mustURI("m", "companion-demo.edn"), graph.DefaultStrategy, false)
