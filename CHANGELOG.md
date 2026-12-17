@@ -8,6 +8,18 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.20.1] - 2026-12-17
+
+On Windows, `agni serve` no longer keeps each mounted folder open, and agni moves onto goapplib v0.8.39. Full write-up in [`RELEASES/v0.20.1.md`](RELEASES/v0.20.1.md).
+
+### Fixed
+
+- A served folder opens its `os.Root` per read, so Windows can remove or rename it while `agni serve` runs (PR 2721).
+
+### Changed
+
+- goapplib v0.8.39, Go modules and npm packages (PRs 2721, 2723).
+
 ## [v0.20.0] - 2026-12-17
 
 Libraries are gone: a design reads under lexicons, BOM mappings, part lists, symbol packs and modules, each a resource with drafts, and a server converts its stored libraries at first start. Marks come in named lists that import and export as CSV, and each says who sees it. Full write-up in [`RELEASES/v0.20.0.md`](RELEASES/v0.20.0.md).
