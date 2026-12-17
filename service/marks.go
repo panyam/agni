@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"github.com/panyam/agni/core/check"
@@ -174,25 +175,11 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 		return nil, err
 	}
 	in := req.GetMark()
-	switch in.GetScope() {
-	case webapi.MarkScope_MARK_SCOPE_UNSPECIFIED, webapi.MarkScope_MARK_SCOPE_TEAM:
-	default:
-		return nil, fmt.Errorf("%w: a personal mark comes with agni issue 2398; this server keeps team marks", ErrInvalidArgument)
-	}
-	if in.GetAcknowledgement() != nil && in.GetAnchor().GetFinding() == nil {
-		return nil, fmt.Errorf("%w: only a mark on a finding acknowledges it", ErrInvalidArgument)
-	}
-	if f := in.GetAnchor().GetFinding(); f != nil && (f.GetVerdictId() == "" || f.GetSubject().GetKind() == "") {
-		return nil, fmt.Errorf("%w: a mark on a finding needs its verdict id and its subject", ErrInvalidArgument)
-	}
-	if in.GetList() != "" && in.GetAcknowledgement() != nil {
-		return nil, fmt.Errorf("%w: an acknowledgement belongs to no list; the Checks panel shows it", ErrInvalidArgument)
+	if err := wellFormed(in); err != nil {
+		return nil, err
 	}
 	o, err := s.open(ctx, req.GetSnapshot())
 	if err != nil {
-		return nil, err
-	}
-	if err := s.underCaps(ctx, store, o.series, in.GetList()); err != nil {
 		return nil, err
 	}
 	fields, found, err := anchorFields(o.model, in.GetAnchor())
@@ -202,13 +189,94 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 	if !found {
 		return nil, fmt.Errorf("%w: %s holds nothing the mark's anchor names", ErrNotFound, o.design)
 	}
+	if err := s.underCaps(ctx, store, o.series, []*webapi.Mark{in}); err != nil {
+		return nil, err
+	}
+	return store.Create(ctx, SeriesKey(o.series), s.made(ctx, o, in, fields))
+}
+
+// MaxMarksPerBatch is the most marks one BatchCreateMarks makes.
+const MaxMarksPerBatch = 1000
+
+// BatchCreateMarks makes each mark as CreateMark does, reading the design and listing the series
+// once for the batch (agni issue 2720). A mark whose anchor the design lacks is left out and listed
+// in not_found, and any other refusal refuses the batch before anything is made.
+func (s *MarkService) BatchCreateMarks(ctx context.Context, req *webapi.BatchCreateMarksRequest) (*webapi.BatchCreateMarksResponse, error) {
+	store, err := s.marks()
+	if err != nil {
+		return nil, err
+	}
+	if n := len(req.GetMarks()); n > MaxMarksPerBatch {
+		return nil, fmt.Errorf("%w: %d marks in one batch, past the %d one batch makes", ErrInvalidArgument, n, MaxMarksPerBatch)
+	}
+	for i, in := range req.GetMarks() {
+		if err := wellFormed(in); err != nil {
+			return nil, fmt.Errorf("mark %d: %w", i, err)
+		}
+	}
+	o, err := s.open(ctx, req.GetSnapshot())
+	if err != nil {
+		return nil, err
+	}
+	resp := &webapi.BatchCreateMarksResponse{}
+	var keep []*webapi.Mark
+	for i, in := range req.GetMarks() {
+		fields, found, err := anchorFields(o.model, in.GetAnchor())
+		if err != nil {
+			return nil, fmt.Errorf("mark %d: %w", i, err)
+		}
+		if !found {
+			resp.NotFound = append(resp.NotFound, int32(i))
+			continue
+		}
+		keep = append(keep, s.made(ctx, o, in, fields))
+	}
+	if err := s.underCaps(ctx, store, o.series, keep); err != nil {
+		return nil, err
+	}
+	for _, m := range keep {
+		made, err := store.Create(ctx, SeriesKey(o.series), m)
+		if err != nil {
+			return nil, err
+		}
+		resp.Marks = append(resp.Marks, made)
+	}
+	return resp, nil
+}
+
+// wellFormed refuses a mark CreateMark could never keep, before the design is read.
+func wellFormed(in *webapi.Mark) error {
+	switch in.GetScope() {
+	case webapi.MarkScope_MARK_SCOPE_UNSPECIFIED, webapi.MarkScope_MARK_SCOPE_TEAM:
+	default:
+		return fmt.Errorf("%w: a personal mark comes with agni issue 2398; this server keeps team marks", ErrInvalidArgument)
+	}
+	if in.GetAcknowledgement() != nil && in.GetAnchor().GetFinding() == nil {
+		return fmt.Errorf("%w: only a mark on a finding acknowledges it", ErrInvalidArgument)
+	}
+	if f := in.GetAnchor().GetFinding(); f != nil && (f.GetVerdictId() == "" || f.GetSubject().GetKind() == "") {
+		return fmt.Errorf("%w: a mark on a finding needs its verdict id and its subject", ErrInvalidArgument)
+	}
+	if in.GetList() != "" && in.GetAcknowledgement() != nil {
+		return fmt.Errorf("%w: an acknowledgement belongs to no list; the Checks panel shows it", ErrInvalidArgument)
+	}
+	return nil
+}
+
+// made is the mark to keep for in on o's design, stamped with its author and times. It is open
+// unless in asks to be resolved.
+func (s *MarkService) made(ctx context.Context, o opened, in *webapi.Mark, fields map[string]string) *webapi.Mark {
+	status := webapi.MarkStatus_MARK_STATUS_OPEN
+	if in.GetStatus() == webapi.MarkStatus_MARK_STATUS_RESOLVED {
+		status = webapi.MarkStatus_MARK_STATUS_RESOLVED
+	}
 	now := s.now()
-	m := &webapi.Mark{
+	return &webapi.Mark{
 		Design:          o.design,
 		Series:          o.series,
 		Anchor:          in.GetAnchor(),
 		Note:            in.GetNote(),
-		Status:          webapi.MarkStatus_MARK_STATUS_OPEN,
+		Status:          status,
 		Scope:           webapi.MarkScope_MARK_SCOPE_TEAM,
 		Acknowledgement: in.GetAcknowledgement(),
 		Author:          CallerFrom(ctx).Subject,
@@ -217,28 +285,116 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 		Recorded:        fields,
 		List:            in.GetList(),
 	}
-	return store.Create(ctx, SeriesKey(o.series), m)
 }
 
-// underCaps refuses one more mark in list once the list or the series already holds its cap.
-func (s *MarkService) underCaps(ctx context.Context, store MarkStore, series, list string) error {
+// inList says m is one of list's marks. An acknowledgement is in no list, so it never counts toward
+// the default list or moves with it.
+func inList(m *webapi.Mark, list string) bool {
+	return m.GetAcknowledgement() == nil && m.GetList() == list
+}
+
+// underCaps refuses adding marks once the series or any list they go into would pass its cap. It
+// lists the series once.
+func (s *MarkService) underCaps(ctx context.Context, store MarkStore, series string, adding []*webapi.Mark) error {
 	all, err := store.List(ctx, SeriesKey(series))
 	if err != nil {
 		return err
 	}
-	if len(all) >= s.seriesCap {
-		return fmt.Errorf("%w: %s already holds %d marks, the most one series keeps", ErrResourceExhausted, series, s.seriesCap)
+	if len(all)+len(adding) > s.seriesCap {
+		return fmt.Errorf("%w: %s holds %d marks, and %d more would pass the %d one series keeps", ErrResourceExhausted, series, len(all), len(adding), s.seriesCap)
 	}
-	n := 0
-	for _, m := range all {
-		if m.GetList() == list {
-			n++
+	more := map[string]int{}
+	for _, m := range adding {
+		if m.GetAcknowledgement() == nil {
+			more[m.GetList()]++
 		}
 	}
-	if n >= s.listCap {
-		return fmt.Errorf("%w: list %q already holds %d marks, the most one list keeps", ErrResourceExhausted, list, s.listCap)
+	for list, n := range more {
+		if err := s.listRoom(all, list, n); err != nil {
+			return err
+		}
 	}
 	return nil
+}
+
+// listRoom refuses n more marks in list when all already holds enough to pass its cap.
+func (s *MarkService) listRoom(all []*webapi.Mark, list string, n int) error {
+	have := 0
+	for _, m := range all {
+		if inList(m, list) {
+			have++
+		}
+	}
+	if have+n > s.listCap {
+		return fmt.Errorf("%w: list %q holds %d marks, and %d more would pass the %d one list keeps", ErrResourceExhausted, list, have, n, s.listCap)
+	}
+	return nil
+}
+
+// RenameMarkList moves every mark in one list of the snapshot's series into another (agni issue
+// 2720). A target that already holds marks takes them in too, within its cap.
+func (s *MarkService) RenameMarkList(ctx context.Context, req *webapi.RenameMarkListRequest) (*webapi.RenameMarkListResponse, error) {
+	store, err := s.marks()
+	if err != nil {
+		return nil, err
+	}
+	if req.GetList() == req.GetNewList() {
+		return &webapi.RenameMarkListResponse{}, nil
+	}
+	moving, all, err := s.listed(ctx, store, req.GetSnapshot(), req.GetList())
+	if err != nil {
+		return nil, err
+	}
+	if err := s.listRoom(all, req.GetNewList(), len(moving)); err != nil {
+		return nil, err
+	}
+	for _, m := range moving {
+		if _, err := store.Update(ctx, m.GetName(), func(m *webapi.Mark) error {
+			m.List = req.GetNewList()
+			m.UpdateTime = s.now()
+			return nil
+		}); err != nil {
+			return nil, err
+		}
+	}
+	return &webapi.RenameMarkListResponse{Moved: int32(len(moving))}, nil
+}
+
+// DeleteMarkList deletes every mark in one list of the snapshot's series (agni issue 2720).
+func (s *MarkService) DeleteMarkList(ctx context.Context, req *webapi.DeleteMarkListRequest) (*webapi.DeleteMarkListResponse, error) {
+	store, err := s.marks()
+	if err != nil {
+		return nil, err
+	}
+	doomed, _, err := s.listed(ctx, store, req.GetSnapshot(), req.GetList())
+	if err != nil {
+		return nil, err
+	}
+	for _, m := range doomed {
+		if err := store.Delete(ctx, m.GetName()); err != nil && !errors.Is(err, ErrNotFound) {
+			return nil, err
+		}
+	}
+	return &webapi.DeleteMarkListResponse{Deleted: int32(len(doomed))}, nil
+}
+
+// listed returns list's marks on the snapshot's series and every mark on the series, from one list
+// of the store.
+func (s *MarkService) listed(ctx context.Context, store MarkStore, snapshot, list string) (in, all []*webapi.Mark, err error) {
+	o, err := s.open(ctx, snapshot)
+	if err != nil {
+		return nil, nil, err
+	}
+	all, err = store.List(ctx, SeriesKey(o.series))
+	if err != nil {
+		return nil, nil, err
+	}
+	for _, m := range all {
+		if inList(m, list) {
+			in = append(in, m)
+		}
+	}
+	return in, all, nil
 }
 
 // UpdateMark changes the fields update_mask names: note, status or acknowledgement.reason.

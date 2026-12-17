@@ -165,3 +165,105 @@ func TestMarksPastTheirCapsAreRefused(t *testing.T) {
 		}
 	}
 }
+
+// listCounter counts how often the service lists a series.
+type listCounter struct {
+	MarkStore
+	lists int
+}
+
+func (c *listCounter) List(ctx context.Context, key string) ([]*webapi.Mark, error) {
+	c.lists++
+	return c.MarkStore.List(ctx, key)
+}
+
+func onPart(ref string) *webapi.MarkAnchor {
+	return &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Component{Component: ref}}
+}
+
+// A CSV import sends its rows in one batch, and the server lists the series once for the caps, not
+// once per row (agni issue 2720).
+func TestABatchListsTheSeriesOnceAndNamesTheAnchorsItLacks(t *testing.T) {
+	store := &listCounter{MarkStore: NewMemMarkStore()}
+	svc, snap := markFixture(t, store)
+	resp, err := svc.BatchCreateMarks(context.Background(), &webapi.BatchCreateMarksRequest{Snapshot: snap, Marks: []*webapi.Mark{
+		{List: "bring-up", Anchor: onPart("C1"), Note: "check"},
+		{List: "bring-up", Anchor: onPart("C9")},
+		{List: "bring-up", Anchor: onPart("U1"), Status: webapi.MarkStatus_MARK_STATUS_RESOLVED},
+	}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if store.lists != 1 {
+		t.Errorf("the batch listed the series %d times, want 1", store.lists)
+	}
+	if len(resp.GetNotFound()) != 1 || resp.GetNotFound()[0] != 1 {
+		t.Errorf("not_found is %v, want [1]", resp.GetNotFound())
+	}
+	if len(resp.GetMarks()) != 2 || resp.GetMarks()[0].GetStatus() != webapi.MarkStatus_MARK_STATUS_OPEN || resp.GetMarks()[1].GetStatus() != webapi.MarkStatus_MARK_STATUS_RESOLVED {
+		t.Errorf("made %v, want C1 open and U1 resolved", resp.GetMarks())
+	}
+}
+
+func TestABatchPastACapMakesNothing(t *testing.T) {
+	store := NewMemMarkStore()
+	svc, snap := markFixture(t, store)
+	svc.listCap = 2
+	ctx := context.Background()
+	_, err := svc.BatchCreateMarks(ctx, &webapi.BatchCreateMarksRequest{Snapshot: snap, Marks: []*webapi.Mark{{List: "a", Anchor: onPart("C1")}, {List: "a", Anchor: onPart("U1")}, {List: "a", Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}}})
+	if !errors.Is(err, ErrResourceExhausted) {
+		t.Errorf("three marks into a list of two gave %v, want ErrResourceExhausted", err)
+	}
+	if all, _ := svc.ListMarks(ctx, &webapi.ListMarksRequest{Snapshot: snap}); len(all.GetMarks()) != 0 {
+		t.Errorf("the refused batch left %d marks", len(all.GetMarks()))
+	}
+}
+
+// A list renames and deletes with its marks, and an acknowledgement, which is in no list, never
+// moves with the default list (agni issue 2720).
+func TestAListRenamesAndDeletesWithItsMarks(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	svc.listCap = 3
+	ctx := context.Background()
+	if _, err := svc.BatchCreateMarks(ctx, &webapi.BatchCreateMarksRequest{Snapshot: snap, Marks: []*webapi.Mark{
+		{List: "a", Anchor: onPart("C1")}, {List: "a", Anchor: onPart("U1")}, {List: "b", Anchor: onPart("C1")}, {Anchor: onPart("U1")},
+		ack("bulk-cap:(net:VBUS)", "net", "VBUS", "fitted"),
+	}}); err != nil {
+		t.Fatal(err)
+	}
+	lists := func() map[string]int {
+		all, err := svc.ListMarks(ctx, &webapi.ListMarksRequest{Snapshot: snap})
+		if err != nil {
+			t.Fatal(err)
+		}
+		out := map[string]int{}
+		for _, m := range all.GetMarks() {
+			k := m.GetList()
+			if m.GetAcknowledgement() != nil {
+				k = "ack"
+			}
+			out[k]++
+		}
+		return out
+	}
+	moved, err := svc.RenameMarkList(ctx, &webapi.RenameMarkListRequest{Snapshot: snap, List: "a", NewList: "b"})
+	if err != nil || moved.GetMoved() != 2 {
+		t.Fatalf("renaming a into b moved %d, %v; want 2", moved.GetMoved(), err)
+	}
+	if _, err := svc.RenameMarkList(ctx, &webapi.RenameMarkListRequest{Snapshot: snap, List: "", NewList: "b"}); !errors.Is(err, ErrResourceExhausted) {
+		t.Errorf("a fourth mark into b, capped at 3, gave %v, want ErrResourceExhausted", err)
+	}
+	if _, err := svc.RenameMarkList(ctx, &webapi.RenameMarkListRequest{Snapshot: snap, List: "", NewList: "c"}); err != nil {
+		t.Fatal(err)
+	}
+	if got := lists(); got["b"] != 3 || got["c"] != 1 || got[""] != 0 || got["ack"] != 1 {
+		t.Errorf("after the renames the lists hold %v, want b 3, c 1 and the acknowledgement left alone", got)
+	}
+	deleted, err := svc.DeleteMarkList(ctx, &webapi.DeleteMarkListRequest{Snapshot: snap, List: "b"})
+	if err != nil || deleted.GetDeleted() != 3 {
+		t.Fatalf("deleting b deleted %d, %v; want 3", deleted.GetDeleted(), err)
+	}
+	if got := lists(); got["b"] != 0 || got["c"] != 1 || got["ack"] != 1 {
+		t.Errorf("after deleting b the lists hold %v", got)
+	}
+}

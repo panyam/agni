@@ -24,13 +24,16 @@ var servedWrites = []string{
 	"/agni.v1.webapi.MarkService/CreateMark",
 	"/agni.v1.webapi.MarkService/UpdateMark",
 	"/agni.v1.webapi.MarkService/DeleteMark",
+	"/agni.v1.webapi.MarkService/BatchCreateMarks",
+	"/agni.v1.webapi.MarkService/RenameMarkList",
+	"/agni.v1.webapi.MarkService/DeleteMarkList",
 }
 
 // Every rpc whose name says it changes something is in WriteProcedures, which the serve role
 // refuses and the chart routes to ingest, or in servedWrites. A new write rpc fails here until it
 // picks one.
 func TestEveryWriteRPCHasARole(t *testing.T) {
-	writes := regexp.MustCompile(`^(Create|Update|Delete|BatchUpdate|Import|Add|Link|Unlink|Sync|Write|Rotate|Upload|Freeze|Commit|Try|Prepare|Reset)`)
+	writes := regexp.MustCompile(`^(Create|Update|Delete|BatchCreate|BatchUpdate|Rename|Import|Add|Link|Unlink|Sync|Write|Rotate|Upload|Freeze|Commit|Try|Prepare|Reset)`)
 	seen := 0
 	protoregistry.GlobalFiles.RangeFilesByPackage("agni.v1.webapi", func(f protoreflect.FileDescriptor) bool {
 		for i := range f.Services().Len() {
