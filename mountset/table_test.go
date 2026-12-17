@@ -1,8 +1,6 @@
 package mountset_test
 
 import (
-	"bytes"
-	"context"
 	"errors"
 	"fmt"
 	"os"
@@ -11,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/panyam/goapplib/storage/blobs"
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/mountset"
@@ -73,73 +70,7 @@ func TestATableResolvesFolderPathsArchivesAndLinks(t *testing.T) {
 		t.Errorf("Resolve through a file that isn't an archive = %v, want service.ErrInvalidPath", err)
 	}
 }
-
-// oldRecord writes a runtime mount record the way agni wrote one before goapplib storage, with its
-// files' blobs in uploads, and returns the commit.
-func oldRecord(t *testing.T, records, uploads, name string, files map[string]string, keepBlobs bool) string {
-	t.Helper()
-	commit := strings.Repeat("ab", 20)
-	b, err := blobs.NewDir(filepath.Join(uploads, mountset.BlobsDir))
-	if err != nil {
-		t.Fatal(err)
-	}
-	var list strings.Builder
-	for p, body := range files {
-		h := blobs.HashOf([]byte(body))
-		if keepBlobs {
-			if _, err := b.Put(context.Background(), strings.NewReader(body)); err != nil {
-				t.Fatal(err)
-			}
-		}
-		fmt.Fprintf(&list, "  - path: %s\n    sha256: %s\n", p, h)
-	}
-	write(t, filepath.Join(records, name+".yaml"), fmt.Sprintf("name: %s\nkind: github\nsource: github://acme/%s\nref: main\ncommit: %s\ncreated: 2026-11-18T00:00:00Z\nfiles:\n%s", name, name, commit, list.String()))
-	return commit
-}
-
-func TestOpenRewritesAnOlderAgnisMountRecords(t *testing.T) {
-	dir := t.TempDir()
-	records, uploads := filepath.Join(dir, "store", "mounts"), filepath.Join(dir, "uploads")
-	commit := oldRecord(t, records, uploads, "jetson", map[string]string{"hw/board.kicad_pcb": "(kicad_pcb)", "README.md": "hi"}, true)
-	oldRecord(t, records, uploads, "lost", map[string]string{"a.txt": "gone"}, false)
-
-	write(t, filepath.Join(uploads, "links", "git", strings.Repeat("c", 40)), "sha256:old")
-	var log bytes.Buffer
-	table, err := mountset.Open(mountset.Config{Uploads: uploads, Records: records, Log: &log})
-	if err != nil {
-		t.Fatal(err)
-	}
-	m, ok := table.Find("jetson")
-	if !ok || m.Kind != mounts.KindGitHub || m.Version != commit || m.Mode != mounts.ModeSnapshot || m.Manifest == "" {
-		t.Fatalf("the rewritten mount = %+v, %v; want a github snapshot at %s with a manifest", m, ok, commit)
-	}
-	got, err := table.Resolve(uri(t, "mount://jetson/hw/board.kicad_pcb"))
-	if err != nil || got != filepath.Join(uploads, mountset.SnapshotsDir, "jetson", commit, "hw", "board.kicad_pcb") {
-		t.Fatalf("Resolve = %q, %v; want the file in the snapshot's view", got, err)
-	}
-	if b, err := os.ReadFile(got); err != nil || string(b) != "(kicad_pcb)" {
-		t.Errorf("the view's file = %q, %v", b, err)
-	}
-	if _, ok := table.Find("lost"); ok {
-		t.Errorf("a record whose blobs are gone is still served")
-	}
-	if _, err := os.Stat(filepath.Join(records, "lost.yaml.old")); err != nil || !strings.Contains(log.String(), "lost.yaml") {
-		t.Errorf("the record with lost blobs wasn't kept aside and reported: %v; log %q", err, log.String())
-	}
-
-	if _, err := os.Stat(filepath.Join(uploads, "links")); !errors.Is(err, os.ErrNotExist) {
-		t.Errorf("Open left #1758's git index in the uploads: %v", err)
-	}
-	again, err := mountset.Open(mountset.Config{Uploads: uploads, Records: records})
-	if err != nil {
-		t.Fatal(err)
-	}
-	if m2, ok := again.Find("jetson"); !ok || m2.Manifest != m.Manifest {
-		t.Errorf("a second Open = %+v, %v; want the rewritten record read as it is", m2, ok)
-	}
-}
-
-func TestAReadOnlyTableNeitherRewritesNorNeedsTheRecordsFolder(t *testing.T) {
+func TestAReadOnlyTableNeedsNoRecordsFolder(t *testing.T) {
 	dir := t.TempDir()
 	records, uploads := filepath.Join(dir, "store", "mounts"), filepath.Join(dir, "uploads")
 	if _, err := mountset.Open(mountset.Config{Uploads: uploads, Records: records, ReadOnly: true}); err != nil {
@@ -147,13 +78,6 @@ func TestAReadOnlyTableNeitherRewritesNorNeedsTheRecordsFolder(t *testing.T) {
 	}
 	if _, err := os.Stat(records); !errors.Is(err, os.ErrNotExist) {
 		t.Errorf("a read-only Open made the records folder: %v", err)
-	}
-	oldRecord(t, records, uploads, "jetson", map[string]string{"a.txt": "a"}, true)
-	before, _ := os.ReadFile(filepath.Join(records, "jetson.yaml"))
-	mountset.Open(mountset.Config{Uploads: uploads, Records: records, ReadOnly: true})
-	after, _ := os.ReadFile(filepath.Join(records, "jetson.yaml"))
-	if !bytes.Equal(before, after) {
-		t.Errorf("a read-only Open rewrote a record")
 	}
 }
 

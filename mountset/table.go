@@ -86,8 +86,7 @@ type Config struct {
 	GitHubApp *oauth2.Config
 	// Stores, when set, hold the runtime mount records, the connections and people's tokens in place
 	// of the Records, Connections and UserTokens folders, as `--store sqlite://` does (agni issue
-	// 1733). A records folder that an older agni wrote is migrated, and a Stores is not, since no
-	// older agni wrote one.
+	// 1733).
 	Stores *Stores
 	// HidePrivate leaves out every mount that reads through a connection, from List and from
 	// Resolve, for a server that asks who its callers are but can't check their connections. agnids
@@ -186,8 +185,7 @@ func NewTable(fixed ...mounts.Mount) *Table {
 	return t
 }
 
-// Open returns the table cfg describes. With Records and Uploads it first rewrites any record an
-// older agni wrote (see migrate).
+// Open returns the table cfg describes.
 func Open(cfg Config) (*Table, error) {
 	t := &Table{fixed: slices.Clone(cfg.Fixed), uploads: cfg.Uploads, upMount: cfg.UploadsMount, hidePrivate: cfg.HidePrivate}
 	folderOpts := []folder.Option{folder.WithLinksInside()}
@@ -251,17 +249,6 @@ func Open(cfg Config) (*Table, error) {
 			// A read-only reader can't make the folder, so it waits for agni serve to (laterStore).
 			store = &laterStore{dir: cfg.Records}
 		} else if cfg.Records != "" {
-			// Records an older agni wrote sit beside a folder of blobs, never a bucket's.
-			if d, ok := t.blobs.(*blobs.Dir); ok {
-				if err := migrate(context.Background(), cfg.Records, d, cfg.Log); err != nil {
-					return nil, fmt.Errorf("--store: %w", err)
-				}
-			}
-			// #1758 kept git blob ids in <uploads>/links/git. goapplib keeps them as blob aliases,
-			// so nothing reads that folder now (agni issue 1761).
-			if err := os.RemoveAll(filepath.Join(cfg.Uploads, "links")); err != nil {
-				return nil, fmt.Errorf("--uploads: %w", err)
-			}
 			var err error
 			if store, err = fsstore.New(cfg.Records); err != nil {
 				return nil, fmt.Errorf("--store: %w", err)
