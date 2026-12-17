@@ -159,6 +159,11 @@ describe("resolving a part's value in the workbench", () => {
       await expect.poll(() => page.locator(".ds-pageinput").inputValue(), { timeout: 30_000 }).toBe("3");
       await expect.poll(() => page.locator(".ds-region").count(), { timeout: 30_000 }).toBeGreaterThan(0);
 
+      // The sidebar lists what agnids's recipes left out. The listing names no revision for TL431,
+      // so the run says the document is unidentified, and that gap is about no table.
+      await expect.poll(() => page.locator("#ds-gaps .gp-group summary").allTextContents(), { timeout: 30_000 }).toContain("unidentified-document 1");
+      expect(await page.locator("#ds-gaps").textContent()).not.toContain("runs no recipes");
+
       await page.goto(`${server.base}/datasheets/resolve/TL431/VIN`);
       await expect.poll(() => page.locator(".rs-note").textContent(), { timeout: 30_000 }).toBe("Opened TL431 reference.");
       await expect.poll(() => page.locator(".ds-pageinput").inputValue(), { timeout: 30_000 }).toBe("1");

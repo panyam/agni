@@ -194,6 +194,17 @@
   .ps-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .ps-val { color: #555; font-size: 11px; }
   .ps-page { color: #2b4a8b; background: #e8edf8; border: 1px solid #c4d2ef; border-radius: 8px; font-size: 10px; padding: 0 5px; }
+  .gp-empty { color: #999; font-size: 12px; }
+  .gp-error { color: #a33; }
+  .gp-group summary { cursor: pointer; font-size: 12px; padding: 2px 0; }
+  .gp-kind { font-weight: 600; }
+  .gp-count { color: #555; background: #eee; border-radius: 8px; font-size: 10px; padding: 0 5px; }
+  .gp-list { list-style: none; margin: 0 0 4px; padding: 0; }
+  .gp-row { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 4px 6px; width: 100%; text-align: left; border: 1px solid transparent; background: none; font: inherit; font-size: 11px; color: inherit; padding: 2px 5px; border-radius: 4px; }
+  button.gp-row { cursor: pointer; }
+  button.gp-row:hover { background: #eef; }
+  .gp-detail { color: #444; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gp-page { color: #2b4a8b; background: #e8edf8; border: 1px solid #c4d2ef; border-radius: 8px; font-size: 10px; padding: 0 5px; }
   /* resolve bar (agni 261): the part a review asked for, above the tree */
   .rs-bar { margin: 0 0 10px; padding: 6px 8px; border: 1px solid #c4d2ef; background: #eef3fe; border-radius: 4px; font-size: 12px; }
   .rs-want { display: flex; gap: 6px; align-items: baseline; margin-bottom: 4px; }
@@ -283,6 +294,11 @@
       <h2>Extracted</h2>
       <!-- the extracted-parameters list; click a row to locate its page + region -->
       <div id="ds-params" data-component="ds-params"></div>
+    </div>
+    <div class="ds-extracted-sec">
+      <h2>Not extracted</h2>
+      <!-- agni 1212: what derive's run over this datasheet saw and left out, by kind; click a gap to see its table -->
+      <div id="ds-gaps" data-component="ds-gaps"></div>
     </div>
   </div>
   <div class="ds-main">
