@@ -48,15 +48,10 @@ Last pruned 2026-12-17, at `7e047320c`.
   of 26 at e9ab4c91f, after PR 2675 closed #2542. PR 2689 (fcee5a286) closed #2684: `agni serve`
   relays a datasheet service URL its project names to the browser engine. PR 2698 (90bf528c1)
   closed #2696: `/specs-relay?design=` relays a URL a design names in its own config. Datasheets in `ReadConfig` and the browser side of
-  #2637 are raised on #2637.
-- **#2637, libraries** (15 of 15, active). PR 2711 (7e047320c) closed #2692, #2679 and #456:
-  libraries are gone, a server converts stored ones at start, `lexicons/default` is the default read
-  config's lexicon, and serve takes no process-wide analysis flags. `make -C exercises libraries`
-  passes 40 of 40 at 7e047320c. The mission can close once its pages look right by eye, after #2673
-  and #1884 move off its Later list. PR 2715 (branch `libraries/followups-2711`) renames the
-  `LIBRARY` lexicon source and claim layer to `LEXICON`, fixes a claim's empty lexicon link, tests
-  `modules_changed` and adds two TS and Rust client services. #2716 waits on v0.20.0 to remove the
-  legacy library reads and the `buf.yaml` ignores.
+  the read config were raised on #2637.
+- Mission #2637 (libraries) closed 2026-12-17: `make -C exercises libraries` passes 40 of 40 at
+  30d19b146, after PRs 2709, 2711 and 2715. #2716 waits on v0.20.0 to remove the legacy library
+  reads and the `buf.yaml` ignores. No mission is active in its place yet.
 - PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
   unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
   `web-services.md` to the webapi protos.
