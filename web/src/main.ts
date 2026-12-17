@@ -15,7 +15,7 @@ import { notCompared, readAgreement, type AgreementEntry } from "./agreement.js"
 import { SelectionHistory } from "./selectionhistory.js";
 import { sheetStep, stepLabel } from "./sheetstep.js";
 import { sheetTabsIsland } from "./sheettabs.js";
-import { findingsPanelIsland } from "./findingspanel.js";
+import { findingsPanelIsland, signedInFrom } from "./findingspanel.js";
 import { rulesPanelIsland } from "./rulespanel.js";
 import { diffPanelIsland } from "./diffpanel.js";
 import { diffChangesPanelIsland } from "./diffchangespanel.js";
@@ -787,7 +787,8 @@ class AppRoot extends BaseComponent {
       onSelectVerdict: (id) => void locateVerdictOnCanvas(id),
       onSave: (format) =>
         void (format === "csv" ? presenter.saveChecksCSV((a, s, n) => tablesPresenter.saveAnswer(a, s, n)) : presenter.saveReport(format)),
-      onAcknowledge: (f, reason) => void presenter.acknowledge(f, reason),
+      onAcknowledge: (f, reason, visibleTo) => void presenter.acknowledge(f, reason, visibleTo),
+      signedIn: signedInFrom(document.querySelector<HTMLElement>(".app")?.dataset),
       onUnacknowledge: (name) => void presenter.unacknowledge(name),
     });
     // The rules panel is the catalog of what the engine can assert. Ticking rules sets the active

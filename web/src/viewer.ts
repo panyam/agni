@@ -558,9 +558,10 @@ export class ViewerPresenter {
     this.views.openMark?.(a.row);
   }
 
-  // acknowledge keeps a team acknowledgement of a finding with the reader's reason, and lists the
-  // finding under Acknowledged. It keeps the finding's verdict.
-  async acknowledge(f: FindingItem, reason: string): Promise<void> {
+  // acknowledge keeps an acknowledgement of a finding with the reader's reason, shown to visibleTo,
+  // and lists the finding under Acknowledged. It keeps the finding's verdict. visibleTo is ["*"] for
+  // everyone, or the reader alone or one of their groups (agni issue 2398).
+  async acknowledge(f: FindingItem, reason: string, visibleTo: string[] = ["*"]): Promise<void> {
     const id = f.verdictIds?.[0];
     if (!this.marks || !id) return;
     await this.marks.createMark({
@@ -568,7 +569,7 @@ export class ViewerPresenter {
       mark: {
         anchor: { kind: { case: "finding", value: { verdictId: id, rule: f.rule, subject: { kind: f.kind, ref: f.subject, pin: f.pin } } } },
         acknowledgement: { reason },
-        visibleTo: ["*"],
+        visibleTo,
       },
     });
     await this.loadMarks();
@@ -3052,5 +3053,5 @@ function ackView(m: Mark): { id: string; ack: AckView } | undefined {
   if (m.anchor?.kind.case !== "finding" || !m.acknowledgement) return undefined;
   const state = m.reading === MarkReading.CHANGED ? "changed" : m.reading === MarkReading.MISSING ? "missing" : "acknowledged";
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { id: m.anchor.kind.value.verdictId, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason } };
+  return { id: m.anchor.kind.value.verdictId, ack: { name: m.name, reason: m.acknowledgement.reason, author: m.author, when, state, why: m.readingReason, audience: [...(m.visibleTo ?? [])] } };
 }

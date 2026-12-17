@@ -123,6 +123,9 @@ export interface AckView {
   when: string;
   state: "acknowledged" | "changed" | "missing";
   why: string;
+  // audience is the mark's visible_to: ["*"] for everyone, or the users and groups it shows to
+  // besides its author (agni issue 2398).
+  audience: string[];
 }
 
 // SkippedRuleItem is one selected rule that could not evaluate, with the reason the ENGINE gave.
