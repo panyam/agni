@@ -53,6 +53,15 @@ func (o *overlaid) overlaid(name string) (string, bool) {
 	return p, err == nil && !st.IsDir()
 }
 
+// Beneath is archivefs.Beneath for the expanded tree: the file system ExpandArchives was given, where
+// an archive reads as its file, and name's path in it, the overlay's when the overlay holds name.
+func (o *overlaid) Beneath(name string) (fs.FS, string, bool) {
+	if p, ok := o.overlaid(name); ok {
+		return o.base, p, true
+	}
+	return archivefs.Beneath(o.exp, name)
+}
+
 func (o *overlaid) Open(name string) (fs.File, error) {
 	if p, ok := o.overlaid(name); ok {
 		return o.base.Open(p)

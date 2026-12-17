@@ -9,13 +9,16 @@ import (
 
 // Beneath returns the file system beneath fsys's Expand layer, and name's path in it, so an archive
 // reads as the file it is rather than as the folder Expand presents. It sees through Expand itself,
-// and through a mountfs table of mounts over one. ok is false for any other fsys.
+// through a mountfs table of mounts, and through any fsys with a Beneath method of the same
+// signature. ok is false for any other fsys.
 //
 // A name that runs into an archive has no path beneath, and the caller's Stat or Open of it fails.
 func Beneath(fsys fs.FS, name string) (base fs.FS, inner string, ok bool) {
 	switch f := fsys.(type) {
-	case *expanded:
-		return f.base, name, true
+	case interface {
+		Beneath(name string) (fs.FS, string, bool)
+	}:
+		return f.Beneath(name)
 	case interface{ Mounts() []mountfs.Mount }:
 		mount, rest, _ := strings.Cut(name, "/")
 		if rest == "" {
@@ -29,6 +32,9 @@ func Beneath(fsys fs.FS, name string) (base fs.FS, inner string, ok bool) {
 	}
 	return nil, "", false
 }
+
+// Beneath is the file system Expand was given, where name is name.
+func (e *expanded) Beneath(name string) (fs.FS, string, bool) { return e.base, name, true }
 
 // StatFile stats name beneath fsys's Expand layer (see Beneath). ok is false when fsys has no Expand
 // layer Beneath sees through, or the stat fails.
