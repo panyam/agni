@@ -4,7 +4,7 @@
 // /libraries/<id> and /rulesets/<id> show what one holds and replace it. The designs pages are in
 // librarypanels.tsx.
 
-import { createSignal, For, Show } from "solid-js";
+import { createSignal, For, Show, type JSX } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
 import { SolidIsland } from "@panyam/tsappkit-solid";
 import type { Design, Project, Series } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
@@ -15,6 +15,7 @@ import { explain, FilePicker, listAll, listAllSeries, listProjects, StoreNav, wh
 import { designId, libraryUrl, type Picked } from "./libraryupload.js";
 import { byRevision, RenameSeries } from "./seriespanels.jsx";
 import { KeptOrder } from "./keptorder.jsx";
+import type { NewKeptProps } from "./newkept.jsx";
 
 export { moveUp } from "./keptorder.jsx";
 import { LIBRARIES, listKept, RULE_SETS, type Kept, type KeptKind } from "./keptkinds.js";
@@ -405,10 +406,17 @@ function ProjectPage(props: { id: string }) {
   );
 }
 
-// KeptList lists the libraries or the rule sets a server keeps, with the forms that keep one from a
-// project folder or link one from a mount.
-function KeptList(props: { kind: KeptKind }) {
+// NewKept is a kind's New button and the modal it opens, for a kind the page makes on the server
+// rather than from a project folder (agni issue 2683).
+export interface NewKept {
+  modal: (p: NewKeptProps) => JSX.Element;
+}
+
+// KeptList lists the records of one kind a server keeps, with the forms that keep one from a project
+// folder or link one from a mount, or the New button that makes one.
+function KeptList(props: { kind: KeptKind; create?: NewKept }) {
   const k = props.kind;
+  const [making, setMaking] = createSignal(false);
   const [items, setItems] = createSignal<Kept[]>([]);
   const [status, setStatus] = createSignal("Loading…");
   void listKept(k)
@@ -422,6 +430,16 @@ function KeptList(props: { kind: KeptKind }) {
     <div class="lb-library">
       <StoreNav here={k.list} />
       <p class="lb-tagline">{k.tagline}</p>
+      <Show when={props.create}>
+        {(c) => (
+          <>
+            <button type="button" class="lb-btn lb-view" data-action={`new-${k.one}`} onClick={() => setMaking(true)}>
+              New {k.noun}
+            </button>
+            <Show when={making()}>{c().modal({ onClose: () => setMaking(false), onDone: (name) => window.location.assign(keptUrl(k, lastSegment(name))) })}</Show>
+          </>
+        )}
+      </Show>
       <p class="lb-status" data-testid={`${k.list}-status`}>
         {status()}
       </p>
@@ -579,9 +597,9 @@ export function projectIsland(el: HTMLElement, eventBus: EventBus | null, id: st
   return new SolidIsland("project", el, () => <ProjectPage id={id} />, eventBus);
 }
 
-// keptListIsland mounts the list of libraries or of rule sets.
-export function keptListIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind): SolidIsland {
-  return new SolidIsland(kind.list, el, () => <KeptList kind={kind} />, eventBus);
+// keptListIsland mounts the list of one kind, with create's New button when given.
+export function keptListIsland(el: HTMLElement, eventBus: EventBus | null, kind: KeptKind, create?: NewKept): SolidIsland {
+  return new SolidIsland(kind.list, el, () => <KeptList kind={kind} create={create} />, eventBus);
 }
 
 export { LIBRARIES, RULE_SETS };

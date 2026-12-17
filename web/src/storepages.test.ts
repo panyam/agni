@@ -127,6 +127,14 @@ describe("the read config's kinds' pages", () => {
     expect(storeRoute("/partLists/approved/draft")).toEqual({ kind: "partList", id: "approved", section: "draft" });
   });
 
+  it("routes symbol packs and modules, each at its resources' name (agni issue 2683)", () => {
+    expect(storeRoute("/symbolPacks/")).toEqual({ kind: "symbolPacks" });
+    expect(storeRoute("/symbolPacks/house/symbols")).toEqual({ kind: "symbolPack", id: "house", section: "symbols" });
+    expect(storeRoute("/modules/house")).toEqual({ kind: "module", id: "house", section: "" });
+    expect(keptPageOf("symbolPacks/house@3f2a9c1b7d0e")).toBe("/symbolPacks/house");
+    expect(keptPageOf("modules/house")).toBe("/modules/house");
+  });
+
   it("links each reference to its kind's page, without its version", () => {
     expect(keptPageOf("lexicons/house@3f2a9c1b7d0e")).toBe("/lexicons/house");
     expect(keptPageOf("bomMappings/team")).toBe("/bomMappings/team");

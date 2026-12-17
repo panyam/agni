@@ -1,16 +1,20 @@
 // The kinds of record a server keeps, and the store's pages show. A library says how to read a design
 // and a rule set what to check it for (agni issue 2451), and both come from a project folder. A
 // lexicon, a BOM mapping and a part list are each one section of how a design reads, kept on their own
-// and edited only here (agni issue 2677). The pages for every kind are one set of panels, and a
-// KeptKind says which kind a page shows: its names, its sections and its calls.
+// and edited only here (agni issue 2677). A symbol pack and a module are kept the same way, and a
+// design names them in its read config and its check config (agni issue 2683). The pages for every
+// kind are one set of panels, and a KeptKind says which kind a page shows: its names, its sections
+// and its calls.
 import type { ArtifactSource } from "@panyam/agni-client/gen/agni/v1/webapi/designs_pb";
 import type { Library } from "@panyam/agni-client/gen/agni/v1/webapi/libraries_pb";
 import type { Lexicon } from "@panyam/agni-client/gen/agni/v1/webapi/lexicon_pb";
 import type { BomMapping } from "@panyam/agni-client/gen/agni/v1/webapi/bom_mappings_pb";
+import type { SymbolPack } from "@panyam/agni-client/gen/agni/v1/webapi/symbol_packs_pb";
+import type { Module } from "@panyam/agni-client/gen/agni/v1/webapi/modules_pb";
 import type { RuleSet } from "@panyam/agni-client/gen/agni/v1/webapi/rulesets_pb";
 import type { SnapshotFile } from "@panyam/agni-client/gen/agni/v1/webapi/snapshot_pb";
 import type { Timestamp } from "@bufbuild/protobuf/wkt";
-import { bomMappingClient, lexiconClient, libraryClient, partListClient, ruleSetClient } from "./api.js";
+import { bomMappingClient, lexiconClient, libraryClient, moduleClient, partListClient, ruleSetClient, symbolPackClient } from "./api.js";
 
 // Kept is what every kind shares, all the panels read beyond their sections. A kind kept from a
 // project folder has files and may have a source, and the others have neither.
@@ -37,13 +41,13 @@ export interface KeptCalls {
 }
 
 // StoreSpace is one of the store's URL spaces, the list page of a kind, "/lexicons/".
-export type StoreSpace = "designs" | "projects" | "libraries" | "rulesets" | "lexicons" | "bomMappings" | "partLists";
+export type StoreSpace = "designs" | "projects" | "libraries" | "rulesets" | "lexicons" | "bomMappings" | "partLists" | "symbolPacks" | "modules";
 
 // KeptKind is one kind as the pages show it.
 export interface KeptKind {
   // list and one are the route kinds of its list page and of one record's page.
   list: Exclude<StoreSpace, "designs" | "projects">;
-  one: "library" | "ruleset" | "lexicon" | "bomMapping" | "partList";
+  one: "library" | "ruleset" | "lexicon" | "bomMapping" | "partList" | "symbolPack" | "module";
   // prefix starts a record's name, "libraries/", and page is its pages' URL space, "/libraries/".
   prefix: string;
   page: string;
@@ -219,6 +223,60 @@ export const PART_LISTS: KeptKind = {
       get: (name) => c.getPartList({ name }),
       remove: async (name) => {
         await c.deletePartList({ name });
+      },
+    };
+  },
+};
+
+export const SYMBOL_PACKS: KeptKind = {
+  list: "symbolPacks",
+  one: "symbolPack",
+  prefix: "symbolPacks/",
+  page: "/symbolPacks/",
+  noun: "symbol pack",
+  nouns: "symbol packs",
+  tagline: "A symbol pack answers the symbol a schematic names, such as devices/res.sym, with its file. xschem and gEDA read each pin from it. A project or a design names the packs it reads under, and the first to answer a key wins.",
+  sections: (k) => {
+    const folder = (k as SymbolPack).config?.folder;
+    return [{ label: "Source", value: folder || "its own files" }];
+  },
+  calls: () => {
+    const c = symbolPackClient();
+    return {
+      list: async (pageToken) => {
+        const r = await c.listSymbolPacks({ pageToken });
+        return { items: r.symbolPacks, next: r.nextPageToken };
+      },
+      get: (name) => c.getSymbolPack({ name }),
+      remove: async (name) => {
+        await c.deleteSymbolPack({ name });
+      },
+    };
+  },
+};
+
+export const MODULES: KeptKind = {
+  list: "modules",
+  one: "module",
+  prefix: "modules/",
+  page: "/modules/",
+  noun: "module",
+  nouns: "modules",
+  tagline: "A module is a file of Datalog relations a check or a query calculates with. Its path names where its relations register, house for house.<relation>. A project or a design names the modules it is checked under.",
+  sections: (k) => {
+    const path = (k as Module).config?.path;
+    return path ? [{ label: "Path", value: path }] : [];
+  },
+  calls: () => {
+    const c = moduleClient();
+    return {
+      list: async (pageToken) => {
+        const r = await c.listModules({ pageToken });
+        return { items: r.modules, next: r.nextPageToken };
+      },
+      get: (name) => c.getModule({ name }),
+      remove: async (name) => {
+        await c.deleteModule({ name });
       },
     };
   },

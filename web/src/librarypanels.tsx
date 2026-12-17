@@ -171,6 +171,8 @@ export function StoreNav(props: { here: StoreSpace }) {
       {link("lexicons", "Lexicons")}
       {link("bomMappings", "BOM mappings")}
       {link("partLists", "Part lists")}
+      {link("symbolPacks", "Symbol packs")}
+      {link("modules", "Modules")}
     </nav>
   );
 }

@@ -6,10 +6,13 @@
 import { BaseComponent, EventBus, LifecycleController, type LCMComponent } from "@panyam/tsappkit";
 import { designIsland, libraryIsland } from "./librarypanels.jsx";
 import { keptListIsland, LIBRARIES, projectIsland, projectsIsland, RULE_SETS } from "./storepanels.jsx";
-import { BOM_MAPPINGS, LEXICONS, PART_LISTS } from "./keptkinds.js";
+import { BOM_MAPPINGS, LEXICONS, MODULES, PART_LISTS, SYMBOL_PACKS } from "./keptkinds.js";
 import { lexiconPageIsland } from "./lexiconpage.jsx";
 import { bomMappingPageIsland } from "./bommappingpage.jsx";
 import { partListPageIsland } from "./partlistpage.jsx";
+import { symbolPackPageIsland } from "./symbolpackpage.jsx";
+import { modulePageIsland } from "./modulepage.jsx";
+import { NewModule, NewSymbolPack } from "./newkept.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { libraryPageIsland } from "./librarypage.jsx";
 import { ruleSetPageIsland } from "./rulesetpage.jsx";
@@ -64,6 +67,18 @@ class LibraryRoot extends BaseComponent {
       case "partList":
         document.title = `${route.id} — ${brandName()} part lists`;
         return [partListPageIsland(el, this._eventBus, route.id, route.section)];
+      case "symbolPacks":
+        document.title = `${brandName()} symbol packs`;
+        return [keptListIsland(el, this._eventBus, SYMBOL_PACKS, { modal: NewSymbolPack })];
+      case "symbolPack":
+        document.title = `${route.id} — ${brandName()} symbol packs`;
+        return [symbolPackPageIsland(el, this._eventBus, route.id, route.section)];
+      case "modules":
+        document.title = `${brandName()} modules`;
+        return [keptListIsland(el, this._eventBus, MODULES, { modal: NewModule })];
+      case "module":
+        document.title = `${route.id} — ${brandName()} modules`;
+        return [modulePageIsland(el, this._eventBus, route.id, route.section)];
       default:
         return [libraryIsland(el, this._eventBus)];
     }
