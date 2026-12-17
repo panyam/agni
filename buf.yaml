@@ -28,6 +28,8 @@ breaking:
   # read config instead. v0.19.9 still ships them, so remove these entries at the first release tag
   # that does not. The follow-up to agni 2692 renamed LexiconSource's and ClaimLayer's LIBRARY values
   # to LEXICON, and EffectiveAssignment.library to lexicon, under the same rule.
+  # agni 2398 replaced Mark.scope and the MarkScope enum with Mark.visible_to. v0.19.9 still ships
+  # them, so remove the marks.proto entries at the first release tag that does not.
   ignore_only:
     RPC_NO_DELETE:
       - protos/agni/v1/webapi/rulesets.proto
@@ -35,6 +37,9 @@ breaking:
       - protos/agni/v1/webapi/lexicon.proto
       - protos/agni/v1/webapi/designs.proto
       - protos/agni/v1/webapi/project.proto
+      - protos/agni/v1/webapi/marks.proto
+    ENUM_NO_DELETE:
+      - protos/agni/v1/webapi/marks.proto
     FIELD_SAME_CARDINALITY:
       - protos/agni/v1/webapi/lexicon.proto
     FIELD_SAME_JSON_NAME:
