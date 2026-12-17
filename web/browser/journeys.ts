@@ -9,6 +9,7 @@
 // Add a journey here when the viewer gives a reader something new to see. The mission issue lists
 // the backlog.
 
+import type { Pace } from "@panyam/tsappkit-walk";
 import type { Page } from "playwright-core";
 import { BOARD_ON_CANVAS, PANE, TITLE, centreOf, centredIn } from "./picks.js";
 import { zoomStep } from "./zoomstep.js";
@@ -168,23 +169,10 @@ export const designs: Record<string, Design> = {
   },
 };
 
-// Pace is how a journey moves. The gate plays at test pace, all zeros. A recording waits so a viewer
-// can follow, and moves the cursor to a target before it clicks.
-export interface Pace {
-  caption: number; // how long a caption shows before its step, in ms
-  settle: number; // how long a step's result stays on screen afterwards, in ms
-  typeDelay: number; // ms between typed keys
-  moveSteps: number; // mouse moves on the way to a click
-  perWord: number; // ms a caption stays up for each of its words, beyond the caption time
-}
-
-export const testPace: Pace = { caption: 0, settle: 0, typeDelay: 0, moveSteps: 1, perWord: 0 };
-export const viewerPace: Pace = { caption: 1800, settle: 1600, typeDelay: 140, moveSteps: 40, perWord: 260 };
-
-// readingTime is how long a caption stays up before its step, at least the pace's caption time and
-// longer for a caption with more to read.
-export const readingTime = (pace: Pace, text: string): number =>
-  pace.caption > 0 ? Math.max(pace.caption, text.split(/\s+/).length * pace.perWord) : 0;
+// Pace is how a journey moves, and tsappkit-walk keeps it (agni issue 2713). The gate plays at test
+// pace, all zeros. A recording waits so a viewer can follow, and moves the cursor to a target before
+// it clicks.
+export { type Pace, readingTime, testPace, viewerPace } from "@panyam/tsappkit-walk";
 
 // Reader is what a step acts through, at the journey's pace.
 export interface Reader {
