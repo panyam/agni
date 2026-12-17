@@ -64,9 +64,9 @@ func (m *Merged) Lookup(mpn string) *parampb.PartSpec {
 	return nil
 }
 
-// Candidates returns one merged spec per maker, in the order each maker first appears across the
-// members. A spec that states no maker merges only with others that state none, since a maker named
-// on one side and not the other could be two parts.
+// Candidates returns one merged spec per maker across the members, as MergeEntries builds them. A
+// spec that states no maker merges only with others that state none, since a maker named on one side
+// and not the other could be two parts.
 func (m *Merged) Candidates(mpn string) []*parampb.PartSpec {
 	k := MPNKey(mpn)
 	if k == "" {
@@ -84,8 +84,20 @@ func (m *Merged) Candidates(mpn string) []*parampb.PartSpec {
 	if e, ok := m.cache[k]; ok && slices.Equal(e.inputs, inputs) {
 		return slices.Clone(e.out)
 	}
+	out := MergeEntries(inputs)
+	m.cache[k] = mergedEntry{inputs: inputs, out: out}
+	return slices.Clone(out)
+}
+
+// MergeEntries merges one part number's entries from several services, given in service order, into
+// one spec per maker with MergeSpecs. Makers come out in the order each first appears. An entry that
+// states no maker merges only with others that state none.
+func MergeEntries(specs []*parampb.PartSpec) []*parampb.PartSpec {
 	var groups [][]*parampb.PartSpec
-	for _, s := range inputs {
+	for _, s := range specs {
+		if s == nil {
+			continue
+		}
 		i := slices.IndexFunc(groups, func(g []*parampb.PartSpec) bool { return sameEntryMaker(g[0], s) })
 		if i < 0 {
 			groups = append(groups, []*parampb.PartSpec{s})
@@ -97,8 +109,7 @@ func (m *Merged) Candidates(mpn string) []*parampb.PartSpec {
 	for i, g := range groups {
 		out[i] = MergeSpecs(g...)
 	}
-	m.cache[k] = mergedEntry{inputs: inputs, out: out}
-	return slices.Clone(out)
+	return out
 }
 
 // sameEntryMaker reports whether two entries for one part number are the same maker's part. Two

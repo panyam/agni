@@ -13,6 +13,7 @@ import (
 	"github.com/panyam/goapplib/storage/mounts"
 
 	"github.com/panyam/agni/core/param"
+	parampb "github.com/panyam/agni/gen/go/agni/v1/param"
 	"github.com/panyam/agni/internal/datasheets"
 	"github.com/panyam/agni/internal/fileurl"
 )
@@ -131,11 +132,13 @@ func flagDatasheets(ctx context.Context, values []string) (param.ParamProvider, 
 	return param.Layered{{Name: param.CorpusShared, Provider: param.Merge(members...)}}, services, nil
 }
 
-// speclibCorpus reads every spec the services --datasheets names publish, the first service's spec
-// winning a part, for query --speclib (agni issue 2523). It returns them with a name for the corpus:
-// each folder's base name or each service's host.
+// speclibCorpus reads every spec the services --datasheets names publish, for query --speclib (agni
+// issue 2523). A part more than one service publishes merges by parameter, per maker, the first
+// service's value winning, as a design's run reads them (agni issue 2706). It returns them with a
+// name for the corpus: each folder's base name or each service's host.
 func speclibCorpus(ctx context.Context, values []string) (param.ParamSet, string, error) {
-	set := param.ParamSet{}
+	byMPN := map[string][]*parampb.PartSpec{}
+	var order []string
 	var names []string
 	for _, v := range values {
 		uri := strings.TrimSpace(v)
@@ -155,11 +158,19 @@ func speclibCorpus(ctx context.Context, values []string) (param.ParamSet, string
 			return nil, "", fmt.Errorf("--datasheets %s: %w", v, err)
 		}
 		for _, s := range specs {
-			if k := param.MPNKey(s.GetMpn()); set[k] == nil {
-				set[k] = s
+			k := param.MPNKey(s.GetMpn())
+			if _, seen := byMPN[k]; !seen {
+				order = append(order, k)
 			}
+			byMPN[k] = append(byMPN[k], s)
 		}
 		names = append(names, name)
+	}
+	set := param.ParamSet{}
+	for _, k := range order {
+		for _, s := range param.MergeEntries(byMPN[k]) {
+			set.Seed(s)
+		}
 	}
 	return set, strings.Join(names, ", "), nil
 }

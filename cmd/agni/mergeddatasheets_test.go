@@ -31,10 +31,20 @@ docs { id: "ds" title: "%s" }
 		`parameters { symbol: "UVLO" limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING value { max: 2.6 } unit: "V" prov { doc_ref: "ds" page: 5 method: "hand" confidence: 1 } }
 parameters { symbol: "IOUT" limit_kind: LIMIT_KIND_RECOMMENDED_OPERATING value { max: 1.2 } unit: "A" prov { doc_ref: "ds" page: 4 method: "hand" confidence: 1 } }`)
 
-	out := runCLI(t, queryCmd(), "testdata/conformance/regulator.passes.kicad_sch",
+	design := runCLI(t, queryCmd(), "testdata/conformance/regulator.passes.kicad_sch",
 		"--datasheets", seed, "--datasheets", workbench,
 		`component.mpn(?r, "LM1117"), param.max("LM1117", ?s, ?v) => ?r, ?s, ?v`)
+	assertSeedAndWorkbench(t, design)
 
+	// query --speclib reads the same two services with no design, and merges them the same way.
+	speclib := runCLI(t, queryCmd(), "--speclib", "--datasheets", seed, "--datasheets", workbench,
+		`param.max(?m, ?s, ?v) => ?m, ?s, ?v`)
+	assertSeedAndWorkbench(t, speclib)
+}
+
+// assertSeedAndWorkbench checks a query table lists IOUT once at the seeded 0.8 and UVLO once.
+func assertSeedAndWorkbench(t *testing.T, out string) {
+	t.Helper()
 	rows := 0
 	for _, line := range strings.Split(out, "\n") {
 		f := strings.Fields(line)
