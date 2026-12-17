@@ -62,3 +62,23 @@ func TestLayeredSkipsNilAndPrefetchesThrough(t *testing.T) {
 		t.Error("the remote layer's prefetched spec was not answered")
 	}
 }
+
+// A project's spec answers for the whole part, so a parameter only the shared corpus states stays
+// out of the project's runs (agni issues 749 and 2706). Services within one corpus merge by
+// parameter, and the project and shared corpora never do.
+func TestLayeredProjectSpecHidesTheSharedCorpusParameters(t *testing.T) {
+	proj := &parampb.PartSpec{Mpn: "LDO", Parameters: []*parampb.Parameter{{Symbol: "IOUT", LimitKind: parampb.LimitKind_LIMIT_KIND_RECOMMENDED_OPERATING}}}
+	shared := &parampb.PartSpec{Mpn: "LDO", Parameters: []*parampb.Parameter{{Symbol: "UVLO", LimitKind: parampb.LimitKind_LIMIT_KIND_CHARACTERISTIC}}}
+	l := Layered{{Name: CorpusProject, Provider: setOf(proj)}, {Name: CorpusShared, Provider: setOf(shared)}}
+
+	got := l.Lookup("LDO")
+	if got != proj {
+		t.Fatalf("Lookup(LDO) = %v, want the project's own spec", got)
+	}
+	if have := StatedSymbols(got); len(have) != 1 || !have["IOUT"] {
+		t.Errorf("the project's LDO states %v, want IOUT alone", have)
+	}
+	if c := CandidatesOf(l, "LDO"); len(c) != 1 || c[0] != proj {
+		t.Errorf("Candidates(LDO) = %v, want the project's spec alone", c)
+	}
+}

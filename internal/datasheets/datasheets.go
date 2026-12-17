@@ -207,25 +207,26 @@ func (p *Pool) Snapshot(ctx context.Context, uri string) (*parampb.ListPartSpecs
 	return &parampb.ListPartSpecsResponse{Specs: specs, Generation: gen}, nil
 }
 
-// Layer opens every uri and layers them in order, so the first service that seeds a part answers for
-// it, as a project's params/ folders did. It returns nil for no uris. Every layer reports name to a
-// citation, since a citation says whose corpus it read and not which of its services.
+// Layer opens every uri as one corpus. Two or more services merge by parameter in order, the first
+// one's value winning (param.Merge, agni issue 2706). It returns nil for no uris. The merged corpus
+// reports name to a citation, since a citation says whose corpus it read and not which of its
+// services.
 func (p *Pool) Layer(ctx context.Context, name string, uris []string) (param.ParamProvider, error) {
 	if len(uris) == 0 {
 		return nil, nil
 	}
-	var out param.Layered
+	var members []param.ParamProvider
 	for _, u := range uris {
 		r, err := p.Open(ctx, u)
 		if err != nil {
 			return nil, err
 		}
-		out = append(out, param.Layer{Name: name, Provider: r})
+		members = append(members, r)
 	}
-	if len(out) == 1 {
-		return out[0].Provider, nil
+	if len(members) == 1 {
+		return members[0], nil
 	}
-	return out, nil
+	return param.Layered{{Name: name, Provider: param.Merge(members...)}}, nil
 }
 
 // Close stops every local service the pool started and forgets every client. It returns the first

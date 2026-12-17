@@ -329,8 +329,8 @@ func DeviceClassLookup(specs param.ParamProvider) func(mpn, maker string) string
 	}
 }
 
-// localSpecs is specs with every layer that has to fetch before it answers left out, or nil when
-// none is left. A layer that fetches on lookup from a service on this machine stays (param.Immediate).
+// localSpecs is specs with every layer or merged member that has to fetch before it answers left
+// out, or nil when none is left. A layer that fetches on lookup from a service on this machine stays (param.Immediate).
 func localSpecs(specs param.ParamProvider) param.ParamProvider {
 	switch v := specs.(type) {
 	case nil:
@@ -346,6 +346,14 @@ func localSpecs(specs param.ParamProvider) param.ParamProvider {
 			return nil
 		}
 		return out
+	case *param.Merged:
+		var keep []param.ParamProvider
+		for _, m := range v.Members() {
+			if p := localSpecs(m); p != nil {
+				keep = append(keep, p)
+			}
+		}
+		return param.Merge(keep...)
 	case param.Immediate:
 		return v
 	case param.Prefetcher:
