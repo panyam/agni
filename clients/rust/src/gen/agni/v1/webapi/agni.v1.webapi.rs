@@ -6713,9 +6713,9 @@ pub enum LexiconSource {
     Design = 4,
     /// The request. The CLI sends its --conventions file this way.
     Request = 5,
-    /// The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
-    /// request's replaces it. The value's name is from when a library held the lexicon.
-    Library = 6,
+    /// The stored lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692).
+    /// The request's replaces it.
+    Lexicon = 6,
 }
 impl LexiconSource {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -6730,7 +6730,7 @@ impl LexiconSource {
             Self::Project => "LEXICON_SOURCE_PROJECT",
             Self::Design => "LEXICON_SOURCE_DESIGN",
             Self::Request => "LEXICON_SOURCE_REQUEST",
-            Self::Library => "LEXICON_SOURCE_LIBRARY",
+            Self::Lexicon => "LEXICON_SOURCE_LEXICON",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -6742,7 +6742,7 @@ impl LexiconSource {
             "LEXICON_SOURCE_PROJECT" => Some(Self::Project),
             "LEXICON_SOURCE_DESIGN" => Some(Self::Design),
             "LEXICON_SOURCE_REQUEST" => Some(Self::Request),
-            "LEXICON_SOURCE_LIBRARY" => Some(Self::Library),
+            "LEXICON_SOURCE_LEXICON" => Some(Self::Lexicon),
             _ => None,
         }
     }
@@ -7337,10 +7337,10 @@ pub struct EffectiveAssignment {
     /// layer_name names the convention for a convention layer, as on Claim.
     #[prost(string, tag="3")]
     pub layer_name: ::prost::alloc::string::String,
-    /// library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+    /// lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
     /// one, so a client opens its page. It is "" otherwise.
     #[prost(string, tag="4")]
-    pub library: ::prost::alloc::string::String,
+    pub lexicon: ::prost::alloc::string::String,
     /// patterns gives each of assignment.match's patterns the layer it came from.
     #[prost(message, repeated, tag="5")]
     pub patterns: ::prost::alloc::vec::Vec<AssignmentPattern>,
@@ -7410,8 +7410,8 @@ pub enum ClaimLayer {
     Builtin = 1,
     /// The server's startup convention. A server has none since agni issue 456, so nothing sets it.
     Server = 2,
-    /// The lexicon the design's read config names. The value's name is from when a library held it.
-    Library = 3,
+    /// The stored lexicon the design's read config names (agni issue 2692).
+    Lexicon = 3,
     /// The design's project, or a project it extends.
     Project = 4,
     /// The design's own design.yaml.
@@ -7437,7 +7437,7 @@ impl ClaimLayer {
             Self::Unspecified => "CLAIM_LAYER_UNSPECIFIED",
             Self::Builtin => "CLAIM_LAYER_BUILTIN",
             Self::Server => "CLAIM_LAYER_SERVER",
-            Self::Library => "CLAIM_LAYER_LIBRARY",
+            Self::Lexicon => "CLAIM_LAYER_LEXICON",
             Self::Project => "CLAIM_LAYER_PROJECT",
             Self::Design => "CLAIM_LAYER_DESIGN",
             Self::Request => "CLAIM_LAYER_REQUEST",
@@ -7453,7 +7453,7 @@ impl ClaimLayer {
             "CLAIM_LAYER_UNSPECIFIED" => Some(Self::Unspecified),
             "CLAIM_LAYER_BUILTIN" => Some(Self::Builtin),
             "CLAIM_LAYER_SERVER" => Some(Self::Server),
-            "CLAIM_LAYER_LIBRARY" => Some(Self::Library),
+            "CLAIM_LAYER_LEXICON" => Some(Self::Lexicon),
             "CLAIM_LAYER_PROJECT" => Some(Self::Project),
             "CLAIM_LAYER_DESIGN" => Some(Self::Design),
             "CLAIM_LAYER_REQUEST" => Some(Self::Request),

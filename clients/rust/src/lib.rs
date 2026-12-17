@@ -45,6 +45,7 @@ use agni::v1::webapi::check_service_client::CheckServiceClient;
 use agni::v1::webapi::connection_service_client::ConnectionServiceClient;
 use agni::v1::webapi::design_service_client::DesignServiceClient;
 use agni::v1::webapi::design_view_service_client::DesignViewServiceClient;
+use agni::v1::webapi::module_service_client::ModuleServiceClient;
 use agni::v1::webapi::pack_draft_service_client::PackDraftServiceClient;
 use agni::v1::webapi::part_list_service_client::PartListServiceClient;
 use agni::v1::webapi::query_service_client::QueryServiceClient;
@@ -54,6 +55,7 @@ use agni::v1::webapi::rule_set_group_kind_service_client::RuleSetGroupKindServic
 use agni::v1::webapi::rule_set_service_client::RuleSetServiceClient;
 use agni::v1::webapi::server_service_client::ServerServiceClient;
 use agni::v1::webapi::snapshot_service_client::SnapshotServiceClient;
+use agni::v1::webapi::symbol_pack_service_client::SymbolPackServiceClient;
 use agni::v1::webapi::{
     BlobsMissing, DeleteSnapshotRequest, GetServerInfoRequest, IngestRequest, PartsUnprepared,
     ServerInfo, Snapshot, SnapshotUnavailable, TextPosition,
@@ -241,6 +243,18 @@ impl Client {
     /// (agni issue 2677).
     pub fn part_lists(&self) -> PartListServiceClient<Transport> {
         PartListServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.SymbolPackService`, symbol packs and the symbols each answers, edited through
+    /// their drafts (agni issue 2644).
+    pub fn symbol_packs(&self) -> SymbolPackServiceClient<Transport> {
+        SymbolPackServiceClient::new(self.transport())
+    }
+
+    /// `agni.v1.webapi.ModuleService`, modules of Datalog relations, edited through their drafts
+    /// (agni issue 2644).
+    pub fn modules(&self) -> ModuleServiceClient<Transport> {
+        ModuleServiceClient::new(self.transport())
     }
 
     /// `agni.v1.webapi.RuleSetService`, what to check a design for (agni issue 2451).

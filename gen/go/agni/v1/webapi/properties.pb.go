@@ -33,8 +33,8 @@ const (
 	ClaimLayer_CLAIM_LAYER_BUILTIN ClaimLayer = 1
 	// The server's startup convention. A server has none since agni issue 456, so nothing sets it.
 	ClaimLayer_CLAIM_LAYER_SERVER ClaimLayer = 2
-	// The lexicon the design's read config names. The value's name is from when a library held it.
-	ClaimLayer_CLAIM_LAYER_LIBRARY ClaimLayer = 3
+	// The stored lexicon the design's read config names (agni issue 2692).
+	ClaimLayer_CLAIM_LAYER_LEXICON ClaimLayer = 3
 	// The design's project, or a project it extends.
 	ClaimLayer_CLAIM_LAYER_PROJECT ClaimLayer = 4
 	// The design's own design.yaml.
@@ -57,7 +57,7 @@ var (
 		0:  "CLAIM_LAYER_UNSPECIFIED",
 		1:  "CLAIM_LAYER_BUILTIN",
 		2:  "CLAIM_LAYER_SERVER",
-		3:  "CLAIM_LAYER_LIBRARY",
+		3:  "CLAIM_LAYER_LEXICON",
 		4:  "CLAIM_LAYER_PROJECT",
 		5:  "CLAIM_LAYER_DESIGN",
 		6:  "CLAIM_LAYER_REQUEST",
@@ -70,7 +70,7 @@ var (
 		"CLAIM_LAYER_UNSPECIFIED": 0,
 		"CLAIM_LAYER_BUILTIN":     1,
 		"CLAIM_LAYER_SERVER":      2,
-		"CLAIM_LAYER_LIBRARY":     3,
+		"CLAIM_LAYER_LEXICON":     3,
 		"CLAIM_LAYER_PROJECT":     4,
 		"CLAIM_LAYER_DESIGN":      5,
 		"CLAIM_LAYER_REQUEST":     6,
@@ -917,9 +917,9 @@ type EffectiveAssignment struct {
 	Layer ClaimLayer `protobuf:"varint,2,opt,name=layer,proto3,enum=agni.v1.webapi.ClaimLayer" json:"layer,omitempty"`
 	// layer_name names the convention for a convention layer, as on Claim.
 	LayerName string `protobuf:"bytes,3,opt,name=layer_name,json=layerName,proto3" json:"layer_name,omitempty"`
-	// library is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
+	// lexicon is the stored lexicon the convention came from, "lexicons/{lexicon}", when it came from
 	// one, so a client opens its page. It is "" otherwise.
-	Library string `protobuf:"bytes,4,opt,name=library,proto3" json:"library,omitempty"`
+	Lexicon string `protobuf:"bytes,4,opt,name=lexicon,proto3" json:"lexicon,omitempty"`
 	// patterns gives each of assignment.match's patterns the layer it came from.
 	Patterns      []*AssignmentPattern `protobuf:"bytes,5,rep,name=patterns,proto3" json:"patterns,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -977,9 +977,9 @@ func (x *EffectiveAssignment) GetLayerName() string {
 	return ""
 }
 
-func (x *EffectiveAssignment) GetLibrary() string {
+func (x *EffectiveAssignment) GetLexicon() string {
 	if x != nil {
-		return x.Library
+		return x.Lexicon
 	}
 	return ""
 }
@@ -1426,7 +1426,7 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\x05layer\x18\x02 \x01(\x0e2\x1a.agni.v1.webapi.ClaimLayerR\x05layer\x12\x1d\n" +
 	"\n" +
 	"layer_name\x18\x03 \x01(\tR\tlayerName\x12\x18\n" +
-	"\alibrary\x18\x04 \x01(\tR\alibrary\x12=\n" +
+	"\alexicon\x18\x04 \x01(\tR\alexicon\x12=\n" +
 	"\bpatterns\x18\x05 \x03(\v2!.agni.v1.webapi.AssignmentPatternR\bpatterns\"_\n" +
 	"\x11AssignmentPattern\x12\x18\n" +
 	"\apattern\x18\x01 \x01(\tR\apattern\x120\n" +
@@ -1453,7 +1453,7 @@ const file_agni_v1_webapi_properties_proto_rawDesc = "" +
 	"\x17CLAIM_LAYER_UNSPECIFIED\x10\x00\x12\x17\n" +
 	"\x13CLAIM_LAYER_BUILTIN\x10\x01\x12\x16\n" +
 	"\x12CLAIM_LAYER_SERVER\x10\x02\x12\x17\n" +
-	"\x13CLAIM_LAYER_LIBRARY\x10\x03\x12\x17\n" +
+	"\x13CLAIM_LAYER_LEXICON\x10\x03\x12\x17\n" +
 	"\x13CLAIM_LAYER_PROJECT\x10\x04\x12\x16\n" +
 	"\x12CLAIM_LAYER_DESIGN\x10\x05\x12\x17\n" +
 	"\x13CLAIM_LAYER_REQUEST\x10\x06\x12\x16\n" +

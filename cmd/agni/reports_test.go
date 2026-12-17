@@ -102,8 +102,8 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 		t.Errorf("each report holds its own rule set's naming findings; got gateway %v, strict %v", reportKeys(gw), reportKeys(st))
 	}
 	for _, r := range got {
-		if r.GetDesignChanged() || len(r.GetRuleSetsChanged()) > 0 || len(r.GetReadConfigChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetRuleSetHashes()) != 1 || len(readConfigRefs(r.GetReadConfig())) != 1 {
-			t.Errorf("%s = changed %v %v %v, hashes %q, read config %v, rule set hashes %v; want current, with the versions it ran on", r.GetName(), r.GetDesignChanged(), r.GetReadConfigChanged(), r.GetRuleSetsChanged(), r.GetDesignHash(), r.GetReadConfig(), r.GetRuleSetHashes())
+		if r.GetDesignChanged() || len(r.GetRuleSetsChanged()) > 0 || len(r.GetReadConfigChanged()) > 0 || len(r.GetModulesChanged()) > 0 || r.GetDesignHash() == "" || len(r.GetRuleSetHashes()) != 1 || len(readConfigRefs(r.GetReadConfig())) != 1 || len(r.GetModules()) != 1 {
+			t.Errorf("%s = changed %v %v %v %v, hashes %q, read config %v, modules %v, rule set hashes %v; want current, with the versions it ran on", r.GetName(), r.GetDesignChanged(), r.GetReadConfigChanged(), r.GetModulesChanged(), r.GetRuleSetsChanged(), r.GetDesignHash(), r.GetReadConfig(), r.GetModules(), r.GetRuleSetHashes())
 		}
 	}
 
@@ -114,6 +114,28 @@ func TestReportsKeepEachRunAndSayWhatChanged(t *testing.T) {
 	if !slices.Equal(got["under-strict"].GetRuleSetsChanged(), []string{"rulesets/strict"}) || len(got["under-gateway"].GetRuleSetsChanged()) != 0 || len(got["under-strict"].GetReadConfigChanged()) != 0 {
 		t.Errorf("after rulesets/strict changed, rule_sets_changed = %v and %v, read_config_changed %v; want rulesets/strict on its report alone",
 			got["under-strict"].GetRuleSetsChanged(), got["under-gateway"].GetRuleSetsChanged(), got["under-strict"].GetReadConfigChanged())
+	}
+
+	// A module the push kept from the project's lib folder changes through a committed draft, and
+	// every report that loaded it says so (agni issue 2692).
+	mods := webapiconnect.NewModuleServiceClient(http.DefaultClient, srv.URL)
+	house, err := mods.GetModule(ctx, &webapi.GetModuleRequest{Name: "modules/house"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const draft = "modules/house/drafts/edit"
+	edited := &webapi.ModuleConfig{Path: "house", Text: house.GetConfig().GetText() + "\nanother_rail(?n: net) :- net.rail(?n);\n"}
+	if _, err := mods.UpdateModule(ctx, &webapi.UpdateModuleRequest{Module: &webapi.Module{Name: "modules/house", Config: edited}, UpdateMask: &fieldmaskpb.FieldMask{Paths: []string{"config"}}, Draft: draft}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := webapiconnect.NewPackDraftServiceClient(http.DefaultClient, srv.URL).CommitPackDraft(ctx, &webapi.CommitPackDraftRequest{Name: draft}); err != nil {
+		t.Fatal(err)
+	}
+	got = list(designs)
+	for _, name := range []string{"under-strict", "under-gateway"} {
+		if r := got[name]; !slices.Equal(r.GetModulesChanged(), []string{"modules/house"}) || len(r.GetReadConfigChanged()) != 0 {
+			t.Errorf("after modules/house changed, %s has modules_changed %v and read_config_changed %v; want modules/house alone", name, r.GetModulesChanged(), r.GetReadConfigChanged())
+		}
 	}
 
 	if out, err := runDesigns(t, srv.URL, "replace", "gw", "netlist", gatewayRevB); err != nil {

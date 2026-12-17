@@ -41,9 +41,9 @@ const (
 	LexiconSource_LEXICON_SOURCE_DESIGN LexiconSource = 4
 	// The request. The CLI sends its --conventions file this way.
 	LexiconSource_LEXICON_SOURCE_REQUEST LexiconSource = 5
-	// The lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692). The
-	// request's replaces it. The value's name is from when a library held the lexicon.
-	LexiconSource_LEXICON_SOURCE_LIBRARY LexiconSource = 6
+	// The stored lexicon the design's read config names, lexicons/{lexicon} (agni issues 2451, 2692).
+	// The request's replaces it.
+	LexiconSource_LEXICON_SOURCE_LEXICON LexiconSource = 6
 )
 
 // Enum value maps for LexiconSource.
@@ -55,7 +55,7 @@ var (
 		3: "LEXICON_SOURCE_PROJECT",
 		4: "LEXICON_SOURCE_DESIGN",
 		5: "LEXICON_SOURCE_REQUEST",
-		6: "LEXICON_SOURCE_LIBRARY",
+		6: "LEXICON_SOURCE_LEXICON",
 	}
 	LexiconSource_value = map[string]int32{
 		"LEXICON_SOURCE_UNSPECIFIED": 0,
@@ -64,7 +64,7 @@ var (
 		"LEXICON_SOURCE_PROJECT":     3,
 		"LEXICON_SOURCE_DESIGN":      4,
 		"LEXICON_SOURCE_REQUEST":     5,
-		"LEXICON_SOURCE_LIBRARY":     6,
+		"LEXICON_SOURCE_LEXICON":     6,
 	}
 )
 
@@ -2706,7 +2706,7 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n" +
 	"\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n" +
-	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\xd3\x13\n" +
+	"\x16LEXICON_SOURCE_LEXICON\x10\x062\xd3\x13\n" +
 	"\x0eLexiconService\x12N\n" +
 	"\rCreateLexicon\x12$.agni.v1.webapi.CreateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12H\n" +
 	"\n" +

@@ -16,7 +16,7 @@ class ClaimLayer(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     CLAIM_LAYER_UNSPECIFIED: _ClassVar[ClaimLayer]
     CLAIM_LAYER_BUILTIN: _ClassVar[ClaimLayer]
     CLAIM_LAYER_SERVER: _ClassVar[ClaimLayer]
-    CLAIM_LAYER_LIBRARY: _ClassVar[ClaimLayer]
+    CLAIM_LAYER_LEXICON: _ClassVar[ClaimLayer]
     CLAIM_LAYER_PROJECT: _ClassVar[ClaimLayer]
     CLAIM_LAYER_DESIGN: _ClassVar[ClaimLayer]
     CLAIM_LAYER_REQUEST: _ClassVar[ClaimLayer]
@@ -27,7 +27,7 @@ class ClaimLayer(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 CLAIM_LAYER_UNSPECIFIED: ClaimLayer
 CLAIM_LAYER_BUILTIN: ClaimLayer
 CLAIM_LAYER_SERVER: ClaimLayer
-CLAIM_LAYER_LIBRARY: ClaimLayer
+CLAIM_LAYER_LEXICON: ClaimLayer
 CLAIM_LAYER_PROJECT: ClaimLayer
 CLAIM_LAYER_DESIGN: ClaimLayer
 CLAIM_LAYER_REQUEST: ClaimLayer
@@ -153,18 +153,18 @@ class ListAssignmentsResponse(_message.Message):
     def __init__(self, assignments: _Optional[_Iterable[_Union[EffectiveAssignment, _Mapping]]] = ...) -> None: ...
 
 class EffectiveAssignment(_message.Message):
-    __slots__ = ("assignment", "layer", "layer_name", "library", "patterns")
+    __slots__ = ("assignment", "layer", "layer_name", "lexicon", "patterns")
     ASSIGNMENT_FIELD_NUMBER: _ClassVar[int]
     LAYER_FIELD_NUMBER: _ClassVar[int]
     LAYER_NAME_FIELD_NUMBER: _ClassVar[int]
-    LIBRARY_FIELD_NUMBER: _ClassVar[int]
+    LEXICON_FIELD_NUMBER: _ClassVar[int]
     PATTERNS_FIELD_NUMBER: _ClassVar[int]
     assignment: _naming_pb2.Assignment
     layer: ClaimLayer
     layer_name: str
-    library: str
+    lexicon: str
     patterns: _containers.RepeatedCompositeFieldContainer[AssignmentPattern]
-    def __init__(self, assignment: _Optional[_Union[_naming_pb2.Assignment, _Mapping]] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ..., layer_name: _Optional[str] = ..., library: _Optional[str] = ..., patterns: _Optional[_Iterable[_Union[AssignmentPattern, _Mapping]]] = ...) -> None: ...
+    def __init__(self, assignment: _Optional[_Union[_naming_pb2.Assignment, _Mapping]] = ..., layer: _Optional[_Union[ClaimLayer, str]] = ..., layer_name: _Optional[str] = ..., lexicon: _Optional[str] = ..., patterns: _Optional[_Iterable[_Union[AssignmentPattern, _Mapping]]] = ...) -> None: ...
 
 class AssignmentPattern(_message.Message):
     __slots__ = ("pattern", "layer")

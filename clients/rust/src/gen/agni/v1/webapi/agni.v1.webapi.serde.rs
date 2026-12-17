@@ -8194,7 +8194,7 @@ impl serde::Serialize for ClaimLayer {
             Self::Unspecified => "CLAIM_LAYER_UNSPECIFIED",
             Self::Builtin => "CLAIM_LAYER_BUILTIN",
             Self::Server => "CLAIM_LAYER_SERVER",
-            Self::Library => "CLAIM_LAYER_LIBRARY",
+            Self::Lexicon => "CLAIM_LAYER_LEXICON",
             Self::Project => "CLAIM_LAYER_PROJECT",
             Self::Design => "CLAIM_LAYER_DESIGN",
             Self::Request => "CLAIM_LAYER_REQUEST",
@@ -8216,7 +8216,7 @@ impl<'de> serde::Deserialize<'de> for ClaimLayer {
             "CLAIM_LAYER_UNSPECIFIED",
             "CLAIM_LAYER_BUILTIN",
             "CLAIM_LAYER_SERVER",
-            "CLAIM_LAYER_LIBRARY",
+            "CLAIM_LAYER_LEXICON",
             "CLAIM_LAYER_PROJECT",
             "CLAIM_LAYER_DESIGN",
             "CLAIM_LAYER_REQUEST",
@@ -8267,7 +8267,7 @@ impl<'de> serde::Deserialize<'de> for ClaimLayer {
                     "CLAIM_LAYER_UNSPECIFIED" => Ok(ClaimLayer::Unspecified),
                     "CLAIM_LAYER_BUILTIN" => Ok(ClaimLayer::Builtin),
                     "CLAIM_LAYER_SERVER" => Ok(ClaimLayer::Server),
-                    "CLAIM_LAYER_LIBRARY" => Ok(ClaimLayer::Library),
+                    "CLAIM_LAYER_LEXICON" => Ok(ClaimLayer::Lexicon),
                     "CLAIM_LAYER_PROJECT" => Ok(ClaimLayer::Project),
                     "CLAIM_LAYER_DESIGN" => Ok(ClaimLayer::Design),
                     "CLAIM_LAYER_REQUEST" => Ok(ClaimLayer::Request),
@@ -18916,7 +18916,7 @@ impl serde::Serialize for EffectiveAssignment {
         if !self.layer_name.is_empty() {
             len += 1;
         }
-        if !self.library.is_empty() {
+        if !self.lexicon.is_empty() {
             len += 1;
         }
         if !self.patterns.is_empty() {
@@ -18934,8 +18934,8 @@ impl serde::Serialize for EffectiveAssignment {
         if !self.layer_name.is_empty() {
             struct_ser.serialize_field("layerName", &self.layer_name)?;
         }
-        if !self.library.is_empty() {
-            struct_ser.serialize_field("library", &self.library)?;
+        if !self.lexicon.is_empty() {
+            struct_ser.serialize_field("lexicon", &self.lexicon)?;
         }
         if !self.patterns.is_empty() {
             struct_ser.serialize_field("patterns", &self.patterns)?;
@@ -18954,7 +18954,7 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
             "layer",
             "layer_name",
             "layerName",
-            "library",
+            "lexicon",
             "patterns",
         ];
 
@@ -18963,7 +18963,7 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
             Assignment,
             Layer,
             LayerName,
-            Library,
+            Lexicon,
             Patterns,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
@@ -18989,7 +18989,7 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
                             "assignment" => Ok(GeneratedField::Assignment),
                             "layer" => Ok(GeneratedField::Layer),
                             "layerName" | "layer_name" => Ok(GeneratedField::LayerName),
-                            "library" => Ok(GeneratedField::Library),
+                            "lexicon" => Ok(GeneratedField::Lexicon),
                             "patterns" => Ok(GeneratedField::Patterns),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
@@ -19013,7 +19013,7 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
                 let mut assignment__ = None;
                 let mut layer__ = None;
                 let mut layer_name__ = None;
-                let mut library__ = None;
+                let mut lexicon__ = None;
                 let mut patterns__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
@@ -19035,11 +19035,11 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
                             }
                             layer_name__ = Some(map_.next_value()?);
                         }
-                        GeneratedField::Library => {
-                            if library__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("library"));
+                        GeneratedField::Lexicon => {
+                            if lexicon__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("lexicon"));
                             }
-                            library__ = Some(map_.next_value()?);
+                            lexicon__ = Some(map_.next_value()?);
                         }
                         GeneratedField::Patterns => {
                             if patterns__.is_some() {
@@ -19053,7 +19053,7 @@ impl<'de> serde::Deserialize<'de> for EffectiveAssignment {
                     assignment: assignment__,
                     layer: layer__.unwrap_or_default(),
                     layer_name: layer_name__.unwrap_or_default(),
-                    library: library__.unwrap_or_default(),
+                    lexicon: lexicon__.unwrap_or_default(),
                     patterns: patterns__.unwrap_or_default(),
                 })
             }
@@ -30662,7 +30662,7 @@ impl serde::Serialize for LexiconSource {
             Self::Project => "LEXICON_SOURCE_PROJECT",
             Self::Design => "LEXICON_SOURCE_DESIGN",
             Self::Request => "LEXICON_SOURCE_REQUEST",
-            Self::Library => "LEXICON_SOURCE_LIBRARY",
+            Self::Lexicon => "LEXICON_SOURCE_LEXICON",
         };
         serializer.serialize_str(variant)
     }
@@ -30680,7 +30680,7 @@ impl<'de> serde::Deserialize<'de> for LexiconSource {
             "LEXICON_SOURCE_PROJECT",
             "LEXICON_SOURCE_DESIGN",
             "LEXICON_SOURCE_REQUEST",
-            "LEXICON_SOURCE_LIBRARY",
+            "LEXICON_SOURCE_LEXICON",
         ];
 
         struct GeneratedVisitor;
@@ -30727,7 +30727,7 @@ impl<'de> serde::Deserialize<'de> for LexiconSource {
                     "LEXICON_SOURCE_PROJECT" => Ok(LexiconSource::Project),
                     "LEXICON_SOURCE_DESIGN" => Ok(LexiconSource::Design),
                     "LEXICON_SOURCE_REQUEST" => Ok(LexiconSource::Request),
-                    "LEXICON_SOURCE_LIBRARY" => Ok(LexiconSource::Library),
+                    "LEXICON_SOURCE_LEXICON" => Ok(LexiconSource::Lexicon),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

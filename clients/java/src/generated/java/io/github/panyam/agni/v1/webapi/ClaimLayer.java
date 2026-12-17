@@ -37,12 +37,12 @@ public enum ClaimLayer
   CLAIM_LAYER_SERVER(2),
   /**
    * <pre>
-   * The lexicon the design's read config names. The value's name is from when a library held it.
+   * The stored lexicon the design's read config names (agni issue 2692).
    * </pre>
    *
-   * <code>CLAIM_LAYER_LIBRARY = 3;</code>
+   * <code>CLAIM_LAYER_LEXICON = 3;</code>
    */
-  CLAIM_LAYER_LIBRARY(3),
+  CLAIM_LAYER_LEXICON(3),
   /**
    * <pre>
    * The design's project, or a project it extends.
@@ -133,12 +133,12 @@ public enum ClaimLayer
   public static final int CLAIM_LAYER_SERVER_VALUE = 2;
   /**
    * <pre>
-   * The lexicon the design's read config names. The value's name is from when a library held it.
+   * The stored lexicon the design's read config names (agni issue 2692).
    * </pre>
    *
-   * <code>CLAIM_LAYER_LIBRARY = 3;</code>
+   * <code>CLAIM_LAYER_LEXICON = 3;</code>
    */
-  public static final int CLAIM_LAYER_LIBRARY_VALUE = 3;
+  public static final int CLAIM_LAYER_LEXICON_VALUE = 3;
   /**
    * <pre>
    * The design's project, or a project it extends.
@@ -224,7 +224,7 @@ public enum ClaimLayer
       case 0: return CLAIM_LAYER_UNSPECIFIED;
       case 1: return CLAIM_LAYER_BUILTIN;
       case 2: return CLAIM_LAYER_SERVER;
-      case 3: return CLAIM_LAYER_LIBRARY;
+      case 3: return CLAIM_LAYER_LEXICON;
       case 4: return CLAIM_LAYER_PROJECT;
       case 5: return CLAIM_LAYER_DESIGN;
       case 6: return CLAIM_LAYER_REQUEST;
