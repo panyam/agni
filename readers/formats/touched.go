@@ -39,6 +39,9 @@ type Touched struct {
 type touch struct {
 	fsys fs.FS
 	s    stamp
+	// archive says name is an archive a read went into, stamped as the file it is beneath fsys's
+	// Expand layer (archivefs.StatFile).
+	archive bool
 }
 
 type stamp struct {
@@ -128,7 +131,7 @@ func (t *Touched) unchanged(memo *stampMemo) bool {
 		return false
 	}
 	for i, n := range names {
-		if memo.stamp(want[i].fsys, n) != want[i].s {
+		if want[i].stampNow(memo, n) != want[i].s {
 			return false
 		}
 	}
@@ -197,7 +200,7 @@ func (t *Touched) Changed() []string {
 	t.mu.Unlock()
 	var out []string
 	for n, v := range seen {
-		if takeStamp(v.fsys, n) != v.s {
+		if v.stampNow(nil, n) != v.s {
 			out = append(out, n)
 		}
 	}
@@ -212,12 +215,17 @@ func (t *Touched) note(fsys fs.FS, name string) {
 	if t == nil {
 		return
 	}
-	// A member of an archive on the host filesystem has no stamp of its own, so the archive file
-	// stands for it (agni issue 1591).
+	// A member of an archive has no stamp of its own, so the archive file stands for it (agni issue
+	// 1591). Through a served mount a member's stat also walks into the archive and opens the mount's
+	// folder, so Jetson's packed ODB++ board cost about 20 ms of stamps on each warm Ingest (agni
+	// issue 2724).
+	archive := false
 	if fsys == nil {
 		if c := archivefs.Container(name); c != "" {
 			name = c
 		}
+	} else if c, ok := archivefs.ContainerIn(fsys, name); ok {
+		name, archive = c, true
 	}
 	t.mu.Lock()
 	_, ok := t.seen[name]
@@ -225,12 +233,25 @@ func (t *Touched) note(fsys fs.FS, name string) {
 	if ok {
 		return
 	}
-	s := takeStamp(fsys, name)
+	tc := touch{fsys: fsys, archive: archive}
+	tc.s = tc.stampNow(nil, name)
 	t.mu.Lock()
 	defer t.mu.Unlock()
 	if _, ok := t.seen[name]; !ok {
-		t.seen[name] = touch{fsys, s}
+		t.seen[name] = tc
 	}
+}
+
+// stampNow stamps name as tc was recorded: an archive as its file, anything else by takeStamp.
+func (tc touch) stampNow(memo *stampMemo, name string) stamp {
+	if tc.archive {
+		fi, ok := archivefs.StatFile(tc.fsys, name)
+		if !ok {
+			return stamp{}
+		}
+		return stamp{exists: true, size: fi.Size(), mod: fi.ModTime()}
+	}
+	return memo.stamp(tc.fsys, name)
 }
 
 func takeStamp(fsys fs.FS, name string) stamp {
@@ -309,14 +330,23 @@ func (t *Touched) Rebase(fsys fs.FS, name func(host string) (string, bool)) (*To
 		if v.fsys == nil {
 			n, ok = name(host)
 		}
-		if !ok || takeStamp(v.fsys, host) != v.s {
+		if !ok || v.stampNow(nil, host) != v.s {
 			return nil, false
 		}
-		s := takeStamp(fsys, n)
+		// An archive stays an archive in fsys when fsys can stat it as a file, and is stamped as
+		// anything else otherwise.
+		tc := touch{fsys: fsys}
+		if v.archive {
+			if _, ok := archivefs.StatFile(fsys, n); ok {
+				tc.archive = true
+			}
+		}
+		s := tc.stampNow(nil, n)
 		if s.exists != v.s.exists || s.dir != v.s.dir || (s.dir && s.names != v.s.names) {
 			return nil, false
 		}
-		out.seen[n] = touch{fsys, s}
+		tc.s = s
+		out.seen[n] = tc
 	}
 	return out, true
 }
