@@ -936,6 +936,7 @@ describe("ViewerPresenter", () => {
     const file = "single-pin-net:(net:A),load fitted at assembly\nsingle-pin-net:(net:Z),gone\n";
     await h.presenter.importMarks("acks.csv", file);
     expect(last().error).toContain("Run the checks first");
+    expect(last().note).toBe("");
     expect(fake.marks).toHaveLength(0);
 
     const finding = { rule: "single-pin-net", severity: "info", subject: { kind: "net", ref: "A", pin: "" }, message: "stub", verdictIds: ["single-pin-net:(net:A)"] };

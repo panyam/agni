@@ -545,6 +545,12 @@ export class ViewerPresenter {
     this.pushMarks();
   }
 
+  // importFailed clears the running import's line and says why it stopped before adding anything.
+  private importFailed(error: string): void {
+    this.marksNote = "";
+    this.pushMarks(error);
+  }
+
   // marksCsv writes the list the panel shows as a CSV file, the acknowledgements' list included.
   marksCsv(): { filename: string; contentType: string; content: Uint8Array } {
     const list = this.markList;
@@ -559,6 +565,10 @@ export class ViewerPresenter {
   // it added and lists the rows that matched nothing.
   async importMarks(filename: string, text: string): Promise<void> {
     if (!this.marks) return;
+    // The line says the import runs until it says what it did, so a second import of the same file
+    // never shows the first one's count.
+    this.marksNote = `importing ${filename}…`;
+    this.pushMarks();
     const rows = readMarksCsv(text);
     const acks = this.markList === ACK_LIST;
     const list = acks ? ACK_LIST : listNameOf(filename);
@@ -566,7 +576,7 @@ export class ViewerPresenter {
     let sorted: { already: CsvRow[]; unmatched: CsvRow[] };
     try {
       if (acks) {
-        if (!this.doc.run) return this.pushMarks("Run the checks first. An acknowledgement in the file matches a finding of the last run.");
+        if (!this.doc.run) return this.importFailed("Run the checks first. An acknowledgement in the file matches a finding of the last run.");
         const byId = new Map<string, { id: string; f: FindingItem }>();
         for (const raw of this.doc.run.resp.findings) {
           const f = this.doc.findingItem(raw);
@@ -592,7 +602,7 @@ export class ViewerPresenter {
         }
       } else {
         const names = await this.markNames?.();
-        if (!names) return this.pushMarks("The design's parts and nets have not loaded yet. Try the import again in a moment.");
+        if (!names) return this.importFailed("The design's parts and nets have not loaded yet. Try the import again in a moment.");
         const have = new Set(this.markRows.filter((r) => r.list === list).map((r) => r.key));
         const s = sortImport(rows, (row) => {
           const m = matchMark(row.mark, names);
@@ -608,6 +618,7 @@ export class ViewerPresenter {
       }
     } catch (e) {
       this.markList = list;
+      this.marksNote = "";
       await this.loadMarks();
       if (acks) this.assembleFindings();
       return this.pushMarks(`The import stopped after ${added} ${added === 1 ? "mark" : "marks"}: ${e instanceof Error ? e.message : String(e)}`);
