@@ -65,6 +65,23 @@ func TestADesignReadsEachKindFromTheNearestPlaceThatNamesIt(t *testing.T) {
 }
 
 // A reference must name its field's kind, at any version, wherever it is written.
+// A field that neither the design nor its project names comes from the server's default read
+// config, so a design in no project reads under lexicons/default (agni issue 2679). A lexicon the
+// design names still wins.
+func TestAReadFallsBackToTheServersDefaultReadConfig(t *testing.T) {
+	svc, _, _, _ := seriesDesigns(t)
+	svc.WithDefaultReadConfig(service.DefaultReadConfig())
+	ctx := context.Background()
+	alone := save(t, svc, &webapi.Design{})
+	own := save(t, svc, &webapi.Design{ReadConfig: &webapi.ReadConfig{Lexicon: "lexicons/board", BomMapping: "bomMappings/team"}})
+	if got, err := svc.AttachedPacks(ctx, alone.GetName(), false); err != nil || !slices.Equal(got, []string{"lexicons/default"}) {
+		t.Errorf("a design in no project: AttachedPacks = %v, %v; want [lexicons/default]", got, err)
+	}
+	if got, err := svc.AttachedPacks(ctx, own.GetName(), false); err != nil || !slices.Equal(got, []string{"lexicons/board", "bomMappings/team"}) {
+		t.Errorf("a design naming its lexicon: AttachedPacks = %v, %v; want its own", got, err)
+	}
+}
+
 func TestAReadConfigRefusesAReferenceToAnotherKind(t *testing.T) {
 	svc, projects, dv0, _ := seriesDesigns(t)
 	ctx := context.Background()

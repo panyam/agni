@@ -32,8 +32,11 @@ type DesignService struct {
 	// libraryPins and ruleSetPins keep the versions a freeze pins (agni issue 2434). WithShipping
 	// sets them.
 	libraryPins, ruleSetPins Pinner
-	checks                   *CheckService
-	packs                    KeptLookup
+	// defaultRead is the server's default read config, the last place a read resolves a field from
+	// (agni issue 2679). WithDefaultReadConfig sets it.
+	defaultRead *webapi.ReadConfig
+	checks      *CheckService
+	packs       KeptLookup
 	// proposer and mountRead read mounted folders into designs (agni issue 1736).
 	proposer  DesignProposer
 	mountRead FileReader

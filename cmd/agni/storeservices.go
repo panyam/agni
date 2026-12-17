@@ -216,6 +216,16 @@ func storeServices(ctx context.Context, spawn func(func()), ms *mountset.Table, 
 		resolver.Packs = kept.lookup()
 	}
 	designSvc := service.NewDesignService(catalog, resolver.Blob).WithProjects(projectSvc)
+	if lexiconStore != nil {
+		// The built-in vocabulary is lexicons/default (agni issue 2679).
+		made, err := service.EnsureDefaultLexicon(ctx, kept.lexicons)
+		if err != nil {
+			return nil, nil, nil, fmt.Errorf("making %s: %w", service.DefaultLexicon, err)
+		}
+		if made {
+			log.Printf("note: made %s from the built-in vocabulary", service.DefaultLexicon)
+		}
+	}
 	projectSvc.WithDesigns(designSvc)
 	if resolver != nil {
 		// A snapshot naming a design reads under its libraries and its project's rule sets first (agni

@@ -20,6 +20,7 @@ import (
 	"github.com/panyam/agni/gen/go/agni/v1/ir"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/agni/service"
 	"github.com/panyam/agni/stdlib/lib"
 )
 
@@ -30,7 +31,45 @@ func configCmd() *cobra.Command {
 		Use:   "config",
 		Short: "Keep a project.yaml's sections on a server, each as a resource of its kind",
 	}
-	cmd.AddCommand(configPushCmd())
+	cmd.AddCommand(configPushCmd(), configResetLexiconCmd())
+	return cmd
+}
+
+// configResetLexiconCmd is `agni config reset-lexicon`, which writes the server's built-in vocabulary
+// into a draft of lexicons/default (agni issue 2679).
+func configResetLexiconCmd() *cobra.Command {
+	var remoteURL, draft string
+	cmd := &cobra.Command{
+		Use:   "reset-lexicon",
+		Short: "Write the server's built-in vocabulary into a draft of lexicons/default",
+		Long: `reset-lexicon writes the server's own built-in vocabulary into a draft of lexicons/default. A
+release can ship a newer vocabulary, and a team may have edited lexicons/default. The draft lets
+someone try the release's vocabulary on every design on the lexicon's page, then commit or discard
+it. A server that holds no lexicons/default makes it at once, with no draft.`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error {
+			if remoteURL == "" {
+				return errors.New("agni config reset-lexicon needs --remote, the URL of an agni serve started with --store")
+			}
+			r, err := dialRemote(cmd.Context(), remoteURL)
+			if err != nil {
+				return err
+			}
+			name := service.DefaultLexicon + "/drafts/" + draft
+			l, err := webapiconnect.NewLexiconServiceClient(r.http, r.url).ResetDefaultLexicon(cmd.Context(), &webapi.ResetDefaultLexiconRequest{Draft: name})
+			if err != nil {
+				return err
+			}
+			if l.GetHash() != "" {
+				fmt.Fprintf(cmd.OutOrStdout(), "made %s from the built-in vocabulary\n", service.DefaultLexicon)
+				return nil
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "wrote the built-in vocabulary into %s; try and commit it on %s's page\n", name, service.DefaultLexicon)
+			return nil
+		},
+	}
+	cmd.Flags().StringVar(&remoteURL, "remote", "", "the agni serve that keeps lexicons/default, such as http://localhost:8080 (required)")
+	cmd.Flags().StringVar(&draft, "draft", "builtin", "the draft's id under lexicons/default/drafts/")
 	return cmd
 }
 

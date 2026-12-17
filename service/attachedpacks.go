@@ -64,6 +64,11 @@ func (s *DesignService) attachedPacks(ctx context.Context, name, project string,
 	rc := d.GetReadConfig()
 	if d.GetShipReport() == "" {
 		rc = layerReadConfig(p.GetReadConfig(), rc)
+		// A field nothing names comes from the server's default, lexicons/default for the lexicon
+		// (agni issue 2679).
+		if s.defaultRead != nil {
+			rc = layerReadConfig(s.defaultRead, rc)
+		}
 	}
 	out = appendNew(out, readConfigRefs(rc)...)
 	if defaults {
@@ -108,4 +113,12 @@ func (s *DesignService) projectOf(ctx context.Context, d *webapi.Design) (string
 		return "", err
 	}
 	return r.Project, nil
+}
+
+// WithDefaultReadConfig sets the read config a read resolves a field from when the design and its
+// project leave it empty, and returns s (agni issue 2679). Each reference must name a record the
+// server keeps, or every read fails naming it. A frozen design reads only what it pinned.
+func (s *DesignService) WithDefaultReadConfig(c *webapi.ReadConfig) *DesignService {
+	s.defaultRead = c
+	return s
 }
