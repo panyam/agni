@@ -107,7 +107,7 @@ reaches main. `make ci-changes BASE=origin/main` prints what your branch would r
   `pnpm install --frozen-lockfile` in a new worktree first, or `proto-check` fails on a missing
   `protoc-gen-es`. A new worktree has no `tools/samples` either, so a sample-reading test such as
   `readers/orcad`'s fails with `run make samples-oracle`. Either run that, or symlink the main
-  checkout's gitignored `tools/samples` into the worktree. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
+  checkout's gitignored `tools/samples` into the worktree. `cmd/agni`'s `TestCheckWebAssets` needs `make ui` there too. `test-stores` needs a running Docker daemon. When the daemon is down it fails on
   `_ping`, and CI's `testall-stores` job runs it on postgres instead. `stores-release.yml` runs sqlite and Datastore on a release and on a change to the store code.
 - **An Azurite or Postgres test skips without its URL, and a skip prints `ok`.** Run one by hand
   with `-v` and look for `SKIP`, or set `AZURITE_BLOB_URL` and `AGNI_TEST_POSTGRES` as
