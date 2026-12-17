@@ -281,6 +281,36 @@ framed, and its mark highlighted in the Marks panel. When the revision has nothi
 name, the design still opens, and a note on the drawing says the mark is missing. When the mark was
 made on another revision, the note also offers to open it there.
 
+### Lists of marks, in and out as CSV
+
+Review work often arrives as a list. Say a test engineer sends `bring-up.csv`:
+
+```
+mark,note
+C38,check its value
+U6,ran hot
+R123.1,TX side
+GND,return
+R1l9,a typo for R119
+```
+
+Press **import** in the Marks panel and choose the file. Each row becomes a mark in a list named
+`bring-up`, and the panel shows that list. The first column is a part's reference, a pin as REF.PIN
+or by its name (`U1.SDA`), or a net's name, in any case. A part wins over a net of the same name.
+The second column is the note, and an optional third says `open` or `resolved`. A header row is
+skipped. The line under the picker says how many marks the import added. It also lists each row
+that matched nothing, here `line 6 R1l9`. Importing the same file again adds nothing new.
+
+The picker at the top of the panel switches between lists, and **new list…** makes one. A mark you
+make goes into the list on show. **export** saves that list as the same three columns, so it can go
+back to whoever sent it with each mark's status.
+
+**Acknowledgements** in the picker imports and exports the team's acknowledgements the same way. The
+first column is the finding's verdict id, such as `bulk-cap:(net:/Power/USBPD1_HV)`, and the note is
+the reason. An import matches findings of the last check run, so run the checks first.
+
+A list holds at most 2,000 marks, and a series at most 10,000.
+
 | Started with | Keeps marks in |
 |---|---|
 | `agni open` | a folder of your own, one per project, or `--marks-dir` |
