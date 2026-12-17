@@ -10,6 +10,7 @@ import { BOM_MAPPINGS, LEXICONS, MODULES, PART_LISTS, SYMBOL_PACKS } from "./kep
 import { lexiconPageIsland } from "./lexiconpage.jsx";
 import { bomMappingPageIsland } from "./bommappingpage.jsx";
 import { partListPageIsland } from "./partlistpage.jsx";
+import { symbolPackPageIsland } from "./symbolpackpage.jsx";
 import { seriesIsland } from "./seriespanels.jsx";
 import { libraryPageIsland } from "./librarypage.jsx";
 import { ruleSetPageIsland } from "./rulesetpage.jsx";
@@ -67,6 +68,9 @@ class LibraryRoot extends BaseComponent {
       case "symbolPacks":
         document.title = `${brandName()} symbol packs`;
         return [keptListIsland(el, this._eventBus, SYMBOL_PACKS)];
+      case "symbolPack":
+        document.title = `${route.id} — ${brandName()} symbol packs`;
+        return [symbolPackPageIsland(el, this._eventBus, route.id, route.section)];
       case "modules":
         document.title = `${brandName()} modules`;
         return [keptListIsland(el, this._eventBus, MODULES)];

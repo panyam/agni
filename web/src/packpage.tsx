@@ -80,18 +80,20 @@ export function packPage<P extends Kept>(kind: KeptKind, id: string, get: (name:
 }
 
 // PackFrame is a pack's page around one section: the menu, each section's count of the draft's
-// changes, the draft bar, why a linked pack is read-only, and Export yaml.
+// changes, the draft bar, why a linked pack is read-only, and Export yaml for a kind that renders
+// as yaml. A symbol pack and a module have no yaml of their own, so they leave render out.
 export function PackFrame<P extends Kept>(props: {
   page: PackPage<P>;
   sections: { id: string; label: string }[];
   changes: (ops: PackOperation[]) => Map<string, number>;
   current: string;
-  render: () => Promise<RenderedPack>;
+  render?: () => Promise<RenderedPack>;
   children: JSX.Element;
 }) {
   const p = props.page;
   const k = p.kind;
   const exportYaml = async () => {
+    if (!props.render) return;
     try {
       const r = await props.render();
       const url = URL.createObjectURL(new Blob([new Uint8Array(r.content)], { type: r.contentType || "application/yaml" }));
@@ -118,9 +120,11 @@ export function PackFrame<P extends Kept>(props: {
             </>
           }
           actions={
-            <button type="button" class="lb-btn" data-action="export" onClick={() => void exportYaml()}>
-              Export yaml
-            </button>
+            <Show when={props.render}>
+              <button type="button" class="lb-btn" data-action="export" onClick={() => void exportYaml()}>
+                Export yaml
+              </button>
+            </Show>
           }
           sections={props.sections.map((s) => {
             const n = s.id === "draft" ? (p.draft()?.operations.length ?? 0) : (changes().get(s.id) ?? 0);
