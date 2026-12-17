@@ -225,11 +225,11 @@ importers:
         specifier: ^2.0.0
         version: 2.1.2(@bufbuild/protobuf@2.12.1)(@connectrpc/connect@2.1.2(@bufbuild/protobuf@2.12.1))
       '@panyam/tsappkit':
-        specifier: ^0.8.40
-        version: 0.8.40
+        specifier: ^0.8.42
+        version: 0.8.42
       '@panyam/tsappkit-solid':
-        specifier: ^0.8.40
-        version: 0.8.40(@panyam/tsappkit@0.8.40)(solid-js@1.9.18)
+        specifier: ^0.8.42
+        version: 0.8.42(@panyam/tsappkit@0.8.42)(solid-js@1.9.18)
       pdfjs-dist:
         specifier: ^6.2.108
         version: 6.2.108
@@ -283,14 +283,14 @@ importers:
         specifier: 0.8.27
         version: 0.8.27
       '@panyam/tsappkit':
-        specifier: ^0.8.40
-        version: 0.8.40
+        specifier: ^0.8.42
+        version: 0.8.42
       '@panyam/tsappkit-dock':
-        specifier: ^0.8.40
-        version: 0.8.40(dockview-core@7.0.4)
+        specifier: ^0.8.42
+        version: 0.8.42(dockview-core@7.0.4)
       '@panyam/tsappkit-solid':
-        specifier: ^0.8.40
-        version: 0.8.40(@panyam/tsappkit@0.8.40)(solid-js@1.9.18)
+        specifier: ^0.8.42
+        version: 0.8.42(@panyam/tsappkit@0.8.42)(solid-js@1.9.18)
       dockview-core:
         specifier: ^7.0.4
         version: 7.0.4
@@ -301,6 +301,9 @@ importers:
         specifier: ^1.9.18
         version: 1.9.18
     devDependencies:
+      '@panyam/tsappkit-walk':
+        specifier: ^0.8.42
+        version: 0.8.42(@panyam/tsappkit@0.8.42)(playwright-core@1.62.1)
       '@types/node':
         specifier: ^26.1.0
         version: 26.1.0
@@ -834,19 +837,28 @@ packages:
     resolution: {integrity: sha512-vH+nNzCPLPZQNfMydtbGEItyotxg+qR14FODhvpqjK+nn0GuK6RHpNfS1/KqRkIBHPSYf58aQbr6M1YFD39YsA==}
     engines: {node: '>=16.0.0'}
 
-  '@panyam/tsappkit-dock@0.8.40':
-    resolution: {integrity: sha512-kkfjSNEw5zgQytscz48XQ8ekC1LTeHG9mlIETnE9qVOw2jy+3r8ohsZsm/VzkiQoxp8TuEiMW4OrDtq+w6WcVA==}
+  '@panyam/tsappkit-dock@0.8.42':
+    resolution: {integrity: sha512-IRisQn0W6hAHWiIdtitGwMXXnsBTplhaQl0cUT9/KfiugYdguMvcpGGnutEIctyDU5LaeqcZ+5Q1BD4IbtgoVQ==}
     peerDependencies:
       dockview-core: '>=4.13.0 <9.0.0'
 
-  '@panyam/tsappkit-solid@0.8.40':
-    resolution: {integrity: sha512-QN1IgjwsaGxOKfWu3h9znQfoIkdgsao4L3iGYQp4dghdEhVe2mHgdDKFAfFLlknowtilpDjvALs+9kA7I983rw==}
+  '@panyam/tsappkit-solid@0.8.42':
+    resolution: {integrity: sha512-OPc5q1UJTRuMNTdFlEC9CBJMftd7bLIXVsjA3611VOiAY8qVtoVxAyR8zqpaVoy+dNoalPwCfYJ0+0XSiV71MQ==}
     peerDependencies:
       '@panyam/tsappkit': '>=0.0.5 <1.0.0'
       solid-js: ^1.9.0
 
-  '@panyam/tsappkit@0.8.40':
-    resolution: {integrity: sha512-zKWcWGfXMoqgCmo0e6haOF+wglgAvTfGn28/4H3LuO5eooIFtkm+3DhJXJVW82Hvb+82iclO1EKekjMiexcsiQ==}
+  '@panyam/tsappkit-walk@0.8.42':
+    resolution: {integrity: sha512-V1qj6qMA8yNiXHinLhjgRhRYL5gul/4YOgzBshNXAHdCuH5wjGHxQjP/YXZDZavmNU0qEur1qKSuUS8orhgsKg==}
+    peerDependencies:
+      '@panyam/tsappkit': '>=0.8.39 <1.0.0'
+      playwright-core: '>=1.40.0 <2.0.0'
+    peerDependenciesMeta:
+      '@panyam/tsappkit':
+        optional: true
+
+  '@panyam/tsappkit@0.8.42':
+    resolution: {integrity: sha512-LL6ISa6SuvFyaQMay8u3EXuz/OSKvePKD2aLE4SxN77/8IMD52wwBlWG9mSgZHAlYoo1uId43b0mI74piK2/fQ==}
     peerDependencies:
       ace-builds: ^1.0.0
     peerDependenciesMeta:
@@ -1975,16 +1987,22 @@ snapshots:
 
   '@panyam/servicekit-client@0.2.9': {}
 
-  '@panyam/tsappkit-dock@0.8.40(dockview-core@7.0.4)':
+  '@panyam/tsappkit-dock@0.8.42(dockview-core@7.0.4)':
     dependencies:
       dockview-core: 7.0.4
 
-  '@panyam/tsappkit-solid@0.8.40(@panyam/tsappkit@0.8.40)(solid-js@1.9.18)':
+  '@panyam/tsappkit-solid@0.8.42(@panyam/tsappkit@0.8.42)(solid-js@1.9.18)':
     dependencies:
-      '@panyam/tsappkit': 0.8.40
+      '@panyam/tsappkit': 0.8.42
       solid-js: 1.9.18
 
-  '@panyam/tsappkit@0.8.40': {}
+  '@panyam/tsappkit-walk@0.8.42(@panyam/tsappkit@0.8.42)(playwright-core@1.62.1)':
+    dependencies:
+      playwright-core: 1.62.1
+    optionalDependencies:
+      '@panyam/tsappkit': 0.8.42
+
+  '@panyam/tsappkit@0.8.42': {}
 
   '@rolldown/binding-android-arm-eabi@1.5.0':
     optional: true
