@@ -174,6 +174,18 @@ func TestASymbolPackReadsAMountFolder(t *testing.T) {
 	}
 }
 
+// A refusal names the line and column jaala's parser stopped at, so the module page can point at it
+// (agni issue 2683).
+func TestAModuleRefusalNamesItsLine(t *testing.T) {
+	ctx := context.Background()
+	_, mods, _ := resourcesOver(t, blobs{}, nil)
+	text := "a(?n: net) :- net.rail(?n);\nb(?n: net) :- net.rail(?n"
+	_, err := mods.CreateModule(ctx, &webapi.CreateModuleRequest{Module: &webapi.Module{Config: &webapi.ModuleConfig{Path: "house", Text: text}}})
+	if !errors.Is(err, service.ErrInvalidArgument) || !strings.Contains(err.Error(), "modules/house does not load at line 2, column ") {
+		t.Errorf("refusal = %v, want INVALID_ARGUMENT naming line 2", err)
+	}
+}
+
 // A module that does not parse is refused where it is written, at Create and in a draft. A good edit
 // shows through its draft and lands on commit.
 func TestAModuleIsCheckedWhereItIsWritten(t *testing.T) {

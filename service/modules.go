@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"google.golang.org/protobuf/proto"
@@ -11,6 +12,7 @@ import (
 	storepb "github.com/panyam/agni/gen/go/agni/v1/store"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi"
 	"github.com/panyam/agni/gen/go/agni/v1/webapi/webapiconnect"
+	"github.com/panyam/jaala/datalog"
 	"github.com/panyam/jaala/ns"
 )
 
@@ -54,6 +56,11 @@ func checkModule(name string, c *webapi.ModuleConfig) error {
 		lang = datalogLanguage
 	}
 	if _, err := facts.NewRegistry(append(facts.Registered(), facts.WithModules(ns.Module{Path: c.GetPath(), Language: lang, Text: c.GetText(), Origin: name}))...); err != nil {
+		// jaala's parse error knows where it stopped, and its message doesn't say (agni issue 2683).
+		var pe *datalog.ParseError
+		if errors.As(err, &pe) {
+			return fmt.Errorf("%w: %s does not load at line %d, column %d: %w", ErrInvalidArgument, name, pe.Line, pe.Column, err)
+		}
 		return fmt.Errorf("%w: %s does not load: %w", ErrInvalidArgument, name, err)
 	}
 	return nil

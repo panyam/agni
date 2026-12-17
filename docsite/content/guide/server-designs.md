@@ -166,7 +166,7 @@ bar tries it on every design that reads under the record, then commits it. A sym
 adds, replaces and removes symbols by key, such as `devices/res.sym`, and moves the pack onto a
 mount folder. A mount pack's symbols change at the mount, so its page lists them read-only. A
 module's page edits its path and text. The server refuses text that does not load, and the modal
-shows the clause it refused. The list pages of symbol packs and modules make a new one, so a team
+shows the line and the clause it refused. The list pages of symbol packs and modules make a new one, so a team
 can start either one without a `project.yaml` (agni issue 2683).
 
 A rule set's page, `/rulesets/<id>`, works the same way for its asserts, edge classes and group kinds
