@@ -299,11 +299,12 @@ function Workbench(props: {
       types = ui.types;
       otherRegions = otherUserRegions(ann.sets, author);
       saveUiState(...uiKey(s), ui);
-      setPdfDoc(doc);
       const total = doc?.numPages ?? partPages?.pageCount ?? docIR?.pageCount ?? 1;
       setNumPages(total);
-      // A link that cites a page opens the document there (agni issue 1212).
+      // A link that cites a page opens the document there (agni issue 1212). The page is set before
+      // the document, so the first raster is of that page rather than of page 1.
       setPageNum(clampPage(s.want?.page ?? 1, total));
+      setPdfDoc(doc);
       setShown(null);
       setRenderScale(BASE_SCALE);
       setView({ tx: 0, ty: 0, scale: BASE_SCALE });

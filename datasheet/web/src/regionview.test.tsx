@@ -514,3 +514,20 @@ describe("a pushed datasheet no folder mounts", () => {
     await vi.waitFor(() => expect(el.querySelector('[data-region="p1.t1"]')).toBeTruthy());
   });
 });
+
+// agni issue 1212: the parts panel's citation link names a page, and the workbench opens there.
+describe("workbench opened at a cited page", () => {
+  it("rasterizes the page the link cites, held to the document's pages", async () => {
+    for (const [asked, want] of [[3, 3], [9, 3]]) {
+      document.body.replaceChildren();
+      renders.length = 0;
+      const el = document.createElement("div");
+      document.body.appendChild(el);
+      const { island, view } = workbenchIsland(el, null, () => {}, stubPdf(3));
+      island.activate();
+      view.load("ds", "ti/lm1117.pdf", { mpn: "LM1117", symbol: "VIN", page: asked });
+      await vi.waitFor(() => expect(renders.length).toBeGreaterThan(0));
+      expect(renders[0].page).toBe(want);
+    }
+  });
+});
