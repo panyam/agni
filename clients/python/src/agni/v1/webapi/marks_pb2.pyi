@@ -158,3 +158,49 @@ class DeleteMarkRequest(_message.Message):
     NAME_FIELD_NUMBER: _ClassVar[int]
     name: str
     def __init__(self, name: _Optional[str] = ...) -> None: ...
+
+class BatchCreateMarksRequest(_message.Message):
+    __slots__ = ("snapshot", "marks")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    MARKS_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    marks: _containers.RepeatedCompositeFieldContainer[Mark]
+    def __init__(self, snapshot: _Optional[str] = ..., marks: _Optional[_Iterable[_Union[Mark, _Mapping]]] = ...) -> None: ...
+
+class BatchCreateMarksResponse(_message.Message):
+    __slots__ = ("marks", "not_found")
+    MARKS_FIELD_NUMBER: _ClassVar[int]
+    NOT_FOUND_FIELD_NUMBER: _ClassVar[int]
+    marks: _containers.RepeatedCompositeFieldContainer[Mark]
+    not_found: _containers.RepeatedScalarFieldContainer[int]
+    def __init__(self, marks: _Optional[_Iterable[_Union[Mark, _Mapping]]] = ..., not_found: _Optional[_Iterable[int]] = ...) -> None: ...
+
+class RenameMarkListRequest(_message.Message):
+    __slots__ = ("snapshot", "list", "new_list")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
+    NEW_LIST_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    list: str
+    new_list: str
+    def __init__(self, snapshot: _Optional[str] = ..., list: _Optional[str] = ..., new_list: _Optional[str] = ...) -> None: ...
+
+class RenameMarkListResponse(_message.Message):
+    __slots__ = ("moved",)
+    MOVED_FIELD_NUMBER: _ClassVar[int]
+    moved: int
+    def __init__(self, moved: _Optional[int] = ...) -> None: ...
+
+class DeleteMarkListRequest(_message.Message):
+    __slots__ = ("snapshot", "list")
+    SNAPSHOT_FIELD_NUMBER: _ClassVar[int]
+    LIST_FIELD_NUMBER: _ClassVar[int]
+    snapshot: str
+    list: str
+    def __init__(self, snapshot: _Optional[str] = ..., list: _Optional[str] = ...) -> None: ...
+
+class DeleteMarkListResponse(_message.Message):
+    __slots__ = ("deleted",)
+    DELETED_FIELD_NUMBER: _ClassVar[int]
+    deleted: int
+    def __init__(self, deleted: _Optional[int] = ...) -> None: ...

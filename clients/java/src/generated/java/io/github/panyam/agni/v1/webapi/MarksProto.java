@@ -86,6 +86,36 @@ public final class MarksProto extends com.google.protobuf.GeneratedFile {
   static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_agni_v1_webapi_DeleteMarkRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchCreateMarksRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchCreateMarksRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_BatchCreateMarksResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_BatchCreateMarksResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_RenameMarkListRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_RenameMarkListRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_RenameMarkListResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_RenameMarkListResponse_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_DeleteMarkListRequest_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_DeleteMarkListRequest_fieldAccessorTable;
+  static final com.google.protobuf.Descriptors.Descriptor
+    internal_static_agni_v1_webapi_DeleteMarkListResponse_descriptor;
+  static final 
+    com.google.protobuf.GeneratedMessage.FieldAccessorTable
+      internal_static_agni_v1_webapi_DeleteMarkListResponse_fieldAccessorTable;
 
   public static com.google.protobuf.Descriptors.FileDescriptor
       getDescriptor() {
@@ -136,29 +166,48 @@ public final class MarksProto extends com.google.protobuf.GeneratedFile {
       "equest\022(\n\004mark\030\001 \001(\0132\024.agni.v1.webapi.Ma" +
       "rkR\004mark\022;\n\013update_mask\030\002 \001(\0132\032.google.p" +
       "rotobuf.FieldMaskR\nupdateMask\"\'\n\021DeleteM" +
-      "arkRequest\022\022\n\004name\030\001 \001(\tR\004name*Y\n\nMarkSt" +
-      "atus\022\033\n\027MARK_STATUS_UNSPECIFIED\020\000\022\024\n\020MAR" +
-      "K_STATUS_OPEN\020\001\022\030\n\024MARK_STATUS_RESOLVED\020" +
-      "\002*U\n\tMarkScope\022\032\n\026MARK_SCOPE_UNSPECIFIED" +
-      "\020\000\022\023\n\017MARK_SCOPE_TEAM\020\001\022\027\n\023MARK_SCOPE_PE" +
-      "RSONAL\020\002*{\n\013MarkReading\022\034\n\030MARK_READING_" +
-      "UNSPECIFIED\020\000\022\032\n\026MARK_READING_UNCHANGED\020" +
-      "\001\022\030\n\024MARK_READING_CHANGED\020\002\022\030\n\024MARK_READ" +
-      "ING_MISSING\020\0032\367\002\n\013MarkService\022P\n\tListMar" +
-      "ks\022 .agni.v1.webapi.ListMarksRequest\032!.a" +
-      "gni.v1.webapi.ListMarksResponse\022?\n\007GetMa" +
-      "rk\022\036.agni.v1.webapi.GetMarkRequest\032\024.agn" +
-      "i.v1.webapi.Mark\022E\n\nCreateMark\022!.agni.v1" +
-      ".webapi.CreateMarkRequest\032\024.agni.v1.weba" +
-      "pi.Mark\022E\n\nUpdateMark\022!.agni.v1.webapi.U" +
-      "pdateMarkRequest\032\024.agni.v1.webapi.Mark\022G" +
-      "\n\nDeleteMark\022!.agni.v1.webapi.DeleteMark" +
-      "Request\032\026.google.protobuf.EmptyB\265\001\n\037io.g" +
-      "ithub.panyam.agni.v1.webapiB\nMarksProtoP" +
-      "\001Z,github.com/panyam/agni/gen/go/agni/v1" +
-      "/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi\312\002\016Agni\\V1" +
-      "\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMetadata\352\002\020A" +
-      "gni::V1::Webapib\006proto3"
+      "arkRequest\022\022\n\004name\030\001 \001(\tR\004name\"a\n\027BatchC" +
+      "reateMarksRequest\022\032\n\010snapshot\030\001 \001(\tR\010sna" +
+      "pshot\022*\n\005marks\030\002 \003(\0132\024.agni.v1.webapi.Ma" +
+      "rkR\005marks\"c\n\030BatchCreateMarksResponse\022*\n" +
+      "\005marks\030\001 \003(\0132\024.agni.v1.webapi.MarkR\005mark" +
+      "s\022\033\n\tnot_found\030\002 \003(\005R\010notFound\"b\n\025Rename" +
+      "MarkListRequest\022\032\n\010snapshot\030\001 \001(\tR\010snaps" +
+      "hot\022\022\n\004list\030\002 \001(\tR\004list\022\031\n\010new_list\030\003 \001(" +
+      "\tR\007newList\".\n\026RenameMarkListResponse\022\024\n\005" +
+      "moved\030\001 \001(\005R\005moved\"G\n\025DeleteMarkListRequ" +
+      "est\022\032\n\010snapshot\030\001 \001(\tR\010snapshot\022\022\n\004list\030" +
+      "\002 \001(\tR\004list\"2\n\026DeleteMarkListResponse\022\030\n" +
+      "\007deleted\030\001 \001(\005R\007deleted*Y\n\nMarkStatus\022\033\n" +
+      "\027MARK_STATUS_UNSPECIFIED\020\000\022\024\n\020MARK_STATU" +
+      "S_OPEN\020\001\022\030\n\024MARK_STATUS_RESOLVED\020\002*U\n\tMa" +
+      "rkScope\022\032\n\026MARK_SCOPE_UNSPECIFIED\020\000\022\023\n\017M" +
+      "ARK_SCOPE_TEAM\020\001\022\027\n\023MARK_SCOPE_PERSONAL\020" +
+      "\002*{\n\013MarkReading\022\034\n\030MARK_READING_UNSPECI" +
+      "FIED\020\000\022\032\n\026MARK_READING_UNCHANGED\020\001\022\030\n\024MA" +
+      "RK_READING_CHANGED\020\002\022\030\n\024MARK_READING_MIS" +
+      "SING\020\0032\240\005\n\013MarkService\022P\n\tListMarks\022 .ag" +
+      "ni.v1.webapi.ListMarksRequest\032!.agni.v1." +
+      "webapi.ListMarksResponse\022?\n\007GetMark\022\036.ag" +
+      "ni.v1.webapi.GetMarkRequest\032\024.agni.v1.we" +
+      "bapi.Mark\022E\n\nCreateMark\022!.agni.v1.webapi" +
+      ".CreateMarkRequest\032\024.agni.v1.webapi.Mark" +
+      "\022e\n\020BatchCreateMarks\022\'.agni.v1.webapi.Ba" +
+      "tchCreateMarksRequest\032(.agni.v1.webapi.B" +
+      "atchCreateMarksResponse\022_\n\016RenameMarkLis" +
+      "t\022%.agni.v1.webapi.RenameMarkListRequest" +
+      "\032&.agni.v1.webapi.RenameMarkListResponse" +
+      "\022_\n\016DeleteMarkList\022%.agni.v1.webapi.Dele" +
+      "teMarkListRequest\032&.agni.v1.webapi.Delet" +
+      "eMarkListResponse\022E\n\nUpdateMark\022!.agni.v" +
+      "1.webapi.UpdateMarkRequest\032\024.agni.v1.web" +
+      "api.Mark\022G\n\nDeleteMark\022!.agni.v1.webapi." +
+      "DeleteMarkRequest\032\026.google.protobuf.Empt" +
+      "yB\265\001\n\037io.github.panyam.agni.v1.webapiB\nM" +
+      "arksProtoP\001Z,github.com/panyam/agni/gen/" +
+      "go/agni/v1/webapi\242\002\003AVW\252\002\016Agni.V1.Webapi" +
+      "\312\002\016Agni\\V1\\Webapi\342\002\032Agni\\V1\\Webapi\\GPBMe" +
+      "tadata\352\002\020Agni::V1::Webapib\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -240,6 +289,42 @@ public final class MarksProto extends com.google.protobuf.GeneratedFile {
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_agni_v1_webapi_DeleteMarkRequest_descriptor,
         new java.lang.String[] { "Name", });
+    internal_static_agni_v1_webapi_BatchCreateMarksRequest_descriptor =
+      getDescriptor().getMessageType(11);
+    internal_static_agni_v1_webapi_BatchCreateMarksRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchCreateMarksRequest_descriptor,
+        new java.lang.String[] { "Snapshot", "Marks", });
+    internal_static_agni_v1_webapi_BatchCreateMarksResponse_descriptor =
+      getDescriptor().getMessageType(12);
+    internal_static_agni_v1_webapi_BatchCreateMarksResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_BatchCreateMarksResponse_descriptor,
+        new java.lang.String[] { "Marks", "NotFound", });
+    internal_static_agni_v1_webapi_RenameMarkListRequest_descriptor =
+      getDescriptor().getMessageType(13);
+    internal_static_agni_v1_webapi_RenameMarkListRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_RenameMarkListRequest_descriptor,
+        new java.lang.String[] { "Snapshot", "List", "NewList", });
+    internal_static_agni_v1_webapi_RenameMarkListResponse_descriptor =
+      getDescriptor().getMessageType(14);
+    internal_static_agni_v1_webapi_RenameMarkListResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_RenameMarkListResponse_descriptor,
+        new java.lang.String[] { "Moved", });
+    internal_static_agni_v1_webapi_DeleteMarkListRequest_descriptor =
+      getDescriptor().getMessageType(15);
+    internal_static_agni_v1_webapi_DeleteMarkListRequest_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_DeleteMarkListRequest_descriptor,
+        new java.lang.String[] { "Snapshot", "List", });
+    internal_static_agni_v1_webapi_DeleteMarkListResponse_descriptor =
+      getDescriptor().getMessageType(16);
+    internal_static_agni_v1_webapi_DeleteMarkListResponse_fieldAccessorTable = new
+      com.google.protobuf.GeneratedMessage.FieldAccessorTable(
+        internal_static_agni_v1_webapi_DeleteMarkListResponse_descriptor,
+        new java.lang.String[] { "Deleted", });
     descriptor.resolveAllFeaturesImmutable();
     io.github.panyam.agni.v1.checks.ChecksProto.getDescriptor();
     com.google.protobuf.EmptyProto.getDescriptor();

@@ -6870,8 +6870,8 @@ pub struct CreateMarkRequest {
     /// snapshot names the snapshot whose design the mark is made on.
     #[prost(string, tag="1")]
     pub snapshot: ::prost::alloc::string::String,
-    /// mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
-    /// by the server.
+    /// mark carries the anchor, the note, the scope, the list, any acknowledgement, and a status of
+    /// resolved when it is made resolved. Every other field is set by the server.
     #[prost(message, optional, tag="2")]
     pub mark: ::core::option::Option<Mark>,
 }
@@ -6886,6 +6886,56 @@ pub struct UpdateMarkRequest {
 pub struct DeleteMarkRequest {
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateMarksRequest {
+    /// snapshot names the snapshot whose design every mark is made on.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// marks carry what CreateMark's mark carries, each with its own list and status.
+    #[prost(message, repeated, tag="2")]
+    pub marks: ::prost::alloc::vec::Vec<Mark>,
+}
+#[derive(Clone, PartialEq, ::prost::Message)]
+pub struct BatchCreateMarksResponse {
+    /// marks are the marks made, in the order asked, without the ones listed in not_found.
+    #[prost(message, repeated, tag="1")]
+    pub marks: ::prost::alloc::vec::Vec<Mark>,
+    /// not_found lists the index in the request of each mark whose anchor the design does not hold.
+    #[prost(int32, repeated, tag="2")]
+    pub not_found: ::prost::alloc::vec::Vec<i32>,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenameMarkListRequest {
+    /// snapshot names the snapshot whose series holds the list.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    /// list is the list to rename, and new_list the name its marks move to. Either may be empty, the
+    /// default list.
+    #[prost(string, tag="2")]
+    pub list: ::prost::alloc::string::String,
+    #[prost(string, tag="3")]
+    pub new_list: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenameMarkListResponse {
+    /// moved counts the marks moved.
+    #[prost(int32, tag="1")]
+    pub moved: i32,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteMarkListRequest {
+    /// snapshot names the snapshot whose series holds the list.
+    #[prost(string, tag="1")]
+    pub snapshot: ::prost::alloc::string::String,
+    #[prost(string, tag="2")]
+    pub list: ::prost::alloc::string::String,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct DeleteMarkListResponse {
+    /// deleted counts the marks deleted.
+    #[prost(int32, tag="1")]
+    pub deleted: i32,
 }
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
 #[repr(i32)]
