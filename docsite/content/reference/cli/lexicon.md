@@ -15,7 +15,7 @@ A `--try` file stating no lexicon: reads names with the built-ins alone. `--try`
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first. `--makers` compares the design's makers with theirs |
+| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. Services named here merge by parameter, so a later one fills a value an earlier one lacks for a part, and the earlier one's value wins where both have it. A design's project lists its own under datasheets:, and those merge the same way. A part the project's services have is read from them alone, ahead of these. `--makers` compares the design's makers with theirs |
 | `--format` string | `text` | text \| json (the wire message) \| yaml (the effective lexicon as a conventions file, every list stated whole with replace: true, so a project carrying it reads the design as this run did) |
 | `--makers` |  | list the makers the design names for a part number the datasheets have only from other makers, with the lexicon entry that joins each pair |
 | `--net` string |  | explain this net's roles, by its name or a hierarchy leaf only one net has |

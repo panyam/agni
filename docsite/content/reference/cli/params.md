@@ -26,7 +26,7 @@ agni params LM1117 --datasheets seed/ --format json
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first |
+| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. Services named here merge by parameter, so a later one fills a value an earlier one lacks for a part, and the earlier one's value wins where both have it. A design's project lists its own under datasheets:, and those merge the same way. A part the project's services have is read from them alone, ahead of these |
 | `--design` string |  | a design whose PROJECT supplies the corpus, for a part seeded in a project rather than a loose directory |
 | `--format` string | `text` | output format: text or json (json emits the PartSpec itself, the contract type) |
 
