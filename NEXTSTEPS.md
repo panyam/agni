@@ -9,10 +9,15 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-17, at `4ea6de86f`.
+Last pruned 2026-12-17, at `2df133250`.
 
 ## At a glance
 
+- **v0.20.1 waits on goapplib v0.8.39.** v0.20.0 released 2026-12-17 at 7a7cbfe9e. PR 2721
+  (2df133250) bumped goapplib to v0.8.38 and fixed the windows job, red on main since PR 2710: a
+  served folder's `os.Root` stayed open, so Windows could not remove it. Next: bump to v0.8.39 once
+  it is on the Go proxy and npm, merge, then cut v0.20.1 (`RELEASING.md`). The v0.20.0 notes carry
+  the Windows lock as a known issue fixed in v0.20.1.
 - Retriage 2026-12-16: open issues 102 to 83. Older P3 orphans parked under #1806 or a mission's
   Later list, #866 and #1369 closed as done, #1393 unparked at P3, and #374 unblocked (jaala#281 and
   #280 shipped). Bundle neighbouring issues into one PR, validated by a checked-in test. Next bundle
@@ -120,8 +125,8 @@ Last pruned 2026-12-17, at `4ea6de86f`.
 - **PR 2449 changed every Go Connect call** (agni 2448). A branch cut before ed219d1 drops `connect.NewRequest(...)` and `.Msg` at its new call sites when it merges main, and a Delete RPC now returns `*emptypb.Empty`. Two PRs can each pass CI and still break main together: #2445 merged after it with one old-style call, and #2447's merge fixed it.
 - **The exercises live in `exercises/`**, run as `make -C exercises <name>`. #2287 (P2): `make
   serve`'s `STORE` is `file`, since the design-store exercise's `STORE ?= file` comes first.
-- **agni is on goapplib v0.8.36, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
-  ci-actions v0.1.6.** v0.19.7 is the latest release.
+- **agni is on goapplib v0.8.38, oneauth v0.4.1, mcpkit v0.8.28, servicekit v0.2.10 and
+  ci-actions v0.1.6.** v0.20.0 is the latest release.
 - **Parked work lives in each mission's `## Later` list.** Anything that fits no mission is on
   #1806, and `is:closed label:waiting reason:"not planned"` finds the closed waiting issues.
 - **Missions not active.** #1709 (rule
