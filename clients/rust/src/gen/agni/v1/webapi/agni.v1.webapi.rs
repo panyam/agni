@@ -6497,6 +6497,12 @@ pub struct DeleteLexiconRequest {
     #[prost(string, tag="1")]
     pub name: ::prost::alloc::string::String,
 }
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ResetDefaultLexiconRequest {
+    /// "lexicons/default/drafts/{draft}"
+    #[prost(string, tag="1")]
+    pub draft: ::prost::alloc::string::String,
+}
 /// LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct LexiconAssignment {

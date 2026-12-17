@@ -46,6 +46,11 @@ service LexiconService {
   // DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
   // naming the lexicon.
   rpc DeleteLexicon(DeleteLexiconRequest) returns (google.protobuf.Empty);
+  // ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+  // (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+  // committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+  // is not lexicons/default's own is INVALID_ARGUMENT.
+  rpc ResetDefaultLexicon(ResetDefaultLexiconRequest) returns (Lexicon);
 
   // A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
   // ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
@@ -275,6 +280,10 @@ message UpdateLexiconRequest {
 
 message DeleteLexiconRequest {
   string name = 1; // "lexicons/{lexicon}"
+}
+
+message ResetDefaultLexiconRequest {
+  string draft = 1; // "lexicons/default/drafts/{draft}"
 }
 
 // LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.

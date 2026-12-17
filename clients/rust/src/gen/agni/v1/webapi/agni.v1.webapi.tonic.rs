@@ -4712,6 +4712,32 @@ pub mod lexicon_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn reset_default_lexicon(
+            &mut self,
+            request: impl tonic::IntoRequest<super::ResetDefaultLexiconRequest>,
+        ) -> std::result::Result<tonic::Response<super::Lexicon>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.LexiconService/ResetDefaultLexicon",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new(
+                        "agni.v1.webapi.LexiconService",
+                        "ResetDefaultLexicon",
+                    ),
+                );
+            self.inner.unary(req, path, codec).await
+        }
         pub async fn get_lexicon_assignment(
             &mut self,
             request: impl tonic::IntoRequest<super::GetLexiconAssignmentRequest>,

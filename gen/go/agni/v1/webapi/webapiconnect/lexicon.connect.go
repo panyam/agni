@@ -52,6 +52,9 @@ const (
 	// LexiconServiceDeleteLexiconProcedure is the fully-qualified name of the LexiconService's
 	// DeleteLexicon RPC.
 	LexiconServiceDeleteLexiconProcedure = "/agni.v1.webapi.LexiconService/DeleteLexicon"
+	// LexiconServiceResetDefaultLexiconProcedure is the fully-qualified name of the LexiconService's
+	// ResetDefaultLexicon RPC.
+	LexiconServiceResetDefaultLexiconProcedure = "/agni.v1.webapi.LexiconService/ResetDefaultLexicon"
 	// LexiconServiceGetLexiconAssignmentProcedure is the fully-qualified name of the LexiconService's
 	// GetLexiconAssignment RPC.
 	LexiconServiceGetLexiconAssignmentProcedure = "/agni.v1.webapi.LexiconService/GetLexiconAssignment"
@@ -126,6 +129,11 @@ type LexiconServiceClient interface {
 	// DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
 	// naming the lexicon.
 	DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error)
+	// ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+	// (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+	// committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+	// is not lexicons/default's own is INVALID_ARGUMENT.
+	ResetDefaultLexicon(context.Context, *webapi.ResetDefaultLexiconRequest) (*webapi.Lexicon, error)
 	// A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
 	// ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
 	// and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
@@ -221,6 +229,12 @@ func NewLexiconServiceClient(httpClient connect.HTTPClient, baseURL string, opts
 			httpClient,
 			baseURL+LexiconServiceDeleteLexiconProcedure,
 			connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexicon")),
+			connect.WithClientOptions(opts...),
+		),
+		resetDefaultLexicon: connect.NewClient[webapi.ResetDefaultLexiconRequest, webapi.Lexicon](
+			httpClient,
+			baseURL+LexiconServiceResetDefaultLexiconProcedure,
+			connect.WithSchema(lexiconServiceMethods.ByName("ResetDefaultLexicon")),
 			connect.WithClientOptions(opts...),
 		),
 		getLexiconAssignment: connect.NewClient[webapi.GetLexiconAssignmentRequest, webapi.LexiconAssignment](
@@ -342,6 +356,7 @@ type lexiconServiceClient struct {
 	batchGetLexicons              *connect.Client[webapi.BatchGetLexiconsRequest, webapi.BatchGetLexiconsResponse]
 	updateLexicon                 *connect.Client[webapi.UpdateLexiconRequest, webapi.Lexicon]
 	deleteLexicon                 *connect.Client[webapi.DeleteLexiconRequest, emptypb.Empty]
+	resetDefaultLexicon           *connect.Client[webapi.ResetDefaultLexiconRequest, webapi.Lexicon]
 	getLexiconAssignment          *connect.Client[webapi.GetLexiconAssignmentRequest, webapi.LexiconAssignment]
 	listLexiconAssignments        *connect.Client[webapi.ListLexiconAssignmentsRequest, webapi.ListLexiconAssignmentsResponse]
 	batchGetLexiconAssignments    *connect.Client[webapi.BatchGetLexiconAssignmentsRequest, webapi.BatchGetLexiconAssignmentsResponse]
@@ -410,6 +425,15 @@ func (c *lexiconServiceClient) UpdateLexicon(ctx context.Context, req *webapi.Up
 // DeleteLexicon calls agni.v1.webapi.LexiconService.DeleteLexicon.
 func (c *lexiconServiceClient) DeleteLexicon(ctx context.Context, req *webapi.DeleteLexiconRequest) (*emptypb.Empty, error) {
 	response, err := c.deleteLexicon.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// ResetDefaultLexicon calls agni.v1.webapi.LexiconService.ResetDefaultLexicon.
+func (c *lexiconServiceClient) ResetDefaultLexicon(ctx context.Context, req *webapi.ResetDefaultLexiconRequest) (*webapi.Lexicon, error) {
+	response, err := c.resetDefaultLexicon.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -596,6 +620,11 @@ type LexiconServiceHandler interface {
 	// DeleteLexicon removes a lexicon and its drafts. A design that names it then fails to read,
 	// naming the lexicon.
 	DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error)
+	// ResetDefaultLexicon writes this server's built-in vocabulary into a draft of lexicons/default
+	// (agni issue 2679), so a release's newer vocabulary is tried on the team's designs before it is
+	// committed. A server that holds no lexicons/default makes it at once, with no draft. A draft that
+	// is not lexicons/default's own is INVALID_ARGUMENT.
+	ResetDefaultLexicon(context.Context, *webapi.ResetDefaultLexiconRequest) (*webapi.Lexicon, error)
 	// A lexicon's assignments. One the lexicon lacks is NOT_FOUND, and a create of one it has is
 	// ALREADY_EXISTS. An update writes the fields update_mask names, keeping the assignment's place,
 	// and allow_missing adds a missing one at the end. A batch applies in order to one draft, whole or
@@ -687,6 +716,12 @@ func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.Handler
 		LexiconServiceDeleteLexiconProcedure,
 		svc.DeleteLexicon,
 		connect.WithSchema(lexiconServiceMethods.ByName("DeleteLexicon")),
+		connect.WithHandlerOptions(opts...),
+	)
+	lexiconServiceResetDefaultLexiconHandler := connect.NewUnaryHandlerSimple(
+		LexiconServiceResetDefaultLexiconProcedure,
+		svc.ResetDefaultLexicon,
+		connect.WithSchema(lexiconServiceMethods.ByName("ResetDefaultLexicon")),
 		connect.WithHandlerOptions(opts...),
 	)
 	lexiconServiceGetLexiconAssignmentHandler := connect.NewUnaryHandlerSimple(
@@ -811,6 +846,8 @@ func NewLexiconServiceHandler(svc LexiconServiceHandler, opts ...connect.Handler
 			lexiconServiceUpdateLexiconHandler.ServeHTTP(w, r)
 		case LexiconServiceDeleteLexiconProcedure:
 			lexiconServiceDeleteLexiconHandler.ServeHTTP(w, r)
+		case LexiconServiceResetDefaultLexiconProcedure:
+			lexiconServiceResetDefaultLexiconHandler.ServeHTTP(w, r)
 		case LexiconServiceGetLexiconAssignmentProcedure:
 			lexiconServiceGetLexiconAssignmentHandler.ServeHTTP(w, r)
 		case LexiconServiceListLexiconAssignmentsProcedure:
@@ -878,6 +915,10 @@ func (UnimplementedLexiconServiceHandler) UpdateLexicon(context.Context, *webapi
 
 func (UnimplementedLexiconServiceHandler) DeleteLexicon(context.Context, *webapi.DeleteLexiconRequest) (*emptypb.Empty, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.DeleteLexicon is not implemented"))
+}
+
+func (UnimplementedLexiconServiceHandler) ResetDefaultLexicon(context.Context, *webapi.ResetDefaultLexiconRequest) (*webapi.Lexicon, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.LexiconService.ResetDefaultLexicon is not implemented"))
 }
 
 func (UnimplementedLexiconServiceHandler) GetLexiconAssignment(context.Context, *webapi.GetLexiconAssignmentRequest) (*webapi.LexiconAssignment, error) {

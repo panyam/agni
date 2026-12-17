@@ -1225,6 +1225,50 @@ func (x *DeleteLexiconRequest) GetName() string {
 	return ""
 }
 
+type ResetDefaultLexiconRequest struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Draft         string                 `protobuf:"bytes,1,opt,name=draft,proto3" json:"draft,omitempty"` // "lexicons/default/drafts/{draft}"
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *ResetDefaultLexiconRequest) Reset() {
+	*x = ResetDefaultLexiconRequest{}
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *ResetDefaultLexiconRequest) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*ResetDefaultLexiconRequest) ProtoMessage() {}
+
+func (x *ResetDefaultLexiconRequest) ProtoReflect() protoreflect.Message {
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use ResetDefaultLexiconRequest.ProtoReflect.Descriptor instead.
+func (*ResetDefaultLexiconRequest) Descriptor() ([]byte, []int) {
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{19}
+}
+
+func (x *ResetDefaultLexiconRequest) GetDraft() string {
+	if x != nil {
+		return x.Draft
+	}
+	return ""
+}
+
 // LexiconAssignment is one assignment of a lexicon. LexiconService reads and edits them.
 type LexiconAssignment struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -1236,7 +1280,7 @@ type LexiconAssignment struct {
 
 func (x *LexiconAssignment) Reset() {
 	*x = LexiconAssignment{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1248,7 +1292,7 @@ func (x *LexiconAssignment) String() string {
 func (*LexiconAssignment) ProtoMessage() {}
 
 func (x *LexiconAssignment) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[19]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1261,7 +1305,7 @@ func (x *LexiconAssignment) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LexiconAssignment.ProtoReflect.Descriptor instead.
 func (*LexiconAssignment) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{19}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{20}
 }
 
 func (x *LexiconAssignment) GetName() string {
@@ -1289,7 +1333,7 @@ type LexiconKey struct {
 
 func (x *LexiconKey) Reset() {
 	*x = LexiconKey{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1301,7 +1345,7 @@ func (x *LexiconKey) String() string {
 func (*LexiconKey) ProtoMessage() {}
 
 func (x *LexiconKey) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[20]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1314,7 +1358,7 @@ func (x *LexiconKey) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LexiconKey.ProtoReflect.Descriptor instead.
 func (*LexiconKey) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{20}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{21}
 }
 
 func (x *LexiconKey) GetName() string {
@@ -1344,7 +1388,7 @@ type ListLexiconAssignmentsRequest struct {
 
 func (x *ListLexiconAssignmentsRequest) Reset() {
 	*x = ListLexiconAssignmentsRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1356,7 +1400,7 @@ func (x *ListLexiconAssignmentsRequest) String() string {
 func (*ListLexiconAssignmentsRequest) ProtoMessage() {}
 
 func (x *ListLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[21]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1369,7 +1413,7 @@ func (x *ListLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
 func (*ListLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{21}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{22}
 }
 
 func (x *ListLexiconAssignmentsRequest) GetParent() string {
@@ -1410,7 +1454,7 @@ type ListLexiconAssignmentsResponse struct {
 
 func (x *ListLexiconAssignmentsResponse) Reset() {
 	*x = ListLexiconAssignmentsResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1422,7 +1466,7 @@ func (x *ListLexiconAssignmentsResponse) String() string {
 func (*ListLexiconAssignmentsResponse) ProtoMessage() {}
 
 func (x *ListLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[22]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1435,7 +1479,7 @@ func (x *ListLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
 func (*ListLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{22}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{23}
 }
 
 func (x *ListLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
@@ -1463,7 +1507,7 @@ type GetLexiconAssignmentRequest struct {
 
 func (x *GetLexiconAssignmentRequest) Reset() {
 	*x = GetLexiconAssignmentRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1475,7 +1519,7 @@ func (x *GetLexiconAssignmentRequest) String() string {
 func (*GetLexiconAssignmentRequest) ProtoMessage() {}
 
 func (x *GetLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[23]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1488,7 +1532,7 @@ func (x *GetLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*GetLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{23}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{24}
 }
 
 func (x *GetLexiconAssignmentRequest) GetName() string {
@@ -1518,7 +1562,7 @@ type ListLexiconKeysRequest struct {
 
 func (x *ListLexiconKeysRequest) Reset() {
 	*x = ListLexiconKeysRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1530,7 +1574,7 @@ func (x *ListLexiconKeysRequest) String() string {
 func (*ListLexiconKeysRequest) ProtoMessage() {}
 
 func (x *ListLexiconKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[24]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1543,7 +1587,7 @@ func (x *ListLexiconKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLexiconKeysRequest.ProtoReflect.Descriptor instead.
 func (*ListLexiconKeysRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{24}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *ListLexiconKeysRequest) GetParent() string {
@@ -1584,7 +1628,7 @@ type ListLexiconKeysResponse struct {
 
 func (x *ListLexiconKeysResponse) Reset() {
 	*x = ListLexiconKeysResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1596,7 +1640,7 @@ func (x *ListLexiconKeysResponse) String() string {
 func (*ListLexiconKeysResponse) ProtoMessage() {}
 
 func (x *ListLexiconKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[25]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1609,7 +1653,7 @@ func (x *ListLexiconKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ListLexiconKeysResponse.ProtoReflect.Descriptor instead.
 func (*ListLexiconKeysResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{25}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *ListLexiconKeysResponse) GetKeys() []*LexiconKey {
@@ -1637,7 +1681,7 @@ type GetLexiconKeyRequest struct {
 
 func (x *GetLexiconKeyRequest) Reset() {
 	*x = GetLexiconKeyRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1649,7 +1693,7 @@ func (x *GetLexiconKeyRequest) String() string {
 func (*GetLexiconKeyRequest) ProtoMessage() {}
 
 func (x *GetLexiconKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[26]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1662,7 +1706,7 @@ func (x *GetLexiconKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use GetLexiconKeyRequest.ProtoReflect.Descriptor instead.
 func (*GetLexiconKeyRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{26}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *GetLexiconKeyRequest) GetName() string {
@@ -1690,7 +1734,7 @@ type BatchGetLexiconAssignmentsRequest struct {
 
 func (x *BatchGetLexiconAssignmentsRequest) Reset() {
 	*x = BatchGetLexiconAssignmentsRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1702,7 +1746,7 @@ func (x *BatchGetLexiconAssignmentsRequest) String() string {
 func (*BatchGetLexiconAssignmentsRequest) ProtoMessage() {}
 
 func (x *BatchGetLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[27]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1715,7 +1759,7 @@ func (x *BatchGetLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message 
 
 // Deprecated: Use BatchGetLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{27}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *BatchGetLexiconAssignmentsRequest) GetParent() string {
@@ -1748,7 +1792,7 @@ type BatchGetLexiconAssignmentsResponse struct {
 
 func (x *BatchGetLexiconAssignmentsResponse) Reset() {
 	*x = BatchGetLexiconAssignmentsResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1760,7 +1804,7 @@ func (x *BatchGetLexiconAssignmentsResponse) String() string {
 func (*BatchGetLexiconAssignmentsResponse) ProtoMessage() {}
 
 func (x *BatchGetLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[28]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1773,7 +1817,7 @@ func (x *BatchGetLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message
 
 // Deprecated: Use BatchGetLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{28}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *BatchGetLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
@@ -1797,7 +1841,7 @@ type CreateLexiconAssignmentRequest struct {
 
 func (x *CreateLexiconAssignmentRequest) Reset() {
 	*x = CreateLexiconAssignmentRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1809,7 +1853,7 @@ func (x *CreateLexiconAssignmentRequest) String() string {
 func (*CreateLexiconAssignmentRequest) ProtoMessage() {}
 
 func (x *CreateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[29]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1822,7 +1866,7 @@ func (x *CreateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*CreateLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{29}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *CreateLexiconAssignmentRequest) GetParent() string {
@@ -1867,7 +1911,7 @@ type UpdateLexiconAssignmentRequest struct {
 
 func (x *UpdateLexiconAssignmentRequest) Reset() {
 	*x = UpdateLexiconAssignmentRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1879,7 +1923,7 @@ func (x *UpdateLexiconAssignmentRequest) String() string {
 func (*UpdateLexiconAssignmentRequest) ProtoMessage() {}
 
 func (x *UpdateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[30]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1892,7 +1936,7 @@ func (x *UpdateLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*UpdateLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{30}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *UpdateLexiconAssignmentRequest) GetAssignment() *LexiconAssignment {
@@ -1933,7 +1977,7 @@ type DeleteLexiconAssignmentRequest struct {
 
 func (x *DeleteLexiconAssignmentRequest) Reset() {
 	*x = DeleteLexiconAssignmentRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1945,7 +1989,7 @@ func (x *DeleteLexiconAssignmentRequest) String() string {
 func (*DeleteLexiconAssignmentRequest) ProtoMessage() {}
 
 func (x *DeleteLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[31]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1958,7 +2002,7 @@ func (x *DeleteLexiconAssignmentRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLexiconAssignmentRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLexiconAssignmentRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{31}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *DeleteLexiconAssignmentRequest) GetName() string {
@@ -1988,7 +2032,7 @@ type BatchUpdateLexiconAssignmentsRequest struct {
 
 func (x *BatchUpdateLexiconAssignmentsRequest) Reset() {
 	*x = BatchUpdateLexiconAssignmentsRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2000,7 +2044,7 @@ func (x *BatchUpdateLexiconAssignmentsRequest) String() string {
 func (*BatchUpdateLexiconAssignmentsRequest) ProtoMessage() {}
 
 func (x *BatchUpdateLexiconAssignmentsRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[32]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2013,7 +2057,7 @@ func (x *BatchUpdateLexiconAssignmentsRequest) ProtoReflect() protoreflect.Messa
 
 // Deprecated: Use BatchUpdateLexiconAssignmentsRequest.ProtoReflect.Descriptor instead.
 func (*BatchUpdateLexiconAssignmentsRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{32}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *BatchUpdateLexiconAssignmentsRequest) GetParent() string {
@@ -2047,7 +2091,7 @@ type BatchUpdateLexiconAssignmentsResponse struct {
 
 func (x *BatchUpdateLexiconAssignmentsResponse) Reset() {
 	*x = BatchUpdateLexiconAssignmentsResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2059,7 +2103,7 @@ func (x *BatchUpdateLexiconAssignmentsResponse) String() string {
 func (*BatchUpdateLexiconAssignmentsResponse) ProtoMessage() {}
 
 func (x *BatchUpdateLexiconAssignmentsResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[33]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2072,7 +2116,7 @@ func (x *BatchUpdateLexiconAssignmentsResponse) ProtoReflect() protoreflect.Mess
 
 // Deprecated: Use BatchUpdateLexiconAssignmentsResponse.ProtoReflect.Descriptor instead.
 func (*BatchUpdateLexiconAssignmentsResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{33}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *BatchUpdateLexiconAssignmentsResponse) GetAssignments() []*LexiconAssignment {
@@ -2093,7 +2137,7 @@ type BatchGetLexiconKeysRequest struct {
 
 func (x *BatchGetLexiconKeysRequest) Reset() {
 	*x = BatchGetLexiconKeysRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2105,7 +2149,7 @@ func (x *BatchGetLexiconKeysRequest) String() string {
 func (*BatchGetLexiconKeysRequest) ProtoMessage() {}
 
 func (x *BatchGetLexiconKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[34]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2118,7 +2162,7 @@ func (x *BatchGetLexiconKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetLexiconKeysRequest.ProtoReflect.Descriptor instead.
 func (*BatchGetLexiconKeysRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{34}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *BatchGetLexiconKeysRequest) GetParent() string {
@@ -2151,7 +2195,7 @@ type BatchGetLexiconKeysResponse struct {
 
 func (x *BatchGetLexiconKeysResponse) Reset() {
 	*x = BatchGetLexiconKeysResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2163,7 +2207,7 @@ func (x *BatchGetLexiconKeysResponse) String() string {
 func (*BatchGetLexiconKeysResponse) ProtoMessage() {}
 
 func (x *BatchGetLexiconKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[35]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2176,7 +2220,7 @@ func (x *BatchGetLexiconKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchGetLexiconKeysResponse.ProtoReflect.Descriptor instead.
 func (*BatchGetLexiconKeysResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{35}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *BatchGetLexiconKeysResponse) GetKeys() []*LexiconKey {
@@ -2198,7 +2242,7 @@ type CreateLexiconKeyRequest struct {
 
 func (x *CreateLexiconKeyRequest) Reset() {
 	*x = CreateLexiconKeyRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2210,7 +2254,7 @@ func (x *CreateLexiconKeyRequest) String() string {
 func (*CreateLexiconKeyRequest) ProtoMessage() {}
 
 func (x *CreateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[36]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2223,7 +2267,7 @@ func (x *CreateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use CreateLexiconKeyRequest.ProtoReflect.Descriptor instead.
 func (*CreateLexiconKeyRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{36}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *CreateLexiconKeyRequest) GetParent() string {
@@ -2268,7 +2312,7 @@ type UpdateLexiconKeyRequest struct {
 
 func (x *UpdateLexiconKeyRequest) Reset() {
 	*x = UpdateLexiconKeyRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2280,7 +2324,7 @@ func (x *UpdateLexiconKeyRequest) String() string {
 func (*UpdateLexiconKeyRequest) ProtoMessage() {}
 
 func (x *UpdateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[37]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2293,7 +2337,7 @@ func (x *UpdateLexiconKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use UpdateLexiconKeyRequest.ProtoReflect.Descriptor instead.
 func (*UpdateLexiconKeyRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{37}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *UpdateLexiconKeyRequest) GetKey() *LexiconKey {
@@ -2334,7 +2378,7 @@ type DeleteLexiconKeyRequest struct {
 
 func (x *DeleteLexiconKeyRequest) Reset() {
 	*x = DeleteLexiconKeyRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2346,7 +2390,7 @@ func (x *DeleteLexiconKeyRequest) String() string {
 func (*DeleteLexiconKeyRequest) ProtoMessage() {}
 
 func (x *DeleteLexiconKeyRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[38]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2359,7 +2403,7 @@ func (x *DeleteLexiconKeyRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use DeleteLexiconKeyRequest.ProtoReflect.Descriptor instead.
 func (*DeleteLexiconKeyRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{38}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{39}
 }
 
 func (x *DeleteLexiconKeyRequest) GetName() string {
@@ -2387,7 +2431,7 @@ type BatchUpdateLexiconKeysRequest struct {
 
 func (x *BatchUpdateLexiconKeysRequest) Reset() {
 	*x = BatchUpdateLexiconKeysRequest{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2399,7 +2443,7 @@ func (x *BatchUpdateLexiconKeysRequest) String() string {
 func (*BatchUpdateLexiconKeysRequest) ProtoMessage() {}
 
 func (x *BatchUpdateLexiconKeysRequest) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[39]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2412,7 +2456,7 @@ func (x *BatchUpdateLexiconKeysRequest) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateLexiconKeysRequest.ProtoReflect.Descriptor instead.
 func (*BatchUpdateLexiconKeysRequest) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{39}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{40}
 }
 
 func (x *BatchUpdateLexiconKeysRequest) GetParent() string {
@@ -2445,7 +2489,7 @@ type BatchUpdateLexiconKeysResponse struct {
 
 func (x *BatchUpdateLexiconKeysResponse) Reset() {
 	*x = BatchUpdateLexiconKeysResponse{}
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[41]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2457,7 +2501,7 @@ func (x *BatchUpdateLexiconKeysResponse) String() string {
 func (*BatchUpdateLexiconKeysResponse) ProtoMessage() {}
 
 func (x *BatchUpdateLexiconKeysResponse) ProtoReflect() protoreflect.Message {
-	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[40]
+	mi := &file_agni_v1_webapi_lexicon_proto_msgTypes[41]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2470,7 +2514,7 @@ func (x *BatchUpdateLexiconKeysResponse) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BatchUpdateLexiconKeysResponse.ProtoReflect.Descriptor instead.
 func (*BatchUpdateLexiconKeysResponse) Descriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{40}
+	return file_agni_v1_webapi_lexicon_proto_rawDescGZIP(), []int{41}
 }
 
 func (x *BatchUpdateLexiconKeysResponse) GetKeys() []*LexiconKey {
@@ -2563,7 +2607,9 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"updateMask\x12\x14\n" +
 	"\x05draft\x18\x03 \x01(\tR\x05draft\"*\n" +
 	"\x14DeleteLexiconRequest\x12\x12\n" +
-	"\x04name\x18\x01 \x01(\tR\x04name\"c\n" +
+	"\x04name\x18\x01 \x01(\tR\x04name\"2\n" +
+	"\x1aResetDefaultLexiconRequest\x12\x14\n" +
+	"\x05draft\x18\x01 \x01(\tR\x05draft\"c\n" +
 	"\x11LexiconAssignment\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12:\n" +
 	"\n" +
@@ -2660,7 +2706,7 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\x16LEXICON_SOURCE_PROJECT\x10\x03\x12\x19\n" +
 	"\x15LEXICON_SOURCE_DESIGN\x10\x04\x12\x1a\n" +
 	"\x16LEXICON_SOURCE_REQUEST\x10\x05\x12\x1a\n" +
-	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\xf7\x12\n" +
+	"\x16LEXICON_SOURCE_LIBRARY\x10\x062\xd3\x13\n" +
 	"\x0eLexiconService\x12N\n" +
 	"\rCreateLexicon\x12$.agni.v1.webapi.CreateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12H\n" +
 	"\n" +
@@ -2668,7 +2714,8 @@ const file_agni_v1_webapi_lexicon_proto_rawDesc = "" +
 	"\fListLexicons\x12#.agni.v1.webapi.ListLexiconsRequest\x1a$.agni.v1.webapi.ListLexiconsResponse\x12e\n" +
 	"\x10BatchGetLexicons\x12'.agni.v1.webapi.BatchGetLexiconsRequest\x1a(.agni.v1.webapi.BatchGetLexiconsResponse\x12N\n" +
 	"\rUpdateLexicon\x12$.agni.v1.webapi.UpdateLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12M\n" +
-	"\rDeleteLexicon\x12$.agni.v1.webapi.DeleteLexiconRequest\x1a\x16.google.protobuf.Empty\x12f\n" +
+	"\rDeleteLexicon\x12$.agni.v1.webapi.DeleteLexiconRequest\x1a\x16.google.protobuf.Empty\x12Z\n" +
+	"\x13ResetDefaultLexicon\x12*.agni.v1.webapi.ResetDefaultLexiconRequest\x1a\x17.agni.v1.webapi.Lexicon\x12f\n" +
 	"\x14GetLexiconAssignment\x12+.agni.v1.webapi.GetLexiconAssignmentRequest\x1a!.agni.v1.webapi.LexiconAssignment\x12w\n" +
 	"\x16ListLexiconAssignments\x12-.agni.v1.webapi.ListLexiconAssignmentsRequest\x1a..agni.v1.webapi.ListLexiconAssignmentsResponse\x12\x83\x01\n" +
 	"\x1aBatchGetLexiconAssignments\x121.agni.v1.webapi.BatchGetLexiconAssignmentsRequest\x1a2.agni.v1.webapi.BatchGetLexiconAssignmentsResponse\x12l\n" +
@@ -2702,7 +2749,7 @@ func file_agni_v1_webapi_lexicon_proto_rawDescGZIP() []byte {
 }
 
 var file_agni_v1_webapi_lexicon_proto_enumTypes = make([]protoimpl.EnumInfo, 1)
-var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 41)
+var file_agni_v1_webapi_lexicon_proto_msgTypes = make([]protoimpl.MessageInfo, 42)
 var file_agni_v1_webapi_lexicon_proto_goTypes = []any{
 	(LexiconSource)(0),                            // 0: agni.v1.webapi.LexiconSource
 	(*LexiconEntry)(nil),                          // 1: agni.v1.webapi.LexiconEntry
@@ -2724,125 +2771,128 @@ var file_agni_v1_webapi_lexicon_proto_goTypes = []any{
 	(*BatchGetLexiconsResponse)(nil),              // 17: agni.v1.webapi.BatchGetLexiconsResponse
 	(*UpdateLexiconRequest)(nil),                  // 18: agni.v1.webapi.UpdateLexiconRequest
 	(*DeleteLexiconRequest)(nil),                  // 19: agni.v1.webapi.DeleteLexiconRequest
-	(*LexiconAssignment)(nil),                     // 20: agni.v1.webapi.LexiconAssignment
-	(*LexiconKey)(nil),                            // 21: agni.v1.webapi.LexiconKey
-	(*ListLexiconAssignmentsRequest)(nil),         // 22: agni.v1.webapi.ListLexiconAssignmentsRequest
-	(*ListLexiconAssignmentsResponse)(nil),        // 23: agni.v1.webapi.ListLexiconAssignmentsResponse
-	(*GetLexiconAssignmentRequest)(nil),           // 24: agni.v1.webapi.GetLexiconAssignmentRequest
-	(*ListLexiconKeysRequest)(nil),                // 25: agni.v1.webapi.ListLexiconKeysRequest
-	(*ListLexiconKeysResponse)(nil),               // 26: agni.v1.webapi.ListLexiconKeysResponse
-	(*GetLexiconKeyRequest)(nil),                  // 27: agni.v1.webapi.GetLexiconKeyRequest
-	(*BatchGetLexiconAssignmentsRequest)(nil),     // 28: agni.v1.webapi.BatchGetLexiconAssignmentsRequest
-	(*BatchGetLexiconAssignmentsResponse)(nil),    // 29: agni.v1.webapi.BatchGetLexiconAssignmentsResponse
-	(*CreateLexiconAssignmentRequest)(nil),        // 30: agni.v1.webapi.CreateLexiconAssignmentRequest
-	(*UpdateLexiconAssignmentRequest)(nil),        // 31: agni.v1.webapi.UpdateLexiconAssignmentRequest
-	(*DeleteLexiconAssignmentRequest)(nil),        // 32: agni.v1.webapi.DeleteLexiconAssignmentRequest
-	(*BatchUpdateLexiconAssignmentsRequest)(nil),  // 33: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
-	(*BatchUpdateLexiconAssignmentsResponse)(nil), // 34: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
-	(*BatchGetLexiconKeysRequest)(nil),            // 35: agni.v1.webapi.BatchGetLexiconKeysRequest
-	(*BatchGetLexiconKeysResponse)(nil),           // 36: agni.v1.webapi.BatchGetLexiconKeysResponse
-	(*CreateLexiconKeyRequest)(nil),               // 37: agni.v1.webapi.CreateLexiconKeyRequest
-	(*UpdateLexiconKeyRequest)(nil),               // 38: agni.v1.webapi.UpdateLexiconKeyRequest
-	(*DeleteLexiconKeyRequest)(nil),               // 39: agni.v1.webapi.DeleteLexiconKeyRequest
-	(*BatchUpdateLexiconKeysRequest)(nil),         // 40: agni.v1.webapi.BatchUpdateLexiconKeysRequest
-	(*BatchUpdateLexiconKeysResponse)(nil),        // 41: agni.v1.webapi.BatchUpdateLexiconKeysResponse
-	(*config.NamingConvention)(nil),               // 42: agni.v1.config.NamingConvention
-	(*config.NamingLexicon)(nil),                  // 43: agni.v1.config.NamingLexicon
-	(*ir.NetRole)(nil),                            // 44: agni.v1.ir.NetRole
-	(*ir.Property)(nil),                           // 45: agni.v1.ir.Property
-	(*Table)(nil),                                 // 46: agni.v1.webapi.Table
-	(*timestamppb.Timestamp)(nil),                 // 47: google.protobuf.Timestamp
-	(*fieldmaskpb.FieldMask)(nil),                 // 48: google.protobuf.FieldMask
-	(*config.Assignment)(nil),                     // 49: agni.v1.config.Assignment
-	(*config.KeySpec)(nil),                        // 50: agni.v1.config.KeySpec
-	(*emptypb.Empty)(nil),                         // 51: google.protobuf.Empty
+	(*ResetDefaultLexiconRequest)(nil),            // 20: agni.v1.webapi.ResetDefaultLexiconRequest
+	(*LexiconAssignment)(nil),                     // 21: agni.v1.webapi.LexiconAssignment
+	(*LexiconKey)(nil),                            // 22: agni.v1.webapi.LexiconKey
+	(*ListLexiconAssignmentsRequest)(nil),         // 23: agni.v1.webapi.ListLexiconAssignmentsRequest
+	(*ListLexiconAssignmentsResponse)(nil),        // 24: agni.v1.webapi.ListLexiconAssignmentsResponse
+	(*GetLexiconAssignmentRequest)(nil),           // 25: agni.v1.webapi.GetLexiconAssignmentRequest
+	(*ListLexiconKeysRequest)(nil),                // 26: agni.v1.webapi.ListLexiconKeysRequest
+	(*ListLexiconKeysResponse)(nil),               // 27: agni.v1.webapi.ListLexiconKeysResponse
+	(*GetLexiconKeyRequest)(nil),                  // 28: agni.v1.webapi.GetLexiconKeyRequest
+	(*BatchGetLexiconAssignmentsRequest)(nil),     // 29: agni.v1.webapi.BatchGetLexiconAssignmentsRequest
+	(*BatchGetLexiconAssignmentsResponse)(nil),    // 30: agni.v1.webapi.BatchGetLexiconAssignmentsResponse
+	(*CreateLexiconAssignmentRequest)(nil),        // 31: agni.v1.webapi.CreateLexiconAssignmentRequest
+	(*UpdateLexiconAssignmentRequest)(nil),        // 32: agni.v1.webapi.UpdateLexiconAssignmentRequest
+	(*DeleteLexiconAssignmentRequest)(nil),        // 33: agni.v1.webapi.DeleteLexiconAssignmentRequest
+	(*BatchUpdateLexiconAssignmentsRequest)(nil),  // 34: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
+	(*BatchUpdateLexiconAssignmentsResponse)(nil), // 35: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
+	(*BatchGetLexiconKeysRequest)(nil),            // 36: agni.v1.webapi.BatchGetLexiconKeysRequest
+	(*BatchGetLexiconKeysResponse)(nil),           // 37: agni.v1.webapi.BatchGetLexiconKeysResponse
+	(*CreateLexiconKeyRequest)(nil),               // 38: agni.v1.webapi.CreateLexiconKeyRequest
+	(*UpdateLexiconKeyRequest)(nil),               // 39: agni.v1.webapi.UpdateLexiconKeyRequest
+	(*DeleteLexiconKeyRequest)(nil),               // 40: agni.v1.webapi.DeleteLexiconKeyRequest
+	(*BatchUpdateLexiconKeysRequest)(nil),         // 41: agni.v1.webapi.BatchUpdateLexiconKeysRequest
+	(*BatchUpdateLexiconKeysResponse)(nil),        // 42: agni.v1.webapi.BatchUpdateLexiconKeysResponse
+	(*config.NamingConvention)(nil),               // 43: agni.v1.config.NamingConvention
+	(*config.NamingLexicon)(nil),                  // 44: agni.v1.config.NamingLexicon
+	(*ir.NetRole)(nil),                            // 45: agni.v1.ir.NetRole
+	(*ir.Property)(nil),                           // 46: agni.v1.ir.Property
+	(*Table)(nil),                                 // 47: agni.v1.webapi.Table
+	(*timestamppb.Timestamp)(nil),                 // 48: google.protobuf.Timestamp
+	(*fieldmaskpb.FieldMask)(nil),                 // 49: google.protobuf.FieldMask
+	(*config.Assignment)(nil),                     // 50: agni.v1.config.Assignment
+	(*config.KeySpec)(nil),                        // 51: agni.v1.config.KeySpec
+	(*emptypb.Empty)(nil),                         // 52: google.protobuf.Empty
 }
 var file_agni_v1_webapi_lexicon_proto_depIdxs = []int32{
 	0,  // 0: agni.v1.webapi.LexiconEntry.source:type_name -> agni.v1.webapi.LexiconSource
-	42, // 1: agni.v1.webapi.GetEffectiveLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
+	43, // 1: agni.v1.webapi.GetEffectiveLexiconRequest.candidate:type_name -> agni.v1.config.NamingConvention
 	1,  // 2: agni.v1.webapi.GetEffectiveLexiconResponse.entries:type_name -> agni.v1.webapi.LexiconEntry
-	43, // 3: agni.v1.webapi.GetEffectiveLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
-	42, // 4: agni.v1.webapi.GetEffectiveLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
+	44, // 3: agni.v1.webapi.GetEffectiveLexiconResponse.effective:type_name -> agni.v1.config.NamingLexicon
+	43, // 4: agni.v1.webapi.GetEffectiveLexiconResponse.convention:type_name -> agni.v1.config.NamingConvention
 	3,  // 5: agni.v1.webapi.GetEffectiveLexiconResponse.maker_misses:type_name -> agni.v1.webapi.MakerMiss
-	44, // 6: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
+	45, // 6: agni.v1.webapi.ExplainNetResponse.roles:type_name -> agni.v1.ir.NetRole
 	1,  // 7: agni.v1.webapi.ExplainNetResponse.matches:type_name -> agni.v1.webapi.LexiconEntry
-	45, // 8: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
-	42, // 9: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	46, // 10: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
-	42, // 11: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
-	43, // 12: agni.v1.webapi.Lexicon.lexicon:type_name -> agni.v1.config.NamingLexicon
-	47, // 13: agni.v1.webapi.Lexicon.update_time:type_name -> google.protobuf.Timestamp
+	46, // 8: agni.v1.webapi.ExplainNetResponse.claims:type_name -> agni.v1.ir.Property
+	43, // 9: agni.v1.webapi.CompareLexiconsRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	47, // 10: agni.v1.webapi.CompareLexiconsResponse.tables:type_name -> agni.v1.webapi.Table
+	43, // 11: agni.v1.webapi.RenderConventionRequest.conventions:type_name -> agni.v1.config.NamingConvention
+	44, // 12: agni.v1.webapi.Lexicon.lexicon:type_name -> agni.v1.config.NamingLexicon
+	48, // 13: agni.v1.webapi.Lexicon.update_time:type_name -> google.protobuf.Timestamp
 	11, // 14: agni.v1.webapi.CreateLexiconRequest.lexicon:type_name -> agni.v1.webapi.Lexicon
 	11, // 15: agni.v1.webapi.ListLexiconsResponse.lexicons:type_name -> agni.v1.webapi.Lexicon
 	11, // 16: agni.v1.webapi.BatchGetLexiconsResponse.lexicons:type_name -> agni.v1.webapi.Lexicon
 	11, // 17: agni.v1.webapi.UpdateLexiconRequest.lexicon:type_name -> agni.v1.webapi.Lexicon
-	48, // 18: agni.v1.webapi.UpdateLexiconRequest.update_mask:type_name -> google.protobuf.FieldMask
-	49, // 19: agni.v1.webapi.LexiconAssignment.assignment:type_name -> agni.v1.config.Assignment
-	50, // 20: agni.v1.webapi.LexiconKey.spec:type_name -> agni.v1.config.KeySpec
-	20, // 21: agni.v1.webapi.ListLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
-	21, // 22: agni.v1.webapi.ListLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
-	20, // 23: agni.v1.webapi.BatchGetLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
-	20, // 24: agni.v1.webapi.CreateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
-	20, // 25: agni.v1.webapi.UpdateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
-	48, // 26: agni.v1.webapi.UpdateLexiconAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
-	31, // 27: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconAssignmentRequest
-	20, // 28: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
-	21, // 29: agni.v1.webapi.BatchGetLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
-	21, // 30: agni.v1.webapi.CreateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
-	21, // 31: agni.v1.webapi.UpdateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
-	48, // 32: agni.v1.webapi.UpdateLexiconKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
-	38, // 33: agni.v1.webapi.BatchUpdateLexiconKeysRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconKeyRequest
-	21, // 34: agni.v1.webapi.BatchUpdateLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	49, // 18: agni.v1.webapi.UpdateLexiconRequest.update_mask:type_name -> google.protobuf.FieldMask
+	50, // 19: agni.v1.webapi.LexiconAssignment.assignment:type_name -> agni.v1.config.Assignment
+	51, // 20: agni.v1.webapi.LexiconKey.spec:type_name -> agni.v1.config.KeySpec
+	21, // 21: agni.v1.webapi.ListLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	22, // 22: agni.v1.webapi.ListLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	21, // 23: agni.v1.webapi.BatchGetLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	21, // 24: agni.v1.webapi.CreateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
+	21, // 25: agni.v1.webapi.UpdateLexiconAssignmentRequest.assignment:type_name -> agni.v1.webapi.LexiconAssignment
+	49, // 26: agni.v1.webapi.UpdateLexiconAssignmentRequest.update_mask:type_name -> google.protobuf.FieldMask
+	32, // 27: agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconAssignmentRequest
+	21, // 28: agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse.assignments:type_name -> agni.v1.webapi.LexiconAssignment
+	22, // 29: agni.v1.webapi.BatchGetLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
+	22, // 30: agni.v1.webapi.CreateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
+	22, // 31: agni.v1.webapi.UpdateLexiconKeyRequest.key:type_name -> agni.v1.webapi.LexiconKey
+	49, // 32: agni.v1.webapi.UpdateLexiconKeyRequest.update_mask:type_name -> google.protobuf.FieldMask
+	39, // 33: agni.v1.webapi.BatchUpdateLexiconKeysRequest.requests:type_name -> agni.v1.webapi.UpdateLexiconKeyRequest
+	22, // 34: agni.v1.webapi.BatchUpdateLexiconKeysResponse.keys:type_name -> agni.v1.webapi.LexiconKey
 	12, // 35: agni.v1.webapi.LexiconService.CreateLexicon:input_type -> agni.v1.webapi.CreateLexiconRequest
 	13, // 36: agni.v1.webapi.LexiconService.GetLexicon:input_type -> agni.v1.webapi.GetLexiconRequest
 	14, // 37: agni.v1.webapi.LexiconService.ListLexicons:input_type -> agni.v1.webapi.ListLexiconsRequest
 	16, // 38: agni.v1.webapi.LexiconService.BatchGetLexicons:input_type -> agni.v1.webapi.BatchGetLexiconsRequest
 	18, // 39: agni.v1.webapi.LexiconService.UpdateLexicon:input_type -> agni.v1.webapi.UpdateLexiconRequest
 	19, // 40: agni.v1.webapi.LexiconService.DeleteLexicon:input_type -> agni.v1.webapi.DeleteLexiconRequest
-	24, // 41: agni.v1.webapi.LexiconService.GetLexiconAssignment:input_type -> agni.v1.webapi.GetLexiconAssignmentRequest
-	22, // 42: agni.v1.webapi.LexiconService.ListLexiconAssignments:input_type -> agni.v1.webapi.ListLexiconAssignmentsRequest
-	28, // 43: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:input_type -> agni.v1.webapi.BatchGetLexiconAssignmentsRequest
-	30, // 44: agni.v1.webapi.LexiconService.CreateLexiconAssignment:input_type -> agni.v1.webapi.CreateLexiconAssignmentRequest
-	31, // 45: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:input_type -> agni.v1.webapi.UpdateLexiconAssignmentRequest
-	32, // 46: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:input_type -> agni.v1.webapi.DeleteLexiconAssignmentRequest
-	33, // 47: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:input_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
-	27, // 48: agni.v1.webapi.LexiconService.GetLexiconKey:input_type -> agni.v1.webapi.GetLexiconKeyRequest
-	25, // 49: agni.v1.webapi.LexiconService.ListLexiconKeys:input_type -> agni.v1.webapi.ListLexiconKeysRequest
-	35, // 50: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:input_type -> agni.v1.webapi.BatchGetLexiconKeysRequest
-	37, // 51: agni.v1.webapi.LexiconService.CreateLexiconKey:input_type -> agni.v1.webapi.CreateLexiconKeyRequest
-	38, // 52: agni.v1.webapi.LexiconService.UpdateLexiconKey:input_type -> agni.v1.webapi.UpdateLexiconKeyRequest
-	39, // 53: agni.v1.webapi.LexiconService.DeleteLexiconKey:input_type -> agni.v1.webapi.DeleteLexiconKeyRequest
-	40, // 54: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:input_type -> agni.v1.webapi.BatchUpdateLexiconKeysRequest
-	2,  // 55: agni.v1.webapi.LexiconService.GetEffectiveLexicon:input_type -> agni.v1.webapi.GetEffectiveLexiconRequest
-	5,  // 56: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
-	7,  // 57: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
-	9,  // 58: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
-	11, // 59: agni.v1.webapi.LexiconService.CreateLexicon:output_type -> agni.v1.webapi.Lexicon
-	11, // 60: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.Lexicon
-	15, // 61: agni.v1.webapi.LexiconService.ListLexicons:output_type -> agni.v1.webapi.ListLexiconsResponse
-	17, // 62: agni.v1.webapi.LexiconService.BatchGetLexicons:output_type -> agni.v1.webapi.BatchGetLexiconsResponse
-	11, // 63: agni.v1.webapi.LexiconService.UpdateLexicon:output_type -> agni.v1.webapi.Lexicon
-	51, // 64: agni.v1.webapi.LexiconService.DeleteLexicon:output_type -> google.protobuf.Empty
-	20, // 65: agni.v1.webapi.LexiconService.GetLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
-	23, // 66: agni.v1.webapi.LexiconService.ListLexiconAssignments:output_type -> agni.v1.webapi.ListLexiconAssignmentsResponse
-	29, // 67: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:output_type -> agni.v1.webapi.BatchGetLexiconAssignmentsResponse
-	20, // 68: agni.v1.webapi.LexiconService.CreateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
-	20, // 69: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
-	51, // 70: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:output_type -> google.protobuf.Empty
-	34, // 71: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:output_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
-	21, // 72: agni.v1.webapi.LexiconService.GetLexiconKey:output_type -> agni.v1.webapi.LexiconKey
-	26, // 73: agni.v1.webapi.LexiconService.ListLexiconKeys:output_type -> agni.v1.webapi.ListLexiconKeysResponse
-	36, // 74: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:output_type -> agni.v1.webapi.BatchGetLexiconKeysResponse
-	21, // 75: agni.v1.webapi.LexiconService.CreateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
-	21, // 76: agni.v1.webapi.LexiconService.UpdateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
-	51, // 77: agni.v1.webapi.LexiconService.DeleteLexiconKey:output_type -> google.protobuf.Empty
-	41, // 78: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:output_type -> agni.v1.webapi.BatchUpdateLexiconKeysResponse
-	4,  // 79: agni.v1.webapi.LexiconService.GetEffectiveLexicon:output_type -> agni.v1.webapi.GetEffectiveLexiconResponse
-	6,  // 80: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
-	8,  // 81: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
-	10, // 82: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
-	59, // [59:83] is the sub-list for method output_type
-	35, // [35:59] is the sub-list for method input_type
+	20, // 41: agni.v1.webapi.LexiconService.ResetDefaultLexicon:input_type -> agni.v1.webapi.ResetDefaultLexiconRequest
+	25, // 42: agni.v1.webapi.LexiconService.GetLexiconAssignment:input_type -> agni.v1.webapi.GetLexiconAssignmentRequest
+	23, // 43: agni.v1.webapi.LexiconService.ListLexiconAssignments:input_type -> agni.v1.webapi.ListLexiconAssignmentsRequest
+	29, // 44: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:input_type -> agni.v1.webapi.BatchGetLexiconAssignmentsRequest
+	31, // 45: agni.v1.webapi.LexiconService.CreateLexiconAssignment:input_type -> agni.v1.webapi.CreateLexiconAssignmentRequest
+	32, // 46: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:input_type -> agni.v1.webapi.UpdateLexiconAssignmentRequest
+	33, // 47: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:input_type -> agni.v1.webapi.DeleteLexiconAssignmentRequest
+	34, // 48: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:input_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsRequest
+	28, // 49: agni.v1.webapi.LexiconService.GetLexiconKey:input_type -> agni.v1.webapi.GetLexiconKeyRequest
+	26, // 50: agni.v1.webapi.LexiconService.ListLexiconKeys:input_type -> agni.v1.webapi.ListLexiconKeysRequest
+	36, // 51: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:input_type -> agni.v1.webapi.BatchGetLexiconKeysRequest
+	38, // 52: agni.v1.webapi.LexiconService.CreateLexiconKey:input_type -> agni.v1.webapi.CreateLexiconKeyRequest
+	39, // 53: agni.v1.webapi.LexiconService.UpdateLexiconKey:input_type -> agni.v1.webapi.UpdateLexiconKeyRequest
+	40, // 54: agni.v1.webapi.LexiconService.DeleteLexiconKey:input_type -> agni.v1.webapi.DeleteLexiconKeyRequest
+	41, // 55: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:input_type -> agni.v1.webapi.BatchUpdateLexiconKeysRequest
+	2,  // 56: agni.v1.webapi.LexiconService.GetEffectiveLexicon:input_type -> agni.v1.webapi.GetEffectiveLexiconRequest
+	5,  // 57: agni.v1.webapi.LexiconService.ExplainNet:input_type -> agni.v1.webapi.ExplainNetRequest
+	7,  // 58: agni.v1.webapi.LexiconService.CompareLexicons:input_type -> agni.v1.webapi.CompareLexiconsRequest
+	9,  // 59: agni.v1.webapi.LexiconService.RenderConvention:input_type -> agni.v1.webapi.RenderConventionRequest
+	11, // 60: agni.v1.webapi.LexiconService.CreateLexicon:output_type -> agni.v1.webapi.Lexicon
+	11, // 61: agni.v1.webapi.LexiconService.GetLexicon:output_type -> agni.v1.webapi.Lexicon
+	15, // 62: agni.v1.webapi.LexiconService.ListLexicons:output_type -> agni.v1.webapi.ListLexiconsResponse
+	17, // 63: agni.v1.webapi.LexiconService.BatchGetLexicons:output_type -> agni.v1.webapi.BatchGetLexiconsResponse
+	11, // 64: agni.v1.webapi.LexiconService.UpdateLexicon:output_type -> agni.v1.webapi.Lexicon
+	52, // 65: agni.v1.webapi.LexiconService.DeleteLexicon:output_type -> google.protobuf.Empty
+	11, // 66: agni.v1.webapi.LexiconService.ResetDefaultLexicon:output_type -> agni.v1.webapi.Lexicon
+	21, // 67: agni.v1.webapi.LexiconService.GetLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	24, // 68: agni.v1.webapi.LexiconService.ListLexiconAssignments:output_type -> agni.v1.webapi.ListLexiconAssignmentsResponse
+	30, // 69: agni.v1.webapi.LexiconService.BatchGetLexiconAssignments:output_type -> agni.v1.webapi.BatchGetLexiconAssignmentsResponse
+	21, // 70: agni.v1.webapi.LexiconService.CreateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	21, // 71: agni.v1.webapi.LexiconService.UpdateLexiconAssignment:output_type -> agni.v1.webapi.LexiconAssignment
+	52, // 72: agni.v1.webapi.LexiconService.DeleteLexiconAssignment:output_type -> google.protobuf.Empty
+	35, // 73: agni.v1.webapi.LexiconService.BatchUpdateLexiconAssignments:output_type -> agni.v1.webapi.BatchUpdateLexiconAssignmentsResponse
+	22, // 74: agni.v1.webapi.LexiconService.GetLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	27, // 75: agni.v1.webapi.LexiconService.ListLexiconKeys:output_type -> agni.v1.webapi.ListLexiconKeysResponse
+	37, // 76: agni.v1.webapi.LexiconService.BatchGetLexiconKeys:output_type -> agni.v1.webapi.BatchGetLexiconKeysResponse
+	22, // 77: agni.v1.webapi.LexiconService.CreateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	22, // 78: agni.v1.webapi.LexiconService.UpdateLexiconKey:output_type -> agni.v1.webapi.LexiconKey
+	52, // 79: agni.v1.webapi.LexiconService.DeleteLexiconKey:output_type -> google.protobuf.Empty
+	42, // 80: agni.v1.webapi.LexiconService.BatchUpdateLexiconKeys:output_type -> agni.v1.webapi.BatchUpdateLexiconKeysResponse
+	4,  // 81: agni.v1.webapi.LexiconService.GetEffectiveLexicon:output_type -> agni.v1.webapi.GetEffectiveLexiconResponse
+	6,  // 82: agni.v1.webapi.LexiconService.ExplainNet:output_type -> agni.v1.webapi.ExplainNetResponse
+	8,  // 83: agni.v1.webapi.LexiconService.CompareLexicons:output_type -> agni.v1.webapi.CompareLexiconsResponse
+	10, // 84: agni.v1.webapi.LexiconService.RenderConvention:output_type -> agni.v1.webapi.RenderConventionResponse
+	60, // [60:85] is the sub-list for method output_type
+	35, // [35:60] is the sub-list for method input_type
 	35, // [35:35] is the sub-list for extension type_name
 	35, // [35:35] is the sub-list for extension extendee
 	0,  // [0:35] is the sub-list for field type_name
@@ -2860,7 +2910,7 @@ func file_agni_v1_webapi_lexicon_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_lexicon_proto_rawDesc), len(file_agni_v1_webapi_lexicon_proto_rawDesc)),
 			NumEnums:      1,
-			NumMessages:   41,
+			NumMessages:   42,
 			NumExtensions: 0,
 			NumServices:   1,
 		},

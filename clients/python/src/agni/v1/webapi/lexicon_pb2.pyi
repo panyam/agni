@@ -206,6 +206,12 @@ class DeleteLexiconRequest(_message.Message):
     name: str
     def __init__(self, name: _Optional[str] = ...) -> None: ...
 
+class ResetDefaultLexiconRequest(_message.Message):
+    __slots__ = ("draft",)
+    DRAFT_FIELD_NUMBER: _ClassVar[int]
+    draft: str
+    def __init__(self, draft: _Optional[str] = ...) -> None: ...
+
 class LexiconAssignment(_message.Message):
     __slots__ = ("name", "assignment")
     NAME_FIELD_NUMBER: _ClassVar[int]
