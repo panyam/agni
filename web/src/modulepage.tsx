@@ -1,7 +1,7 @@
 // A module's page (agni issue 2683). A team keeps a module of Datalog relations on the server,
 // modules/{id}, and edits it here through one draft. The page shows the module's path and text
 // read-only, and Edit opens a modal. The server parses the text where it is written, so Save is
-// refused with the parse error's line, and the modal stays open to fix it.
+// refused with jaala's error, which names the clause it refused, and the modal stays open to fix it.
 
 import { createResource, createSignal, Show, type JSX } from "solid-js";
 import type { EventBus } from "@panyam/tsappkit";
@@ -106,8 +106,8 @@ function Overview(props: { page: Page }) {
   );
 }
 
-// ModuleModal edits a module's path and text. An error from Save, such as the line the text fails
-// to parse on, shows in the modal and keeps it open.
+// ModuleModal edits a module's path and text. An error from Save, such as the clause the text fails
+// to parse at, shows in the modal and keeps it open.
 function ModuleModal(props: { config: ModuleConfig; onClose: () => void; onSave: (path: string, text: string) => Promise<void> }) {
   const c = props.config;
   const [path, setPath] = createSignal(c.path);

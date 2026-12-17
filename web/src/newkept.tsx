@@ -63,7 +63,7 @@ export function NewSymbolPack(props: NewKeptProps) {
 }
 
 // NewModule makes a module from its path and text. The server refuses text that does not parse,
-// naming the line, and the modal stays open to fix it.
+// naming the clause, and the modal stays open to fix it.
 export function NewModule(props: NewKeptProps) {
   const [title, setTitle] = createSignal("");
   const [path, setPath] = createSignal("");

@@ -47,7 +47,7 @@ function input(el: Element, name: string, value: string) {
   f.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-const text = "rail_net(N) :- net_role(N, \"rail\").\n";
+const text = 'pmic_rail(?n: net) :- net.rail(?n), str.prefix(?n, "PMIC_");\n';
 
 beforeEach(() => {
   document.body.replaceChildren();
@@ -73,26 +73,26 @@ describe("a module's page (agni issue 2683)", () => {
     await vi.waitFor(() => expect(el.querySelector("[data-testid=module-path]")?.textContent).toBe("house"));
     (el.querySelector("[data-action=edit-module]") as HTMLButtonElement).click();
     const modal = document.querySelector("[data-testid=module-modal]")!;
-    input(modal, "text", text + "ground_net(N) :- net_role(N, \"ground\").\n");
+    input(modal, "text", text + 'io_rail(?n: net) :- net.rail(?n), str.prefix(?n, "IO_");\n');
     (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(document.querySelector("[data-testid=module-modal]")).toBeNull());
     const req = fake.calls[0].req as { module: { name: string; config: { path: string; text: string } }; updateMask: { paths: string[] }; draft: string };
     expect(req.module.name).toBe("modules/house");
     expect(req.module.config.path).toBe("house");
-    expect(req.module.config.text).toContain("ground_net");
+    expect(req.module.config.text).toContain("io_rail");
     expect(req.updateMask.paths).toEqual(["config.path", "config.text"]);
     expect(req.draft).toMatch(/^modules\/house\/drafts\/d/);
   });
 
-  it("keeps the modal open with the parse error the server refuses it with", async () => {
-    fake.refuse = "modules/house does not load: house:2:1: expected a rule";
+  it("keeps the modal open with the error the server refuses it with", async () => {
+    fake.refuse = 'invalid argument: modules/house does not load: facts: modules/house: query: malformed atom "net.rail(?n" (want reln(args)) (in module "house")';
     const el = mount("");
     await vi.waitFor(() => expect(el.querySelector("[data-action=edit-module]")).not.toBeNull());
     (el.querySelector("[data-action=edit-module]") as HTMLButtonElement).click();
     const modal = document.querySelector("[data-testid=module-modal]")!;
-    input(modal, "text", text + "oops(\n");
+    input(modal, "text", text + "b(?n: net) :- net.rail(?n\n");
     (modal as HTMLFormElement).requestSubmit();
-    await vi.waitFor(() => expect(document.querySelector("[data-testid=module-modal-error]")?.textContent).toBe("modules/house does not load: house:2:1: expected a rule"));
+    await vi.waitFor(() => expect(document.querySelector("[data-testid=module-modal-error]")?.textContent).toBe(fake.refuse));
     expect(document.querySelector("[data-testid=module-modal]")).not.toBeNull();
   });
 
@@ -105,7 +105,7 @@ describe("a module's page (agni issue 2683)", () => {
   });
 
   it("says what a draft's operation changes", () => {
-    const op = create(PackOperationSchema, { op: { case: "putModuleConfig", value: { path: "house", text: "a(1).\n\nb(2).\n" } } });
+    const op = create(PackOperationSchema, { op: { case: "putModuleConfig", value: { path: "house", text: "a(?n: net) :- net.rail(?n);\n\nb(?n: net) :- net.ground(?n);\n" } } });
     expect(moduleOpRow(op)).toEqual({ section: "overview", verb: "changed", what: "path house, 2 lines" });
   });
 });

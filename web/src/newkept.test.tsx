@@ -80,7 +80,7 @@ describe("New symbol pack and New module (agni issue 2683)", () => {
     (el.querySelector("[data-action=new-module]") as HTMLButtonElement).click();
     const modal = document.querySelector("[data-testid=new-module]")!;
     input(modal, "path", "house");
-    input(modal, "text", "a(1).\n");
+    input(modal, "text", "a(?n: net) :- net.rail(?n);\n");
     input(modal, "id", "a/b");
     (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(document.querySelector("[data-testid=new-module-error]")?.textContent).toBe("An id has no /. Leave it empty to make one."));
@@ -88,20 +88,20 @@ describe("New symbol pack and New module (agni issue 2683)", () => {
     (modal as HTMLFormElement).requestSubmit();
     await vi.waitFor(() => expect(assign).toHaveBeenCalledWith("/modules/house-rules"));
     expect(fake.calls).toHaveLength(1);
-    expect(fake.calls[0].req).toEqual({ moduleId: "house-rules", module: { title: "", config: { path: "house", text: "a(1).\n" } } });
+    expect(fake.calls[0].req).toEqual({ moduleId: "house-rules", module: { title: "", config: { path: "house", text: "a(?n: net) :- net.rail(?n);\n" } } });
   });
 
   it("keeps the module's modal open with the server's parse error", async () => {
-    fake.refuse = "modules/house does not load: house:1:3: expected a rule";
+    fake.refuse = 'invalid argument: modules/house does not load: facts: modules/house: query: "broken(:- ." is a goal; rules-only text defines relations and asks nothing (in module "house")';
     const el = document.createElement("div");
     document.body.appendChild(el);
     keptListIsland(el, null, MODULES, { modal: NewModule }).activate();
     (el.querySelector("[data-action=new-module]") as HTMLButtonElement).click();
     const modal = document.querySelector("[data-testid=new-module]")!;
     input(modal, "path", "house");
-    input(modal, "text", "a(\n");
+    input(modal, "text", "broken(:- .");
     (modal as HTMLFormElement).requestSubmit();
-    await vi.waitFor(() => expect(document.querySelector("[data-testid=new-module-error]")?.textContent).toBe("modules/house does not load: house:1:3: expected a rule"));
+    await vi.waitFor(() => expect(document.querySelector("[data-testid=new-module-error]")?.textContent).toBe(fake.refuse));
     expect(assign).not.toHaveBeenCalled();
   });
 
