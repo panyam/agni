@@ -144,6 +144,13 @@ services under `datasheets:`.
 
 {{ includeFile "figures/datasheets-corpus-layers.svg" }}
 
+Services in one list merge by parameter. A later service fills a value an earlier one lacks for a
+part, and the earlier one's value wins where both have one (agni issue 2706). The project's list
+and `--datasheets` never merge with each other. A part the project's services have is read from
+them alone. So keep a seeded folder and the workbench it feeds in the same list. With the folder in
+the project's `datasheets:` and the workbench on `--datasheets`, a value published for a part the
+folder has never reaches a check.
+
 - A folder beside `project.yaml` is written `file://./params`. agni starts `agnids params serve`
   over it, so the folder must be on the machine that runs agni.
 - A corpus shared across projects is served once by `agnids serve --corpus <dir>`, and `agni serve

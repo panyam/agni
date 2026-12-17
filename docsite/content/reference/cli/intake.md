@@ -13,7 +13,7 @@ Each anomaly is a kind and a count, with the parts it touches where there are an
 
 | Flag | Default | What it does |
 |---|---|---|
-| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable, first answer wins): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. A design's project names its own under datasheets:, and those answer first. It enables the MPN and datasheet-gap columns |
+| `--datasheets` stringArray |  | a datasheet service to read part facts from (repeatable): an http:// or https:// URL, or a folder of PartSpec textprotos, which agni serves with agnids. Services named here merge by parameter, so a later one fills a value an earlier one lacks for a part, and the earlier one's value wins where both have it. A design's project lists its own under datasheets:, and those merge the same way. A part the project's services have is read from them alone, ahead of these. It enables the MPN and datasheet-gap columns |
 | `--format` string | `md` | output format: md \| json |
 | `--parts` string | `types` | parts view: types (BOM by distinct part type, default) \| full (per-component AVL) |
 

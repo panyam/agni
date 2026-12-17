@@ -77,11 +77,12 @@ type RelayFetcher func(ctx context.Context, path string) ([]byte, error)
 // relays, since a page cannot be handed the team's token. The engine asks by the design's folder when
 // the config is a design's (service.ConfigDesign), so a URL the design names itself is relayed too,
 // and by the project otherwise. A source the host answers nothing for is left out with the note, and
-// so is a URL in a config that is neither a design's nor a project's. The layers answer in order,
-// first seed wins, as datasheets.Pool.Layer composes them on a server.
+// so is a URL in a config that is neither a design's nor a project's. Two or more sources merge by
+// parameter, the first one's value winning, as datasheets.Pool.Layer composes them on a server
+// (agni issue 2706).
 func snapshotDatasheets(fetch SpecsFetcher, relay RelayFetcher) func(context.Context, string, []string, func(string)) (param.ParamProvider, error) {
 	return func(ctx context.Context, namespace string, uris []string, note func(string)) (param.ParamProvider, error) {
-		var out param.Layered
+		var out []param.ParamProvider
 		for _, uri := range uris {
 			b, err := snapshotOf(ctx, fetch, relay, namespace, uri)
 			if errors.Is(err, ErrNoSpecs) {
@@ -95,16 +96,15 @@ func snapshotDatasheets(fetch SpecsFetcher, relay RelayFetcher) func(context.Con
 			if err := protojson.Unmarshal(b, &snap); err != nil {
 				return nil, fmt.Errorf("datasheets %s: the snapshot does not parse: %w", uri, err)
 			}
-			r := param.OnLookup{Remote: param.NewRemote(param.NewSnapshot(&snap), 0)}
-			out = append(out, param.Layer{Name: param.CorpusProject, Provider: r})
+			out = append(out, param.OnLookup{Remote: param.NewRemote(param.NewSnapshot(&snap), 0)})
 		}
 		switch len(out) {
 		case 0:
 			return nil, nil
 		case 1:
-			return out[0].Provider, nil
+			return out[0], nil
 		}
-		return out, nil
+		return param.Layered{{Name: param.CorpusProject, Provider: param.Merge(out...)}}, nil
 	}
 }
 

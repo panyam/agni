@@ -115,8 +115,10 @@ descriptor or `mount://` URIs, and each path is a file or a directory of files:
 
 - `profiles` names [interface profiles](../interface-profiles/), which supersede a built-in profile
   of the same name.
-- `params` names published part specs, layered over a shared corpus part by part (see
-  [Datasheets](../datasheets/)).
+- `datasheets` lists datasheet services, a `file://` folder or a URL each. They merge by parameter,
+  and a part they have is read from them alone, ahead of a server's `--datasheets` (see
+  [Datasheets](../datasheets/#serving-a-shared-corpus)). The key `params` is no longer read (agni
+  issue 2523).
 - `symbols` names symbol libraries for schematics that reference external symbols.
 - `lib` names derived relations, one `.dl` module per file, and every query can call them (see
   [Querying](../querying/)).

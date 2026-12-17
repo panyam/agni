@@ -611,7 +611,9 @@ and returns a `PartSpec` or nil. agni reads every source as a client of a `PartS
 `param.Remote`, cached by corpus generation (agni issue 2523).
 
 - A project names services under `datasheets:`, and a command or server adds its own with
-  `--datasheets`. The first service that seeds a part decides it.
+  `--datasheets`. The project's services form one corpus and the `--datasheets` services another.
+  A part the project's corpus has is read from it alone (agni issue 749). The next section says
+  how the services within one corpus combine.
 - For a folder, agni starts `agnids params serve` as a child (`internal/datasheets`). That child
   answers at once, so its client fetches on any lookup (`param.Immediate`).
 - The browser engine reads a folder as a snapshot of its service, which the page's host serves at
@@ -622,6 +624,28 @@ and returns a `PartSpec` or nil. agni reads every source as a client of a `PartS
   host dials only a URL that the reader's design or project names under `datasheets:`, and only for
   a reader who may open it (agni issue 2696). A static site relays nothing, so there the URL is left
   out and noted.
+
+#### Several services in one corpus
+
+A team runs a seeded folder and a workbench side by side, as `--datasheets seed/ --datasheets
+<workbench>`. The folder has a spec for a part. A person transcribes a value the folder lacks and
+publishes it in the workbench. `param.Merged` reads both services and answers one spec per part and
+maker, so the check sees the folder's values and the published one (agni issue 2706).
+
+- `param.MergeSpecs` keys parameter rows by symbol and limit kind. The first service with a row for
+  a key gives every row it has for that key, with their conditions and pins. A later service fills
+  only the keys the earlier ones lack. So a VIN absolute maximum from the folder and a VIN operating
+  range from the workbench both reach the check, and the folder's IOUT wins over the workbench's.
+- The pin table (pins, packages and relations) comes whole from the first service that has one. A
+  later row can name pins. It goes in only when each pin has the same id and name in that table,
+  since a row without its pins would apply to the whole part.
+- Every service's documents go in. A later document with a taken id gets a new one, such as
+  `ds~2`, and its rows cite the new id.
+- Entries merge per maker. An entry that states no maker merges only with others that state none.
+- `Merged.Resolution` answers from the first service that answers the symbol. When none does, a
+  service that says a person is needed answers ahead of one that only says unresolved.
+- `datasheets.Pool.Layer`, `--datasheets`, the browser engine's snapshots and `query --speclib` all
+  merge this way. The project's corpus and the shared corpus never merge with each other.
 
 | rpc | Go side |
 |---|---|
