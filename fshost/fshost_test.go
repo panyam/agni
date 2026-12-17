@@ -12,8 +12,8 @@ import (
 	"testing"
 	"testing/fstest"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 func testMounts() []Mount {
@@ -49,7 +49,7 @@ func TestHostResolvesAURIOnlyInsideItsMount(t *testing.T) {
 		{mounts.URI{Mount: "b", Path: "../a/one.txt"}, "", service.ErrInvalidPath},
 	}
 	for _, c := range cases {
-		got, err := h.name(c.uri)
+		got, err := h.view().name(c.uri)
 		if got != c.want || !errors.Is(err, c.err) || (c.err == nil) != (err == nil) {
 			t.Errorf("name(%+v) = %q, %v; want %q, %v", c.uri, got, err, c.want, c.err)
 		}
@@ -87,5 +87,28 @@ func TestNoHostFilesystem(t *testing.T) {
 	}
 	if checked == 0 {
 		t.Fatal("checked no source files, so this guard would pass over nothing")
+	}
+}
+
+// changingMounts is a Source whose mounts change between reads, as a server's mount table does.
+type changingMounts struct{ ms []Mount }
+
+func (c *changingMounts) Mounts() []Mount { return c.ms }
+
+func TestAHostOverASourceServesItsMountsAsTheyStandAtEachRead(t *testing.T) {
+	src := &changingMounts{}
+	h := NewFrom(src)
+	ctx := context.Background()
+	u := mounts.URI{Mount: "late", Path: "a.txt"}
+	if _, err := h.Workspace().ReadFile(ctx, u); !errors.Is(err, service.ErrNotFound) {
+		t.Fatalf("a read before the mount exists = %v, want not found", err)
+	}
+	src.ms = []Mount{{Name: "late", FS: fstest.MapFS{"a.txt": {Data: []byte("one")}}}}
+	if b, err := h.Workspace().ReadFile(ctx, u); err != nil || string(b) != "one" {
+		t.Fatalf("a read after the mount was added = %q, %v; want one", b, err)
+	}
+	src.ms = nil
+	if _, err := h.Workspace().ReadFile(ctx, u); !errors.Is(err, service.ErrNotFound) {
+		t.Errorf("a read after the mount was dropped = %v, want not found", err)
 	}
 }
