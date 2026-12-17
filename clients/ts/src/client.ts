@@ -15,6 +15,8 @@ import { LexiconService } from "./gen/agni/v1/webapi/lexicon_pb.js";
 import { PropertyService } from "./gen/agni/v1/webapi/properties_pb.js";
 import { BomMappingService } from "./gen/agni/v1/webapi/bom_mappings_pb.js";
 import { PartListService } from "./gen/agni/v1/webapi/part_lists_pb.js";
+import { SymbolPackService } from "./gen/agni/v1/webapi/symbol_packs_pb.js";
+import { ModuleService } from "./gen/agni/v1/webapi/modules_pb.js";
 import { RuleSetService } from "./gen/agni/v1/webapi/rulesets_pb.js";
 import { RuleSetAssertService, RuleSetEdgeClassService, RuleSetGroupKindService } from "./gen/agni/v1/webapi/rule_set_sections_pb.js";
 import { ProjectService } from "./gen/agni/v1/webapi/project_pb.js";
@@ -74,6 +76,8 @@ export class AgniClient {
   readonly connection: Client<typeof ConnectionService>;
   readonly bomMapping: Client<typeof BomMappingService>;
   readonly partList: Client<typeof PartListService>;
+  readonly symbolPack: Client<typeof SymbolPackService>;
+  readonly module: Client<typeof ModuleService>;
   readonly ruleSet: Client<typeof RuleSetService>;
   readonly ruleSetEdgeClass: Client<typeof RuleSetEdgeClassService>;
   readonly ruleSetGroupKind: Client<typeof RuleSetGroupKindService>;
@@ -102,6 +106,8 @@ export class AgniClient {
     this.connection = createClient(ConnectionService, transport);
     this.bomMapping = createClient(BomMappingService, transport);
     this.partList = createClient(PartListService, transport);
+    this.symbolPack = createClient(SymbolPackService, transport);
+    this.module = createClient(ModuleService, transport);
     this.ruleSet = createClient(RuleSetService, transport);
     this.ruleSetEdgeClass = createClient(RuleSetEdgeClassService, transport);
     this.ruleSetGroupKind = createClient(RuleSetGroupKindService, transport);
