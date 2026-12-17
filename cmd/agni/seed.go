@@ -37,7 +37,7 @@ import (
 // for it (agni issue 1572). warm starts the build in the background as soon as the server hears of a
 // design, so the visit finds it built or under way. A request and a warm for one seed share one build.
 type seeds struct {
-	ws      *service.WorkspaceService
+	ws      designLister
 	ms      *mountset.Table
 	version func() string
 	// boards is the server's own cached loader. A seed borrows the board it keeps rather than parsing
@@ -48,11 +48,19 @@ type seeds struct {
 	kept     map[string][]byte
 	order    []string
 	building map[string]*seedBuild
+	// warming names the designs a warm is listing or building now, so a page's open, which names its
+	// design in several requests, starts one warm (agni issue 2724).
+	warming map[string]bool
 	// builds counts the seeds built, for a test that one warm and one request build once.
 	builds atomic.Int32
 	// borrowed counts the seeds built on a borrowed board, for a test that a seed did not read the
 	// board's bytes.
 	borrowed atomic.Int32
+}
+
+// designLister lists a design's files, as service.WorkspaceService does.
+type designLister interface {
+	ListDesignFiles(ctx context.Context, req *webapi.ListDesignFilesRequest) (*webapi.ListDesignFilesResponse, error)
 }
 
 // seedBuild is one build under way, which every caller asking for the same seed waits on.
@@ -69,7 +77,7 @@ var errNoDesign = errors.New("no such design")
 const keptSeeds = 4
 
 func newSeeds(ws *service.WorkspaceService, ms *mountset.Table, version func() string) *seeds {
-	return &seeds{ws: ws, ms: ms, version: version, kept: map[string][]byte{}, building: map[string]*seedBuild{}}
+	return &seeds{ws: ws, ms: ms, version: version, kept: map[string][]byte{}, building: map[string]*seedBuild{}, warming: map[string]bool{}}
 }
 
 // lendingBoards has the seeds borrow the boards boards keeps, and returns s.
@@ -100,13 +108,41 @@ func (s *seeds) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 }
 
 // warm builds a design's seed in the background, when this binary can name its version. It returns at
-// once, and a failed build is dropped, since the page that asks for the seed reports its own.
-func (s *seeds) warm(mount, p string) {
+// once, and a failed build is dropped, since the page that asks for the seed reports its own. A warm
+// of a design already under way starts no other.
+func (s *seeds) warm(mount, p string) { s.warmListed(mount, p, nil) }
+
+// warmListed is warm over a listing of the design already in hand, such as a ListDesignFiles answer.
+// A nil listed lists the design.
+func (s *seeds) warmListed(mount, p string, listed *webapi.ListDesignFilesResponse) {
 	v := s.version()
 	if v == "" {
 		return
 	}
-	go func() { _, _ = s.get(context.Background(), mount, p, v) }()
+	u, err := mounts.NewURI(mount, p)
+	if err != nil {
+		return
+	}
+	key := u.String()
+	s.mu.Lock()
+	if s.warming[key] {
+		s.mu.Unlock()
+		return
+	}
+	s.warming[key] = true
+	s.mu.Unlock()
+	go func() {
+		defer func() {
+			s.mu.Lock()
+			delete(s.warming, key)
+			s.mu.Unlock()
+		}()
+		if listed == nil {
+			_, _ = s.get(context.Background(), mount, p, v)
+			return
+		}
+		_, _ = s.fromListing(context.Background(), u, listed, v)
+	}()
 }
 
 // get answers a design's seed under version v from the cache, from a build already under way, or
@@ -117,7 +153,15 @@ func (s *seeds) get(ctx context.Context, mount, p, v string) ([]byte, error) {
 		return nil, errNoDesign
 	}
 	listed, err := s.ws.ListDesignFiles(ctx, &webapi.ListDesignFilesRequest{Uri: u.String()})
-	if err != nil || listed.GetOverCap() {
+	if err != nil {
+		return nil, errNoDesign
+	}
+	return s.fromListing(ctx, u, listed, v)
+}
+
+// fromListing is get over listed, the design's files as ListDesignFiles answered them.
+func (s *seeds) fromListing(ctx context.Context, u mounts.URI, listed *webapi.ListDesignFilesResponse, v string) ([]byte, error) {
+	if listed.GetOverCap() {
 		// A design over the cap is never read in the browser, so it has no seed (agni issue 1998).
 		return nil, errNoDesign
 	}
@@ -262,7 +306,13 @@ func warmSeeds(s *seeds) connect.UnaryInterceptorFunc {
 			resp, err := next(ctx, req)
 			if err == nil {
 				if u, ok := designNamed(req.Any()); ok {
-					s.warm(u.Mount, u.Path)
+					// A listing's answer holds the files the seed is built over, so the warm lists the
+					// design no second time (agni issue 2724).
+					listed, _ := resp.Any().(*webapi.ListDesignFilesResponse)
+					if len(listed.GetFiles()) == 0 && !listed.GetOverCap() {
+						listed = nil
+					}
+					s.warmListed(u.Mount, u.Path, listed)
 				}
 			}
 			return resp, err
