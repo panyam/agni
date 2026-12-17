@@ -32,12 +32,8 @@ Last pruned 2026-12-17, at `7e047320c`.
   wait. Next ready is #2174, then #2398. #1615's export clause moved to #2174. #2703 is the
   golden-test trap the Jetson walk sets. #2512 carries marks into the browser engine, and the
   demokit example for marks waits on the viewer work.
-- **#1711, datasheets** (21 of 22, active). PR 2714 merged #2706 (services merge by parameter), and
-  PR 2717 (d6071f617) closed #1212: the parts panel links each part and citation to the workbench
-  at the cited page, and the workbench lists a derive run's gaps. `make -C exercises datasheets`
-  passes whole at d6071f617. No ticket is ready. #2640 is waiting, and it now holds the `agni review`
-  workbench-link idea too. The mission can close once its output looks right by eye and its 18
-  Later lines move.
+- Mission #1711 (datasheets) closed 2026-12-17 at 21 of 21. `make -C exercises datasheets` passes
+  whole at d6071f617. Its 18 Later lines and the parked #2640 are on #1806's Later list.
 - PR 2594 (b649ec72f) closed #2591: `component.sheet`, `net.sheet` and `pin.sheet` in a lazy
   drawing tier, read from LocateSubjects' sheet index and attached per query, and
   `board.mount_layer`. PR 2602 (2c83c6f37) closed #2598: `board.part_layer` and
