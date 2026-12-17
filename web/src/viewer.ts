@@ -15,7 +15,7 @@ import { BROWSER_MOUNT } from "./wasm/drop.js";
 import { QueryService, type QuerySet, type RunQueryResponse } from "@panyam/agni-client/gen/agni/v1/webapi/query_pb";
 import type { TableAnswer } from "./tables.js";
 import { ReviewService, type Review } from "@panyam/agni-client/gen/agni/v1/webapi/review_pb";
-import { MarkService, MarkReading, MarkScope, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
+import { MarkService, MarkReading, MarkStatus, type Mark } from "@panyam/agni-client/gen/agni/v1/webapi/marks_pb";
 import { markArrival, markNote, withLinks, type MarkNote } from "./marklink.js";
 import { anchorOf, markRow, sortMarks, type MarkRow, type MarksView } from "./marks.js";
 import { ProjectService } from "@panyam/agni-client/gen/agni/v1/webapi/project_pb";
@@ -513,7 +513,7 @@ export class ViewerPresenter {
     const anchor = anchorOf(sel);
     if (!anchor) return this.pushMarks("A mark holds one part, pin or net. Select one of those first.");
     try {
-      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, scope: MarkScope.TEAM } });
+      await this.marks.createMark({ snapshot: await this.checked(), mark: { anchor, note, visibleTo: ["*"] } });
     } catch (e) {
       return this.pushMarks(`The mark was not kept: ${e instanceof Error ? e.message : String(e)}`);
     }
@@ -568,7 +568,7 @@ export class ViewerPresenter {
       mark: {
         anchor: { kind: { case: "finding", value: { verdictId: id, rule: f.rule, subject: { kind: f.kind, ref: f.subject, pin: f.pin } } } },
         acknowledgement: { reason },
-        scope: MarkScope.TEAM,
+        visibleTo: ["*"],
       },
     });
     await this.loadMarks();

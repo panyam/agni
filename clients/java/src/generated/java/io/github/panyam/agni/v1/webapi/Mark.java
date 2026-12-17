@@ -37,8 +37,9 @@ private static final long serialVersionUID = 0L;
     series_ = "";
     note_ = "";
     status_ = 0;
-    scope_ = 0;
     author_ = "";
+    visibleTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
     reading_ = 0;
     readingReason_ = "";
   }
@@ -304,24 +305,6 @@ private static final long serialVersionUID = 0L;
     return result == null ? io.github.panyam.agni.v1.webapi.MarkStatus.UNRECOGNIZED : result;
   }
 
-  public static final int SCOPE_FIELD_NUMBER = 7;
-  private int scope_ = 0;
-  /**
-   * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-   * @return The enum numeric value on the wire for scope.
-   */
-  @java.lang.Override public int getScopeValue() {
-    return scope_;
-  }
-  /**
-   * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-   * @return The scope.
-   */
-  @java.lang.Override public io.github.panyam.agni.v1.webapi.MarkScope getScope() {
-    io.github.panyam.agni.v1.webapi.MarkScope result = io.github.panyam.agni.v1.webapi.MarkScope.forNumber(scope_);
-    return result == null ? io.github.panyam.agni.v1.webapi.MarkScope.UNRECOGNIZED : result;
-  }
-
   public static final int ACKNOWLEDGEMENT_FIELD_NUMBER = 8;
   private io.github.panyam.agni.v1.webapi.Acknowledgement acknowledgement_;
   /**
@@ -405,6 +388,83 @@ private static final long serialVersionUID = 0L;
     } else {
       return (com.google.protobuf.ByteString) ref;
     }
+  }
+
+  public static final int VISIBLE_TO_FIELD_NUMBER = 15;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList visibleTo_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @return A list containing the visibleTo.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getVisibleToList() {
+    return visibleTo_;
+  }
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @return The count of visibleTo.
+   */
+  public int getVisibleToCount() {
+    return visibleTo_.size();
+  }
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @param index The index of the element to return.
+   * @return The visibleTo at the given index.
+   */
+  public java.lang.String getVisibleTo(int index) {
+    return visibleTo_.get(index);
+  }
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the visibleTo at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getVisibleToBytes(int index) {
+    return visibleTo_.getByteString(index);
   }
 
   public static final int CREATE_TIME_FIELD_NUMBER = 10;
@@ -667,9 +727,6 @@ java.lang.String defaultValue) {
     if (status_ != io.github.panyam.agni.v1.webapi.MarkStatus.MARK_STATUS_UNSPECIFIED.getNumber()) {
       output.writeEnum(6, status_);
     }
-    if (scope_ != io.github.panyam.agni.v1.webapi.MarkScope.MARK_SCOPE_UNSPECIFIED.getNumber()) {
-      output.writeEnum(7, scope_);
-    }
     if (((bitField0_ & 0x00000002) != 0)) {
       output.writeMessage(8, getAcknowledgement());
     }
@@ -694,6 +751,9 @@ java.lang.String defaultValue) {
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(readingReason_)) {
       com.google.protobuf.GeneratedMessage.writeString(output, 14, readingReason_);
     }
+    for (int i = 0; i < visibleTo_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 15, visibleTo_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -717,10 +777,6 @@ java.lang.String defaultValue) {
     if (status_ != io.github.panyam.agni.v1.webapi.MarkStatus.MARK_STATUS_UNSPECIFIED.getNumber()) {
       size += com.google.protobuf.CodedOutputStream
         .computeEnumSize(6, status_);
-    }
-    if (scope_ != io.github.panyam.agni.v1.webapi.MarkScope.MARK_SCOPE_UNSPECIFIED.getNumber()) {
-      size += com.google.protobuf.CodedOutputStream
-        .computeEnumSize(7, scope_);
     }
     if (((bitField0_ & 0x00000002) != 0)) {
       size += com.google.protobuf.CodedOutputStream
@@ -753,6 +809,14 @@ java.lang.String defaultValue) {
     }
     if (!com.google.protobuf.GeneratedMessage.isStringEmpty(readingReason_)) {
       size += com.google.protobuf.GeneratedMessage.computeStringSize(14, readingReason_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < visibleTo_.size(); i++) {
+        dataSize += computeStringSizeNoTag(visibleTo_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getVisibleToList().size();
     }
     return size;
   }
@@ -792,7 +856,6 @@ java.lang.String defaultValue) {
     if (!getNote()
         .equals(other.getNote())) return false;
     if (status_ != other.status_) return false;
-    if (scope_ != other.scope_) return false;
     if (hasAcknowledgement() != other.hasAcknowledgement()) return false;
     if (hasAcknowledgement()) {
       if (!getAcknowledgement()
@@ -800,6 +863,8 @@ java.lang.String defaultValue) {
     }
     if (!getAuthor()
         .equals(other.getAuthor())) return false;
+    if (!getVisibleToList()
+        .equals(other.getVisibleToList())) return false;
     if (hasCreateTime() != other.hasCreateTime()) return false;
     if (hasCreateTime()) {
       if (!getCreateTime()
@@ -840,14 +905,16 @@ java.lang.String defaultValue) {
     hash = (53 * hash) + getNote().hashCode();
     hash = (37 * hash) + STATUS_FIELD_NUMBER;
     hash = (53 * hash) + status_;
-    hash = (37 * hash) + SCOPE_FIELD_NUMBER;
-    hash = (53 * hash) + scope_;
     if (hasAcknowledgement()) {
       hash = (37 * hash) + ACKNOWLEDGEMENT_FIELD_NUMBER;
       hash = (53 * hash) + getAcknowledgement().hashCode();
     }
     hash = (37 * hash) + AUTHOR_FIELD_NUMBER;
     hash = (53 * hash) + getAuthor().hashCode();
+    if (getVisibleToCount() > 0) {
+      hash = (37 * hash) + VISIBLE_TO_FIELD_NUMBER;
+      hash = (53 * hash) + getVisibleToList().hashCode();
+    }
     if (hasCreateTime()) {
       hash = (37 * hash) + CREATE_TIME_FIELD_NUMBER;
       hash = (53 * hash) + getCreateTime().hashCode();
@@ -1040,13 +1107,14 @@ java.lang.String defaultValue) {
       }
       note_ = "";
       status_ = 0;
-      scope_ = 0;
       acknowledgement_ = null;
       if (acknowledgementBuilder_ != null) {
         acknowledgementBuilder_.dispose();
         acknowledgementBuilder_ = null;
       }
       author_ = "";
+      visibleTo_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       createTime_ = null;
       if (createTimeBuilder_ != null) {
         createTimeBuilder_.dispose();
@@ -1116,16 +1184,17 @@ java.lang.String defaultValue) {
         result.status_ = status_;
       }
       if (((from_bitField0_ & 0x00000040) != 0)) {
-        result.scope_ = scope_;
-      }
-      if (((from_bitField0_ & 0x00000080) != 0)) {
         result.acknowledgement_ = acknowledgementBuilder_ == null
             ? acknowledgement_
             : acknowledgementBuilder_.build();
         to_bitField0_ |= 0x00000002;
       }
-      if (((from_bitField0_ & 0x00000100) != 0)) {
+      if (((from_bitField0_ & 0x00000080) != 0)) {
         result.author_ = author_;
+      }
+      if (((from_bitField0_ & 0x00000100) != 0)) {
+        visibleTo_.makeImmutable();
+        result.visibleTo_ = visibleTo_;
       }
       if (((from_bitField0_ & 0x00000200) != 0)) {
         result.createTime_ = createTimeBuilder_ == null
@@ -1190,15 +1259,22 @@ java.lang.String defaultValue) {
       if (other.status_ != 0) {
         setStatusValue(other.getStatusValue());
       }
-      if (other.scope_ != 0) {
-        setScopeValue(other.getScopeValue());
-      }
       if (other.hasAcknowledgement()) {
         mergeAcknowledgement(other.getAcknowledgement());
       }
       if (!other.getAuthor().isEmpty()) {
         author_ = other.author_;
-        bitField0_ |= 0x00000100;
+        bitField0_ |= 0x00000080;
+        onChanged();
+      }
+      if (!other.visibleTo_.isEmpty()) {
+        if (visibleTo_.isEmpty()) {
+          visibleTo_ = other.visibleTo_;
+          bitField0_ |= 0x00000100;
+        } else {
+          ensureVisibleToIsMutable();
+          visibleTo_.addAll(other.visibleTo_);
+        }
         onChanged();
       }
       if (other.hasCreateTime()) {
@@ -1274,21 +1350,16 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00000020;
               break;
             } // case 48
-            case 56: {
-              scope_ = input.readEnum();
-              bitField0_ |= 0x00000040;
-              break;
-            } // case 56
             case 66: {
               input.readMessage(
                   internalGetAcknowledgementFieldBuilder().getBuilder(),
                   extensionRegistry);
-              bitField0_ |= 0x00000080;
+              bitField0_ |= 0x00000040;
               break;
             } // case 66
             case 74: {
               author_ = input.readStringRequireUtf8();
-              bitField0_ |= 0x00000100;
+              bitField0_ |= 0x00000080;
               break;
             } // case 74
             case 82: {
@@ -1324,6 +1395,11 @@ java.lang.String defaultValue) {
               bitField0_ |= 0x00002000;
               break;
             } // case 114
+            case 122: {
+              ensureVisibleToIsMutable();
+              visibleTo_.add(input.readStringRequireUtf8());
+              break;
+            } // case 122
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -1875,58 +1951,6 @@ java.lang.String defaultValue) {
       return this;
     }
 
-    private int scope_ = 0;
-    /**
-     * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-     * @return The enum numeric value on the wire for scope.
-     */
-    @java.lang.Override public int getScopeValue() {
-      return scope_;
-    }
-    /**
-     * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-     * @param value The enum numeric value on the wire for scope to set.
-     * @return This builder for chaining.
-     */
-    public Builder setScopeValue(int value) {
-      scope_ = value;
-      bitField0_ |= 0x00000040;
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-     * @return The scope.
-     */
-    @java.lang.Override
-    public io.github.panyam.agni.v1.webapi.MarkScope getScope() {
-      io.github.panyam.agni.v1.webapi.MarkScope result = io.github.panyam.agni.v1.webapi.MarkScope.forNumber(scope_);
-      return result == null ? io.github.panyam.agni.v1.webapi.MarkScope.UNRECOGNIZED : result;
-    }
-    /**
-     * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-     * @param value The scope to set.
-     * @throws IllegalArgumentException if UNRECOGNIZED is provided.
-     * @return This builder for chaining.
-     */
-    public Builder setScope(io.github.panyam.agni.v1.webapi.MarkScope value) {
-      java.util.Objects.requireNonNull(value);
-      bitField0_ |= 0x00000040;
-      scope_ = value.getNumber();
-      onChanged();
-      return this;
-    }
-    /**
-     * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-     * @return This builder for chaining.
-     */
-    public Builder clearScope() {
-      bitField0_ = (bitField0_ & ~0x00000040);
-      scope_ = 0;
-      onChanged();
-      return this;
-    }
-
     private io.github.panyam.agni.v1.webapi.Acknowledgement acknowledgement_;
     private com.google.protobuf.SingleFieldBuilder<
         io.github.panyam.agni.v1.webapi.Acknowledgement, io.github.panyam.agni.v1.webapi.Acknowledgement.Builder, io.github.panyam.agni.v1.webapi.AcknowledgementOrBuilder> acknowledgementBuilder_;
@@ -1939,7 +1963,7 @@ java.lang.String defaultValue) {
      * @return Whether the acknowledgement field is set.
      */
     public boolean hasAcknowledgement() {
-      return ((bitField0_ & 0x00000080) != 0);
+      return ((bitField0_ & 0x00000040) != 0);
     }
     /**
      * <pre>
@@ -1970,7 +1994,7 @@ java.lang.String defaultValue) {
       } else {
         acknowledgementBuilder_.setMessage(value);
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -1988,7 +2012,7 @@ java.lang.String defaultValue) {
       } else {
         acknowledgementBuilder_.setMessage(builderForValue.build());
       }
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return this;
     }
@@ -2001,7 +2025,7 @@ java.lang.String defaultValue) {
      */
     public Builder mergeAcknowledgement(io.github.panyam.agni.v1.webapi.Acknowledgement value) {
       if (acknowledgementBuilder_ == null) {
-        if (((bitField0_ & 0x00000080) != 0) &&
+        if (((bitField0_ & 0x00000040) != 0) &&
           acknowledgement_ != null &&
           acknowledgement_ != io.github.panyam.agni.v1.webapi.Acknowledgement.getDefaultInstance()) {
           getAcknowledgementBuilder().mergeFrom(value);
@@ -2012,7 +2036,7 @@ java.lang.String defaultValue) {
         acknowledgementBuilder_.mergeFrom(value);
       }
       if (acknowledgement_ != null) {
-        bitField0_ |= 0x00000080;
+        bitField0_ |= 0x00000040;
         onChanged();
       }
       return this;
@@ -2025,7 +2049,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.webapi.Acknowledgement acknowledgement = 8 [json_name = "acknowledgement"];</code>
      */
     public Builder clearAcknowledgement() {
-      bitField0_ = (bitField0_ & ~0x00000080);
+      bitField0_ = (bitField0_ & ~0x00000040);
       acknowledgement_ = null;
       if (acknowledgementBuilder_ != null) {
         acknowledgementBuilder_.dispose();
@@ -2042,7 +2066,7 @@ java.lang.String defaultValue) {
      * <code>.agni.v1.webapi.Acknowledgement acknowledgement = 8 [json_name = "acknowledgement"];</code>
      */
     public io.github.panyam.agni.v1.webapi.Acknowledgement.Builder getAcknowledgementBuilder() {
-      bitField0_ |= 0x00000080;
+      bitField0_ |= 0x00000040;
       onChanged();
       return internalGetAcknowledgementFieldBuilder().getBuilder();
     }
@@ -2137,7 +2161,7 @@ java.lang.String defaultValue) {
         java.lang.String value) {
       java.util.Objects.requireNonNull(value);
       author_ = value;
-      bitField0_ |= 0x00000100;
+      bitField0_ |= 0x00000080;
       onChanged();
       return this;
     }
@@ -2151,7 +2175,7 @@ java.lang.String defaultValue) {
      */
     public Builder clearAuthor() {
       author_ = getDefaultInstance().getAuthor();
-      bitField0_ = (bitField0_ & ~0x00000100);
+      bitField0_ = (bitField0_ & ~0x00000080);
       onChanged();
       return this;
     }
@@ -2169,6 +2193,207 @@ java.lang.String defaultValue) {
       java.util.Objects.requireNonNull(value);
       checkByteStringIsUtf8(value);
       author_ = value;
+      bitField0_ |= 0x00000080;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList visibleTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureVisibleToIsMutable() {
+      if (!visibleTo_.isModifiable()) {
+        visibleTo_ = new com.google.protobuf.LazyStringArrayList(visibleTo_);
+      }
+      bitField0_ |= 0x00000100;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @return A list containing the visibleTo.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getVisibleToList() {
+      visibleTo_.makeImmutable();
+      return visibleTo_;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @return The count of visibleTo.
+     */
+    public int getVisibleToCount() {
+      return visibleTo_.size();
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param index The index of the element to return.
+     * @return The visibleTo at the given index.
+     */
+    public java.lang.String getVisibleTo(int index) {
+      return visibleTo_.get(index);
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the visibleTo at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getVisibleToBytes(int index) {
+      return visibleTo_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param index The index to set the value at.
+     * @param value The visibleTo to set.
+     * @return This builder for chaining.
+     */
+    public Builder setVisibleTo(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureVisibleToIsMutable();
+      visibleTo_.set(index, value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param value The visibleTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addVisibleTo(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureVisibleToIsMutable();
+      visibleTo_.add(value);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param values The visibleTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllVisibleTo(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureVisibleToIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, visibleTo_);
+      bitField0_ |= 0x00000100;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearVisibleTo() {
+      visibleTo_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000100);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+     * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+     * carries such as "oidc:group:hw". The author always sees their own mark.
+     *
+     * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+     * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+     * other entry.
+     * </pre>
+     *
+     * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+     * @param value The bytes of the visibleTo to add.
+     * @return This builder for chaining.
+     */
+    public Builder addVisibleToBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureVisibleToIsMutable();
+      visibleTo_.add(value);
       bitField0_ |= 0x00000100;
       onChanged();
       return this;

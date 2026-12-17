@@ -6768,14 +6768,21 @@ pub struct Mark {
     pub note: ::prost::alloc::string::String,
     #[prost(enumeration="MarkStatus", tag="6")]
     pub status: i32,
-    #[prost(enumeration="MarkScope", tag="7")]
-    pub scope: i32,
     /// acknowledgement is set on a mark anchored to a finding that acknowledges it.
     #[prost(message, optional, tag="8")]
     pub acknowledgement: ::core::option::Option<Acknowledgement>,
     /// author is the signed-in caller who made the mark, empty on a server with no sign-in. Output only.
     #[prost(string, tag="9")]
     pub author: ::prost::alloc::string::String,
+    /// visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+    /// everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+    /// carries such as "oidc:group:hw". The author always sees their own mark.
+    ///
+    /// CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+    /// server with no sign-in tells nobody apart, so it keeps every mark as \["*"\] and refuses any
+    /// other entry.
+    #[prost(string, repeated, tag="15")]
+    pub visible_to: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(message, optional, tag="10")]
     pub create_time: ::core::option::Option<::pbjson_types::Timestamp>,
     #[prost(message, optional, tag="11")]
@@ -6865,7 +6872,7 @@ pub struct CreateMarkRequest {
     /// snapshot names the snapshot whose design the mark is made on.
     #[prost(string, tag="1")]
     pub snapshot: ::prost::alloc::string::String,
-    /// mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
+    /// mark holds the anchor, the note, visible_to and any acknowledgement. Every other field is set
     /// by the server.
     #[prost(message, optional, tag="2")]
     pub mark: ::core::option::Option<Mark>,
@@ -6907,36 +6914,6 @@ impl MarkStatus {
             "MARK_STATUS_UNSPECIFIED" => Some(Self::Unspecified),
             "MARK_STATUS_OPEN" => Some(Self::Open),
             "MARK_STATUS_RESOLVED" => Some(Self::Resolved),
-            _ => None,
-        }
-    }
-}
-/// MarkScope says who sees a mark. A personal mark shows only to its author.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
-#[repr(i32)]
-pub enum MarkScope {
-    Unspecified = 0,
-    Team = 1,
-    Personal = 2,
-}
-impl MarkScope {
-    /// String value of the enum field names used in the ProtoBuf definition.
-    ///
-    /// The values are not transformed in any way and thus are considered stable
-    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
-    pub fn as_str_name(&self) -> &'static str {
-        match self {
-            Self::Unspecified => "MARK_SCOPE_UNSPECIFIED",
-            Self::Team => "MARK_SCOPE_TEAM",
-            Self::Personal => "MARK_SCOPE_PERSONAL",
-        }
-    }
-    /// Creates an enum from field names used in the ProtoBuf definition.
-    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
-        match value {
-            "MARK_SCOPE_UNSPECIFIED" => Some(Self::Unspecified),
-            "MARK_SCOPE_TEAM" => Some(Self::Team),
-            "MARK_SCOPE_PERSONAL" => Some(Self::Personal),
             _ => None,
         }
     }

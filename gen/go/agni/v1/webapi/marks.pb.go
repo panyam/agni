@@ -74,56 +74,6 @@ func (MarkStatus) EnumDescriptor() ([]byte, []int) {
 	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{0}
 }
 
-// MarkScope says who sees a mark. A personal mark shows only to its author.
-type MarkScope int32
-
-const (
-	MarkScope_MARK_SCOPE_UNSPECIFIED MarkScope = 0
-	MarkScope_MARK_SCOPE_TEAM        MarkScope = 1
-	MarkScope_MARK_SCOPE_PERSONAL    MarkScope = 2
-)
-
-// Enum value maps for MarkScope.
-var (
-	MarkScope_name = map[int32]string{
-		0: "MARK_SCOPE_UNSPECIFIED",
-		1: "MARK_SCOPE_TEAM",
-		2: "MARK_SCOPE_PERSONAL",
-	}
-	MarkScope_value = map[string]int32{
-		"MARK_SCOPE_UNSPECIFIED": 0,
-		"MARK_SCOPE_TEAM":        1,
-		"MARK_SCOPE_PERSONAL":    2,
-	}
-)
-
-func (x MarkScope) Enum() *MarkScope {
-	p := new(MarkScope)
-	*p = x
-	return p
-}
-
-func (x MarkScope) String() string {
-	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
-}
-
-func (MarkScope) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_webapi_marks_proto_enumTypes[1].Descriptor()
-}
-
-func (MarkScope) Type() protoreflect.EnumType {
-	return &file_agni_v1_webapi_marks_proto_enumTypes[1]
-}
-
-func (x MarkScope) Number() protoreflect.EnumNumber {
-	return protoreflect.EnumNumber(x)
-}
-
-// Deprecated: Use MarkScope.Descriptor instead.
-func (MarkScope) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{1}
-}
-
 // MarkReading is what became of a mark's anchor on the design it was read against.
 type MarkReading int32
 
@@ -164,11 +114,11 @@ func (x MarkReading) String() string {
 }
 
 func (MarkReading) Descriptor() protoreflect.EnumDescriptor {
-	return file_agni_v1_webapi_marks_proto_enumTypes[2].Descriptor()
+	return file_agni_v1_webapi_marks_proto_enumTypes[1].Descriptor()
 }
 
 func (MarkReading) Type() protoreflect.EnumType {
-	return &file_agni_v1_webapi_marks_proto_enumTypes[2]
+	return &file_agni_v1_webapi_marks_proto_enumTypes[1]
 }
 
 func (x MarkReading) Number() protoreflect.EnumNumber {
@@ -177,7 +127,7 @@ func (x MarkReading) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use MarkReading.Descriptor instead.
 func (MarkReading) EnumDescriptor() ([]byte, []int) {
-	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{2}
+	return file_agni_v1_webapi_marks_proto_rawDescGZIP(), []int{1}
 }
 
 // Mark is a note anchored to one place in a design.
@@ -195,11 +145,18 @@ type Mark struct {
 	Anchor *MarkAnchor `protobuf:"bytes,4,opt,name=anchor,proto3" json:"anchor,omitempty"`
 	Note   string      `protobuf:"bytes,5,opt,name=note,proto3" json:"note,omitempty"`
 	Status MarkStatus  `protobuf:"varint,6,opt,name=status,proto3,enum=agni.v1.webapi.MarkStatus" json:"status,omitempty"`
-	Scope  MarkScope   `protobuf:"varint,7,opt,name=scope,proto3,enum=agni.v1.webapi.MarkScope" json:"scope,omitempty"`
 	// acknowledgement is set on a mark anchored to a finding that acknowledges it.
 	Acknowledgement *Acknowledgement `protobuf:"bytes,8,opt,name=acknowledgement,proto3" json:"acknowledgement,omitempty"`
 	// author is the signed-in caller who made the mark, empty on a server with no sign-in. Output only.
-	Author     string                 `protobuf:"bytes,9,opt,name=author,proto3" json:"author,omitempty"`
+	Author string `protobuf:"bytes,9,opt,name=author,proto3" json:"author,omitempty"`
+	// visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+	// everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+	// carries such as "oidc:group:hw". The author always sees their own mark.
+	//
+	// CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+	// server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+	// other entry.
+	VisibleTo  []string               `protobuf:"bytes,15,rep,name=visible_to,json=visibleTo,proto3" json:"visible_to,omitempty"`
 	CreateTime *timestamppb.Timestamp `protobuf:"bytes,10,opt,name=create_time,json=createTime,proto3" json:"create_time,omitempty"`
 	UpdateTime *timestamppb.Timestamp `protobuf:"bytes,11,opt,name=update_time,json=updateTime,proto3" json:"update_time,omitempty"`
 	// recorded holds the anchor's fields when the mark was made, such as "value" or "pin 1". The page
@@ -287,13 +244,6 @@ func (x *Mark) GetStatus() MarkStatus {
 	return MarkStatus_MARK_STATUS_UNSPECIFIED
 }
 
-func (x *Mark) GetScope() MarkScope {
-	if x != nil {
-		return x.Scope
-	}
-	return MarkScope_MARK_SCOPE_UNSPECIFIED
-}
-
 func (x *Mark) GetAcknowledgement() *Acknowledgement {
 	if x != nil {
 		return x.Acknowledgement
@@ -306,6 +256,13 @@ func (x *Mark) GetAuthor() string {
 		return x.Author
 	}
 	return ""
+}
+
+func (x *Mark) GetVisibleTo() []string {
+	if x != nil {
+		return x.VisibleTo
+	}
+	return nil
 }
 
 func (x *Mark) GetCreateTime() *timestamppb.Timestamp {
@@ -761,7 +718,7 @@ type CreateMarkRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// snapshot names the snapshot whose design the mark is made on.
 	Snapshot string `protobuf:"bytes,1,opt,name=snapshot,proto3" json:"snapshot,omitempty"`
-	// mark carries the anchor, the note, the scope and any acknowledgement. Every other field is set
+	// mark holds the anchor, the note, visible_to and any acknowledgement. Every other field is set
 	// by the server.
 	Mark          *Mark `protobuf:"bytes,2,opt,name=mark,proto3" json:"mark,omitempty"`
 	unknownFields protoimpl.UnknownFields
@@ -912,17 +869,18 @@ var File_agni_v1_webapi_marks_proto protoreflect.FileDescriptor
 
 const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\n" +
-	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaf\x05\n" +
+	"\x1aagni/v1/webapi/marks.proto\x12\x0eagni.v1.webapi\x1a\x1bagni/v1/checks/checks.proto\x1a\x1bgoogle/protobuf/empty.proto\x1a google/protobuf/field_mask.proto\x1a\x1fgoogle/protobuf/timestamp.proto\"\xaa\x05\n" +
 	"\x04Mark\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x16\n" +
 	"\x06design\x18\x02 \x01(\tR\x06design\x12\x16\n" +
 	"\x06series\x18\x03 \x01(\tR\x06series\x122\n" +
 	"\x06anchor\x18\x04 \x01(\v2\x1a.agni.v1.webapi.MarkAnchorR\x06anchor\x12\x12\n" +
 	"\x04note\x18\x05 \x01(\tR\x04note\x122\n" +
-	"\x06status\x18\x06 \x01(\x0e2\x1a.agni.v1.webapi.MarkStatusR\x06status\x12/\n" +
-	"\x05scope\x18\a \x01(\x0e2\x19.agni.v1.webapi.MarkScopeR\x05scope\x12I\n" +
+	"\x06status\x18\x06 \x01(\x0e2\x1a.agni.v1.webapi.MarkStatusR\x06status\x12I\n" +
 	"\x0facknowledgement\x18\b \x01(\v2\x1f.agni.v1.webapi.AcknowledgementR\x0facknowledgement\x12\x16\n" +
-	"\x06author\x18\t \x01(\tR\x06author\x12;\n" +
+	"\x06author\x18\t \x01(\tR\x06author\x12\x1d\n" +
+	"\n" +
+	"visible_to\x18\x0f \x03(\tR\tvisibleTo\x12;\n" +
 	"\vcreate_time\x18\n" +
 	" \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"createTime\x12;\n" +
@@ -933,7 +891,7 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"\x0ereading_reason\x18\x0e \x01(\tR\rreadingReason\x1a;\n" +
 	"\rRecordedEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
-	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01\"\xae\x01\n" +
+	"\x05value\x18\x02 \x01(\tR\x05value:\x028\x01J\x04\b\a\x10\bR\x05scope\"\xae\x01\n" +
 	"\n" +
 	"MarkAnchor\x12\x1e\n" +
 	"\tcomponent\x18\x01 \x01(\tH\x00R\tcomponent\x12+\n" +
@@ -970,11 +928,7 @@ const file_agni_v1_webapi_marks_proto_rawDesc = "" +
 	"MarkStatus\x12\x1b\n" +
 	"\x17MARK_STATUS_UNSPECIFIED\x10\x00\x12\x14\n" +
 	"\x10MARK_STATUS_OPEN\x10\x01\x12\x18\n" +
-	"\x14MARK_STATUS_RESOLVED\x10\x02*U\n" +
-	"\tMarkScope\x12\x1a\n" +
-	"\x16MARK_SCOPE_UNSPECIFIED\x10\x00\x12\x13\n" +
-	"\x0fMARK_SCOPE_TEAM\x10\x01\x12\x17\n" +
-	"\x13MARK_SCOPE_PERSONAL\x10\x02*{\n" +
+	"\x14MARK_STATUS_RESOLVED\x10\x02*{\n" +
 	"\vMarkReading\x12\x1c\n" +
 	"\x18MARK_READING_UNSPECIFIED\x10\x00\x12\x1a\n" +
 	"\x16MARK_READING_UNCHANGED\x10\x01\x12\x18\n" +
@@ -1002,60 +956,58 @@ func file_agni_v1_webapi_marks_proto_rawDescGZIP() []byte {
 	return file_agni_v1_webapi_marks_proto_rawDescData
 }
 
-var file_agni_v1_webapi_marks_proto_enumTypes = make([]protoimpl.EnumInfo, 3)
+var file_agni_v1_webapi_marks_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_agni_v1_webapi_marks_proto_msgTypes = make([]protoimpl.MessageInfo, 12)
 var file_agni_v1_webapi_marks_proto_goTypes = []any{
 	(MarkStatus)(0),               // 0: agni.v1.webapi.MarkStatus
-	(MarkScope)(0),                // 1: agni.v1.webapi.MarkScope
-	(MarkReading)(0),              // 2: agni.v1.webapi.MarkReading
-	(*Mark)(nil),                  // 3: agni.v1.webapi.Mark
-	(*MarkAnchor)(nil),            // 4: agni.v1.webapi.MarkAnchor
-	(*MarkPin)(nil),               // 5: agni.v1.webapi.MarkPin
-	(*MarkFinding)(nil),           // 6: agni.v1.webapi.MarkFinding
-	(*Acknowledgement)(nil),       // 7: agni.v1.webapi.Acknowledgement
-	(*ListMarksRequest)(nil),      // 8: agni.v1.webapi.ListMarksRequest
-	(*ListMarksResponse)(nil),     // 9: agni.v1.webapi.ListMarksResponse
-	(*GetMarkRequest)(nil),        // 10: agni.v1.webapi.GetMarkRequest
-	(*CreateMarkRequest)(nil),     // 11: agni.v1.webapi.CreateMarkRequest
-	(*UpdateMarkRequest)(nil),     // 12: agni.v1.webapi.UpdateMarkRequest
-	(*DeleteMarkRequest)(nil),     // 13: agni.v1.webapi.DeleteMarkRequest
-	nil,                           // 14: agni.v1.webapi.Mark.RecordedEntry
-	(*timestamppb.Timestamp)(nil), // 15: google.protobuf.Timestamp
-	(*checks.Subject)(nil),        // 16: agni.v1.checks.Subject
-	(*fieldmaskpb.FieldMask)(nil), // 17: google.protobuf.FieldMask
-	(*emptypb.Empty)(nil),         // 18: google.protobuf.Empty
+	(MarkReading)(0),              // 1: agni.v1.webapi.MarkReading
+	(*Mark)(nil),                  // 2: agni.v1.webapi.Mark
+	(*MarkAnchor)(nil),            // 3: agni.v1.webapi.MarkAnchor
+	(*MarkPin)(nil),               // 4: agni.v1.webapi.MarkPin
+	(*MarkFinding)(nil),           // 5: agni.v1.webapi.MarkFinding
+	(*Acknowledgement)(nil),       // 6: agni.v1.webapi.Acknowledgement
+	(*ListMarksRequest)(nil),      // 7: agni.v1.webapi.ListMarksRequest
+	(*ListMarksResponse)(nil),     // 8: agni.v1.webapi.ListMarksResponse
+	(*GetMarkRequest)(nil),        // 9: agni.v1.webapi.GetMarkRequest
+	(*CreateMarkRequest)(nil),     // 10: agni.v1.webapi.CreateMarkRequest
+	(*UpdateMarkRequest)(nil),     // 11: agni.v1.webapi.UpdateMarkRequest
+	(*DeleteMarkRequest)(nil),     // 12: agni.v1.webapi.DeleteMarkRequest
+	nil,                           // 13: agni.v1.webapi.Mark.RecordedEntry
+	(*timestamppb.Timestamp)(nil), // 14: google.protobuf.Timestamp
+	(*checks.Subject)(nil),        // 15: agni.v1.checks.Subject
+	(*fieldmaskpb.FieldMask)(nil), // 16: google.protobuf.FieldMask
+	(*emptypb.Empty)(nil),         // 17: google.protobuf.Empty
 }
 var file_agni_v1_webapi_marks_proto_depIdxs = []int32{
-	4,  // 0: agni.v1.webapi.Mark.anchor:type_name -> agni.v1.webapi.MarkAnchor
+	3,  // 0: agni.v1.webapi.Mark.anchor:type_name -> agni.v1.webapi.MarkAnchor
 	0,  // 1: agni.v1.webapi.Mark.status:type_name -> agni.v1.webapi.MarkStatus
-	1,  // 2: agni.v1.webapi.Mark.scope:type_name -> agni.v1.webapi.MarkScope
-	7,  // 3: agni.v1.webapi.Mark.acknowledgement:type_name -> agni.v1.webapi.Acknowledgement
-	15, // 4: agni.v1.webapi.Mark.create_time:type_name -> google.protobuf.Timestamp
-	15, // 5: agni.v1.webapi.Mark.update_time:type_name -> google.protobuf.Timestamp
-	14, // 6: agni.v1.webapi.Mark.recorded:type_name -> agni.v1.webapi.Mark.RecordedEntry
-	2,  // 7: agni.v1.webapi.Mark.reading:type_name -> agni.v1.webapi.MarkReading
-	5,  // 8: agni.v1.webapi.MarkAnchor.pin:type_name -> agni.v1.webapi.MarkPin
-	6,  // 9: agni.v1.webapi.MarkAnchor.finding:type_name -> agni.v1.webapi.MarkFinding
-	16, // 10: agni.v1.webapi.MarkFinding.subject:type_name -> agni.v1.checks.Subject
-	3,  // 11: agni.v1.webapi.ListMarksResponse.marks:type_name -> agni.v1.webapi.Mark
-	3,  // 12: agni.v1.webapi.CreateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
-	3,  // 13: agni.v1.webapi.UpdateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
-	17, // 14: agni.v1.webapi.UpdateMarkRequest.update_mask:type_name -> google.protobuf.FieldMask
-	8,  // 15: agni.v1.webapi.MarkService.ListMarks:input_type -> agni.v1.webapi.ListMarksRequest
-	10, // 16: agni.v1.webapi.MarkService.GetMark:input_type -> agni.v1.webapi.GetMarkRequest
-	11, // 17: agni.v1.webapi.MarkService.CreateMark:input_type -> agni.v1.webapi.CreateMarkRequest
-	12, // 18: agni.v1.webapi.MarkService.UpdateMark:input_type -> agni.v1.webapi.UpdateMarkRequest
-	13, // 19: agni.v1.webapi.MarkService.DeleteMark:input_type -> agni.v1.webapi.DeleteMarkRequest
-	9,  // 20: agni.v1.webapi.MarkService.ListMarks:output_type -> agni.v1.webapi.ListMarksResponse
-	3,  // 21: agni.v1.webapi.MarkService.GetMark:output_type -> agni.v1.webapi.Mark
-	3,  // 22: agni.v1.webapi.MarkService.CreateMark:output_type -> agni.v1.webapi.Mark
-	3,  // 23: agni.v1.webapi.MarkService.UpdateMark:output_type -> agni.v1.webapi.Mark
-	18, // 24: agni.v1.webapi.MarkService.DeleteMark:output_type -> google.protobuf.Empty
-	20, // [20:25] is the sub-list for method output_type
-	15, // [15:20] is the sub-list for method input_type
-	15, // [15:15] is the sub-list for extension type_name
-	15, // [15:15] is the sub-list for extension extendee
-	0,  // [0:15] is the sub-list for field type_name
+	6,  // 2: agni.v1.webapi.Mark.acknowledgement:type_name -> agni.v1.webapi.Acknowledgement
+	14, // 3: agni.v1.webapi.Mark.create_time:type_name -> google.protobuf.Timestamp
+	14, // 4: agni.v1.webapi.Mark.update_time:type_name -> google.protobuf.Timestamp
+	13, // 5: agni.v1.webapi.Mark.recorded:type_name -> agni.v1.webapi.Mark.RecordedEntry
+	1,  // 6: agni.v1.webapi.Mark.reading:type_name -> agni.v1.webapi.MarkReading
+	4,  // 7: agni.v1.webapi.MarkAnchor.pin:type_name -> agni.v1.webapi.MarkPin
+	5,  // 8: agni.v1.webapi.MarkAnchor.finding:type_name -> agni.v1.webapi.MarkFinding
+	15, // 9: agni.v1.webapi.MarkFinding.subject:type_name -> agni.v1.checks.Subject
+	2,  // 10: agni.v1.webapi.ListMarksResponse.marks:type_name -> agni.v1.webapi.Mark
+	2,  // 11: agni.v1.webapi.CreateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
+	2,  // 12: agni.v1.webapi.UpdateMarkRequest.mark:type_name -> agni.v1.webapi.Mark
+	16, // 13: agni.v1.webapi.UpdateMarkRequest.update_mask:type_name -> google.protobuf.FieldMask
+	7,  // 14: agni.v1.webapi.MarkService.ListMarks:input_type -> agni.v1.webapi.ListMarksRequest
+	9,  // 15: agni.v1.webapi.MarkService.GetMark:input_type -> agni.v1.webapi.GetMarkRequest
+	10, // 16: agni.v1.webapi.MarkService.CreateMark:input_type -> agni.v1.webapi.CreateMarkRequest
+	11, // 17: agni.v1.webapi.MarkService.UpdateMark:input_type -> agni.v1.webapi.UpdateMarkRequest
+	12, // 18: agni.v1.webapi.MarkService.DeleteMark:input_type -> agni.v1.webapi.DeleteMarkRequest
+	8,  // 19: agni.v1.webapi.MarkService.ListMarks:output_type -> agni.v1.webapi.ListMarksResponse
+	2,  // 20: agni.v1.webapi.MarkService.GetMark:output_type -> agni.v1.webapi.Mark
+	2,  // 21: agni.v1.webapi.MarkService.CreateMark:output_type -> agni.v1.webapi.Mark
+	2,  // 22: agni.v1.webapi.MarkService.UpdateMark:output_type -> agni.v1.webapi.Mark
+	17, // 23: agni.v1.webapi.MarkService.DeleteMark:output_type -> google.protobuf.Empty
+	19, // [19:24] is the sub-list for method output_type
+	14, // [14:19] is the sub-list for method input_type
+	14, // [14:14] is the sub-list for extension type_name
+	14, // [14:14] is the sub-list for extension extendee
+	0,  // [0:14] is the sub-list for field type_name
 }
 
 func init() { file_agni_v1_webapi_marks_proto_init() }
@@ -1074,7 +1026,7 @@ func file_agni_v1_webapi_marks_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_agni_v1_webapi_marks_proto_rawDesc), len(file_agni_v1_webapi_marks_proto_rawDesc)),
-			NumEnums:      3,
+			NumEnums:      2,
 			NumMessages:   12,
 			NumExtensions: 0,
 			NumServices:   1,

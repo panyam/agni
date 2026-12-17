@@ -143,7 +143,7 @@ public enum MarkReading
   }
   public static com.google.protobuf.Descriptors.EnumDescriptor
       getDescriptor() {
-    return io.github.panyam.agni.v1.webapi.MarksProto.getDescriptor().getEnumType(2);
+    return io.github.panyam.agni.v1.webapi.MarksProto.getDescriptor().getEnumType(1);
   }
 
   private static final MarkReading[] VALUES = values();

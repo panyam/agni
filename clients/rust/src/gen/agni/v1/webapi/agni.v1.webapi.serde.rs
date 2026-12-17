@@ -40494,13 +40494,13 @@ impl serde::Serialize for Mark {
         if self.status != 0 {
             len += 1;
         }
-        if self.scope != 0 {
-            len += 1;
-        }
         if self.acknowledgement.is_some() {
             len += 1;
         }
         if !self.author.is_empty() {
+            len += 1;
+        }
+        if !self.visible_to.is_empty() {
             len += 1;
         }
         if self.create_time.is_some() {
@@ -40539,16 +40539,14 @@ impl serde::Serialize for Mark {
                 .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.status)))?;
             struct_ser.serialize_field("status", &v)?;
         }
-        if self.scope != 0 {
-            let v = MarkScope::try_from(self.scope)
-                .map_err(|_| serde::ser::Error::custom(format!("Invalid variant {}", self.scope)))?;
-            struct_ser.serialize_field("scope", &v)?;
-        }
         if let Some(v) = self.acknowledgement.as_ref() {
             struct_ser.serialize_field("acknowledgement", v)?;
         }
         if !self.author.is_empty() {
             struct_ser.serialize_field("author", &self.author)?;
+        }
+        if !self.visible_to.is_empty() {
+            struct_ser.serialize_field("visibleTo", &self.visible_to)?;
         }
         if let Some(v) = self.create_time.as_ref() {
             struct_ser.serialize_field("createTime", v)?;
@@ -40583,9 +40581,10 @@ impl<'de> serde::Deserialize<'de> for Mark {
             "anchor",
             "note",
             "status",
-            "scope",
             "acknowledgement",
             "author",
+            "visible_to",
+            "visibleTo",
             "create_time",
             "createTime",
             "update_time",
@@ -40604,9 +40603,9 @@ impl<'de> serde::Deserialize<'de> for Mark {
             Anchor,
             Note,
             Status,
-            Scope,
             Acknowledgement,
             Author,
+            VisibleTo,
             CreateTime,
             UpdateTime,
             Recorded,
@@ -40639,9 +40638,9 @@ impl<'de> serde::Deserialize<'de> for Mark {
                             "anchor" => Ok(GeneratedField::Anchor),
                             "note" => Ok(GeneratedField::Note),
                             "status" => Ok(GeneratedField::Status),
-                            "scope" => Ok(GeneratedField::Scope),
                             "acknowledgement" => Ok(GeneratedField::Acknowledgement),
                             "author" => Ok(GeneratedField::Author),
+                            "visibleTo" | "visible_to" => Ok(GeneratedField::VisibleTo),
                             "createTime" | "create_time" => Ok(GeneratedField::CreateTime),
                             "updateTime" | "update_time" => Ok(GeneratedField::UpdateTime),
                             "recorded" => Ok(GeneratedField::Recorded),
@@ -40672,9 +40671,9 @@ impl<'de> serde::Deserialize<'de> for Mark {
                 let mut anchor__ = None;
                 let mut note__ = None;
                 let mut status__ = None;
-                let mut scope__ = None;
                 let mut acknowledgement__ = None;
                 let mut author__ = None;
+                let mut visible_to__ = None;
                 let mut create_time__ = None;
                 let mut update_time__ = None;
                 let mut recorded__ = None;
@@ -40718,12 +40717,6 @@ impl<'de> serde::Deserialize<'de> for Mark {
                             }
                             status__ = Some(map_.next_value::<MarkStatus>()? as i32);
                         }
-                        GeneratedField::Scope => {
-                            if scope__.is_some() {
-                                return Err(serde::de::Error::duplicate_field("scope"));
-                            }
-                            scope__ = Some(map_.next_value::<MarkScope>()? as i32);
-                        }
                         GeneratedField::Acknowledgement => {
                             if acknowledgement__.is_some() {
                                 return Err(serde::de::Error::duplicate_field("acknowledgement"));
@@ -40735,6 +40728,12 @@ impl<'de> serde::Deserialize<'de> for Mark {
                                 return Err(serde::de::Error::duplicate_field("author"));
                             }
                             author__ = Some(map_.next_value()?);
+                        }
+                        GeneratedField::VisibleTo => {
+                            if visible_to__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("visibleTo"));
+                            }
+                            visible_to__ = Some(map_.next_value()?);
                         }
                         GeneratedField::CreateTime => {
                             if create_time__.is_some() {
@@ -40777,9 +40776,9 @@ impl<'de> serde::Deserialize<'de> for Mark {
                     anchor: anchor__,
                     note: note__.unwrap_or_default(),
                     status: status__.unwrap_or_default(),
-                    scope: scope__.unwrap_or_default(),
                     acknowledgement: acknowledgement__,
                     author: author__.unwrap_or_default(),
+                    visible_to: visible_to__.unwrap_or_default(),
                     create_time: create_time__,
                     update_time: update_time__,
                     recorded: recorded__.unwrap_or_default(),
@@ -41228,80 +41227,6 @@ impl<'de> serde::Deserialize<'de> for MarkReading {
                     "MARK_READING_UNCHANGED" => Ok(MarkReading::Unchanged),
                     "MARK_READING_CHANGED" => Ok(MarkReading::Changed),
                     "MARK_READING_MISSING" => Ok(MarkReading::Missing),
-                    _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
-                }
-            }
-        }
-        deserializer.deserialize_any(GeneratedVisitor)
-    }
-}
-impl serde::Serialize for MarkScope {
-    #[allow(deprecated)]
-    fn serialize<S>(&self, serializer: S) -> std::result::Result<S::Ok, S::Error>
-    where
-        S: serde::Serializer,
-    {
-        let variant = match self {
-            Self::Unspecified => "MARK_SCOPE_UNSPECIFIED",
-            Self::Team => "MARK_SCOPE_TEAM",
-            Self::Personal => "MARK_SCOPE_PERSONAL",
-        };
-        serializer.serialize_str(variant)
-    }
-}
-impl<'de> serde::Deserialize<'de> for MarkScope {
-    #[allow(deprecated)]
-    fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
-    where
-        D: serde::Deserializer<'de>,
-    {
-        const FIELDS: &[&str] = &[
-            "MARK_SCOPE_UNSPECIFIED",
-            "MARK_SCOPE_TEAM",
-            "MARK_SCOPE_PERSONAL",
-        ];
-
-        struct GeneratedVisitor;
-
-        impl<'de> serde::de::Visitor<'de> for GeneratedVisitor {
-            type Value = MarkScope;
-
-            fn expecting(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-                write!(formatter, "expected one of: {:?}", &FIELDS)
-            }
-
-            fn visit_i64<E>(self, v: i64) -> std::result::Result<Self::Value, E>
-            where
-                E: serde::de::Error,
-            {
-                i32::try_from(v)
-                    .ok()
-                    .and_then(|x| x.try_into().ok())
-                    .ok_or_else(|| {
-                        serde::de::Error::invalid_value(serde::de::Unexpected::Signed(v), &self)
-                    })
-            }
-
-            fn visit_u64<E>(self, v: u64) -> std::result::Result<Self::Value, E>
-            where
-                E: serde::de::Error,
-            {
-                i32::try_from(v)
-                    .ok()
-                    .and_then(|x| x.try_into().ok())
-                    .ok_or_else(|| {
-                        serde::de::Error::invalid_value(serde::de::Unexpected::Unsigned(v), &self)
-                    })
-            }
-
-            fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
-            where
-                E: serde::de::Error,
-            {
-                match value {
-                    "MARK_SCOPE_UNSPECIFIED" => Ok(MarkScope::Unspecified),
-                    "MARK_SCOPE_TEAM" => Ok(MarkScope::Team),
-                    "MARK_SCOPE_PERSONAL" => Ok(MarkScope::Personal),
                     _ => Err(serde::de::Error::unknown_variant(value, FIELDS)),
                 }
             }

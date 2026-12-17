@@ -115,17 +115,6 @@ public interface MarkOrBuilder extends
   io.github.panyam.agni.v1.webapi.MarkStatus getStatus();
 
   /**
-   * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-   * @return The enum numeric value on the wire for scope.
-   */
-  int getScopeValue();
-  /**
-   * <code>.agni.v1.webapi.MarkScope scope = 7 [json_name = "scope"];</code>
-   * @return The scope.
-   */
-  io.github.panyam.agni.v1.webapi.MarkScope getScope();
-
-  /**
    * <pre>
    * acknowledgement is set on a mark anchored to a finding that acknowledges it.
    * </pre>
@@ -171,6 +160,71 @@ public interface MarkOrBuilder extends
    */
   com.google.protobuf.ByteString
       getAuthorBytes();
+
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @return A list containing the visibleTo.
+   */
+  java.util.List<java.lang.String>
+      getVisibleToList();
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @return The count of visibleTo.
+   */
+  int getVisibleToCount();
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @param index The index of the element to return.
+   * @return The visibleTo at the given index.
+   */
+  java.lang.String getVisibleTo(int index);
+  /**
+   * <pre>
+   * visible_to lists who sees the mark besides its author (agni issue 2398). An entry is "*" for
+   * everyone who can read the design, a user's subject such as "alice", or a claim their sign-in
+   * carries such as "oidc:group:hw". The author always sees their own mark.
+   *
+   * CreateMark keeps an empty list as the author alone, so a mark nobody scoped stays private. A
+   * server with no sign-in tells nobody apart, so it keeps every mark as ["*"] and refuses any
+   * other entry.
+   * </pre>
+   *
+   * <code>repeated string visible_to = 15 [json_name = "visibleTo"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the visibleTo at the given index.
+   */
+  com.google.protobuf.ByteString
+      getVisibleToBytes(int index);
 
   /**
    * <code>.google.protobuf.Timestamp create_time = 10 [json_name = "createTime"];</code>

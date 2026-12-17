@@ -19,12 +19,6 @@ class MarkStatus(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     MARK_STATUS_OPEN: _ClassVar[MarkStatus]
     MARK_STATUS_RESOLVED: _ClassVar[MarkStatus]
 
-class MarkScope(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
-    __slots__ = ()
-    MARK_SCOPE_UNSPECIFIED: _ClassVar[MarkScope]
-    MARK_SCOPE_TEAM: _ClassVar[MarkScope]
-    MARK_SCOPE_PERSONAL: _ClassVar[MarkScope]
-
 class MarkReading(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
     __slots__ = ()
     MARK_READING_UNSPECIFIED: _ClassVar[MarkReading]
@@ -34,16 +28,13 @@ class MarkReading(int, metaclass=_enum_type_wrapper.EnumTypeWrapper):
 MARK_STATUS_UNSPECIFIED: MarkStatus
 MARK_STATUS_OPEN: MarkStatus
 MARK_STATUS_RESOLVED: MarkStatus
-MARK_SCOPE_UNSPECIFIED: MarkScope
-MARK_SCOPE_TEAM: MarkScope
-MARK_SCOPE_PERSONAL: MarkScope
 MARK_READING_UNSPECIFIED: MarkReading
 MARK_READING_UNCHANGED: MarkReading
 MARK_READING_CHANGED: MarkReading
 MARK_READING_MISSING: MarkReading
 
 class Mark(_message.Message):
-    __slots__ = ("name", "design", "series", "anchor", "note", "status", "scope", "acknowledgement", "author", "create_time", "update_time", "recorded", "reading", "reading_reason")
+    __slots__ = ("name", "design", "series", "anchor", "note", "status", "acknowledgement", "author", "visible_to", "create_time", "update_time", "recorded", "reading", "reading_reason")
     class RecordedEntry(_message.Message):
         __slots__ = ("key", "value")
         KEY_FIELD_NUMBER: _ClassVar[int]
@@ -57,9 +48,9 @@ class Mark(_message.Message):
     ANCHOR_FIELD_NUMBER: _ClassVar[int]
     NOTE_FIELD_NUMBER: _ClassVar[int]
     STATUS_FIELD_NUMBER: _ClassVar[int]
-    SCOPE_FIELD_NUMBER: _ClassVar[int]
     ACKNOWLEDGEMENT_FIELD_NUMBER: _ClassVar[int]
     AUTHOR_FIELD_NUMBER: _ClassVar[int]
+    VISIBLE_TO_FIELD_NUMBER: _ClassVar[int]
     CREATE_TIME_FIELD_NUMBER: _ClassVar[int]
     UPDATE_TIME_FIELD_NUMBER: _ClassVar[int]
     RECORDED_FIELD_NUMBER: _ClassVar[int]
@@ -71,15 +62,15 @@ class Mark(_message.Message):
     anchor: MarkAnchor
     note: str
     status: MarkStatus
-    scope: MarkScope
     acknowledgement: Acknowledgement
     author: str
+    visible_to: _containers.RepeatedScalarFieldContainer[str]
     create_time: _timestamp_pb2.Timestamp
     update_time: _timestamp_pb2.Timestamp
     recorded: _containers.ScalarMap[str, str]
     reading: MarkReading
     reading_reason: str
-    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., scope: _Optional[_Union[MarkScope, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ...) -> None: ...
+    def __init__(self, name: _Optional[str] = ..., design: _Optional[str] = ..., series: _Optional[str] = ..., anchor: _Optional[_Union[MarkAnchor, _Mapping]] = ..., note: _Optional[str] = ..., status: _Optional[_Union[MarkStatus, str]] = ..., acknowledgement: _Optional[_Union[Acknowledgement, _Mapping]] = ..., author: _Optional[str] = ..., visible_to: _Optional[_Iterable[str]] = ..., create_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., update_time: _Optional[_Union[datetime.datetime, _timestamp_pb2.Timestamp, _Mapping]] = ..., recorded: _Optional[_Mapping[str, str]] = ..., reading: _Optional[_Union[MarkReading, str]] = ..., reading_reason: _Optional[str] = ...) -> None: ...
 
 class MarkAnchor(_message.Message):
     __slots__ = ("component", "pin", "net", "finding")

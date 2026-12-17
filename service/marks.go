@@ -3,6 +3,8 @@ package service
 import (
 	"context"
 	"fmt"
+	"slices"
+	"strings"
 
 	"github.com/panyam/agni/core/check"
 	"github.com/panyam/agni/core/marks"
@@ -93,9 +95,45 @@ func anchorFields(m check.Model, a *webapi.MarkAnchor) (map[string]string, bool,
 	return nil, false, fmt.Errorf("%w: a mark needs an anchor: a component, a pin, a net or a finding", ErrInvalidArgument)
 }
 
-// visible reports whether the caller may see m. A personal mark shows to its author alone.
+// visible reports whether the caller may see m: they made it, or an entry of its visible_to names
+// everyone, their subject or one of their claims (agni issue 2398).
 func visible(ctx context.Context, m *webapi.Mark) bool {
-	return m.GetScope() != webapi.MarkScope_MARK_SCOPE_PERSONAL || m.GetAuthor() == CallerFrom(ctx).Subject
+	c := CallerFrom(ctx)
+	if c.Subject != "" && m.GetAuthor() == c.Subject {
+		return true
+	}
+	for _, v := range m.GetVisibleTo() {
+		if v == "*" || (c.Subject != "" && v == c.Subject) || slices.Contains(c.Claims, v) {
+			return true
+		}
+	}
+	return false
+}
+
+// visibleTo is the visible_to CreateMark keeps for a mark the caller asked to show to want. An empty
+// list is the author alone. A server with no sign-in keeps every mark as ["*"], and refuses any
+// other entry, since it cannot tell its readers apart.
+func visibleTo(caller Caller, want []string) ([]string, error) {
+	for _, v := range want {
+		if v == "" || (v != "*" && strings.Contains(v, "*")) {
+			return nil, fmt.Errorf("%w: visible_to holds %q; an entry is \"*\", a user or a claim such as oidc:group:hw", ErrInvalidArgument, v)
+		}
+	}
+	if caller.Subject == "" {
+		if len(want) == 0 || (len(want) == 1 && want[0] == "*") {
+			return []string{"*"}, nil
+		}
+		return nil, fmt.Errorf("%w: this server signs nobody in, so a mark shows to everyone; visible_to %q needs a server with sign-in", ErrInvalidArgument, want)
+	}
+	if len(want) == 0 {
+		return []string{caller.Subject}, nil
+	}
+	if slices.Contains(want, "*") {
+		return []string{"*"}, nil
+	}
+	out := slices.Clone(want)
+	slices.Sort(out)
+	return slices.Compact(out), nil
 }
 
 // ListMarks returns the marks on the snapshot's series, each read against the snapshot's design.
@@ -156,18 +194,17 @@ func (s *MarkService) get(ctx context.Context, store MarkStore, name string) (*w
 	return m, nil
 }
 
-// CreateMark records the anchor on the snapshot's design and keeps the mark. A personal mark comes
-// with agni issue 2398, so this keeps team marks only.
+// CreateMark records the anchor on the snapshot's design and keeps the mark, shown to the visible_to
+// that visibleTo settles.
 func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequest) (*webapi.Mark, error) {
 	store, err := s.marks()
 	if err != nil {
 		return nil, err
 	}
 	in := req.GetMark()
-	switch in.GetScope() {
-	case webapi.MarkScope_MARK_SCOPE_UNSPECIFIED, webapi.MarkScope_MARK_SCOPE_TEAM:
-	default:
-		return nil, fmt.Errorf("%w: a personal mark comes with agni issue 2398; this server keeps team marks", ErrInvalidArgument)
+	audience, err := visibleTo(CallerFrom(ctx), in.GetVisibleTo())
+	if err != nil {
+		return nil, err
 	}
 	if in.GetAcknowledgement() != nil && in.GetAnchor().GetFinding() == nil {
 		return nil, fmt.Errorf("%w: only a mark on a finding acknowledges it", ErrInvalidArgument)
@@ -193,7 +230,7 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 		Anchor:          in.GetAnchor(),
 		Note:            in.GetNote(),
 		Status:          webapi.MarkStatus_MARK_STATUS_OPEN,
-		Scope:           webapi.MarkScope_MARK_SCOPE_TEAM,
+		VisibleTo:       audience,
 		Acknowledgement: in.GetAcknowledgement(),
 		Author:          CallerFrom(ctx).Subject,
 		CreateTime:      now,
