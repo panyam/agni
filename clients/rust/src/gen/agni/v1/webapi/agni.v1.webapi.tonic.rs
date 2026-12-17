@@ -4477,6 +4477,29 @@ pub mod pack_draft_service_client {
                 );
             self.inner.unary(req, path, codec).await
         }
+        pub async fn render_pack(
+            &mut self,
+            request: impl tonic::IntoRequest<super::RenderPackRequest>,
+        ) -> std::result::Result<tonic::Response<super::RenderedPack>, tonic::Status> {
+            self.inner
+                .ready()
+                .await
+                .map_err(|e| {
+                    tonic::Status::unknown(
+                        format!("Service was not ready: {}", e.into()),
+                    )
+                })?;
+            let codec = tonic_prost::ProstCodec::default();
+            let path = http::uri::PathAndQuery::from_static(
+                "/agni.v1.webapi.PackDraftService/RenderPack",
+            );
+            let mut req = request.into_request();
+            req.extensions_mut()
+                .insert(
+                    GrpcMethod::new("agni.v1.webapi.PackDraftService", "RenderPack"),
+                );
+            self.inner.unary(req, path, codec).await
+        }
     }
 }
 /// Generated client implementations.

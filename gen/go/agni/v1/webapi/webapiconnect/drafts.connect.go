@@ -55,6 +55,9 @@ const (
 	// PackDraftServiceCommitPackDraftProcedure is the fully-qualified name of the PackDraftService's
 	// CommitPackDraft RPC.
 	PackDraftServiceCommitPackDraftProcedure = "/agni.v1.webapi.PackDraftService/CommitPackDraft"
+	// PackDraftServiceRenderPackProcedure is the fully-qualified name of the PackDraftService's
+	// RenderPack RPC.
+	PackDraftServiceRenderPackProcedure = "/agni.v1.webapi.PackDraftService/RenderPack"
 )
 
 // PackDraftServiceClient is a client for the agni.v1.webapi.PackDraftService service.
@@ -79,6 +82,10 @@ type PackDraftServiceClient interface {
 	// changed stops the commit as FAILED_PRECONDITION naming the part. A linked pack is never written:
 	// the response carries the pack as YAML for its repo. A committed draft is deleted.
 	CommitPackDraft(context.Context, *webapi.CommitPackDraftRequest) (*webapi.CommitPackDraftResponse, error)
+	// RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+	// holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+	// file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+	RenderPack(context.Context, *webapi.RenderPackRequest) (*webapi.RenderedPack, error)
 }
 
 // NewPackDraftServiceClient constructs a client for the agni.v1.webapi.PackDraftService service. By
@@ -134,6 +141,12 @@ func NewPackDraftServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(packDraftServiceMethods.ByName("CommitPackDraft")),
 			connect.WithClientOptions(opts...),
 		),
+		renderPack: connect.NewClient[webapi.RenderPackRequest, webapi.RenderedPack](
+			httpClient,
+			baseURL+PackDraftServiceRenderPackProcedure,
+			connect.WithSchema(packDraftServiceMethods.ByName("RenderPack")),
+			connect.WithClientOptions(opts...),
+		),
 	}
 }
 
@@ -146,6 +159,7 @@ type packDraftServiceClient struct {
 	deletePackDraft *connect.Client[webapi.DeletePackDraftRequest, emptypb.Empty]
 	tryPackDraft    *connect.Client[webapi.TryPackDraftRequest, webapi.Operation]
 	commitPackDraft *connect.Client[webapi.CommitPackDraftRequest, webapi.CommitPackDraftResponse]
+	renderPack      *connect.Client[webapi.RenderPackRequest, webapi.RenderedPack]
 }
 
 // CreatePackDraft calls agni.v1.webapi.PackDraftService.CreatePackDraft.
@@ -211,6 +225,15 @@ func (c *packDraftServiceClient) CommitPackDraft(ctx context.Context, req *webap
 	return nil, err
 }
 
+// RenderPack calls agni.v1.webapi.PackDraftService.RenderPack.
+func (c *packDraftServiceClient) RenderPack(ctx context.Context, req *webapi.RenderPackRequest) (*webapi.RenderedPack, error) {
+	response, err := c.renderPack.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
 // PackDraftServiceHandler is an implementation of the agni.v1.webapi.PackDraftService service.
 type PackDraftServiceHandler interface {
 	// CreatePackDraft keeps a new draft of the pack parent names, based on the pack as it is now. The
@@ -233,6 +256,10 @@ type PackDraftServiceHandler interface {
 	// changed stops the commit as FAILED_PRECONDITION naming the part. A linked pack is never written:
 	// the response carries the pack as YAML for its repo. A committed draft is deleted.
 	CommitPackDraft(context.Context, *webapi.CommitPackDraftRequest) (*webapi.CommitPackDraftResponse, error)
+	// RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+	// holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+	// file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+	RenderPack(context.Context, *webapi.RenderPackRequest) (*webapi.RenderedPack, error)
 }
 
 // NewPackDraftServiceHandler builds an HTTP handler from the service implementation. It returns the
@@ -284,6 +311,12 @@ func NewPackDraftServiceHandler(svc PackDraftServiceHandler, opts ...connect.Han
 		connect.WithSchema(packDraftServiceMethods.ByName("CommitPackDraft")),
 		connect.WithHandlerOptions(opts...),
 	)
+	packDraftServiceRenderPackHandler := connect.NewUnaryHandlerSimple(
+		PackDraftServiceRenderPackProcedure,
+		svc.RenderPack,
+		connect.WithSchema(packDraftServiceMethods.ByName("RenderPack")),
+		connect.WithHandlerOptions(opts...),
+	)
 	return "/agni.v1.webapi.PackDraftService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
 		case PackDraftServiceCreatePackDraftProcedure:
@@ -300,6 +333,8 @@ func NewPackDraftServiceHandler(svc PackDraftServiceHandler, opts ...connect.Han
 			packDraftServiceTryPackDraftHandler.ServeHTTP(w, r)
 		case PackDraftServiceCommitPackDraftProcedure:
 			packDraftServiceCommitPackDraftHandler.ServeHTTP(w, r)
+		case PackDraftServiceRenderPackProcedure:
+			packDraftServiceRenderPackHandler.ServeHTTP(w, r)
 		default:
 			http.NotFound(w, r)
 		}
@@ -335,4 +370,8 @@ func (UnimplementedPackDraftServiceHandler) TryPackDraft(context.Context, *webap
 
 func (UnimplementedPackDraftServiceHandler) CommitPackDraft(context.Context, *webapi.CommitPackDraftRequest) (*webapi.CommitPackDraftResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackDraftService.CommitPackDraft is not implemented"))
+}
+
+func (UnimplementedPackDraftServiceHandler) RenderPack(context.Context, *webapi.RenderPackRequest) (*webapi.RenderedPack, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.webapi.PackDraftService.RenderPack is not implemented"))
 }

@@ -239,6 +239,37 @@ public final class PackDraftServiceGrpc {
     return getCommitPackDraftMethod;
   }
 
+  private static volatile io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderPackRequest,
+      io.github.panyam.agni.v1.webapi.RenderedPack> getRenderPackMethod;
+
+  @io.grpc.stub.annotations.RpcMethod(
+      fullMethodName = SERVICE_NAME + '/' + "RenderPack",
+      requestType = io.github.panyam.agni.v1.webapi.RenderPackRequest.class,
+      responseType = io.github.panyam.agni.v1.webapi.RenderedPack.class,
+      methodType = io.grpc.MethodDescriptor.MethodType.UNARY)
+  public static io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderPackRequest,
+      io.github.panyam.agni.v1.webapi.RenderedPack> getRenderPackMethod() {
+    io.grpc.MethodDescriptor<io.github.panyam.agni.v1.webapi.RenderPackRequest, io.github.panyam.agni.v1.webapi.RenderedPack> getRenderPackMethod;
+    if ((getRenderPackMethod = PackDraftServiceGrpc.getRenderPackMethod) == null) {
+      synchronized (PackDraftServiceGrpc.class) {
+        if ((getRenderPackMethod = PackDraftServiceGrpc.getRenderPackMethod) == null) {
+          PackDraftServiceGrpc.getRenderPackMethod = getRenderPackMethod =
+              io.grpc.MethodDescriptor.<io.github.panyam.agni.v1.webapi.RenderPackRequest, io.github.panyam.agni.v1.webapi.RenderedPack>newBuilder()
+              .setType(io.grpc.MethodDescriptor.MethodType.UNARY)
+              .setFullMethodName(generateFullMethodName(SERVICE_NAME, "RenderPack"))
+              .setSampledToLocalTracing(true)
+              .setRequestMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenderPackRequest.getDefaultInstance()))
+              .setResponseMarshaller(io.grpc.protobuf.ProtoUtils.marshaller(
+                  io.github.panyam.agni.v1.webapi.RenderedPack.getDefaultInstance()))
+              .setSchemaDescriptor(new PackDraftServiceMethodDescriptorSupplier("RenderPack"))
+              .build();
+        }
+      }
+    }
+    return getRenderPackMethod;
+  }
+
   /**
    * Creates a new async stub that supports all call types for the service
    */
@@ -383,6 +414,18 @@ public final class PackDraftServiceGrpc {
         io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.CommitPackDraftResponse> responseObserver) {
       io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getCommitPackDraftMethod(), responseObserver);
     }
+
+    /**
+     * <pre>
+     * RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+     * holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+     * file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+     * </pre>
+     */
+    default void renderPack(io.github.panyam.agni.v1.webapi.RenderPackRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack> responseObserver) {
+      io.grpc.stub.ServerCalls.asyncUnimplementedUnaryCall(getRenderPackMethod(), responseObserver);
+    }
   }
 
   /**
@@ -510,6 +553,19 @@ public final class PackDraftServiceGrpc {
       io.grpc.stub.ClientCalls.asyncUnaryCall(
           getChannel().newCall(getCommitPackDraftMethod(), getCallOptions()), request, responseObserver);
     }
+
+    /**
+     * <pre>
+     * RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+     * holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+     * file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public void renderPack(io.github.panyam.agni.v1.webapi.RenderPackRequest request,
+        io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack> responseObserver) {
+      io.grpc.stub.ClientCalls.asyncUnaryCall(
+          getChannel().newCall(getRenderPackMethod(), getCallOptions()), request, responseObserver);
+    }
   }
 
   /**
@@ -609,6 +665,18 @@ public final class PackDraftServiceGrpc {
       return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
           getChannel(), getCommitPackDraftMethod(), getCallOptions(), request);
     }
+
+    /**
+     * <pre>
+     * RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+     * holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+     * file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenderedPack renderPack(io.github.panyam.agni.v1.webapi.RenderPackRequest request) throws io.grpc.StatusException {
+      return io.grpc.stub.ClientCalls.blockingV2UnaryCall(
+          getChannel(), getRenderPackMethod(), getCallOptions(), request);
+    }
   }
 
   /**
@@ -707,6 +775,18 @@ public final class PackDraftServiceGrpc {
     public io.github.panyam.agni.v1.webapi.CommitPackDraftResponse commitPackDraft(io.github.panyam.agni.v1.webapi.CommitPackDraftRequest request) {
       return io.grpc.stub.ClientCalls.blockingUnaryCall(
           getChannel(), getCommitPackDraftMethod(), getCallOptions(), request);
+    }
+
+    /**
+     * <pre>
+     * RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+     * holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+     * file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public io.github.panyam.agni.v1.webapi.RenderedPack renderPack(io.github.panyam.agni.v1.webapi.RenderPackRequest request) {
+      return io.grpc.stub.ClientCalls.blockingUnaryCall(
+          getChannel(), getRenderPackMethod(), getCallOptions(), request);
     }
   }
 
@@ -814,6 +894,19 @@ public final class PackDraftServiceGrpc {
       return io.grpc.stub.ClientCalls.futureUnaryCall(
           getChannel().newCall(getCommitPackDraftMethod(), getCallOptions()), request);
     }
+
+    /**
+     * <pre>
+     * RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+     * holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+     * file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+     * </pre>
+     */
+    public com.google.common.util.concurrent.ListenableFuture<io.github.panyam.agni.v1.webapi.RenderedPack> renderPack(
+        io.github.panyam.agni.v1.webapi.RenderPackRequest request) {
+      return io.grpc.stub.ClientCalls.futureUnaryCall(
+          getChannel().newCall(getRenderPackMethod(), getCallOptions()), request);
+    }
   }
 
   private static final int METHODID_CREATE_PACK_DRAFT = 0;
@@ -823,6 +916,7 @@ public final class PackDraftServiceGrpc {
   private static final int METHODID_DELETE_PACK_DRAFT = 4;
   private static final int METHODID_TRY_PACK_DRAFT = 5;
   private static final int METHODID_COMMIT_PACK_DRAFT = 6;
+  private static final int METHODID_RENDER_PACK = 7;
 
   private static final class MethodHandlers<Req, Resp> implements
       io.grpc.stub.ServerCalls.UnaryMethod<Req, Resp>,
@@ -868,6 +962,10 @@ public final class PackDraftServiceGrpc {
         case METHODID_COMMIT_PACK_DRAFT:
           serviceImpl.commitPackDraft((io.github.panyam.agni.v1.webapi.CommitPackDraftRequest) request,
               (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.CommitPackDraftResponse>) responseObserver);
+          break;
+        case METHODID_RENDER_PACK:
+          serviceImpl.renderPack((io.github.panyam.agni.v1.webapi.RenderPackRequest) request,
+              (io.grpc.stub.StreamObserver<io.github.panyam.agni.v1.webapi.RenderedPack>) responseObserver);
           break;
         default:
           throw new AssertionError();
@@ -936,6 +1034,13 @@ public final class PackDraftServiceGrpc {
               io.github.panyam.agni.v1.webapi.CommitPackDraftRequest,
               io.github.panyam.agni.v1.webapi.CommitPackDraftResponse>(
                 service, METHODID_COMMIT_PACK_DRAFT)))
+        .addMethod(
+          getRenderPackMethod(),
+          io.grpc.stub.ServerCalls.asyncUnaryCall(
+            new MethodHandlers<
+              io.github.panyam.agni.v1.webapi.RenderPackRequest,
+              io.github.panyam.agni.v1.webapi.RenderedPack>(
+                service, METHODID_RENDER_PACK)))
         .build();
   }
 
@@ -991,6 +1096,7 @@ public final class PackDraftServiceGrpc {
               .addMethod(getDeletePackDraftMethod())
               .addMethod(getTryPackDraftMethod())
               .addMethod(getCommitPackDraftMethod())
+              .addMethod(getRenderPackMethod())
               .build();
         }
       }

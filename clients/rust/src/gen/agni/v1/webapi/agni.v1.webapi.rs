@@ -6272,6 +6272,15 @@ pub struct CommitPackDraftRequest {
     pub name: ::prost::alloc::string::String,
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct RenderPackRequest {
+    /// "lexicons/{lexicon}", or another kind's resource name
+    #[prost(string, tag="1")]
+    pub name: ::prost::alloc::string::String,
+    /// "{name}/drafts/{draft}"; empty renders the pack as it is
+    #[prost(string, tag="2")]
+    pub draft: ::prost::alloc::string::String,
+}
+#[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CommitPackDraftResponse {
     /// pack names the pack the draft changed.
     #[prost(string, tag="1")]

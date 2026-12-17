@@ -47,6 +47,10 @@ service PackDraftService {
   // changed stops the commit as FAILED_PRECONDITION naming the part. A linked pack is never written:
   // the response carries the pack as YAML for its repo. A committed draft is deleted.
   rpc CommitPackDraft(CommitPackDraftRequest) returns (CommitPackDraftResponse);
+  // RenderPack writes a lexicon, a BOM mapping, a part list or a rule set as the project.yaml that
+  // holds it, as its draft leaves it when one is named (agni issue 2692). agni config push reads that
+  // file back. A symbol pack and a module have no yaml form, so they are FAILED_PRECONDITION.
+  rpc RenderPack(RenderPackRequest) returns (RenderedPack);
 }
 
 // PackDraft is a pack's change, kept until it is committed or deleted.
@@ -168,6 +172,11 @@ message TryPackDraftRequest {
 
 message CommitPackDraftRequest {
   string name = 1;
+}
+
+message RenderPackRequest {
+  string name = 1; // "lexicons/{lexicon}", or another kind's resource name
+  string draft = 2; // "{name}/drafts/{draft}"; empty renders the pack as it is
 }
 
 message CommitPackDraftResponse {
