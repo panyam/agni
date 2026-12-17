@@ -21,13 +21,23 @@ type MarkService struct {
 	checks *CheckService
 	store  MarkStore
 	now    func() *timestamppb.Timestamp
+	// listCap and seriesCap bound how many marks one list and one series hold. A CSV import makes one
+	// CreateMark per row, so the caps keep a bad file from filling the store (agni issue 2174).
+	listCap, seriesCap int
 }
+
+// The caps NewMarkService sets: past 2,000 marks in a list, or 10,000 on a series, CreateMark is
+// RESOURCE_EXHAUSTED.
+const (
+	MarkListCap   = 2000
+	MarkSeriesCap = 10000
+)
 
 // NewMarkService returns the mark resources over checks' loader and projects, kept in store. A nil
 // store makes every method FAILED_PRECONDITION, as a server with no --store has nowhere to keep
 // marks.
 func NewMarkService(checks *CheckService, store MarkStore) *MarkService {
-	return &MarkService{checks: checks, store: store, now: timestamppb.Now}
+	return &MarkService{checks: checks, store: store, now: timestamppb.Now, listCap: MarkListCap, seriesCap: MarkSeriesCap}
 }
 
 func (s *MarkService) marks() (MarkStore, error) {
@@ -175,8 +185,14 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 	if f := in.GetAnchor().GetFinding(); f != nil && (f.GetVerdictId() == "" || f.GetSubject().GetKind() == "") {
 		return nil, fmt.Errorf("%w: a mark on a finding needs its verdict id and its subject", ErrInvalidArgument)
 	}
+	if in.GetList() != "" && in.GetAcknowledgement() != nil {
+		return nil, fmt.Errorf("%w: an acknowledgement belongs to no list; the Checks panel shows it", ErrInvalidArgument)
+	}
 	o, err := s.open(ctx, req.GetSnapshot())
 	if err != nil {
+		return nil, err
+	}
+	if err := s.underCaps(ctx, store, o.series, in.GetList()); err != nil {
 		return nil, err
 	}
 	fields, found, err := anchorFields(o.model, in.GetAnchor())
@@ -199,8 +215,30 @@ func (s *MarkService) CreateMark(ctx context.Context, req *webapi.CreateMarkRequ
 		CreateTime:      now,
 		UpdateTime:      now,
 		Recorded:        fields,
+		List:            in.GetList(),
 	}
 	return store.Create(ctx, SeriesKey(o.series), m)
+}
+
+// underCaps refuses one more mark in list once the list or the series already holds its cap.
+func (s *MarkService) underCaps(ctx context.Context, store MarkStore, series, list string) error {
+	all, err := store.List(ctx, SeriesKey(series))
+	if err != nil {
+		return err
+	}
+	if len(all) >= s.seriesCap {
+		return fmt.Errorf("%w: %s already holds %d marks, the most one series keeps", ErrResourceExhausted, series, s.seriesCap)
+	}
+	n := 0
+	for _, m := range all {
+		if m.GetList() == list {
+			n++
+		}
+	}
+	if n >= s.listCap {
+		return fmt.Errorf("%w: list %q already holds %d marks, the most one list keeps", ErrResourceExhausted, list, s.listCap)
+	}
+	return nil
 }
 
 // UpdateMark changes the fields update_mask names: note, status or acknowledgement.reason.

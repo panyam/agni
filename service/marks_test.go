@@ -123,3 +123,45 @@ func TestMarksWithNoStoreAreAFailedPrecondition(t *testing.T) {
 		t.Errorf("ListMarks with no store answered %v, want FAILED_PRECONDITION", err)
 	}
 }
+
+func TestAMarkKeepsItsList(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	ctx := context.Background()
+	m, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: &webapi.Mark{List: "bring-up", Note: "ran hot", Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Component{Component: "U1"}}}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	got, err := svc.GetMark(ctx, &webapi.GetMarkRequest{Name: m.GetName()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got.GetList() != "bring-up" {
+		t.Errorf("the mark reads back in list %q, want bring-up", got.GetList())
+	}
+	in := ack("bulk-cap:(net:VBUS)", "net", "VBUS", "r")
+	in.List = "bring-up"
+	if _, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: in}); !errors.Is(err, ErrInvalidArgument) {
+		t.Errorf("an acknowledgement in a list gave %v, want ErrInvalidArgument", err)
+	}
+}
+
+// A CSV import makes one CreateMark per row, so the caps keep a bad file from filling the store.
+func TestMarksPastTheirCapsAreRefused(t *testing.T) {
+	svc, snap := markFixture(t, NewMemMarkStore())
+	svc.listCap, svc.seriesCap = 2, 3
+	ctx := context.Background()
+	create := func(list string) error {
+		_, err := svc.CreateMark(ctx, &webapi.CreateMarkRequest{Snapshot: snap, Mark: &webapi.Mark{List: list, Anchor: &webapi.MarkAnchor{Kind: &webapi.MarkAnchor_Net{Net: "GND"}}}})
+		return err
+	}
+	for i, c := range []struct {
+		list string
+		want error
+	}{
+		{"a", nil}, {"a", nil}, {"a", ErrResourceExhausted}, {"b", nil}, {"c", ErrResourceExhausted},
+	} {
+		if err := create(c.list); !errors.Is(err, c.want) {
+			t.Errorf("create %d in list %q: %v, want %v", i+1, c.list, err, c.want)
+		}
+	}
+}
