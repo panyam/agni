@@ -49,6 +49,8 @@ const servedFields: Record<string, string> = {
   "{{ .EmbedOrigins }}": "",
   "{{ .ViewerRooms }}": "",
   "{{ .BoardLayers }}": "",
+  "{{ .Person }}": "",
+  "{{ .Groups }}": "",
   "{{ .DesignKey }}": "",
   "{{ .DatasheetsURL }}": "",
   // An unbranded server's page: no logo, and agni's own name (agni issue 1986).

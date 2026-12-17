@@ -21,6 +21,8 @@ const servedFields: Record<string, string> = {
   "{{ .EmbedOrigins }}": "",
   "{{ .ViewerRooms }}": "",
   "{{ .BoardLayers }}": "",
+  "{{ .Person }}": "",
+  "{{ .Groups }}": "",
   "{{ .DesignKey }}": "",
   "{{ .DatasheetsURL }}": "",
   '{{ if .BrandLogo }}<img class="brand-logo" src="{{ .BrandLogo }}" alt="" />{{ end }}': "",

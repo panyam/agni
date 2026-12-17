@@ -357,6 +357,30 @@ func TestViewerPageCarriesItsBoardLayers(t *testing.T) {
 	}
 }
 
+// TestViewerPageNamesItsSignedInPersonAndGroups checks that the shell names the caller and their
+// sign-in claims, so the acknowledge form can offer a mark to them alone or to a group, and names
+// nobody on a server with no sign-in (agni issue 2398).
+func TestViewerPageNamesItsSignedInPersonAndGroups(t *testing.T) {
+	mux := http.NewServeMux()
+	registerPages(newPageApp(filepath.Join("..", "..", "web"), &serveApp{}), mux)
+	for _, c := range []struct {
+		caller service.Caller
+		want   []string
+	}{
+		{service.Caller{}, []string{`data-person=""`, `data-groups=""`}},
+		{service.Caller{Subject: "carol", Claims: []string{"oidc:group:hw", "github:org:acme"}}, []string{`data-person="carol"`, `data-groups="oidc:group:hw github:org:acme"`}},
+	} {
+		req := httptest.NewRequest(http.MethodGet, "/mounts/tut/boards/gateway/view", nil)
+		rec := httptest.NewRecorder()
+		mux.ServeHTTP(rec, req.WithContext(service.WithCaller(req.Context(), c.caller)))
+		for _, w := range c.want {
+			if !strings.Contains(rec.Body.String(), w) {
+				t.Errorf("caller %q: the shell does not carry %s", c.caller.Subject, w)
+			}
+		}
+	}
+}
+
 func TestServeRefusesAnUnknownBoardLayers(t *testing.T) {
 	cmd := rootCmd()
 	cmd.SetArgs([]string{"serve", "--board-layers", "front", "--addr", "192.0.2.1:0"})

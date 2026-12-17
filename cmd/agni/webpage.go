@@ -112,12 +112,28 @@ type ViewerPage struct {
 	// as X-Agni-Design with every request, its first included, so a router in front of several
 	// servers sends them all to the one reading the design. Empty sends no header.
 	DesignKey string
+	// Person is the signed-in caller's subject, and Groups their sign-in claims joined by spaces, such
+	// as "oidc:group:hw github:org:acme" (agni issue 2398). The acknowledge form offers a mark to the
+	// caller alone or to one of their groups from them. Both are empty on a server with no sign-in,
+	// and the form then offers no choice, since such a server keeps every mark for everyone.
+	Person string
+	Groups string
+}
+
+// signedIn sets the page's Person and Groups from the request's caller.
+func (p *ViewerPage) signedIn(r *http.Request) {
+	c := service.CallerFrom(r.Context())
+	p.Person = c.Subject
+	if c.Subject != "" {
+		p.Groups = strings.Join(c.Claims, " ")
+	}
 }
 
 // Load populates the page before render. The shell is static and per-file data arrives over
 // the Connect API, so there is nothing to fetch here yet.
 func (p *ViewerPage) Load(r *http.Request, w http.ResponseWriter, app *goal.App[*serveApp]) (error, bool) {
 	p.fill(app.Context)
+	p.signedIn(r)
 	p.DesignKey = app.Context.pageDesignKey(r)
 	p.Title = p.BrandName + " viewer"
 	return nil, false
