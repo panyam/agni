@@ -87,6 +87,15 @@ func TestAgnidsResolvesAPartFromItsDocIR(t *testing.T) {
 	if cited != 2 || resp.GetRefused() != 0 {
 		t.Errorf("%d derived candidates and %d refused, want 2 and 0", cited, resp.GetRefused())
 	}
+
+	// The workbench asks the same corpus for the run's manifest, to show its gaps (agni issue 1212).
+	run, err := ds.GetDerivation(context.Background(), &dsapi.GetDerivationRequest{Uri: doc, Mpn: "LM1117"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !run.GetExtracted() || !run.GetDerives() || run.GetManifest().GetParametersEmitted() == 0 {
+		t.Errorf("GetDerivation(LM1117) = %v; want a derived run with parameters", run)
+	}
 }
 
 // A recipe folder that does not load fails the start, by file.

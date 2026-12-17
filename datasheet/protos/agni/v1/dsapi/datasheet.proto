@@ -5,6 +5,7 @@ package agni.v1.dsapi;
 option go_package = "github.com/panyam/agni/datasheet/gen/go/agni/v1/dsapi";
 
 import "agni/v1/candidate/candidate.proto";
+import "agni/v1/derive/derive.proto";
 import "agni/v1/doc/doc.proto";
 import "agni/v1/param/listing.proto";
 import "agni/v1/param/param.proto";
@@ -43,6 +44,14 @@ service DatasheetService {
   // offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
   // written.
   rpc ProposeCandidates(ProposeCandidatesRequest) returns (ProposeCandidatesResponse);
+
+  // GetDerivation runs the corpus's recipes over one datasheet's doc-IR and returns the run's
+  // manifest (agni issue 1212). Its gaps say what the run saw and did not extract, such as a table
+  // no recipe classifies, so a person tuning a recipe sees them beside the document. The run is
+  // made on each call from the current recipes and patches, and nothing is written. A datasheet
+  // with no doc-IR answers extracted=false, and a server whose corpus does not derive answers
+  // derives=false, each with no manifest.
+  rpc GetDerivation(GetDerivationRequest) returns (GetDerivationResponse);
 
   // DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
   // and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
@@ -351,6 +360,26 @@ message ProposeCandidatesResponse {
   repeated ProposedCandidate candidates = 2;
   // refused counts the proposals that failed the citation check.
   int32 refused = 3;
+}
+
+message GetDerivationRequest {
+  // uri names the datasheet PDF, as GetDocument takes it.
+  string uri = 1;
+  // datasheet names a pushed datasheet, "datasheets/{sha256}", in place of uri. Give one of the two.
+  string datasheet = 2;
+  // mpn is the part the run derives for. The corpus listing's row for it gives the document's
+  // number and revision. Empty runs for the doc-IR's title, and then the manifest has an
+  // unidentified-document gap.
+  string mpn = 3;
+}
+
+message GetDerivationResponse {
+  // extracted is false when the datasheet has no doc-IR yet.
+  bool extracted = 1;
+  // derives is false when this server's corpus runs no recipes, such as one started without
+  // --recipes.
+  bool derives = 2;
+  agni.v1.derive.RunManifest manifest = 3;
 }
 
 // ProposedCandidate is a candidate with the row it becomes when a person accepts it. The row is not

@@ -39,6 +39,9 @@ const (
 	// DatasheetServiceProposeCandidatesProcedure is the fully-qualified name of the DatasheetService's
 	// ProposeCandidates RPC.
 	DatasheetServiceProposeCandidatesProcedure = "/agni.v1.dsapi.DatasheetService/ProposeCandidates"
+	// DatasheetServiceGetDerivationProcedure is the fully-qualified name of the DatasheetService's
+	// GetDerivation RPC.
+	DatasheetServiceGetDerivationProcedure = "/agni.v1.dsapi.DatasheetService/GetDerivation"
 	// DatasheetServiceGetDraftProcedure is the fully-qualified name of the DatasheetService's GetDraft
 	// RPC.
 	DatasheetServiceGetDraftProcedure = "/agni.v1.dsapi.DatasheetService/GetDraft"
@@ -79,6 +82,13 @@ type DatasheetServiceClient interface {
 	// offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
 	// written.
 	ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error)
+	// GetDerivation runs the corpus's recipes over one datasheet's doc-IR and returns the run's
+	// manifest (agni issue 1212). Its gaps say what the run saw and did not extract, such as a table
+	// no recipe classifies, so a person tuning a recipe sees them beside the document. The run is
+	// made on each call from the current recipes and patches, and nothing is written. A datasheet
+	// with no doc-IR answers extracted=false, and a server whose corpus does not derive answers
+	// derives=false, each with no manifest.
+	GetDerivation(context.Context, *dsapi.GetDerivationRequest) (*dsapi.GetDerivationResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -153,6 +163,12 @@ func NewDatasheetServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(datasheetServiceMethods.ByName("ProposeCandidates")),
 			connect.WithClientOptions(opts...),
 		),
+		getDerivation: connect.NewClient[dsapi.GetDerivationRequest, dsapi.GetDerivationResponse](
+			httpClient,
+			baseURL+DatasheetServiceGetDerivationProcedure,
+			connect.WithSchema(datasheetServiceMethods.ByName("GetDerivation")),
+			connect.WithClientOptions(opts...),
+		),
 		getDraft: connect.NewClient[dsapi.GetDraftRequest, dsapi.GetDraftResponse](
 			httpClient,
 			baseURL+DatasheetServiceGetDraftProcedure,
@@ -208,6 +224,7 @@ func NewDatasheetServiceClient(httpClient connect.HTTPClient, baseURL string, op
 type datasheetServiceClient struct {
 	getDocument       *connect.Client[dsapi.GetDocumentRequest, dsapi.GetDocumentResponse]
 	proposeCandidates *connect.Client[dsapi.ProposeCandidatesRequest, dsapi.ProposeCandidatesResponse]
+	getDerivation     *connect.Client[dsapi.GetDerivationRequest, dsapi.GetDerivationResponse]
 	getDraft          *connect.Client[dsapi.GetDraftRequest, dsapi.GetDraftResponse]
 	listDrafts        *connect.Client[dsapi.ListDraftsRequest, dsapi.ListDraftsResponse]
 	saveDraft         *connect.Client[dsapi.SaveDraftRequest, dsapi.SaveDraftResponse]
@@ -230,6 +247,15 @@ func (c *datasheetServiceClient) GetDocument(ctx context.Context, req *dsapi.Get
 // ProposeCandidates calls agni.v1.dsapi.DatasheetService.ProposeCandidates.
 func (c *datasheetServiceClient) ProposeCandidates(ctx context.Context, req *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
 	response, err := c.proposeCandidates.CallUnary(ctx, connect.NewRequest(req))
+	if response != nil {
+		return response.Msg, err
+	}
+	return nil, err
+}
+
+// GetDerivation calls agni.v1.dsapi.DatasheetService.GetDerivation.
+func (c *datasheetServiceClient) GetDerivation(ctx context.Context, req *dsapi.GetDerivationRequest) (*dsapi.GetDerivationResponse, error) {
+	response, err := c.getDerivation.CallUnary(ctx, connect.NewRequest(req))
 	if response != nil {
 		return response.Msg, err
 	}
@@ -322,6 +348,13 @@ type DatasheetServiceHandler interface {
 	// offered. A datasheet with no doc-IR yet answers extracted=false and no candidates. Nothing is
 	// written.
 	ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error)
+	// GetDerivation runs the corpus's recipes over one datasheet's doc-IR and returns the run's
+	// manifest (agni issue 1212). Its gaps say what the run saw and did not extract, such as a table
+	// no recipe classifies, so a person tuning a recipe sees them beside the document. The run is
+	// made on each call from the current recipes and patches, and nothing is written. A datasheet
+	// with no doc-IR answers extracted=false, and a server whose corpus does not derive answers
+	// derives=false, each with no manifest.
+	GetDerivation(context.Context, *dsapi.GetDerivationRequest) (*dsapi.GetDerivationResponse, error)
 	// DRAFTS (agni issue 749). A draft is the editing copy of one part's PartSpec, keyed by its MPN,
 	// and it cites the datasheets it was transcribed from. It is saved unvalidated on every edit, so
 	// work is never lost. No check ever reads a draft. Readers see only PUBLISHED specs, through the
@@ -392,6 +425,12 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 		connect.WithSchema(datasheetServiceMethods.ByName("ProposeCandidates")),
 		connect.WithHandlerOptions(opts...),
 	)
+	datasheetServiceGetDerivationHandler := connect.NewUnaryHandlerSimple(
+		DatasheetServiceGetDerivationProcedure,
+		svc.GetDerivation,
+		connect.WithSchema(datasheetServiceMethods.ByName("GetDerivation")),
+		connect.WithHandlerOptions(opts...),
+	)
 	datasheetServiceGetDraftHandler := connect.NewUnaryHandlerSimple(
 		DatasheetServiceGetDraftProcedure,
 		svc.GetDraft,
@@ -446,6 +485,8 @@ func NewDatasheetServiceHandler(svc DatasheetServiceHandler, opts ...connect.Han
 			datasheetServiceGetDocumentHandler.ServeHTTP(w, r)
 		case DatasheetServiceProposeCandidatesProcedure:
 			datasheetServiceProposeCandidatesHandler.ServeHTTP(w, r)
+		case DatasheetServiceGetDerivationProcedure:
+			datasheetServiceGetDerivationHandler.ServeHTTP(w, r)
 		case DatasheetServiceGetDraftProcedure:
 			datasheetServiceGetDraftHandler.ServeHTTP(w, r)
 		case DatasheetServiceListDraftsProcedure:
@@ -477,6 +518,10 @@ func (UnimplementedDatasheetServiceHandler) GetDocument(context.Context, *dsapi.
 
 func (UnimplementedDatasheetServiceHandler) ProposeCandidates(context.Context, *dsapi.ProposeCandidatesRequest) (*dsapi.ProposeCandidatesResponse, error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.ProposeCandidates is not implemented"))
+}
+
+func (UnimplementedDatasheetServiceHandler) GetDerivation(context.Context, *dsapi.GetDerivationRequest) (*dsapi.GetDerivationResponse, error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("agni.v1.dsapi.DatasheetService.GetDerivation is not implemented"))
 }
 
 func (UnimplementedDatasheetServiceHandler) GetDraft(context.Context, *dsapi.GetDraftRequest) (*dsapi.GetDraftResponse, error) {
