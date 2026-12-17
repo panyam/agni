@@ -115,50 +115,44 @@ A stored design keeps four keys of `design.yaml` and nothing else:
   them, and a missing key leaves the design's value. So `flatten_hierarchy: false` turns a whole read
   off, and deleting the line does not (agni issue 1887).
 
-### Libraries and rule sets
+### Read configs and rule sets
 
-A project goes up in two parts (agni issue 2451):
+A project goes up as resources, each named after the project (agni issues 2451, 2677):
 
-- A library, `libraries/<id>`, says how to read a design. It holds symbol folders, derived relations
-  (`lib:`), `bom_mapping:`, the naming lexicon and `approved_parts:`.
+- A lexicon, a BOM mapping, a part list and symbol packs say how to read a design. A design's or a
+  project's read config names them.
+- Datalog modules, `modules/<path>`, hold the `lib:` relations.
 - A rule set, `rulesets/<id>`, says what to check. It holds profiles, params, query sets, rules,
   checklists and naming rules.
 
-Each push reads its part from a `project.yaml`:
-
-```bash
-agni libraries push ./b200 --remote http://localhost:8080
-agni rulesets push ./b200 --remote http://localhost:8080
-agni checklists rulesets/b200 --remote http://localhost:8080
-agni check designs/memory_unit --rule-set b200 --remote http://localhost:8080
-agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
-```
-
-- `review` takes the rule sets' first checklist unless `--checklist` names another.
-  `agni checklists` lists them, the default first.
-- A `project.yaml` that declares `intent:` is refused. Intent belongs in each `design.yaml`.
-- When `design.yaml` extends the project, `designs push` pushes both parts under the project's
-  `name:`, so profile rules are named `b200-profiles/...` as on the folder. A part with the same hash
-  is left alone, and `--no-project` skips both.
-- On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
-  refused, and each repeated `--rule-set` layers over the one before.
-
-A lexicon, a BOM mapping and an approved part list are each a resource of their own,
-`lexicons/<id>`, `bomMappings/<id>` and `partLists/<id>`, edited through drafts (agni issue 2677).
-`agni config push` writes a whole `project.yaml` into them, each named after the project. It also
-writes each `symbols:` folder as a symbol pack, each `lib:` module as `modules/<path>`, and the
-checking sections as `rulesets/<id>`, and prints every reference:
+`agni config push` writes a whole `project.yaml` into them. It writes the lexicon to
+`lexicons/<id>`, the BOM mapping to `bomMappings/<id>`, the approved parts to `partLists/<id>`, each
+`symbols:` folder as a symbol pack, each `lib:` module as `modules/<path>`, and the checking sections
+as `rulesets/<id>`. It prints every reference:
 
 ```sh
 agni config push ./b200 --remote http://localhost:8080
 agni projects config b200 --lexicon b200 --bom-mapping b200 --rule-set b200 --remote http://localhost:8080
 agni designs config b200-rev-a --part-list b200 --remote http://localhost:8080
+agni checklists rulesets/b200 --remote http://localhost:8080
+agni review designs/memory_unit --rule-set b200 --remote http://localhost:8080
 ```
 
-A push of an unchanged file changes nothing, and a changed lexicon, mapping or module is committed
-through a draft. `projects config` and `designs config` change only the flags given, and an empty
-flag such as `--part-list=` clears that field. `agni libraries export b200 ./b200-lib` still writes
-a library's `project.yaml`.
+- A push of an unchanged file changes nothing. A changed lexicon, mapping or module is committed
+  through a draft.
+- `projects config` and `designs config` change only the flags given. An empty flag such as
+  `--part-list=` clears that field.
+- `review` takes the rule sets' first checklist unless `--checklist` names another.
+  `agni checklists` lists them, the default first.
+- A `project.yaml` that declares `intent:` is refused. Intent belongs in each `design.yaml`.
+- When `design.yaml` extends the project, `designs push` keeps the project's sections the same way,
+  under the project's `name:`. Profile rules are then named `b200-profiles/...` as on the folder. A
+  resource with the same content is left alone, and `--no-project` skips them all.
+- On a stored design the server's catalog decides the rules. `--rule` names go as written, `--tag` is
+  refused, and each repeated `--rule-set` layers over the one before.
+
+The server holds these resources, and yaml is only a way in and out. `PackDraftService.RenderPack`
+writes a lexicon, a BOM mapping, a part list or a rule set back out as a `project.yaml`.
 
 Each of these has a page, `/lexicons/<id>`, `/bomMappings/<id>`, `/partLists/<id>`,
 `/symbolPacks/<id>` and `/modules/<id>`. An edit there goes into the record's draft, and the draft
@@ -176,20 +170,27 @@ removing a group kind an assert still runs over, is refused, and the message nam
 overview still lists the rule set's files, its profiles, params, query sets, rules, checklists and
 naming rules, which change only through Replace from a project folder or a push.
 
-A check reads the design under these, in order (agni issues 2433, 2451, 2607):
+A check reads the design under these (agni issues 2433, 2451, 2678):
 
-1. the default libraries of its series' project
-2. the design's own libraries
-3. its read config, each field from the design, else its project (agni issue 2678)
-4. its rule sets, from the design's check config, else the project's check config, else the
+1. its read config, each field from the design, else its project, else the server's default read
+   config, whose lexicon is `lexicons/default`
+2. its rule sets, from the design's check config, else the project's check config, else the
    project's default rule sets
-5. the `--rule-set` ones
+3. the `--rule-set` ones
 
 A rule set named twice applies once, and `--ignore-default-rule-sets` drops the project's. The
-design's libraries always apply, and a new revision starts with its predecessor's.
-`agni projects rulesets <project> <id>...` and `agni projects libraries <project> <id>...` set the
-defaults. A project with no libraries, and a design in no project, read under the server's,
-`agni serve --default-library <id>`, repeatable. A team with one lexicon names its library there.
+design's read config always applies, and a new revision that names none starts with its
+predecessor's. `agni projects rulesets <project> <id>...` sets the default rule sets, and
+`agni projects config <project>` sets the read config.
+
+`lexicons/default` holds the built-in vocabulary (agni issue 2679). The server makes it at start
+when it is missing, and a team edits it on its page like any lexicon. A release can ship a newer
+built-in vocabulary. `agni config reset-lexicon` writes it into a draft of `lexicons/default`, so
+the team tries it on every design before it commits:
+
+```sh
+agni config reset-lexicon --remote http://localhost:8080
+```
 
 A project is a title and its default rule sets, kept as `projects/<id>.json`. Its designs are those
 in its series (agni issue 2441). `agni projects create` makes one, and `agni projects add` moves a
@@ -197,7 +198,7 @@ design's series into it with every revision.
 
 ### Which project a new series joins
 
-Picture a server that mounts the team's folder and links the folder's library and rule set. The
+Picture a server that mounts the team's folder and links the folder's rule set. The
 folder's `project.yaml` declares a project of the same `name:`, served read-only. It applies every
 rule set linked from its folder, at any ref, after its own defaults (agni issue 2599). Both pushes
 put the board there, with the folder's checklists:
@@ -220,8 +221,8 @@ push ends by naming the series' project.
 
 ### Reports and shipped revisions
 
-A report keeps a check under the design, and says later whether its files, a library or a rule set
-changed:
+A report keeps a check under the design, and says later whether its files, a resource its read
+config names, or a rule set changed:
 
 ```bash
 agni reports create designs/memory_unit --rule-set b200 --remote http://localhost:8080
@@ -229,7 +230,7 @@ agni reports list designs/memory_unit --remote http://localhost:8080
 ```
 
 `agni designs freeze` keeps the report a revision ships with, running one or taking `--report`, and
-pins the library versions it read (agni issue 2434):
+pins in the design's read config the version of each resource it read (agni issue 2434):
 
 ```bash
 agni designs freeze memory_unit --rule-set b200 --remote http://localhost:8080
@@ -331,14 +332,15 @@ The server copies each board's files, records the mount and folder on each artif
   1860, 1864).
 - gEDA, Lepton and xschem read pins from `.sym` folders under `symbols:` (agni issue 1756). `add`
   keeps each as a symbol library artifact, even beside the board's folder, so the design reads
-  alone. `--no-symbol-copy` leaves them out, for symbols a library holds.
-- A `design.yaml` that extends a project gives a library and a rule set, as push does. Every design
-  added from it shares them.
+  alone. `--no-symbol-copy` leaves them out, for symbols a symbol pack holds.
+- A `design.yaml` that extends a project keeps the project's sections as resources and a rule set,
+  as push does. Every design added from it shares them, and the next `add --update` replaces one
+  whose content changed.
 - A `datasheets:` folder is not kept. The server reads datasheet facts from `serve --datasheets`, so
   publish them there (agni issue 2523). A stored Glasgow on a server without U15's TPD3S014 spec
   fails `input-protection` on its USB-C VBUS.
 - The `bom:` file is kept as an artifact named `bom`, so `bom-*` rules run (agni issues 2106, 2114).
-  It reads under the design's `bom_mapping:`, else its libraries'. A link of the entry links the BOM
+  It reads under the design's `bom_mapping:`, else the BOM mapping its read config names. A link of the entry links the BOM
   too. Dropping `bom:` drops it on the next push or `add --update`.
 
 ### In a container
@@ -367,7 +369,7 @@ and its record to `mounts/<name>.yaml`. A restart reads the record and rebuilds 
 
 - `/mounts/` has "Add a GitHub mount", and a × on each runtime mount (agni issue 1749). Both call
   `WorkspaceService.CreateMount` and `DeleteMount`.
-- A mount from `--mount` or `--mount-root`, or one with a linked artifact, library or rule set,
+- A mount from `--mount` or `--mount-root`, or one with a linked artifact or rule set,
   can't be deleted.
 - A runtime mount can't name a folder on the server's disk. A private repo reads through a
   [connection](#connections).
@@ -634,7 +636,7 @@ through one person's own connection can't be read with no one viewing, so it mar
 says why. An older report says `run on earlier design files`. The calls are
 `Design.on_source_change`, `ArtifactSource.newer_version` and `WorkspaceService.CreateMountWebhook`.
 
-### Linking a library or a rule set to a repo
+### Linking a rule set to a repo
 
 Say the team keeps its rules in a repo, with a `project.yaml`, profiles and datasheet parameters
 at the top. A rule set can read them from there (agni issue 1801):
@@ -645,8 +647,7 @@ agni rulesets link house rules@main --remote http://localhost:8080
 agni check designs/bb --rule-set house --remote http://localhost:8080
 ```
 
-`agni libraries link` works the same. The source is `<mount>[/<path>][@<ref>]`, naming the folder
-with `project.yaml` or the file. The server keeps only `project.yaml` and the files it names, so
+The source is `<mount>[/<path>][@<ref>]`, naming the folder with `project.yaml` or the file. The server keeps only `project.yaml` and the files it names, so
 boards beside it count against no limit (agni issue 1871).
 
 - A branch is followed by the webhook, `--poll` or `agni rulesets sync house`. A commit that touches
@@ -657,8 +658,9 @@ boards beside it count against no limit (agni issue 1871).
   `agni rulesets unlink house`. Linking needs read access.
 - A linked rule set refuses `rulesets push` and edits. Unlink keeps its rules and stops following.
 
-The calls are `RuleSetService.LinkRuleSet`, `UnlinkRuleSet` and `SyncRuleSet`, `LibraryService`'s
-three alike, and `RuleSet.source` or `Library.source`.
+The calls are `RuleSetService.LinkRuleSet`, `UnlinkRuleSet` and `SyncRuleSet`, and
+`RuleSet.source`. A lexicon, a BOM mapping, a part list and a module link to nothing. To follow a
+repo, run `agni config push` from a checkout in the repo's CI.
 
 ## Connections
 

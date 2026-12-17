@@ -20,7 +20,7 @@ Much of this extends mission #1264's work.
 | Today | Becomes | State |
 |---|---|---|
 | `LexiconService` | `PropertyService`, and `agni explain` | built (agni 2420) |
-| `LibraryService`, `RuleSetService`, one `AnalysisConfig` each (agni 2451) | read part by part, edited through drafts | built (agni 2421, 2491, 2422) |
+| one `AnalysisConfig` per rule set (agni 2451) | `LexiconService`, `BomMappingService`, `PartListService` and the rule set part services, read part by part and edited through drafts | built (agni 2421, 2491, 2422, 2677) |
 | Lexicon panel | the Pack panel | built (agni 2423) |
 | no lens | the colour-by lens | built (agni 2425) |
 | Properties panel, a net's roles | a claims section for any entity | proposed |
@@ -58,7 +58,7 @@ for the role slice.
 | `ExplainNet` | `ExplainEntity`, limited to a net's `role` claims and matched patterns |
 | `CompareLexicons` | `CompareAssignments`, once it takes vocabulary and rule changes |
 | `GetEffectiveLexicon` | the stack bar's effective-config call |
-| `RenderConvention` | `LibraryService.RenderLibrary` |
+| `RenderConvention` | `PackDraftService.RenderPack` |
 
 A deprecated rpc says so in its proto comment, with a removal trigger. `LexiconService`'s trigger is
 the viewer, the CLI and the `verify-lexicon` skill reading `PropertyService`, and it goes no sooner,
@@ -91,14 +91,15 @@ lexicon's assignments and keys, and `RuleSetEdgeClassService`, `RuleSetGroupKind
   made.
 - `Claim.assignment` names a claim's assignment. `PropertyService.GetAssignment` returns it per
   snapshot, since it may come from the default pack, a descriptor or a request.
-- `RenderLibrary` and `RenderRuleSet` write a pack as a project.yaml.
+- `PackDraftService.RenderPack` writes a lexicon, a BOM mapping, a part list or a rule set as a
+  project.yaml, as its draft leaves it when one is named (agni 2692).
 - Edge classes, group kinds and asserts load and are checked. Nothing evaluates them yet.
 
 ## Pack drafts
 
 Trying a change is a value. `CompareAssignments` takes the change as operations on named parts and
-stores nothing. Keeping a change is a resource, a draft at `libraries/{library}/drafts/{draft}` or a
-rule set's. `PackDraftService` serves it (agni 2422).
+stores nothing. Keeping a change is a resource, a draft such as `lexicons/{lexicon}/drafts/{draft}`.
+`PackDraftService` serves it (agni 2422).
 
 {{ includeFile "figures/viewer-and-apis-for-properties-drafts.svg" }}
 

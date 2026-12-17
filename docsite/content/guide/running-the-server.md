@@ -132,22 +132,18 @@ parameters are checked at startup, so a misconfigured server never listens.
 
 ## House rules for the whole server
 
-Profiles and conventions given at startup apply to every design the server reads:
+`agni serve` takes no conventions or profiles at start (agni issue 456). A server keeps a team's
+house rules as resources, so every replica reads the same ones.
 
-```
-docker run -p 8080:8080 \
-  -v ~/boards:/workspace/boards \
-  -v ~/houserules:/etc/agni \
-  ghcr.io/panyam/agni:v0.1.1 \
-  serve --addr :8080 --mount-root /workspace \
-        --profile-path /etc/agni/profiles \
-        --conventions /etc/agni/conventions.yaml
-```
-
-- A command after the image replaces the default arguments, so repeat `--mount-root`. The symbol
-  paths come from the environment.
-- A profile named after a built-in replaces it for **every** design. See
-  [interface profiles](../interface-profiles/) and [naming conventions](../naming-conventions/).
+- `lexicons/default` holds the vocabulary a design reads under when nothing names a lexicon. The
+  server makes it from the built-in vocabulary at start when it is missing, and a team edits it on
+  its page. `agni config reset-lexicon` writes a newer release's built-in vocabulary into a draft of
+  it (agni issue 2679).
+- A rule set holds profiles, naming rules and checklists. A project's default rule sets apply them
+  to its designs. See [interface profiles](../interface-profiles/) and
+  [naming conventions](../naming-conventions/).
+- `agni config push ./houserules --remote http://localhost:8080` writes a folder's `project.yaml`
+  into these resources.
 
 ## The datasheet service
 

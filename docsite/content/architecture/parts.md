@@ -194,7 +194,7 @@ progress or failed, and readers keep reading `catalog` meanwhile.
   such as one in a mounted folder, builds its catalogs on first read.
 
 After the parts, the Preparer records the design's datasheet work list (agni issue 2578). It runs
-each rule that needs a datasheet fact, under the design's libraries and its project's rule sets,
+each rule that needs a datasheet fact, under the design's read config and its project's rule sets,
 and keeps the facts the corpus lacked as one `DatasheetWork` record under `--store`'s `worklist`
 kind. A design that fails to list is logged, and its preparation stands.
 `DesignService.ListDatasheetWork` merges the records

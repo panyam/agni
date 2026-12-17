@@ -96,7 +96,7 @@ its read config names, and `lexicons/default` when nothing names one.
   Picking one applies it to checks, the report and a review, and clears the findings on screen. A
   design whose project declares conventions offers none, since they're already in every run.
 - The **Pack** panel, beside Rules, shows the open design's assignments, each with the layer that
-  defines it, or a stored library's or rule set's parts (agni issue 2423). Edits go into a draft that
+  defines it, or a stored lexicon's or rule set's parts (agni issue 2423). Edits go into a draft that
   survives a reload. **Try here** runs the draft on the open design, **Try on every design** runs it on
   every stored design that uses the pack, and each changed claim, role or finding is a row that
   selects its entity. **Commit** writes a stored pack's next version, or downloads a linked pack's

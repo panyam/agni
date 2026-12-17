@@ -18,7 +18,7 @@ generation, each saved revision, and the link from DV1 back to DV0 rev 17.
 
 | Resource | What it is |
 |---|---|
-| **design** | One revision. The engine reads it as before, one netlist, one schematic and one board under libraries and rule sets. It holds its artifacts, its own intent and its reports. The viewer's crumb shows "MotherBoard / DV0 @12", with steps to either side (agni issue 2436). |
+| **design** | One revision. The engine reads it as before, one netlist, one schematic and one board under its read config and rule sets. It holds its artifacts, its own intent and its reports. The viewer's crumb shows "MotherBoard / DV0 @12", with steps to either side (agni issue 2436). |
 | **series** | An ordered list of designs, such as DV0. Saving a revision appends to it. `series/{series}` names its project, so moving a series changes that one field. |
 | **project** | Always present. Series name it, and it names default rule sets. A design created with no series gets a series of its own, titled after it, in `projects/global`, so two unrelated boards never read as each other's predecessor. |
 
@@ -106,34 +106,35 @@ forward by hash, and the request replaces the ones that changed. `agni designs p
 builds a new view per write. Code and docs call that internal step a version, so "revision" means
 only the saved one. Reports run before keep their hashes, and `design_changed` flags them.
 
-## Libraries, rule sets, conventions and labels
+## Read configs, rule sets, conventions and labels
 
-Libraries, rule sets, their layering and copying libraries forward are built (agni issues 2433,
-2451). Ship reports and pinned versions are built (agni issue 2434). Revision title templates are
-still a proposal. Three things get called "naming".
+Read configs, rule sets and copying a read config forward are built (agni issues 2433, 2451, 2678).
+Ship reports and pinned versions are built (agni issue 2434). Revision title templates are still a
+proposal. Three things get called "naming".
 
 | Thing | Lives in | Changes findings |
 |---|---|---|
 | A label for any record | the record's `title` | no |
-| A naming convention, such as what `+3V3_SYS` means to a rule | its lexicon in a library, since it stamps net properties at read time; its naming rules in a rule set | yes |
+| A naming convention, such as what `+3V3_SYS` means to a rule | its lexicon, `lexicons/{lexicon}`, since it stamps net properties at read time; its naming rules in a rule set | yes |
 | A revision title scheme, such as "DV0-r17" (proposal) | a template on the project, default `r{n}`, which a series can override and which fills a new design's title | no |
 
-A library says how a design is read, and a rule set says what it is checked for. A design names the
-libraries it reads under. A project names the libraries and rule sets all its designs use. A read
-layers them in this order.
+A read config says how a design is read, and a rule set says what it is checked for. A design and a
+project each name a lexicon, a BOM mapping, a part list and symbol packs in a read config. A read
+takes each field from the design, else its project, else the server's default read config. A project
+names the rule sets all its designs use. [What a design reads under](../read-config/) has the
+resolution.
 
 {{ includeFile "figures/series-and-revisions-layers.svg" }}
 
 - A project a mounted folder declares lists the rule sets linked from that folder (agni issue 2599).
 - `ignore_default_rule_sets` on a snapshot or a report leaves the project's rule sets out. The
-  design's libraries still apply, since without them it reads wrong.
-- A new revision copies its predecessor's libraries forward, as a `.gitattributes` travels in each
-  commit's tree. `libraries_update_time` records when they changed. A series layer can be added
-  later without changing any existing design.
+  design's read config still applies, since without it the design reads wrong.
+- A new revision that names no read config copies its predecessor's, as a `.gitattributes` travels
+  in each commit's tree. A series layer can be added later without changing any existing design.
 - Nothing attaches a rule set to a design, since rules are a check-time choice.
-- A design follows its libraries' latest content, and a check follows its rule sets' latest. A
-  report pins the hash of each. A later change flags it with `libraries_changed` or
-  `rule_sets_changed` and never rewrites it.
+- A design follows the latest version of each resource its read config names, and a check follows
+  its rule sets' latest. A report records the version of each. A later change flags it with
+  `read_config_changed` or `rule_sets_changed` and never rewrites it.
 
 A shipped revision keeps following its rule sets. Picture a team that adds an ESD rule in June
 after a field failure. They need to know which boards shipped in March have the same gap.
@@ -141,7 +142,8 @@ after a field failure. They need to know which boards shipped in March have the 
 {{ includeFile "figures/series-and-revisions-ship.svg" }}
 
 `FreezeDesign` takes a report on the revision, or runs one, and keeps it as the **ship report**. It
-pins each library as a version, the start of its hash. `GetShipDelta` shows on the design page and
+pins each resource the report read under as a version, the start of its hash, in the design's own
+read config. `GetShipDelta` shows on the design page and
 the series page. With one changed rule set its attribution is exact, with several it names them
 all, and with none the server's own rules changed.
 
@@ -150,13 +152,13 @@ name. The startup sweep keeps a pinned version's view and files (agni issue 1746
 rule set leaves them. The server counts no storage per project yet, so no project is charged for a
 pinned version.
 
-A `design.yaml` can carry its own conventions or checklists. A push makes them a library and a rule
+A `design.yaml` can carry its own conventions or checklists. A push makes them a lexicon and a rule
 set of the design's own, so a board under an older naming scheme keeps it on the server.
 
 ## The local folder
 
 `agni designs push` does what this section says, apart from its last paragraph (agni issue 2432).
-A folder's `project.yaml` becomes a library and a rule set. Each folder holding a `design.yaml` is
+A folder's `project.yaml` becomes the resources its sections name and a rule set. Each folder holding a `design.yaml` is
 one revision, and its `name:` becomes a title. A `design.yaml` may add `title:` and `predecessor:`.
 `agni check <folder>` reads the folder as before.
 
