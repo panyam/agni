@@ -1,10 +1,10 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { marksPanelIsland } from "./markspanel.jsx";
-import type { MarkRow, MarksState } from "./marks.js";
+import { ACK_LIST, type MarkRow, type MarksState } from "./marks.js";
 
 function row(over: Partial<MarkRow>): MarkRow {
-  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", link: "", madeOn: "", ...over };
+  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "n", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", link: "", madeOn: "", list: "", ...over };
 }
 
 function mount(st: MarksState) {
@@ -107,6 +107,58 @@ describe("the Marks panel (agni issue 1594)", () => {
   it("says so on a host that keeps no marks", () => {
     const { el } = mount({ available: false, error: "", marks: [] });
     expect(el.textContent).toContain("keeps no marks");
+    expect(el.querySelector("[data-mark]")).toBeNull();
+  });
+});
+
+describe("the Marks panel's lists (agni issue 2174)", () => {
+  function mountLists(st: MarksState) {
+    const onList = vi.fn();
+    const onImport = vi.fn();
+    const onExport = vi.fn();
+    const el = document.createElement("div");
+    document.body.appendChild(el);
+    const p = marksPanelIsland(el, null, { onSelect: vi.fn(), onDelete: vi.fn(), onResolve: vi.fn(), onList, onImport, onExport });
+    p.island.activate();
+    p.view.setState(st);
+    return { el, onList, onImport, onExport };
+  }
+  const pick = (el: HTMLElement) => el.querySelector<HTMLSelectElement>(".marks-list-pick")!;
+
+  it("offers each list, the acknowledgements and a new list, and shows the one chosen", () => {
+    const { el, onList } = mountLists({ available: true, error: "", marks: [], lists: ["", "bring-up"], list: "bring-up", acks: 2 });
+    expect([...pick(el).options].map((o) => o.textContent)).toEqual(["Marks", "bring-up", "Acknowledgements (2)", "new list…"]);
+    expect(pick(el).value).toBe("bring-up");
+    pick(el).value = "";
+    pick(el).dispatchEvent(new Event("change"));
+    expect(onList).toHaveBeenCalledWith("");
+  });
+
+  it("names a new list, and Enter shows it", () => {
+    const { el, onList } = mountLists({ available: true, error: "", marks: [], lists: [""], list: "" });
+    pick(el).value = pick(el).options[pick(el).options.length - 1].value;
+    pick(el).dispatchEvent(new Event("change"));
+    const name = el.querySelector<HTMLInputElement>(".marks-list-name")!;
+    name.value = " layout review ";
+    name.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    expect(onList).toHaveBeenCalledWith("layout review");
+  });
+
+  it("hands a chosen file to the import, exports the list shown, and says what the import did", () => {
+    const { el, onImport, onExport } = mountLists({ available: true, error: "", marks: [], lists: [""], list: "", note: "3 marks added to bring-up." });
+    const input = el.querySelector<HTMLInputElement>("[data-marks-file]")!;
+    const f = new File(["C38\n"], "bring-up.csv", { type: "text/csv" });
+    Object.defineProperty(input, "files", { value: [f], configurable: true });
+    input.dispatchEvent(new Event("change"));
+    expect(onImport).toHaveBeenCalledWith(f);
+    el.querySelector<HTMLButtonElement>('[data-action="export-marks"]')!.click();
+    expect(onExport).toHaveBeenCalled();
+    expect(el.querySelector('[role="status"]')!.textContent).toBe("3 marks added to bring-up.");
+  });
+
+  it("points at the Checks panel while the acknowledgements are chosen", () => {
+    const { el } = mountLists({ available: true, error: "", marks: [], lists: [""], list: ACK_LIST, acks: 1 });
+    expect(el.textContent).toContain("The Checks panel lists the acknowledgements");
     expect(el.querySelector("[data-mark]")).toBeNull();
   });
 });

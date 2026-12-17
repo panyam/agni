@@ -6,7 +6,7 @@ import type { MarkRow } from "./marks.js";
 const knobs: PageKnobs = { flatten: false, board: "", design: "", ruleSets: [], layout: "", symbols: false };
 
 function row(over: Partial<MarkRow>): MarkRow {
-  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "check value", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", link: "", madeOn: "", ...over };
+  return { name: "marks/k.m1", key: "component:C38", title: "C38", sel: { kind: "component", ref: "C38" }, note: "check value", state: "open", reading: "open", resolved: false, reason: "", from: "", author: "", when: "", link: "", madeOn: "", list: "", ...over };
 }
 
 describe("a link to a mark (agni issue 1614)", () => {

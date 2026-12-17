@@ -40,6 +40,25 @@ export interface MarkRow {
   // made on, "" when that is this one or has no address (agni issue 1614). The presenter fills both.
   link: string;
   madeOn: string;
+  // list is the named list the mark belongs to, "" for the default one (agni issue 2174).
+  list: string;
+}
+
+// ACK_LIST is the picker's entry for the acknowledgements, which import and export as a list though
+// the Checks panel shows them. No file name can spell it, so no list of marks takes it.
+export const ACK_LIST = "\u0001acknowledgements";
+
+// listLabel is how the picker shows a list.
+export function listLabel(list: string): string {
+  return list === ACK_LIST ? "Acknowledgements" : list || "Marks";
+}
+
+// listsOf lists the default list first, then every other list the rows or the page name, in order.
+export function listsOf(rows: MarkRow[], more: Iterable<string>): string[] {
+  const named = new Set<string>();
+  for (const r of rows) if (r.list) named.add(r.list);
+  for (const l of more) if (l && l !== ACK_LIST) named.add(l);
+  return ["", ...[...named].sort((a, b) => a.localeCompare(b))];
 }
 
 // MarksState is the Marks panel's state. available is false on a host that keeps no marks, such as
@@ -50,6 +69,14 @@ export interface MarksState {
   error: string;
   // focused names the mark a link opened the page at, "" or absent when none (agni issue 1614).
   focused?: string;
+  // lists are the lists the picker offers, list is the one shown, and acks counts the
+  // acknowledgements for the picker's Acknowledgements entry (agni issue 2174). marks holds only the
+  // shown list's rows.
+  lists?: string[];
+  list?: string;
+  acks?: number;
+  // note says what the last import did, such as which rows matched nothing.
+  note?: string;
 }
 
 export interface MarksView {
@@ -93,7 +120,7 @@ export function markRow(m: Mark, design: string): MarkRow | undefined {
   const resolved = m.status === MarkStatus.RESOLVED;
   const state: MarkState = resolved ? "resolved" : reading;
   const when = m.createTime ? new Date(Number(m.createTime.seconds) * 1000).toISOString().slice(0, 10) : "";
-  return { name: m.name, key, title, sel, note: m.note, state, reading, resolved, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when, link: "", madeOn: "" };
+  return { name: m.name, key, title, sel, note: m.note, state, reading, resolved, reason: m.readingReason, from: m.design && m.design !== design ? m.design : "", author: m.author, when, link: "", madeOn: "", list: m.list ?? "" };
 }
 
 // sortMarks lists the marks still to check ahead of the resolved ones, so the list shrinks from the
