@@ -9,7 +9,7 @@ durable, put it in `CLAUDE.md`, `DECISIONS.md`, `OUT_OF_SCOPE.md` or the issue r
 is public, so nothing naming a customer, their boards or tools, or a private path belongs in this
 file. That material goes in gitignored `HANDOFF*.md` notes.
 
-Last pruned 2026-12-16, at `639117a68`.
+Last pruned 2026-12-17, at `7e047320c`.
 
 ## At a glance
 
@@ -49,17 +49,14 @@ Last pruned 2026-12-16, at `639117a68`.
   relays a datasheet service URL its project names to the browser engine. PR 2698 (90bf528c1)
   closed #2696: `/specs-relay?design=` relays a URL a design names in its own config. Datasheets in `ReadConfig` and the browser side of
   #2637 are raised on #2637.
-- **#2637, libraries** (11 of 14, active). PR 2687 (046ca7d2) closed #2677 and #2678: a lexicon, a
-  BOM mapping and a part list are each a resource with drafts. A project, a design and a request
-  name what a read uses in a `ReadConfig` and a `CheckConfig`, and reports record each at its
-  version. `agni config push`, `agni projects config` and `agni designs config` write and set them,
-  and each kind has a page. `make -C exercises libraries` passes 38 of 38 at 046ca7d2. #2683 and
-  #2648 are closed. PR 2711 (branch `libraries/remove-2692`, open) carries #2692, #2679 and #456:
-  libraries are gone, a server converts stored ones at start and logs what it could not carry over,
-  `lexicons/default` holds the built-in vocabulary, `agni config reset-lexicon` writes a draft of it,
-  and serve takes no conventions, profiles or default libraries. `RELEASES/v0.20.0.md` says what
-  changes for an existing install. `buf.yaml` ignores the library section protos' move until a tag
-  no longer ships `library_sections.proto`; v0.19.9 still does.
+- **#2637, libraries** (15 of 15, active). PR 2711 (7e047320c) closed #2692, #2679 and #456:
+  libraries are gone, a server converts stored ones at start, `lexicons/default` is the default read
+  config's lexicon, and serve takes no process-wide analysis flags. `make -C exercises libraries`
+  passes 40 of 40 at 7e047320c. The mission can close once its pages look right by eye, after #2673
+  and #1884 move off its Later list. PR 2715 (branch `libraries/followups-2711`) renames the
+  `LIBRARY` lexicon source and claim layer to `LEXICON`, fixes a claim's empty lexicon link, tests
+  `modules_changed` and adds two TS and Rust client services. #2716 waits on v0.20.0 to remove the
+  legacy library reads and the `buf.yaml` ignores.
 - PR 2688 (90830fd4e) closed #2657 and #2641. OrCAD and Telesis list a placeholder such as `R?` as
   unannotated, and docsite's `TestRPCTableMatchesTheProtos` holds the rpc table on
   `web-services.md` to the webapi protos.
@@ -109,13 +106,10 @@ Last pruned 2026-12-16, at `639117a68`.
   PR 2583 (fd23e6fca) closed #2581 and #2582: an EDIF Cell caption that isn't its part's MPN draws
   with an amber ≠ and names the MPN on hover, and Highlight › Caption parts by MPN swaps the text.
   Not yet released.
-- This run (libraries, viewer, Windows CI): PR 2611 (a9d3e7439) closed #2607: a project names
-  default libraries (`agni projects libraries`, the project page), its designs read under them
-  before their own, and a project naming none reads under `agni serve --default-library`. A frozen
-  design reads its pins alone. An upload whose `extends:` it left out says so. PR 2609 (ca81c9cd2)
-  closed #2608: the canvas bar is one row with the sheet steps at its right, the readout and
-  agreement chip sit in a status bar, and the back-annotation and hierarchy notes are toasts that
-  close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes whole. All three, with
+- PR 2609 (ca81c9cd2) closed #2608: the canvas bar is one row with the sheet steps at its right,
+  the readout and agreement chip sit in a status bar, and the back-annotation and hierarchy notes
+  are toasts that close. PR 2605 (490b9d5f7) closed #2585 and #2604: the Windows workflow passes
+  whole. Both, with
   PR 2616's CI fix for the canvas bar, are in v0.19.6.
 - Serve-only replicas (kind demo): PRs 2622, 2629 and 2630 (#2621, #2627, #2628) are in v0.19.7.
   PR 2690 (cdc84fa92) closed #2631: every client reads `PartsUnprepared`, and the wire fixtures
@@ -147,7 +141,7 @@ Last pruned 2026-12-16, at `639117a68`.
 bulk-cap judges BeagleBone-AI, pc069, OSP and foxbms. On both foxbms boards it fails
 `SUPPLY_EXT_2`, an external supply with no capacitor on the board, and nobody has audited that yet.
 
-Later work is #380, #456, #374. The query language roadmap lives on panyam/jaala, and agni tracks
+Later work is #380 and #374. The query language roadmap lives on panyam/jaala, and agni tracks
 the latest jaala, so a derived question goes in `stdlib/lib` before it becomes a Go relation.
 
 #2142 (P3): the public demo walk fails twice, on a dropped tutorial board whose `extends` names a
