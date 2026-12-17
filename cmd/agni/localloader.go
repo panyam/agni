@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/panyam/goapplib/storage/mounts"
 	"github.com/panyam/agni/core/check/naming"
 	"github.com/panyam/agni/core/graph"
 	"github.com/panyam/agni/core/mesh"
@@ -22,6 +21,7 @@ import (
 	"github.com/panyam/agni/mountset"
 	"github.com/panyam/agni/readers/formats"
 	"github.com/panyam/agni/service"
+	"github.com/panyam/goapplib/storage/mounts"
 )
 
 // localLoader is the CLI's service.Loader, osLoader's sibling behind the same interfaces (WS9-048).
@@ -143,7 +143,7 @@ func (l *localLoader) Geometry(ctx context.Context, uri mounts.URI, layout strin
 	if err != nil {
 		return nil, err
 	}
-	g, err := readerFor(l.loader, opts...).ResolveGeometry(localOf(src.GeometryURI), layout, nil, symbolsFor(faithful))
+	g, err := readerFor(l.loader, opts...).ResolveGeometry(localOf(src.GeometryURI), layout, nil, formats.SymbolsFor(faithful))
 	if err != nil && src.GeometryURI != src.NetlistURI {
 		l.note("companion:"+src.GeometryURI, fmt.Sprintf("warning: %s, the schematic %s declares, could not be read (%v), so nothing in this run is located on a sheet.\n",
 			filepath.Base(localOf(src.GeometryURI)), projects.DesignDescriptor, err))
@@ -157,7 +157,7 @@ func (l *localLoader) Report(ctx context.Context, uri mounts.URI, faithful bool,
 	if err != nil {
 		return nil, err
 	}
-	return readerFor(l.loader, opts...).ConversionReport(localOf(src.GeometryURI), symbolsFor(faithful), nil)
+	return readerFor(l.loader, opts...).ConversionReport(localOf(src.GeometryURI), formats.SymbolsFor(faithful), nil)
 }
 
 // Expectations reads the sidecar beside the ENTRY rather than beside the named file. An expectation

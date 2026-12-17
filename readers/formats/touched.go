@@ -123,6 +123,28 @@ func (t *Touched) Unchanged() bool {
 	return true
 }
 
+// Changed returns every recorded name that no longer stamps as it did, sorted. A stale snapshot names
+// the tiers among them (agni issue 1498).
+func (t *Touched) Changed() []string {
+	if t == nil {
+		return nil
+	}
+	t.mu.Lock()
+	seen := make(map[string]touch, len(t.seen))
+	for n, v := range t.seen {
+		seen[n] = v
+	}
+	t.mu.Unlock()
+	var out []string
+	for n, v := range seen {
+		if takeStamp(v.fsys, n) != v.s {
+			out = append(out, n)
+		}
+	}
+	sort.Strings(out)
+	return out
+}
+
 // note records name as it stamps now. A name keeps the first stamp it got. Say a file is edited
 // between two opens within one read. The next check then reads it as changed, rather than as
 // whatever it was last.
@@ -202,13 +224,15 @@ func dirNames(fsys fs.FS, name string) [32]byte {
 	return out
 }
 
-// Rebase records, in fsys, every name t recorded off the host filesystem, as name maps it. A reader
-// that sees the same files under other names, as the browser engine's mount sees a server's folder,
-// can then keep a result the host read, checked by its own stamps (agni issue 2129).
+// Rebase records, in fsys, every name t recorded, so a reader that sees the same files can keep a
+// result another host read, checked by its own stamps (agni issue 2129). A name read off the host
+// filesystem is recorded as name maps it, as the browser engine's mount sees a server's folder. A
+// name read through a Loader's FS is recorded as it is, since agni serve and the browser engine both
+// name a file by its mount and its path in it (agni issue 864).
 //
 // It reports false when the copy could check something other than what the read saw. That happens
-// when a name was read through a Loader's FS, when name cannot map it, when it changed on the host
-// since the read, or when it exists in one name space and not the other.
+// when name cannot map a host name, when a name changed since the read, or when it exists in one name
+// space and not the other.
 func (t *Touched) Rebase(fsys fs.FS, name func(host string) (string, bool)) (*Touched, bool) {
 	if t == nil || fsys == nil || t.Len() == 0 {
 		return nil, false
@@ -221,11 +245,11 @@ func (t *Touched) Rebase(fsys fs.FS, name func(host string) (string, bool)) (*To
 	t.mu.Unlock()
 	out := NewTouched()
 	for host, v := range seen {
-		if v.fsys != nil {
-			return nil, false
+		n, ok := host, true
+		if v.fsys == nil {
+			n, ok = name(host)
 		}
-		n, ok := name(host)
-		if !ok || takeStamp(nil, host) != v.s {
+		if !ok || takeStamp(v.fsys, host) != v.s {
 			return nil, false
 		}
 		s := takeStamp(fsys, n)

@@ -200,15 +200,28 @@ func writeResults(path string, doc *checkspb.CheckResults) error {
 	return os.WriteFile(path, b, 0o644) // #nosec G306 -- a report the user asked for, meant to be read by others
 }
 
-// hashSource returns "sha256:<hex>" over a file's bytes, or "" when it cannot be read. An unreadable
-// source is not an error, since the run already succeeded, and DesignRef.content_hash allows an empty
-// hash.
-//
-// It hashes the ENTRY file only, not a hierarchical design's sub-sheets or a project's sidecars, so a
-// matching hash means the same entry file and not the same design.
+// hashSource returns the identity of the design whose entry is at path: fshost.FileSetHash over the
+// folder that holds it, so a sub-sheet or a companion that moves changes it too (agni issue 1498). An
+// unreadable entry gives "", which is not an error, since the run already succeeded, and
+// DesignRef.content_hash allows an empty hash.
 func hashSource(path string) string {
-	return fshost.ContentHash(os.DirFS(filepath.Dir(path)), filepath.Base(path))
+	abs, err := filepath.Abs(path)
+	if err != nil {
+		return ""
+	}
+	vol := filepath.VolumeName(abs)
+	root := vol + string(filepath.Separator)
+	rel, err := filepath.Rel(root, abs)
+	if err != nil {
+		return ""
+	}
+	return fshost.FileSetHash(os.DirFS(root), filepath.ToSlash(rel), &hostSums)
 }
+
+// hostSums keeps the hashes hashSource read, under each file's stamp, for as long as the process
+// runs. agni serve hashes a design's folder on every ingest, and a file that hasn't moved is not read
+// again.
+var hostSums fshost.SumCache
 
 // displayName shows an artifact URI to a person as its mount-relative path.
 //

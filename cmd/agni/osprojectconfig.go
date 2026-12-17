@@ -13,10 +13,12 @@ import (
 )
 
 // osProjectConfig is the OS-backed service.ConfigResolver: fshost.ConfigResolver over each mount's
-// files (mountset.Table.FS), with symbol libraries spelled as host paths because the CLI's and the
-// server's loaders read the host filesystem.
+// files (mountset.Table.FS). The CLI's loader reads the host filesystem, so it spells symbol libraries
+// as host paths. A server's loader reads the served tree (servedHost), so with served set they are
+// spelled as paths in that tree.
 type osProjectConfig struct {
 	mounts *mountset.Table
+	served bool
 }
 
 // ResolveConfig loads what an AnalysisConfig's URIs point at. See fshost.ConfigResolver.
@@ -26,9 +28,10 @@ func (c *osProjectConfig) ResolveConfig(ctx context.Context, cfg *webapi.Analysi
 	for _, m := range list {
 		ms = append(ms, fshost.Mount{Name: m.Name, FS: c.mounts.FS(m)})
 	}
-	r := &fshost.ConfigResolver{Mounts: ms, SymbolPath: func(u mounts.URI) (string, error) {
-		return c.mounts.Resolve(u)
-	}, Datasheets: osDatasheets(c.mounts.Resolve), Note: noteDatasheets}
+	r := &fshost.ConfigResolver{Mounts: ms, Datasheets: osDatasheets(c.mounts.Resolve), Note: noteDatasheets}
+	if !c.served {
+		r.SymbolPath = func(u mounts.URI) (string, error) { return c.mounts.Resolve(u) }
+	}
 	return r.ResolveConfig(ctx, cfg, namespace)
 }
 

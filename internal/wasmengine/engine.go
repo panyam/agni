@@ -178,14 +178,18 @@ func NewWith(o Options, ms ...fshost.Mount) (*Engine, error) {
 	// so a Stat through the collector's Open still sees the file.
 	held := &withholding{}
 	withheld := make([]fshost.Mount, len(ms))
+	hashed := make([]fshost.Mount, len(ms))
 	for i, m := range ms {
 		// A mount whose files came with their listed hashes answers a stored read's check by them,
 		// so a placeholder board restores without its bytes (agni issue 1515). It goes outside the
 		// withholding layer, and peeks below it.
 		withheld[i] = fshost.Mount{Name: m.Name, FS: summed(held.files(m.FS), m.FS)}
+		// A design's identity hashes the files beneath the withholding layer, so hashing a design
+		// never counts as reading its held-back board (agni issue 1498).
+		hashed[i] = fshost.Mount{Name: m.Name, FS: summed(m.FS, m.FS)}
 	}
 	ms = withheld
-	files := fshost.New(ms...)
+	files := fshost.New(ms...).WithHashMounts(hashed...)
 	if o.Version == "" {
 		o.Version = StoreVersion()
 	}

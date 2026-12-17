@@ -23,7 +23,7 @@ This file covers the engine as it runs in the browser, and the traps in its work
 
 - **Never block inside a `js.FuncOf` waiting on a JS promise.** Blocking pauses the event loop, and the promise needs that loop. So bytes are PUSHED into the worker before a request.
 - **goutils' `memfs` refuses a file under a path that is a file.** A descriptor beside a design from a zip goes through `fshost`'s `.agni-overlay/`.
-- **The server and the worker read through different adapters** (`osLoader`, `fshost`). `TestWasmEngineAnswersAsTheServerDoes` holds them to identical answers. A new served question belongs in it.
+- **The server and the worker both read through `fshost.Host`** (agni 864). The server's mounts come from `mountset.Table.Served`, and the worker's from the files the page sent. `TestWasmEngineAnswersAsTheServerDoes` holds them to identical answers. A new served question belongs in it.
 - **A browser worker replaced after every request keeps nothing in memory.** `DesignCache`'s memory entries die with the worker, and its replacement fetches the design's files again.
 - So the serve lane replaces a worker past its limit only when `wouldShrink` in `web/src/wasm/client.ts` says a fresh worker would come back smaller. It judges on the live Go heap that goapplib reports (agni 990).
 - The symptom of a bad limit is the console line `the serve worker held N MB, M MB of it live, and was replaced` after every query. Measure with `make wasm-bench` before tightening `SERVE_LANE_MAX_BYTES` or `SHRINK_RATIO`.

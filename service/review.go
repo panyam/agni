@@ -41,7 +41,8 @@ type ReviewLoader interface {
 	Design(ctx context.Context, uri mounts.URI, opts ...ReadOption) (*ir.Design, error)
 	Board(ctx context.Context, uri mounts.URI) (*geom.BoardGeometry, error)
 	Manifest(ctx context.Context, uri mounts.URI) (review.Manifest, error)
-	// DesignHash returns "sha256:<hex>" over the design's bytes. That hash is the revision identity.
+	// DesignHash returns the design's identity, "sha256:<hex>" over every file in the folder that holds
+	// its entry (fshost.FileSetHash, agni issue 1498). That hash is the revision identity.
 	// A stored run records it so a document is never re-read against a design that has since
 	// changed. It is on the loader because hashing reads bytes and this package does no I/O (C13/C22).
 	//

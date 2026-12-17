@@ -106,7 +106,7 @@ func TestInputBytesCountsWhatADesignReads(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dir, "job.zip"), zb.Bytes(), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	l := &osLoader{mounts: tableOf([]mounts.Mount{mountset.Folder("m", dir)}), loader: newLoader()}
+	l := servedHost(tableOf([]mounts.Mount{mountset.Folder("m", dir)}), nil)
 	ctx := context.Background()
 	for _, tc := range []struct {
 		path string
