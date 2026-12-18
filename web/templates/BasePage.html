@@ -455,6 +455,8 @@
     .prepare-prompt { position: fixed; left: 50%; top: 30%; transform: translateX(-50%); z-index: 4100; max-width: 420px; padding: 12px 16px; background: var(--bg-fff); border: 1px solid var(--line-ccc); border-radius: 6px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25); font: 13px system-ui, sans-serif; }
     .prepare-prompt p { margin: 6px 0; }
     .prepare-prompt-line:empty { display: none; }
+    /* The loader covers the page above every dialog, so it steps aside while the prompt asks (agni issue 2729). */
+    body:has(> .prepare-prompt) .render-busy { display: none; }
     .compare-picker { position: fixed; inset: 0; z-index: 4000; display: none; align-items: center; justify-content: center; background: rgba(15, 23, 42, 0.45); }
     .compare-picker.on { display: flex; }
     .compare-dialog { display: flex; flex-direction: column; width: 420px; max-width: 90vw; max-height: 70vh; background: var(--bg-fff); border: 1px solid var(--line-bbb); border-radius: 6px; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3); overflow: hidden; }
