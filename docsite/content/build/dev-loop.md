@@ -49,7 +49,7 @@ It builds `bin/dev/agni` and `agnids`, starts Postgres if it isn't running, crea
 
 - `make dev-seed` pushes agni-samples' `team/team.seed` through the ingress, as `make team-seed`
   does. `ONE=boards/hackrf-one` pushes one folder.
-- `make dev DEV_AUTH=1` asks every caller who they are. It adds the account `dev`, password `dev`,
+- `make dev DEV_AUTH=1` asks every caller who they are. It adds the account `dev`, password `agni-dev`,
   and writes an admin token to `.agni/dev/token`. `dev-seed` signs in with it.
 - `make dev-reset` empties the database and `.agni/dev`. Stop `make dev` first.
 - `make dbs-psql` opens `psql` on the database.

@@ -595,7 +595,7 @@ endif
 # 2729): ingest and serve as two processes over goapplib devstack's shared Postgres, behind a dev
 # ingress on :8080. .devloop.yaml has the rules, and docsite/content/build/dev-loop.md is the guide.
 #   make dev                    until Ctrl-C; the database and .agni/dev keep their data
-#   make dev DEV_AUTH=1         with local accounts: sign in as dev / dev
+#   make dev DEV_AUTH=1         with local accounts: sign in as dev / agni-dev
 #   make dev-seed               push agni-samples' team/team.seed into the running server
 #   make dev-wasm               build the browser engine, for the wasm engine or make try
 #   make dev-reset              empty the database and .agni/dev, with make dev stopped
