@@ -569,6 +569,11 @@ DEMO_DESIGN ?= jetson
 #   make try JOURNEY=find-a-part
 #   make try JOURNEY=find-a-part UNTIL=4 RECORD=1
 #   make try JOURNEY=find-a-part HEADED=0 DEMO_OUT=~/Movies/agni
+#
+# AGNI_URL plays against a server already running, such as make dev's, and builds nothing: make dev
+# keeps the viewer built, and make dev-wasm builds the wasm (agni issue 2729).
+#   make try JOURNEY=find-a-part AGNI_URL=http://localhost:8082
+AGNI_URL ?=
 try: HEADED ?= 1
 try:
 ifeq ($(JOURNEY),)
@@ -579,10 +584,10 @@ ifeq ($(JOURNEY),)
 	@echo "records the journey headless at 1080p as $(DEMO_OUT)/<name>.mp4, and DEMO_DESIGN=cut plays on the"
 	@echo "committed cut of Jetson instead of the whole board."
 else
-	@$(MAKE) --no-print-directory -f hack/try.mk
+	$(if $(AGNI_URL),,@$(MAKE) --no-print-directory -f hack/try.mk)
 	$(demo-design-ready)
 	cd web && TRY=1 HEADED=$(HEADED) SLOWMO=0 JOURNEY=$(JOURNEY) UNTIL="$(UNTIL)" STEP=$(STEP) DEMO_DESIGN=$(DEMO_DESIGN) \
-		RECORD=$(RECORD) HANDOVER=$(HANDOVER) DEMO_OUT=$(DEMO_OUT) \
+		RECORD=$(RECORD) HANDOVER=$(HANDOVER) DEMO_OUT=$(DEMO_OUT) AGNI_URL=$(AGNI_URL) \
 		pnpm exec vitest run -c vitest.try.config.ts -t "tries"
 endif
 
