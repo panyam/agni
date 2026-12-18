@@ -8,6 +8,32 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.21.0] - 2026-12-18
+
+This release adds `make dev` for running agni locally the way a team install does, and plays the demo journeys through goapplib's `tsappkit-walk` in place of agni's own runner. Its 16 changes alone would also call for a minor bump. It moves to jaala v0.1.119 and the latest goapplib, mcpkit and oneauth.
+
+## Added
+
+- `make dev` runs devloop over the checkout, with `--role ingest` and `--role serve` as two processes over goapplib devstack's shared Postgres, behind a dev ingress on :8080. A Go edit rebuilds and restarts both in about 15 s (PR 2730).
+- `make dev-seed`, `make dev-reset`, `make dev-wasm` and `DEV_AUTH=1` for that setup, and `make try AGNI_URL=...` plays a journey against a running server (PR 2730).
+
+## Changed
+
+- The gate plays each demo journey through `tsappkit-walk` in check mode, and `make try` plays one in live or record mode. The steps in `journeys.ts` are unchanged (PR 2726).
+- The `make dockserve` and `make demo` targets are removed. Use `make dev`, or open `demo/` with `agni open`. The `demo/` files remain as a fixture, so their published URLs keep working (PR 2730).
+
+## Fixed
+
+- The viewer's loader no longer covers the prepare prompt on a serve-role host or swallows its click (PR 2730).
+- `make dev`'s sign-in password and a relative `SEED_DIR` (PR 2730).
+- The first seed warm is awaited until it finishes, not only until it keeps its seed (PR 2726).
+
+## Dependencies
+
+- protokit v0.4.1 to v0.6.0, a pre-1.0 minor jump. agni's copy of `options.proto` gains protokit's `snake_words` file option, and the TypeScript, Python, Rust and Java clients are regenerated (PR 2737).
+- jaala v0.1.115 to v0.1.119, in `go.mod` and `datasheet`.
+- goapplib v0.8.42 to v0.8.45 (dsmigrate v0.8.25), mcpkit v0.8.28 to v0.8.35, oneauth v0.4.1 to v0.4.6, massrelay v0.3.17, servicekit v0.2.15, templar v0.1.10, demokit v0.0.36, goutils v0.1.19 and gocurrent v0.1.7.
+
 ## [v0.20.2] - 2026-12-17
 
 A warm open of a stored design reads none of its files again, and agni moves onto goapplib v0.8.40. Full write-up in [`RELEASES/v0.20.2.md`](RELEASES/v0.20.2.md).
