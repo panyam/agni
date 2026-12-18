@@ -31,6 +31,7 @@ issues or `NEXTSTEPS.md`.
 | Datasheets | `architecture/datasheet-layer.md` |
 | Extending, other languages | `build/extending.md`, `build/other-languages.md` |
 | The gate, evidence | `build/the-gate.md`, `build/evidence.md` |
+| Running agni locally with live reload, `make dev` | `build/dev-loop.md`, `.devloop.yaml` |
 | A team's install on kind, `make team-up` | `build/team-install.md`, `deploy/team/` |
 | Queries past one clause | `guide/querying.md` |
 | xschem and Lepton native tools | `build/native-verification.md` |

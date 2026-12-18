@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: dev dev-seed dev-wasm dev-reset ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -569,6 +569,11 @@ DEMO_DESIGN ?= jetson
 #   make try JOURNEY=find-a-part
 #   make try JOURNEY=find-a-part UNTIL=4 RECORD=1
 #   make try JOURNEY=find-a-part HEADED=0 DEMO_OUT=~/Movies/agni
+#
+# AGNI_URL plays against a server already running, such as make dev's, and builds nothing: make dev
+# keeps the viewer built, and make dev-wasm builds the wasm (agni issue 2729).
+#   make try JOURNEY=find-a-part AGNI_URL=http://localhost:8082
+AGNI_URL ?=
 try: HEADED ?= 1
 try:
 ifeq ($(JOURNEY),)
@@ -579,12 +584,50 @@ ifeq ($(JOURNEY),)
 	@echo "records the journey headless at 1080p as $(DEMO_OUT)/<name>.mp4, and DEMO_DESIGN=cut plays on the"
 	@echo "committed cut of Jetson instead of the whole board."
 else
-	@$(MAKE) --no-print-directory -f hack/try.mk
+	$(if $(AGNI_URL),,@$(MAKE) --no-print-directory -f hack/try.mk)
 	$(demo-design-ready)
 	cd web && TRY=1 HEADED=$(HEADED) SLOWMO=0 JOURNEY=$(JOURNEY) UNTIL="$(UNTIL)" STEP=$(STEP) DEMO_DESIGN=$(DEMO_DESIGN) \
-		RECORD=$(RECORD) HANDOVER=$(HANDOVER) DEMO_OUT=$(DEMO_OUT) \
+		RECORD=$(RECORD) HANDOVER=$(HANDOVER) DEMO_OUT=$(DEMO_OUT) AGNI_URL=$(AGNI_URL) \
 		pnpm exec vitest run -c vitest.try.config.ts -t "tries"
 endif
+
+# make dev runs agni on this machine the way a team install runs it, with live reload (agni issue
+# 2729): ingest and serve as two processes over goapplib devstack's shared Postgres, behind a dev
+# ingress on :8080. .devloop.yaml has the rules, and docsite/content/build/dev-loop.md is the guide.
+#   make dev                    until Ctrl-C; the database and .agni/dev keep their data
+#   make dev DEV_AUTH=1         with local accounts: sign in as dev / agni-dev
+#   make dev-seed               push agni-samples' team/team.seed into the running server
+#   make dev-wasm               build the browser engine, for the wasm engine or make try
+#   make dev-reset              empty the database and .agni/dev, with make dev stopped
+# DBS_APP and DBS_NO_PASSWORD configure dbs.mk, included below. DEV_DATA is a folder inside the
+# checkout.
+DBS_APP = agni
+DBS_NO_PASSWORD = 1
+DEV_DATA ?= .agni/dev
+DEV_AUTH ?=
+DEV_ADDR ?= :8080
+SAMPLES_DIR ?= ../agni-samples
+dev:
+	@command -v devloop >/dev/null || { echo "make dev needs devloop: go install github.com/panyam/devloop@latest" >&2; exit 1; }
+	@test -d web/node_modules || { echo "make dev needs the web packages: make web-install" >&2; exit 1; }
+	@test -n "$(DBS)" || { echo "make dev needs goapplib devstack's dbs.mk: go mod download github.com/panyam/goapplib/devstack" >&2; exit 1; }
+	hack/dev/build.sh
+	@store=$$($(DBS) db --no-password $(DBS_APP)) && pw=$$($(DBS) password) && \
+	  if [ "$(DEV_AUTH)" = 1 ]; then DEV_STORE=$$store PGPASSWORD=$$pw DEV_DATA=$(DEV_DATA) hack/dev/auth.sh; fi && \
+	  echo "make dev: http://localhost$(DEV_ADDR)/ over $$store" && \
+	  DEV_STORE=$$store PGPASSWORD=$$pw DEV_DATA=$(DEV_DATA) DEV_AUTH=$(DEV_AUTH) DEV_ADDR=$(DEV_ADDR) devloop --auto-ports -c .devloop.yaml
+
+dev-seed:
+	REMOTE=http://localhost$(DEV_ADDR) AGNI=bin/dev/agni AGNIDS=bin/dev/agnids SAMPLES_DIR=$(SAMPLES_DIR) \
+	  SEED_DIR=$(DEV_DATA)/seed AGNI_TOKEN=$$(cat $(DEV_DATA)/token 2>/dev/null) deploy/team/seed.sh $(ONE)
+
+dev-wasm:
+	@mkdir -p $(DEV_DATA) && touch $(DEV_DATA)/wasm.trigger
+
+dev-reset:
+	@! pgrep -f "bin/dev/agni serve" >/dev/null || { echo "stop make dev first" >&2; exit 1; }
+	$(DBS) reset $(DBS_APP)
+	rm -rf ./$(DEV_DATA)/files ./$(DEV_DATA)/answers ./$(DEV_DATA)/seed ./$(DEV_DATA)/token
 
 # Measures a board's open with board parts off and on, in one build (agni issue 2237): first draw,
 # bytes, the page's JS heap and each server's memory, as medians over RUNS runs per mode on the full
@@ -845,13 +888,6 @@ dsserve: ui
 agnids:
 	cd datasheet && $(GO) build -o $(CURDIR)/bin/agnids ./cmd/agnids
 
-# One-command self-contained demo. Builds the web bundle and serves the viewer with only the
-# shareable demo/ boards mounted (no private data). Open the printed URL, pick a board in the
-# left tree, and explore the render, checks, and query panels. See demo/README.md.
-demo: ui
-	@echo "Agni demo: open http://localhost$(ADDR) and load showcase.fires.kicad_pro (or .passes)"
-	$(GO) run ./cmd/agni serve --addr $(ADDR) --mount demo=demo
-
 # Documentation site. The live site is the s3gen app in docsite/, which owns its own targets
 # (make -C docsite run|build|gh-pages) and deploys via the docs.yml GitHub Actions workflow on
 # each published release. ghserve/ghbuild are thin aliases to the docsite targets for muscle memory.
@@ -954,7 +990,6 @@ examples-test: agni python-venv samples-oracle
 # libraries. Designs come in as bind mounts under /workspace, one -v per folder, no flags.
 #   make image                      # build ghcr.io/panyam/agni:dev
 #   make image IMAGE_TAG=v0.1.0     # build the release tag
-#   make dockserve DESIGNS=~/boards # serve those designs on :8080 from the image
 IMAGE_NAME ?= ghcr.io/panyam/agni
 IMAGE_TAG ?= dev
 IMAGE := $(IMAGE_NAME):$(IMAGE_TAG)
@@ -973,39 +1008,6 @@ DS_IMAGE_NAME ?= ghcr.io/panyam/agnids
 DS_IMAGE := $(DS_IMAGE_NAME):$(IMAGE_TAG)
 dsimage:
 	docker build -f Dockerfile.agnids --build-arg VERSION=$(IMAGE_TAG) -t $(DS_IMAGE) .
-
-# dockserve is serve's container twin: same MOUNTS / EXTRA_MOUNTS / DESIGNS / ADDR, run from the
-# image instead of `go run`.
-#
-#   make dockserve                                     # the fixture mounts, from the image
-#   make dockserve DESIGNS=~/boards                    # plus a folder of your own
-#   make dockserve EXTRA_MOUNTS="--mount corpus=/data" # the same flag serve takes
-#
-# The work is in tools/dockserve.sh, whose header documents the whole contract: which of serve's
-# parameters cannot cross into a container, and why refusing one the caller typed but dropping one
-# the environment supplied is the same rule rather than two.
-DESIGNS ?=
-# Escape hatch for anything else the run needs: extra -v, --user, -e, a different --network.
-DOCKER_FLAGS ?=
-DOCKER_NAME ?= agni-dockserve
-
-# The names the CALLER typed on this command line, out of the ones the script may have to refuse.
-# $(origin) is the only thing that can tell a typed argument from ambient config, and it exists only
-# here, so the answer is computed in make and passed down.
-DOCKSERVE_CLI_SET = $(foreach v,NATIVE_TOOLS,$(if $(filter command line,$(origin $(v))),$(v)))
-
-dockserve:
-	@MAKE='$(MAKE)' IMAGE='$(IMAGE)' ADDR='$(ADDR)' \
-	  MOUNTS='$(MOUNTS)' EXTRA_MOUNTS='$(EXTRA_MOUNTS)' DESIGNS='$(strip $(DESIGNS))' \
-	  STORE='$(strip $(STORE))' NATIVE_TOOLS='$(strip $(NATIVE_TOOLS))' \
-	  SYMBOL_PATH='$(strip $(SYMBOL_PATH))' \
-	  DOCKER_FLAGS='$(DOCKER_FLAGS)' DOCKER_NAME='$(DOCKER_NAME)' \
-	  CLI_SET='$(DOCKSERVE_CLI_SET)' \
-	  tools/dockserve.sh
-
-# Stop a detached dockserve (one started with DOCKER_FLAGS=-d). A foreground one ends on Ctrl-C.
-dockstop:
-	-docker rm -f $(DOCKER_NAME)
 
 # =============================================================================
 # Release
@@ -1270,7 +1272,12 @@ ts-client-test: agni
 
 # make lgtm loads deploy/grafana's dashboards into the folder agni of the one local Grafana stack every
 # goapplib app shares, starting the stack first if it isn't running (agni issue 2356, goapplib#340).
-# make lgtm-up, lgtm-down and lgtm-status run the stack's other commands.
+# make lgtm-up, lgtm-down and lgtm-status run the stack's other commands. The stack ships in goapplib's
+# devstack module, which go.mod requires as a tool so go mod tidy keeps it (goapplib#375).
+DEVSTACK := $(shell $(GO) list -m -f '{{.Dir}}' github.com/panyam/goapplib/devstack 2>/dev/null)
 LGTM_APP = agni
 LGTM_DASHBOARDS = deploy/grafana
--include $(shell $(GO) list -m -f '{{.Dir}}' github.com/panyam/goapplib/telemetry 2>/dev/null)/lgtm/lgtm.mk
+-include $(DEVSTACK)/lgtm/lgtm.mk
+# make dev's Postgres is devstack's shared one, with a database named agni (DBS_APP, set above).
+# make dbs-status, dbs-psql and dbs-reset run its other commands.
+-include $(DEVSTACK)/dbs/dbs.mk

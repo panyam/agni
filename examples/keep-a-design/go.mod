@@ -6,7 +6,7 @@ require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
 	github.com/panyam/demokit v0.0.36
-	github.com/panyam/goapplib/storage v0.8.42
+	github.com/panyam/goapplib/storage v0.8.44
 	google.golang.org/protobuf v1.36.12
 )
 
@@ -108,11 +108,11 @@ require (
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.36 // indirect
-	github.com/panyam/goapplib v0.8.42 // indirect
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.42 // indirect
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.42 // indirect
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.42 // indirect
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.42 // indirect
+	github.com/panyam/goapplib v0.8.44 // indirect
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.44 // indirect
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.44 // indirect
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.44 // indirect
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.44 // indirect
 	github.com/panyam/gocurrent v0.1.5 // indirect
 	github.com/panyam/goutils v0.1.17 // indirect
 	github.com/panyam/jaala v0.1.115 // indirect

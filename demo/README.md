@@ -24,10 +24,10 @@ rails with no test point for bring-up.
 ## Open the browser viewer
 
 ```
-make demo
+make agni
+./bin/agni open demo/showcase.fires.kicad_sch
 ```
 
-This builds the web bundle and serves the viewer with this folder mounted. Open the printed
-URL, pick `showcase.fires.kicad_pro` in the left tree, and you get the faithful schematic
+This serves the viewer over the board and prints its URL. Open it and you get the faithful schematic
 render, a checks panel that locates each finding on the canvas, and a datalog query panel.
-Load `showcase.passes.kicad_pro` to compare against the clean version.
+`./bin/agni open demo/showcase.passes.kicad_sch` opens the clean version to compare.

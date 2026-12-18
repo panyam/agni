@@ -28,6 +28,8 @@ manifest=$samples/team/team.seed
 [ -f "$manifest" ] || { echo "no $manifest; set SAMPLES_DIR to an agni-samples checkout that has it" >&2; exit 1; }
 samples=$(cd "$samples" && pwd)
 mkdir -p "$seed"
+# The overlay copy runs from inside the overlay folder, so a relative SEED_DIR would land there.
+seed=$(cd "$seed" && pwd)
 
 # slug turns a title into a folder name.
 slug() { tr '[:upper:]' '[:lower:]' <<<"$1" | tr -cs 'a-z0-9' '-' | sed 's/^-//; s/-$//'; }

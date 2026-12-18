@@ -123,8 +123,8 @@ first 11:
 Run checks and click a finding to locate its net on the schematic. A release binary carries the
 viewer, and a `go install` build downloads it from its release the first time it needs it.
 
-From a checkout, `make agni` builds the same binary into `bin/`, and `make demo` opens both demo
-boards, the clean one and the one with issues. See [demo/README.md](demo/README.md).
+From a checkout, `make agni` builds the same binary into `bin/`, and `make dev` runs agni with live
+reload ([docs](https://panyam.github.io/agni/build/dev-loop/)).
 
 Each [GitHub release](https://github.com/panyam/agni/releases) attaches a compose bundle pinned to
 it. The bundle runs the `ghcr.io/panyam/agni` image over your own boards:
