@@ -96,8 +96,8 @@ installs both.
 Then check the demo board, which has deliberate design issues:
 
 ```
-curl -sLO https://raw.githubusercontent.com/panyam/agni/main/demo/showcase.fires.kicad_pro
-curl -sLO https://raw.githubusercontent.com/panyam/agni/main/demo/showcase.fires.kicad_sch
+curl -sLO https://raw.githubusercontent.com/panyam/agni/main/cmd/agni/testdata/conformance/showcase.fires.kicad_pro
+curl -sLO https://raw.githubusercontent.com/panyam/agni/main/cmd/agni/testdata/conformance/showcase.fires.kicad_sch
 agni check showcase.fires.kicad_pro
 ```
 
@@ -123,8 +123,7 @@ first 11:
 Run checks and click a finding to locate its net on the schematic. A release binary carries the
 viewer, and a `go install` build downloads it from its release the first time it needs it.
 
-From a checkout, `make agni` builds the same binary into `bin/`, and `make demo` opens both demo
-boards, the clean one and the one with issues. See [demo/README.md](demo/README.md).
+From a checkout, `make agni` builds the same binary into `bin/`.
 
 Each [GitHub release](https://github.com/panyam/agni/releases) attaches a compose bundle pinned to
 it. The bundle runs the `ghcr.io/panyam/agni` image over your own boards:

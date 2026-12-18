@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve demo ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage dockserve dockstop tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -845,13 +845,6 @@ dsserve: ui
 agnids:
 	cd datasheet && $(GO) build -o $(CURDIR)/bin/agnids ./cmd/agnids
 
-# One-command self-contained demo. Builds the web bundle and serves the viewer with only the
-# shareable demo/ boards mounted (no private data). Open the printed URL, pick a board in the
-# left tree, and explore the render, checks, and query panels. See demo/README.md.
-demo: ui
-	@echo "Agni demo: open http://localhost$(ADDR) and load showcase.fires.kicad_pro (or .passes)"
-	$(GO) run ./cmd/agni serve --addr $(ADDR) --mount demo=demo
-
 # Documentation site. The live site is the s3gen app in docsite/, which owns its own targets
 # (make -C docsite run|build|gh-pages) and deploys via the docs.yml GitHub Actions workflow on
 # each published release. ghserve/ghbuild are thin aliases to the docsite targets for muscle memory.
@@ -954,7 +947,6 @@ examples-test: agni python-venv samples-oracle
 # libraries. Designs come in as bind mounts under /workspace, one -v per folder, no flags.
 #   make image                      # build ghcr.io/panyam/agni:dev
 #   make image IMAGE_TAG=v0.1.0     # build the release tag
-#   make dockserve DESIGNS=~/boards # serve those designs on :8080 from the image
 IMAGE_NAME ?= ghcr.io/panyam/agni
 IMAGE_TAG ?= dev
 IMAGE := $(IMAGE_NAME):$(IMAGE_TAG)
@@ -973,39 +965,6 @@ DS_IMAGE_NAME ?= ghcr.io/panyam/agnids
 DS_IMAGE := $(DS_IMAGE_NAME):$(IMAGE_TAG)
 dsimage:
 	docker build -f Dockerfile.agnids --build-arg VERSION=$(IMAGE_TAG) -t $(DS_IMAGE) .
-
-# dockserve is serve's container twin: same MOUNTS / EXTRA_MOUNTS / DESIGNS / ADDR, run from the
-# image instead of `go run`.
-#
-#   make dockserve                                     # the fixture mounts, from the image
-#   make dockserve DESIGNS=~/boards                    # plus a folder of your own
-#   make dockserve EXTRA_MOUNTS="--mount corpus=/data" # the same flag serve takes
-#
-# The work is in tools/dockserve.sh, whose header documents the whole contract: which of serve's
-# parameters cannot cross into a container, and why refusing one the caller typed but dropping one
-# the environment supplied is the same rule rather than two.
-DESIGNS ?=
-# Escape hatch for anything else the run needs: extra -v, --user, -e, a different --network.
-DOCKER_FLAGS ?=
-DOCKER_NAME ?= agni-dockserve
-
-# The names the CALLER typed on this command line, out of the ones the script may have to refuse.
-# $(origin) is the only thing that can tell a typed argument from ambient config, and it exists only
-# here, so the answer is computed in make and passed down.
-DOCKSERVE_CLI_SET = $(foreach v,NATIVE_TOOLS,$(if $(filter command line,$(origin $(v))),$(v)))
-
-dockserve:
-	@MAKE='$(MAKE)' IMAGE='$(IMAGE)' ADDR='$(ADDR)' \
-	  MOUNTS='$(MOUNTS)' EXTRA_MOUNTS='$(EXTRA_MOUNTS)' DESIGNS='$(strip $(DESIGNS))' \
-	  STORE='$(strip $(STORE))' NATIVE_TOOLS='$(strip $(NATIVE_TOOLS))' \
-	  SYMBOL_PATH='$(strip $(SYMBOL_PATH))' \
-	  DOCKER_FLAGS='$(DOCKER_FLAGS)' DOCKER_NAME='$(DOCKER_NAME)' \
-	  CLI_SET='$(DOCKSERVE_CLI_SET)' \
-	  tools/dockserve.sh
-
-# Stop a detached dockserve (one started with DOCKER_FLAGS=-d). A foreground one ends on Ctrl-C.
-dockstop:
-	-docker rm -f $(DOCKER_NAME)
 
 # =============================================================================
 # Release
