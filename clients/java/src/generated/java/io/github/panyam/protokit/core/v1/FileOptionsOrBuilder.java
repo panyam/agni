@@ -19,4 +19,73 @@ public interface FileOptionsOrBuilder extends
    * @return The valueDefault.
    */
   boolean getValueDefault();
+
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @return A list containing the snakeWords.
+   */
+  java.util.List<java.lang.String>
+      getSnakeWordsList();
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @return The count of snakeWords.
+   */
+  int getSnakeWordsCount();
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @param index The index of the element to return.
+   * @return The snakeWords at the given index.
+   */
+  java.lang.String getSnakeWords(int index);
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the snakeWords at the given index.
+   */
+  com.google.protobuf.ByteString
+      getSnakeWordsBytes(int index);
 }
