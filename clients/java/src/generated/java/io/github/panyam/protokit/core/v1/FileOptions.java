@@ -34,6 +34,8 @@ private static final long serialVersionUID = 0L;
     super(builder);
   }
   private FileOptions() {
+    snakeWords_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
   }
 
   public static final com.google.protobuf.Descriptors.Descriptor
@@ -69,6 +71,87 @@ private static final long serialVersionUID = 0L;
     return valueDefault_;
   }
 
+  public static final int SNAKE_WORDS_FIELD_NUMBER = 2;
+  @SuppressWarnings("serial")
+  private com.google.protobuf.LazyStringArrayList snakeWords_ =
+      com.google.protobuf.LazyStringArrayList.emptyList();
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @return A list containing the snakeWords.
+   */
+  public com.google.protobuf.ProtocolStringList
+      getSnakeWordsList() {
+    return snakeWords_;
+  }
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @return The count of snakeWords.
+   */
+  public int getSnakeWordsCount() {
+    return snakeWords_.size();
+  }
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @param index The index of the element to return.
+   * @return The snakeWords at the given index.
+   */
+  public java.lang.String getSnakeWords(int index) {
+    return snakeWords_.get(index);
+  }
+  /**
+   * <pre>
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   * </pre>
+   *
+   * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+   * @param index The index of the value to return.
+   * @return The bytes of the snakeWords at the given index.
+   */
+  public com.google.protobuf.ByteString
+      getSnakeWordsBytes(int index) {
+    return snakeWords_.getByteString(index);
+  }
+
   private byte memoizedIsInitialized = -1;
   @java.lang.Override
   public final boolean isInitialized() {
@@ -86,6 +169,9 @@ private static final long serialVersionUID = 0L;
     if (valueDefault_ != false) {
       output.writeBool(1, valueDefault_);
     }
+    for (int i = 0; i < snakeWords_.size(); i++) {
+      com.google.protobuf.GeneratedMessage.writeString(output, 2, snakeWords_.getRaw(i));
+    }
     getUnknownFields().writeTo(output);
   }
   private int computeSerializedSize_0() {
@@ -93,6 +179,14 @@ private static final long serialVersionUID = 0L;
     if (valueDefault_ != false) {
       size += com.google.protobuf.CodedOutputStream
         .computeBoolSize(1, valueDefault_);
+    }
+    {
+      int dataSize = 0;
+      for (int i = 0; i < snakeWords_.size(); i++) {
+        dataSize += computeStringSizeNoTag(snakeWords_.getRaw(i));
+      }
+      size += dataSize;
+      size += 1 * getSnakeWordsList().size();
     }
     return size;
   }
@@ -120,6 +214,8 @@ private static final long serialVersionUID = 0L;
 
     if (getValueDefault()
         != other.getValueDefault()) return false;
+    if (!getSnakeWordsList()
+        .equals(other.getSnakeWordsList())) return false;
     if (!getUnknownFields().equals(other.getUnknownFields())) return false;
     return true;
   }
@@ -134,6 +230,10 @@ private static final long serialVersionUID = 0L;
     hash = (37 * hash) + VALUE_DEFAULT_FIELD_NUMBER;
     hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
         getValueDefault());
+    if (getSnakeWordsCount() > 0) {
+      hash = (37 * hash) + SNAKE_WORDS_FIELD_NUMBER;
+      hash = (53 * hash) + getSnakeWordsList().hashCode();
+    }
     hash = (29 * hash) + getUnknownFields().hashCode();
     memoizedHashCode = hash;
     return hash;
@@ -272,6 +372,8 @@ private static final long serialVersionUID = 0L;
       super.clear();
       bitField0_ = 0;
       valueDefault_ = false;
+      snakeWords_ =
+          com.google.protobuf.LazyStringArrayList.emptyList();
       return this;
     }
 
@@ -308,6 +410,10 @@ private static final long serialVersionUID = 0L;
       if (((from_bitField0_ & 0x00000001) != 0)) {
         result.valueDefault_ = valueDefault_;
       }
+      if (((from_bitField0_ & 0x00000002) != 0)) {
+        snakeWords_.makeImmutable();
+        result.snakeWords_ = snakeWords_;
+      }
     }
 
     @java.lang.Override
@@ -324,6 +430,16 @@ private static final long serialVersionUID = 0L;
       if (other == io.github.panyam.protokit.core.v1.FileOptions.getDefaultInstance()) return this;
       if (other.getValueDefault() != false) {
         setValueDefault(other.getValueDefault());
+      }
+      if (!other.snakeWords_.isEmpty()) {
+        if (snakeWords_.isEmpty()) {
+          snakeWords_ = other.snakeWords_;
+          bitField0_ |= 0x00000002;
+        } else {
+          ensureSnakeWordsIsMutable();
+          snakeWords_.addAll(other.snakeWords_);
+        }
+        onChanged();
       }
       this.mergeUnknownFields(other.getUnknownFields());
       onChanged();
@@ -354,6 +470,11 @@ private static final long serialVersionUID = 0L;
               bitField0_ |= 0x00000001;
               break;
             } // case 8
+            case 18: {
+              ensureSnakeWordsIsMutable();
+              snakeWords_.add(input.readStringRequireUtf8());
+              break;
+            } // case 18
             default: {
               if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                 done = true; // was an endgroup tag
@@ -411,6 +532,216 @@ private static final long serialVersionUID = 0L;
     public Builder clearValueDefault() {
       bitField0_ = (bitField0_ & ~0x00000001);
       valueDefault_ = false;
+      onChanged();
+      return this;
+    }
+
+    private com.google.protobuf.LazyStringArrayList snakeWords_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+    private void ensureSnakeWordsIsMutable() {
+      if (!snakeWords_.isModifiable()) {
+        snakeWords_ = new com.google.protobuf.LazyStringArrayList(snakeWords_);
+      }
+      bitField0_ |= 0x00000002;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @return A list containing the snakeWords.
+     */
+    public com.google.protobuf.ProtocolStringList
+        getSnakeWordsList() {
+      snakeWords_.makeImmutable();
+      return snakeWords_;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @return The count of snakeWords.
+     */
+    public int getSnakeWordsCount() {
+      return snakeWords_.size();
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param index The index of the element to return.
+     * @return The snakeWords at the given index.
+     */
+    public java.lang.String getSnakeWords(int index) {
+      return snakeWords_.get(index);
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param index The index of the value to return.
+     * @return The bytes of the snakeWords at the given index.
+     */
+    public com.google.protobuf.ByteString
+        getSnakeWordsBytes(int index) {
+      return snakeWords_.getByteString(index);
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param index The index to set the value at.
+     * @param value The snakeWords to set.
+     * @return This builder for chaining.
+     */
+    public Builder setSnakeWords(
+        int index, java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSnakeWordsIsMutable();
+      snakeWords_.set(index, value);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param value The snakeWords to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSnakeWords(
+        java.lang.String value) {
+      java.util.Objects.requireNonNull(value);
+      ensureSnakeWordsIsMutable();
+      snakeWords_.add(value);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param values The snakeWords to add.
+     * @return This builder for chaining.
+     */
+    public Builder addAllSnakeWords(
+        java.lang.Iterable<java.lang.String> values) {
+      ensureSnakeWordsIsMutable();
+      com.google.protobuf.AbstractMessageLite.Builder.addAll(
+          values, snakeWords_);
+      bitField0_ |= 0x00000002;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @return This builder for chaining.
+     */
+    public Builder clearSnakeWords() {
+      snakeWords_ =
+        com.google.protobuf.LazyStringArrayList.emptyList();
+      bitField0_ = (bitField0_ & ~0x00000002);;
+      onChanged();
+      return this;
+    }
+    /**
+     * <pre>
+     * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+     * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+     * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+     * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+     *
+     * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+     * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+     * renames every derived name that contains it.
+     * </pre>
+     *
+     * <code>repeated string snake_words = 2 [json_name = "snakeWords"];</code>
+     * @param value The bytes of the snakeWords to add.
+     * @return This builder for chaining.
+     */
+    public Builder addSnakeWordsBytes(
+        com.google.protobuf.ByteString value) {
+      java.util.Objects.requireNonNull(value);
+      checkByteStringIsUtf8(value);
+      ensureSnakeWordsIsMutable();
+      snakeWords_.add(value);
+      bitField0_ |= 0x00000002;
       onChanged();
       return this;
     }

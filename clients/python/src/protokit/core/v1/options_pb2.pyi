@@ -1,6 +1,8 @@
 from google.protobuf import descriptor_pb2 as _descriptor_pb2
+from google.protobuf.internal import containers as _containers
 from google.protobuf import descriptor as _descriptor
 from google.protobuf import message as _message
+from collections.abc import Iterable as _Iterable
 from typing import ClassVar as _ClassVar, Optional as _Optional
 
 DESCRIPTOR: _descriptor.FileDescriptor
@@ -14,10 +16,12 @@ ONEOF_FIELD_NUMBER: _ClassVar[int]
 oneof: _descriptor.FieldDescriptor
 
 class FileOptions(_message.Message):
-    __slots__ = ("value_default",)
+    __slots__ = ("value_default", "snake_words")
     VALUE_DEFAULT_FIELD_NUMBER: _ClassVar[int]
+    SNAKE_WORDS_FIELD_NUMBER: _ClassVar[int]
     value_default: bool
-    def __init__(self, value_default: _Optional[bool] = ...) -> None: ...
+    snake_words: _containers.RepeatedScalarFieldContainer[str]
+    def __init__(self, value_default: _Optional[bool] = ..., snake_words: _Optional[_Iterable[str]] = ...) -> None: ...
 
 class MessageOptions(_message.Message):
     __slots__ = ("value", "keep_unknown")

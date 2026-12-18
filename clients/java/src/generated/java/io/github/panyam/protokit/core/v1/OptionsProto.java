@@ -105,26 +105,27 @@ public final class OptionsProto extends com.google.protobuf.GeneratedFile {
     java.lang.String[] descriptorData = {
       "\n\036protokit/core/v1/options.proto\022\020protok" +
       "it.core.v1\032 google/protobuf/descriptor.p" +
-      "roto\"2\n\013FileOptions\022#\n\rvalue_default\030\001 \001" +
-      "(\010R\014valueDefault\"X\n\016MessageOptions\022\031\n\005va" +
-      "lue\030\001 \001(\010H\000R\005value\210\001\001\022!\n\014keep_unknown\030\002 " +
-      "\001(\010R\013keepUnknownB\010\n\006_value\"*\n\014FieldOptio" +
-      "ns\022\032\n\010nullable\030\001 \001(\010R\010nullable\"\"\n\014OneofO" +
-      "ptions\022\022\n\004flat\030\001 \001(\010R\004flat:Q\n\004file\022\034.goo" +
-      "gle.protobuf.FileOptions\030\361\242\004 \001(\0132\035.proto" +
-      "kit.core.v1.FileOptionsR\004file:]\n\007message" +
-      "\022\037.google.protobuf.MessageOptions\030\362\242\004 \001(" +
-      "\0132 .protokit.core.v1.MessageOptionsR\007mes" +
-      "sage:U\n\005field\022\035.google.protobuf.FieldOpt" +
-      "ions\030\363\242\004 \001(\0132\036.protokit.core.v1.FieldOpt" +
-      "ionsR\005field:U\n\005oneof\022\035.google.protobuf.O" +
-      "neofOptions\030\364\242\004 \001(\0132\036.protokit.core.v1.O" +
-      "neofOptionsR\005oneofB\322\001\n!io.github.panyam." +
-      "protokit.core.v1B\014OptionsProtoP\001Z=github" +
-      ".com/panyam/protokit/protos/gen/protokit" +
-      "/core/v1;corev1\242\002\003PCX\252\002\020Protokit.Core.V1" +
-      "\312\002\020Protokit\\Core\\V1\342\002\034Protokit\\Core\\V1\\G" +
-      "PBMetadata\352\002\022Protokit::Core::V1b\006proto3"
+      "roto\"S\n\013FileOptions\022#\n\rvalue_default\030\001 \001" +
+      "(\010R\014valueDefault\022\037\n\013snake_words\030\002 \003(\tR\ns" +
+      "nakeWords\"X\n\016MessageOptions\022\031\n\005value\030\001 \001" +
+      "(\010H\000R\005value\210\001\001\022!\n\014keep_unknown\030\002 \001(\010R\013ke" +
+      "epUnknownB\010\n\006_value\"*\n\014FieldOptions\022\032\n\010n" +
+      "ullable\030\001 \001(\010R\010nullable\"\"\n\014OneofOptions\022" +
+      "\022\n\004flat\030\001 \001(\010R\004flat:Q\n\004file\022\034.google.pro" +
+      "tobuf.FileOptions\030\361\242\004 \001(\0132\035.protokit.cor" +
+      "e.v1.FileOptionsR\004file:]\n\007message\022\037.goog" +
+      "le.protobuf.MessageOptions\030\362\242\004 \001(\0132 .pro" +
+      "tokit.core.v1.MessageOptionsR\007message:U\n" +
+      "\005field\022\035.google.protobuf.FieldOptions\030\363\242" +
+      "\004 \001(\0132\036.protokit.core.v1.FieldOptionsR\005f" +
+      "ield:U\n\005oneof\022\035.google.protobuf.OneofOpt" +
+      "ions\030\364\242\004 \001(\0132\036.protokit.core.v1.OneofOpt" +
+      "ionsR\005oneofB\322\001\n!io.github.panyam.protoki" +
+      "t.core.v1B\014OptionsProtoP\001Z=github.com/pa" +
+      "nyam/protokit/protos/gen/protokit/core/v" +
+      "1;corev1\242\002\003PCX\252\002\020Protokit.Core.V1\312\002\020Prot" +
+      "okit\\Core\\V1\342\002\034Protokit\\Core\\V1\\GPBMetad" +
+      "ata\352\002\022Protokit::Core::V1b\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -136,7 +137,7 @@ public final class OptionsProto extends com.google.protobuf.GeneratedFile {
     internal_static_protokit_core_v1_FileOptions_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_protokit_core_v1_FileOptions_descriptor,
-        new java.lang.String[] { "ValueDefault", });
+        new java.lang.String[] { "ValueDefault", "SnakeWords", });
     internal_static_protokit_core_v1_MessageOptions_descriptor =
       getDescriptor().getMessageType(1);
     internal_static_protokit_core_v1_MessageOptions_fieldAccessorTable = new

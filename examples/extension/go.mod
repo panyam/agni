@@ -18,13 +18,13 @@ require (
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
 	github.com/jaqx0r/filterexpression v0.0.3 // indirect
 	github.com/klauspost/compress v1.20.2 // indirect
-	github.com/panyam/goapplib v0.8.44 // indirect
-	github.com/panyam/goapplib/storage v0.8.44 // indirect
-	github.com/panyam/gocurrent v0.1.5 // indirect
-	github.com/panyam/goutils v0.1.17 // indirect
-	github.com/panyam/jaala v0.1.115 // indirect
-	github.com/panyam/oneauth v0.4.1 // indirect
-	github.com/panyam/protokit v0.4.1 // indirect
+	github.com/panyam/goapplib v0.8.45 // indirect
+	github.com/panyam/goapplib/storage v0.8.45 // indirect
+	github.com/panyam/gocurrent v0.1.7 // indirect
+	github.com/panyam/goutils v0.1.19 // indirect
+	github.com/panyam/jaala v0.1.119 // indirect
+	github.com/panyam/oneauth v0.4.6 // indirect
+	github.com/panyam/protokit v0.6.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/spf13/afero v1.15.0 // indirect
 	github.com/stangelandcl/ppmd v0.1.1 // indirect

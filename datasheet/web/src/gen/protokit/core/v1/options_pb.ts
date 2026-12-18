@@ -29,7 +29,7 @@ import type { Message } from "@bufbuild/protobuf";
  * Describes the file protokit/core/v1/options.proto.
  */
 export const file_protokit_core_v1_options: GenFile = /*@__PURE__*/
-  fileDesc("Ch5wcm90b2tpdC9jb3JlL3YxL29wdGlvbnMucHJvdG8SEHByb3Rva2l0LmNvcmUudjEiJAoLRmlsZU9wdGlvbnMSFQoNdmFsdWVfZGVmYXVsdBgBIAEoCCJECg5NZXNzYWdlT3B0aW9ucxISCgV2YWx1ZRgBIAEoCEgAiAEBEhQKDGtlZXBfdW5rbm93bhgCIAEoCEIICgZfdmFsdWUiIAoMRmllbGRPcHRpb25zEhAKCG51bGxhYmxlGAEgASgIIhwKDE9uZW9mT3B0aW9ucxIMCgRmbGF0GAEgASgIOlEKBGZpbGUSHC5nb29nbGUucHJvdG9idWYuRmlsZU9wdGlvbnMY8aIEIAEoCzIdLnByb3Rva2l0LmNvcmUudjEuRmlsZU9wdGlvbnNSBGZpbGU6XQoHbWVzc2FnZRIfLmdvb2dsZS5wcm90b2J1Zi5NZXNzYWdlT3B0aW9ucxjyogQgASgLMiAucHJvdG9raXQuY29yZS52MS5NZXNzYWdlT3B0aW9uc1IHbWVzc2FnZTpVCgVmaWVsZBIdLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE9wdGlvbnMY86IEIAEoCzIeLnByb3Rva2l0LmNvcmUudjEuRmllbGRPcHRpb25zUgVmaWVsZDpVCgVvbmVvZhIdLmdvb2dsZS5wcm90b2J1Zi5PbmVvZk9wdGlvbnMY9KIEIAEoCzIeLnByb3Rva2l0LmNvcmUudjEuT25lb2ZPcHRpb25zUgVvbmVvZkI/Wj1naXRodWIuY29tL3BhbnlhbS9wcm90b2tpdC9wcm90b3MvZ2VuL3Byb3Rva2l0L2NvcmUvdjE7Y29yZXYxYgZwcm90bzM", [file_google_protobuf_descriptor]);
+  fileDesc("Ch5wcm90b2tpdC9jb3JlL3YxL29wdGlvbnMucHJvdG8SEHByb3Rva2l0LmNvcmUudjEiOQoLRmlsZU9wdGlvbnMSFQoNdmFsdWVfZGVmYXVsdBgBIAEoCBITCgtzbmFrZV93b3JkcxgCIAMoCSJECg5NZXNzYWdlT3B0aW9ucxISCgV2YWx1ZRgBIAEoCEgAiAEBEhQKDGtlZXBfdW5rbm93bhgCIAEoCEIICgZfdmFsdWUiIAoMRmllbGRPcHRpb25zEhAKCG51bGxhYmxlGAEgASgIIhwKDE9uZW9mT3B0aW9ucxIMCgRmbGF0GAEgASgIOlEKBGZpbGUSHC5nb29nbGUucHJvdG9idWYuRmlsZU9wdGlvbnMY8aIEIAEoCzIdLnByb3Rva2l0LmNvcmUudjEuRmlsZU9wdGlvbnNSBGZpbGU6XQoHbWVzc2FnZRIfLmdvb2dsZS5wcm90b2J1Zi5NZXNzYWdlT3B0aW9ucxjyogQgASgLMiAucHJvdG9raXQuY29yZS52MS5NZXNzYWdlT3B0aW9uc1IHbWVzc2FnZTpVCgVmaWVsZBIdLmdvb2dsZS5wcm90b2J1Zi5GaWVsZE9wdGlvbnMY86IEIAEoCzIeLnByb3Rva2l0LmNvcmUudjEuRmllbGRPcHRpb25zUgVmaWVsZDpVCgVvbmVvZhIdLmdvb2dsZS5wcm90b2J1Zi5PbmVvZk9wdGlvbnMY9KIEIAEoCzIeLnByb3Rva2l0LmNvcmUudjEuT25lb2ZPcHRpb25zUgVvbmVvZkI/Wj1naXRodWIuY29tL3BhbnlhbS9wcm90b2tpdC9wcm90b3MvZ2VuL3Byb3Rva2l0L2NvcmUvdjE7Y29yZXYxYgZwcm90bzM", [file_google_protobuf_descriptor]);
 
 /**
  * FileOptions sets defaults for every message in a file.
@@ -45,6 +45,20 @@ export type FileOptions = Message<"protokit.core.v1.FileOptions"> & {
    * @generated from field: bool value_default = 1;
    */
   valueDefault: boolean;
+
+  /**
+   * Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+   * or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+   * than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+   * file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+   *
+   * protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+   * dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+   * renames every derived name that contains it.
+   *
+   * @generated from field: repeated string snake_words = 2;
+   */
+  snakeWords: string[];
 };
 
 /**

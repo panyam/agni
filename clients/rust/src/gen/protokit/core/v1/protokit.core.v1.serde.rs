@@ -101,9 +101,15 @@ impl serde::Serialize for FileOptions {
         if self.value_default {
             len += 1;
         }
+        if !self.snake_words.is_empty() {
+            len += 1;
+        }
         let mut struct_ser = serializer.serialize_struct("protokit.core.v1.FileOptions", len)?;
         if self.value_default {
             struct_ser.serialize_field("valueDefault", &self.value_default)?;
+        }
+        if !self.snake_words.is_empty() {
+            struct_ser.serialize_field("snakeWords", &self.snake_words)?;
         }
         struct_ser.end()
     }
@@ -117,11 +123,14 @@ impl<'de> serde::Deserialize<'de> for FileOptions {
         const FIELDS: &[&str] = &[
             "value_default",
             "valueDefault",
+            "snake_words",
+            "snakeWords",
         ];
 
         #[allow(clippy::enum_variant_names)]
         enum GeneratedField {
             ValueDefault,
+            SnakeWords,
         }
         impl<'de> serde::Deserialize<'de> for GeneratedField {
             fn deserialize<D>(deserializer: D) -> std::result::Result<GeneratedField, D::Error>
@@ -144,6 +153,7 @@ impl<'de> serde::Deserialize<'de> for FileOptions {
                     {
                         match value {
                             "valueDefault" | "value_default" => Ok(GeneratedField::ValueDefault),
+                            "snakeWords" | "snake_words" => Ok(GeneratedField::SnakeWords),
                             _ => Err(serde::de::Error::unknown_field(value, FIELDS)),
                         }
                     }
@@ -164,6 +174,7 @@ impl<'de> serde::Deserialize<'de> for FileOptions {
                     V: serde::de::MapAccess<'de>,
             {
                 let mut value_default__ = None;
+                let mut snake_words__ = None;
                 while let Some(k) = map_.next_key()? {
                     match k {
                         GeneratedField::ValueDefault => {
@@ -172,10 +183,17 @@ impl<'de> serde::Deserialize<'de> for FileOptions {
                             }
                             value_default__ = Some(map_.next_value()?);
                         }
+                        GeneratedField::SnakeWords => {
+                            if snake_words__.is_some() {
+                                return Err(serde::de::Error::duplicate_field("snakeWords"));
+                            }
+                            snake_words__ = Some(map_.next_value()?);
+                        }
                     }
                 }
                 Ok(FileOptions {
                     value_default: value_default__.unwrap_or_default(),
+                    snake_words: snake_words__.unwrap_or_default(),
                 })
             }
         }

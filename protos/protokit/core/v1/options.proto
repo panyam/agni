@@ -45,6 +45,16 @@ extend google.protobuf.OneofOptions {
 message FileOptions {
   // Make every message in the file a value, unless the message sets value = false.
   bool value_default = 1;
+
+  // Words to keep whole when a generator turns a proto name into snake_case, such as "OAuth2"
+  // or "gRPC". With "OAuth2", a method RefreshOAuth2Token becomes refresh_oauth2_token rather
+  // than refresh_o_auth2_token. The words apply to every file in the same proto package, so one
+  // file can declare them for all. See names.SnakeCaser in protokit for how a word matches.
+  //
+  // protoc-gen-mcp reads them for tool and prompt names, together with its snake_word option.
+  // dal ignores them: GORM names columns itself and knows nothing about the words. Adding a word
+  // renames every derived name that contains it.
+  repeated string snake_words = 2;
 }
 
 // MessageOptions describes one message.
