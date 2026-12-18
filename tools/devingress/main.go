@@ -18,6 +18,7 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"slices"
+	"time"
 
 	"github.com/panyam/agni/internal/server"
 )
@@ -44,7 +45,10 @@ func main() {
 		log.Fatalf("devingress: --ingest: %v", err)
 	}
 	log.Printf("devingress: %s, writes and hooks to %s, the rest to %s", *addr, ingest, serve)
-	log.Fatal(http.ListenAndServe(*addr, newHandler(serve, ingest)))
+	// A request gets a bound on its headers and none on its body or answer, since an answer can be a
+	// stream that stays open, as the chart's ingress allows.
+	srv := &http.Server{Addr: *addr, Handler: newHandler(serve, ingest), ReadHeaderTimeout: 10 * time.Second}
+	log.Fatal(srv.ListenAndServe())
 }
 
 // route says which process answers path.

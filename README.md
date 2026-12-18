@@ -96,8 +96,8 @@ installs both.
 Then check the demo board, which has deliberate design issues:
 
 ```
-curl -sLO https://raw.githubusercontent.com/panyam/agni/main/cmd/agni/testdata/conformance/showcase.fires.kicad_pro
-curl -sLO https://raw.githubusercontent.com/panyam/agni/main/cmd/agni/testdata/conformance/showcase.fires.kicad_sch
+curl -sLO https://raw.githubusercontent.com/panyam/agni/main/demo/showcase.fires.kicad_pro
+curl -sLO https://raw.githubusercontent.com/panyam/agni/main/demo/showcase.fires.kicad_sch
 agni check showcase.fires.kicad_pro
 ```
 
