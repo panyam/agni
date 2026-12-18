@@ -1229,7 +1229,9 @@ ts-client-test: agni
 
 # make lgtm loads deploy/grafana's dashboards into the folder agni of the one local Grafana stack every
 # goapplib app shares, starting the stack first if it isn't running (agni issue 2356, goapplib#340).
-# make lgtm-up, lgtm-down and lgtm-status run the stack's other commands.
+# make lgtm-up, lgtm-down and lgtm-status run the stack's other commands. The stack ships in goapplib's
+# devstack module, which go.mod requires as a tool so go mod tidy keeps it (goapplib#375).
+DEVSTACK := $(shell $(GO) list -m -f '{{.Dir}}' github.com/panyam/goapplib/devstack 2>/dev/null)
 LGTM_APP = agni
 LGTM_DASHBOARDS = deploy/grafana
--include $(shell $(GO) list -m -f '{{.Dir}}' github.com/panyam/goapplib/telemetry 2>/dev/null)/lgtm/lgtm.mk
+-include $(DEVSTACK)/lgtm/lgtm.mk

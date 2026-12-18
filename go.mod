@@ -20,15 +20,15 @@ require (
 	github.com/jaqx0r/filterexpression v0.0.3
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.8.42
-	github.com/panyam/goapplib/storage v0.8.42
-	github.com/panyam/goapplib/storage/backends/gae v0.8.42
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.42
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.42
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.42
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.42
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.42
-	github.com/panyam/goapplib/telemetry v0.8.42
+	github.com/panyam/goapplib v0.8.44
+	github.com/panyam/goapplib/storage v0.8.44
+	github.com/panyam/goapplib/storage/backends/gae v0.8.44
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.44
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.44
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.44
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.44
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.44
+	github.com/panyam/goapplib/telemetry v0.8.44
 	github.com/panyam/gocurrent v0.1.5
 	github.com/panyam/goutils v0.1.17
 	github.com/panyam/jaala v0.1.115
@@ -147,6 +147,7 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
+	github.com/panyam/goapplib/devstack v0.8.44 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.8.17 // indirect
 	github.com/panyam/jaala/frontends/cypher v0.1.115 // indirect
 	github.com/panyam/protokit/lean v0.4.1 // indirect
@@ -202,6 +203,7 @@ require (
 
 tool (
 	connectrpc.com/connect/cmd/protoc-gen-connect-go
+	github.com/panyam/goapplib/devstack/cmd/devstack
 	github.com/panyam/protokit/lean/cmd/protoc-gen-lean
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
