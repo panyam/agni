@@ -1,6 +1,6 @@
 GO ?= go
 
-.PHONY: ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
+.PHONY: dev dev-seed dev-wasm dev-reset ci ci-changes prepush tag-next exercises-checktest-weights go-test-check test-stores testall-stores exercise-design-store exercise-series exercise-team exercise-corpus exercise-mounts exercise-linked-sources exercise-enterprise exercise-enterprise-bundle exercise-enterprise-helm exercise-multi-replica exercise-platform-chart kind-up image-present binaries-check fetch-remote-check nul-check pipefail-grep-check exercise-formats-check exercise-formats samples-clean samples-revisions hooks dist dist-check testall-core testall-test testall-go testall-web testall-dist testall-scan testall-docs lint vulncheck seccheck secrets audit compose-release compose-smoke all proto proto-web proto-py proto-check python-venv python-test python-dist python-dist-check exercise-revision-audit exercise-odb exercise-allegro exercise-altium odb-fixtures exercise-public-demo exercise-browser-review exercise-cross-probe exercise-clients wire-fixtures exercise-walk try exercise-webgl exercise-board-open exercise-board-slowlink exercise-viewer-review measure-board-parts exercise-board-analysis exercise-mcp-ask exercise-pin-functions exercise-checks exercise-rules exercise-naming exercise-viewer-page exercise-viewer-rooms agnids dsserve datasheet-test tidy tidyall tidyall-check build agni install vet ir-model-check fixture-copies-check samples samples-oracle oracle odb-oracle test web-test browser-test web-install testall wasm wasm-test wasm-bench wasm-layers seed-triage demo-site docs-site docs-deploy examples-test docsite-test cli-docs catalog-docs catalog-docs-check tutorial-runs tutorial-runs-check docsite-images-check serve ghserve ghbuild ui natimage natup natdown natlogs natrender natopen image dsimage tag tag-push tutorial-runs setup datasheet-models pdf2doc pdf2doc-all datasheets-status
 
 all: proto build
 
@@ -585,6 +585,44 @@ else
 		RECORD=$(RECORD) HANDOVER=$(HANDOVER) DEMO_OUT=$(DEMO_OUT) \
 		pnpm exec vitest run -c vitest.try.config.ts -t "tries"
 endif
+
+# make dev runs agni on this machine the way a team install runs it, with live reload (agni issue
+# 2729): ingest and serve as two processes over goapplib devstack's shared Postgres, behind a dev
+# ingress on :8080. .devloop.yaml has the rules, and docsite/content/build/dev-loop.md is the guide.
+#   make dev                    until Ctrl-C; the database and .agni/dev keep their data
+#   make dev DEV_AUTH=1         with local accounts: sign in as dev / dev
+#   make dev-seed               push agni-samples' team/team.seed into the running server
+#   make dev-wasm               build the browser engine, for the wasm engine or make try
+#   make dev-reset              empty the database and .agni/dev, with make dev stopped
+# DBS_APP and DBS_NO_PASSWORD configure dbs.mk, included below. DEV_DATA is a folder inside the
+# checkout.
+DBS_APP = agni
+DBS_NO_PASSWORD = 1
+DEV_DATA ?= .agni/dev
+DEV_AUTH ?=
+DEV_ADDR ?= :8080
+SAMPLES_DIR ?= ../agni-samples
+dev:
+	@command -v devloop >/dev/null || { echo "make dev needs devloop: go install github.com/panyam/devloop@latest" >&2; exit 1; }
+	@test -d web/node_modules || { echo "make dev needs the web packages: make web-install" >&2; exit 1; }
+	@test -n "$(DBS)" || { echo "make dev needs goapplib devstack's dbs.mk: go mod download github.com/panyam/goapplib/devstack" >&2; exit 1; }
+	hack/dev/build.sh
+	@store=$$($(DBS) db --no-password $(DBS_APP)) && pw=$$($(DBS) password) && \
+	  if [ "$(DEV_AUTH)" = 1 ]; then DEV_STORE=$$store PGPASSWORD=$$pw DEV_DATA=$(DEV_DATA) hack/dev/auth.sh; fi && \
+	  echo "make dev: http://localhost$(DEV_ADDR)/ over $$store" && \
+	  DEV_STORE=$$store PGPASSWORD=$$pw DEV_DATA=$(DEV_DATA) DEV_AUTH=$(DEV_AUTH) DEV_ADDR=$(DEV_ADDR) devloop --auto-ports -c .devloop.yaml
+
+dev-seed:
+	REMOTE=http://localhost$(DEV_ADDR) AGNI=bin/dev/agni AGNIDS=bin/dev/agnids SAMPLES_DIR=$(SAMPLES_DIR) \
+	  SEED_DIR=$(DEV_DATA)/seed AGNI_TOKEN=$$(cat $(DEV_DATA)/token 2>/dev/null) deploy/team/seed.sh $(ONE)
+
+dev-wasm:
+	@mkdir -p $(DEV_DATA) && touch $(DEV_DATA)/wasm.trigger
+
+dev-reset:
+	@! pgrep -f "bin/dev/agni serve" >/dev/null || { echo "stop make dev first" >&2; exit 1; }
+	$(DBS) reset $(DBS_APP)
+	rm -rf ./$(DEV_DATA)/files ./$(DEV_DATA)/answers ./$(DEV_DATA)/seed ./$(DEV_DATA)/token
 
 # Measures a board's open with board parts off and on, in one build (agni issue 2237): first draw,
 # bytes, the page's JS heap and each server's memory, as medians over RUNS runs per mode on the full
@@ -1235,3 +1273,6 @@ DEVSTACK := $(shell $(GO) list -m -f '{{.Dir}}' github.com/panyam/goapplib/devst
 LGTM_APP = agni
 LGTM_DASHBOARDS = deploy/grafana
 -include $(DEVSTACK)/lgtm/lgtm.mk
+# make dev's Postgres is devstack's shared one, with a database named agni (DBS_APP, set above).
+# make dbs-status, dbs-psql and dbs-reset run its other commands.
+-include $(DEVSTACK)/dbs/dbs.mk

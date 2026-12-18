@@ -1,0 +1,57 @@
+# make dev (agni issue 2729): agni on this machine the way a team install runs it, with live reload.
+# `make dev` sets DEV_STORE and PGPASSWORD from goapplib devstack's dbs, then runs devloop over this
+# file. docsite/content/build/dev-loop.md is the guide.
+#
+#   build    a Go change builds bin/dev/agni and agnids, stamped with the try build id
+#   ingest   agni serve --role ingest on :8082, restarted when a build writes bin/dev/built
+#   serve    agni serve --role serve on :8081, once ingest is ready, passing writes on to it
+#   ingress  tools/devingress on :8080: writes and hooks to ingest, the rest to serve
+#   ui       esbuild watching the viewer's sources into web/static
+#   wasm     the browser engine, built on `make dev-wasm`, which touches .agni/dev/wasm.trigger
+settings:
+  prefix_logs: true
+  prefix_max_length: 7
+  default_debounce_delay: 500ms
+
+rules:
+  - name: build
+    watch:
+      - action: exclude
+        patterns: ["bin/**", "**/node_modules/**", "web/static/**", "tools/samples/**", ".agni/**", "logs/**", "**/*_test.go", "examples/**", "docsite/**", "clients/**"]
+      - action: include
+        patterns: ["**/*.go", "go.mod", "go.sum", "datasheet/go.mod", "datasheet/go.sum"]
+    commands: ["hack/dev/build.sh"]
+
+  - name: ingest
+    skip_run_on_init: true
+    watch:
+      - action: include
+        patterns: ["bin/dev/built", "web/templates/**", "hack/dev/role.sh"]
+    commands: ["hack/dev/role.sh ingest"]
+
+  - name: serve
+    skip_run_on_init: true
+    watch:
+      - action: include
+        patterns: ["bin/dev/built", "web/templates/**", "hack/dev/role.sh"]
+    commands: ["hack/dev/role.sh serve"]
+
+  - name: ingress
+    watch:
+      - action: include
+        patterns: ["tools/devingress/*.go", "internal/server/roles.go"]
+    commands: ["go run ./tools/devingress --addr ${DEV_ADDR:-:8080}"]
+
+  - name: ui
+    workdir: web
+    watch:
+      - action: include
+        patterns: ["web/build.mjs", "web/package.json"]
+    commands: ["node build.mjs --watch"]
+
+  - name: wasm
+    skip_run_on_init: true
+    watch:
+      - action: include
+        patterns: [".agni/dev/wasm.trigger"]
+    commands: ["make wasm"]
