@@ -1,1 +1,8 @@
 NEXTSTEPS.md merge=union
+clients/java/gradle/wrapper/gradle-wrapper.jar allow-binary
+deploy/helm/agni/charts/telemetry-hub-0.8.31.tgz allow-binary
+examples/bom-reconcile/boards/gateway/bom.xlsx allow-binary
+examples/cross-probe-project/boards/jetson-cut-odb/jetson-cut.odb.7z allow-binary
+internal/archivefs/testdata/job.tar.bz2 allow-binary
+readers/formats/testdata/board-encrypted.odb.7z allow-binary
+readers/formats/testdata/board.odb.7z allow-binary
