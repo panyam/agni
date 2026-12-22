@@ -176,6 +176,7 @@ run_group() {
   case "$1" in
     scan)
       step check-workflows scripts/local-ci check-workflows
+      step check-binaries scripts/local-ci check-binaries
       step testall-scan make testall-scan
       ;;
     go)
