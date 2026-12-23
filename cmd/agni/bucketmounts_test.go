@@ -17,8 +17,8 @@ import (
 	"github.com/fsouza/fake-gcs-server/fakestorage"
 	"github.com/johannesboyne/gofakes3"
 	"github.com/johannesboyne/gofakes3/backend/s3mem"
-	"github.com/panyam/goapplib/storage/connections/entratest"
 	"github.com/panyam/goapplib/storage/drivers/msgraph/graphtest"
+	"github.com/panyam/oneauth/outbound/entra/entratest"
 )
 
 // jetsonSheets is the Jetson AGX Thor baseboard's schematic from agni-samples' oracle corpus (make

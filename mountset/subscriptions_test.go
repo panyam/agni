@@ -9,8 +9,8 @@ import (
 	"time"
 
 	"github.com/panyam/goapplib/storage/connections"
-	"github.com/panyam/goapplib/storage/connections/entratest"
 	"github.com/panyam/goapplib/storage/drivers/msgraph/graphtest"
+	"github.com/panyam/oneauth/outbound/entra/entratest"
 
 	"github.com/panyam/agni/internal/records/recordstest"
 	"github.com/panyam/agni/service"
