@@ -8,6 +8,17 @@ process and the versioning rules are in `RELEASING.md`.
 Each entry summarizes.  The full per-release write-up lives in `RELEASES/<tag>.md` and is what the
 GitHub Release body carries.
 
+## [v0.21.1] - 2026-12-24
+
+This release only moves dependencies. Its two commits add a build-artifact check to CI and move two tests to oneauth's `entratest`, since goapplib v0.8.48 deleted its own copy (PR 2739). A caller can see neither.
+
+## Dependencies
+
+- protokit v0.6.0 to v0.8.0. This crosses two pre-1.0 minors and may need code changes downstream.
+- jaala v0.1.119 to v0.1.121, mcpkit and its rooms and events modules v0.8.35 to v0.8.38, and the `@panyam/mcpkit-rooms` npm package to 0.8.38.
+- goapplib and `@panyam/tsappkit*` v0.8.45 to v0.8.48, massrelay v0.3.17 to v0.3.19, servicekit v0.2.15 to v0.2.19, oneauth v0.4.6 to v0.4.8.
+- s3gen v0.1.13 to v0.1.18, templar v0.1.10 to v0.1.11, goutils v0.1.19 to v0.1.21, gocurrent v0.1.7 to v0.1.8.
+
 ## [v0.21.0] - 2026-12-18
 
 This release adds `make dev` for running agni locally the way a team install does, and plays the demo journeys through goapplib's `tsappkit-walk` in place of agni's own runner. Its 16 changes alone would also call for a minor bump. It moves to jaala v0.1.119 and the latest goapplib, mcpkit and oneauth.
