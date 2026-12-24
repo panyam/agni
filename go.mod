@@ -20,35 +20,35 @@ require (
 	github.com/jaqx0r/filterexpression v0.0.3
 	github.com/johannesboyne/gofakes3 v1.2.0
 	github.com/klauspost/compress v1.20.2
-	github.com/panyam/goapplib v0.8.45
-	github.com/panyam/goapplib/storage v0.8.45
-	github.com/panyam/goapplib/storage/backends/gae v0.8.45
-	github.com/panyam/goapplib/storage/backends/gorm v0.8.45
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.45
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.45
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.45
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.45
-	github.com/panyam/goapplib/telemetry v0.8.45
-	github.com/panyam/gocurrent v0.1.7
-	github.com/panyam/goutils v0.1.19
-	github.com/panyam/jaala v0.1.119
-	github.com/panyam/jaala/frontends/mcp v0.1.119
-	github.com/panyam/jaala/frontends/nl v0.1.119
-	github.com/panyam/massrelay v0.3.17
-	github.com/panyam/mcpkit v0.8.35
-	github.com/panyam/mcpkit/experimental/ext/events v0.8.35
-	github.com/panyam/mcpkit/experimental/ext/events/clients/go v0.8.35
-	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.35
-	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.35
-	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.35
-	github.com/panyam/oneauth v0.4.6
-	github.com/panyam/oneauth/grpc v0.4.6
-	github.com/panyam/oneauth/oauth2 v0.4.6
-	github.com/panyam/oneauth/stores/gae v0.4.6
-	github.com/panyam/oneauth/stores/gorm v0.4.6
-	github.com/panyam/protokit v0.6.0
-	github.com/panyam/protokit/rt v0.6.0
-	github.com/panyam/servicekit v0.2.15
+	github.com/panyam/goapplib v0.8.48
+	github.com/panyam/goapplib/storage v0.8.48
+	github.com/panyam/goapplib/storage/backends/gae v0.8.48
+	github.com/panyam/goapplib/storage/backends/gorm v0.8.48
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.48
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.48
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.48
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.48
+	github.com/panyam/goapplib/telemetry v0.8.48
+	github.com/panyam/gocurrent v0.1.8
+	github.com/panyam/goutils v0.1.21
+	github.com/panyam/jaala v0.1.121
+	github.com/panyam/jaala/frontends/mcp v0.1.121
+	github.com/panyam/jaala/frontends/nl v0.1.121
+	github.com/panyam/massrelay v0.3.19
+	github.com/panyam/mcpkit v0.8.39
+	github.com/panyam/mcpkit/experimental/ext/events v0.8.39
+	github.com/panyam/mcpkit/experimental/ext/events/clients/go v0.8.39
+	github.com/panyam/mcpkit/experimental/ext/rooms v0.8.39
+	github.com/panyam/mcpkit/experimental/ext/rooms/massrelay v0.8.39
+	github.com/panyam/mcpkit/experimental/integrations/roomsevents v0.8.39
+	github.com/panyam/oneauth v0.4.8
+	github.com/panyam/oneauth/grpc v0.4.8
+	github.com/panyam/oneauth/oauth2 v0.4.8
+	github.com/panyam/oneauth/stores/gae v0.4.8
+	github.com/panyam/oneauth/stores/gorm v0.4.8
+	github.com/panyam/protokit v0.8.0
+	github.com/panyam/protokit/rt v0.8.0
+	github.com/panyam/servicekit v0.2.19
 	github.com/spf13/cobra v1.10.2
 	github.com/spf13/pflag v1.0.10
 	github.com/ulikunitz/xz v0.5.15
@@ -63,8 +63,8 @@ require (
 	go.opentelemetry.io/proto/otlp v1.11.0
 	golang.org/x/oauth2 v0.38.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/text v0.44.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/text v0.45.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
@@ -147,11 +147,12 @@ require (
 	github.com/mattn/go-isatty v0.0.20 // indirect
 	github.com/munnerz/goautoneg v0.0.0-20191010083416-a7dc8b61c822 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
-	github.com/panyam/goapplib/devstack v0.8.45 // indirect
+	github.com/panyam/eventkit v0.0.2 // indirect
+	github.com/panyam/goapplib/devstack v0.8.48 // indirect
 	github.com/panyam/goapplib/dsmigrate v0.8.25 // indirect
-	github.com/panyam/jaala/frontends/cypher v0.1.119 // indirect
-	github.com/panyam/protokit/lean v0.6.0 // indirect
-	github.com/panyam/templar v0.1.10 // indirect
+	github.com/panyam/jaala/frontends/cypher v0.1.121 // indirect
+	github.com/panyam/protokit/lean v0.8.0 // indirect
+	github.com/panyam/templar v0.1.11 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
@@ -186,11 +187,11 @@ require (
 	go.yaml.in/yaml/v3 v3.0.6 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
-	golang.org/x/tools v0.52.1-0.20261106145633-d407941a339a // indirect
+	golang.org/x/tools v0.53.0 // indirect
 	google.golang.org/api v0.312.0 // indirect
 	google.golang.org/genproto v0.0.0-20261012220534-4341edf3f941 // indirect
 	google.golang.org/genproto/googleapis/api v0.0.0-20261202194610-22e8acf14972 // indirect

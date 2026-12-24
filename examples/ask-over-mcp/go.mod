@@ -6,7 +6,7 @@ require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
 	github.com/panyam/demokit v0.0.36
-	github.com/panyam/mcpkit v0.8.35
+	github.com/panyam/mcpkit v0.8.39
 	google.golang.org/protobuf v1.36.12
 	gopkg.in/yaml.v3 v3.0.1
 )
@@ -53,14 +53,14 @@ require (
 	github.com/muesli/cancelreader v0.2.2 // indirect
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.36 // indirect
-	github.com/panyam/goapplib v0.8.45 // indirect
-	github.com/panyam/goapplib/storage v0.8.45 // indirect
-	github.com/panyam/gocurrent v0.1.7 // indirect
-	github.com/panyam/goutils v0.1.19 // indirect
-	github.com/panyam/jaala v0.1.119 // indirect
-	github.com/panyam/oneauth v0.4.6 // indirect
-	github.com/panyam/protokit v0.6.0 // indirect
-	github.com/panyam/servicekit v0.2.15 // indirect
+	github.com/panyam/goapplib v0.8.48 // indirect
+	github.com/panyam/goapplib/storage v0.8.48 // indirect
+	github.com/panyam/gocurrent v0.1.8 // indirect
+	github.com/panyam/goutils v0.1.21 // indirect
+	github.com/panyam/jaala v0.1.121 // indirect
+	github.com/panyam/oneauth v0.4.8 // indirect
+	github.com/panyam/protokit v0.8.0 // indirect
+	github.com/panyam/servicekit v0.2.19 // indirect
 	github.com/pb33f/ordered-map/v2 v2.3.1 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/rivo/uniseg v0.4.7 // indirect
@@ -75,12 +75,12 @@ require (
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go.yaml.in/yaml/v4 v4.0.0 // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
-	golang.org/x/crypto v0.60.0 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 )
 

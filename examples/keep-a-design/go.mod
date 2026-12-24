@@ -6,7 +6,7 @@ require (
 	github.com/panyam/agni v0.0.0
 	github.com/panyam/agni/examples/common v0.0.0
 	github.com/panyam/demokit v0.0.36
-	github.com/panyam/goapplib/storage v0.8.45
+	github.com/panyam/goapplib/storage v0.8.48
 	google.golang.org/protobuf v1.36.12
 )
 
@@ -108,17 +108,17 @@ require (
 	github.com/muesli/termenv v0.16.0 // indirect
 	github.com/ncruces/go-strftime v1.0.0 // indirect
 	github.com/panyam/demokit/notebook v0.0.36 // indirect
-	github.com/panyam/goapplib v0.8.45 // indirect
-	github.com/panyam/goapplib/storage/drivers/azblob v0.8.45 // indirect
-	github.com/panyam/goapplib/storage/drivers/gcs v0.8.45 // indirect
-	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.45 // indirect
-	github.com/panyam/goapplib/storage/drivers/s3 v0.8.45 // indirect
-	github.com/panyam/gocurrent v0.1.7 // indirect
-	github.com/panyam/goutils v0.1.19 // indirect
-	github.com/panyam/jaala v0.1.119 // indirect
-	github.com/panyam/oneauth v0.4.6 // indirect
-	github.com/panyam/oneauth/oauth2 v0.4.6 // indirect
-	github.com/panyam/protokit v0.6.0 // indirect
+	github.com/panyam/goapplib v0.8.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/azblob v0.8.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/gcs v0.8.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/msgraph v0.8.48 // indirect
+	github.com/panyam/goapplib/storage/drivers/s3 v0.8.48 // indirect
+	github.com/panyam/gocurrent v0.1.8 // indirect
+	github.com/panyam/goutils v0.1.21 // indirect
+	github.com/panyam/jaala v0.1.121 // indirect
+	github.com/panyam/oneauth v0.4.8 // indirect
+	github.com/panyam/oneauth/oauth2 v0.4.8 // indirect
+	github.com/panyam/protokit v0.8.0 // indirect
 	github.com/pierrec/lz4/v4 v4.1.28 // indirect
 	github.com/pkg/browser v0.0.0-20240102092130-5ac0b6a4141c // indirect
 	github.com/planetscale/vtprotobuf v0.6.1-0.20240319094008-0393e58bdf10 // indirect
@@ -142,13 +142,13 @@ require (
 	go.opentelemetry.io/otel/sdk/metric v1.48.0 // indirect
 	go.opentelemetry.io/otel/trace v1.48.0 // indirect
 	go4.org v0.0.0-20260112195520-a5071408f32f // indirect
-	golang.org/x/crypto v0.60.0 // indirect
+	golang.org/x/crypto v0.61.0 // indirect
 	golang.org/x/exp v0.0.0-20261113113407-e3970619a1a4 // indirect
-	golang.org/x/net v0.64.0 // indirect
+	golang.org/x/net v0.65.0 // indirect
 	golang.org/x/oauth2 v0.38.0 // indirect
 	golang.org/x/sync v0.25.0 // indirect
-	golang.org/x/sys v0.50.0 // indirect
-	golang.org/x/text v0.44.0 // indirect
+	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/text v0.45.0 // indirect
 	golang.org/x/time v0.16.0 // indirect
 	google.golang.org/api v0.312.0 // indirect
 	google.golang.org/genproto v0.0.0-20261012220534-4341edf3f941 // indirect
