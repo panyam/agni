@@ -260,7 +260,7 @@ jobs:
       # points CHROME_PATH at it and the job downloads nothing and runs no apt (agni issue 1780).
       # `playwright-core install --with-deps` took 15 seconds to 5 minutes a job, since apt stalled on
       # font packages. On a runner without Chrome the action installs Playwright's Chromium instead.
-      - uses: panyam/ci-actions/setup-browser@41941c639c5e7856b0ab00b76ebc91b66625a0e8 # v0.1.6
+      - uses: panyam/ci-actions/setup-browser@bd9f9b18f33bbaf1a48903e29d7bd4d72ad542b9 # v0.7.0
         with:
           working-directory: web
 
@@ -322,7 +322,7 @@ jobs:
 
       # The wrapper jar is the one binary the repo commits, so its checksum is checked against
       # Gradle's published ones before it runs.
-      - uses: gradle/actions/wrapper-validation@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       # scripts/ci.sh clients builds agni, then runs each client's tests against it and the enterprise
       # and series exercises. hack/setup_cpp_deps.sh installs Ubuntu's protobuf and gRPC packages
